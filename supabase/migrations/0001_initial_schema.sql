@@ -282,6 +282,19 @@ using (
   )
 );
 
+create policy "public read published character images" on storage.objects
+for select to anon, authenticated
+using (
+  bucket_id = 'character-images'
+  and exists (
+    select 1 from public.entry_versions v
+    join public.entries e on e.id = v.entry_id
+    where v.status = 'published'
+      and e.category = 'characters'
+      and v.structured_data->'portrait'->>'path' = storage.objects.name
+  )
+);
+
 create policy "owners and admins delete character images" on storage.objects
 for delete to authenticated
 using (
