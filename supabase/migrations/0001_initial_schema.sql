@@ -161,8 +161,12 @@ for delete to authenticated using ((select private.ir_is_admin()));
 
 create policy "published entries public, drafts owner or admin" on public.entries
 for select to anon, authenticated using (
-  exists (select 1 from public.entry_versions v where v.entry_id = id and v.status = 'published')
-  or created_by = (select auth.uid()) or (select private.ir_is_admin())
+  exists (
+    select 1 from public.entry_versions v
+    where v.entry_id = public.entries.id and v.status = 'published'
+  )
+  or created_by = (select auth.uid())
+  or (select private.ir_is_admin())
 );
 create policy "signed-in users submit entries" on public.entries
 for insert to authenticated with check (created_by = (select auth.uid()));
@@ -180,14 +184,14 @@ for insert to authenticated with check (
   created_by = (select auth.uid()) and status in ('draft','review')
 );
 create policy "admins update versions" on public.entry_versions
-for update to authenticated using (private.ir_is_admin()) with check ((select private.ir_is_admin()));
+for update to authenticated using ((select private.ir_is_admin())) with check ((select private.ir_is_admin()));
 create policy "admins delete versions" on public.entry_versions
-for delete to authenticated using (private.ir_is_admin());
+for delete to authenticated using ((select private.ir_is_admin()));
 
 create policy "owners and admins view import jobs" on public.import_jobs
-for select to authenticated using (created_by = auth.uid() or (select private.ir_is_admin()));
+for select to authenticated using (created_by = (select auth.uid()) or (select private.ir_is_admin()));
 create policy "users create import jobs" on public.import_jobs
-for insert to authenticated with check (created_by = auth.uid());
+for insert to authenticated with check (created_by = (select auth.uid()));
 create policy "admins update import jobs" on public.import_jobs
 for update to authenticated using ((select private.ir_is_admin()))
 with check ((select private.ir_is_admin()));
@@ -198,7 +202,7 @@ create policy "published chunks searchable" on public.knowledge_chunks
 for select to anon, authenticated using (
   exists (select 1 from public.entry_versions v
     where v.id = version_id and v.status = 'published')
-  or private.ir_is_admin()
+  or (select private.ir_is_admin())
 );
 create policy "admins insert chunks" on public.knowledge_chunks
 for insert to authenticated with check ((select private.ir_is_admin()));
