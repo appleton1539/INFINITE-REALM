@@ -39,7 +39,7 @@ var presets=[
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return presets.concat(window.irCloudScripts||[],include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});window.scrollTo(0,0);if(id==='scripts')renderScripts()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});window.scrollTo(0,0);if(id==='scripts')renderScripts();if(id==='characterRules')loadCharacterRulebook()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 function updatePoints(){var spent=0;names.forEach(function(n){var e=$('stat_'+n),max=n==='LUK'?13:15,v=Math.max(8,Math.min(max,Number(e.value)||8));e.value=v;spent+=costs[v]||0;$('cost_'+n).textContent='成本 '+(costs[v]||0)});$('points').textContent=27-spent;$('points').style.color=spent>27?'#f08e8e':'#e8bd72'}
 $('stats').innerHTML=names.map(function(n){return '<div class="stat"><b>'+n+'</b><input type="number" min="8" max="'+(n==='LUK'?13:15)+'" value="8" id="stat_'+n+'"><small id="cost_'+n+'">成本 0</small></div>'}).join('');
@@ -269,6 +269,7 @@ async function reviewVersion(id,nextStatus){
  if(error){alert('審核操作失敗：'+error.message);return;}
  await loadReviewQueue();await loadMySubmissions();
 }
+el('reloadCharacterRules')?.addEventListener('click',loadCharacterRulebook);
 window.addEventListener('ir-auth-login-success',async()=>{
   try{await refreshAccount();}
   catch(error){authMessage('登入成功，但載入帳號資料失敗：'+(error?.message||String(error)),true);}
