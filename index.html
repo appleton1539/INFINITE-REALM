@@ -29,7 +29,7 @@ var presets=[
 {title:'北裂境遠征',sub:'冰封王座的陰影',diff:'B',type:'奇幻',intro:'遠征軍踏入冰封的北方大陸，亡靈威脅逐步擴大。',main:'建立前線據點並調查天譴軍團活動。',hidden:'追查巫妖王勢力的深層計畫。',rules:'嚴寒、補給與區域探索。',author:'管理局資料庫'},
 {title:'SCP-4000：即死年',sub:'禁忌之林',diff:'EX',type:'恐怖／異常',intro:'踏入一處名稱與語言皆不可信的異常領域。',main:'尋找離開異常區域的方法。',hidden:'理解命名禁忌與界域規則。',rules:'錯誤稱呼、記錄或認知可能引發嚴重後果。',author:'管理局資料庫'}];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
-function all(include){return presets.concat(include?drafts():[])}
+function all(include){return presets.concat(window.irCloudScripts||[],include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});window.scrollTo(0,0);if(id==='scripts')renderScripts()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
@@ -41,7 +41,7 @@ $('savechar').onclick=function(){var d=charData();if(d.pointCost>27){$('charsave
 $('exportchar').onclick=function(){var blob=new Blob([JSON.stringify(charData(),null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='INFINITE_REALM_character.json';a.click();URL.revokeObjectURL(u)};
 $('resetchar').onclick=function(){if(!confirm('確定清空目前角色表單？'))return;document.querySelectorAll('#character input,#character textarea').forEach(function(x){x.value=x.id.indexOf('stat_')===0?8:''});updatePoints();$('charsaved').textContent='表單已重設。'};
 $('submitscript').onclick=function(){var d={title:$('stitle').value.trim(),sub:$('ssub').value.trim(),diff:$('sdiff').value,type:$('stype').value,author:$('sauthor').value.trim()||'匿名投稿',intro:$('sintro').value,main:$('smain').value,hidden:$('shidden').value,rules:$('srules').value};if(!d.title){$('submsg').textContent='請至少填寫劇本主標題。';return}window.dispatchEvent(new CustomEvent('ir-submit-script',{detail:d}));};
-function renderScripts(){var a=all(true);$('scriptlist').innerHTML=a.map(function(s,i){return '<article class="card"><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><p><b>作者：</b>'+esc(s.author)+'</p>'+(i>=presets.length?'<button onclick="removeDraft('+ (i-presets.length)+')">刪除本機投稿</button>':'')+'</article>'}).join('')}
+function renderScripts(){var a=presets.concat(drafts());$('scriptlist').innerHTML=a.map(function(s,i){return '<article class="card"><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><p><b>作者：</b>'+esc(s.author)+'</p>'+(i>=presets.length?'<button onclick="removeDraft('+ (i-presets.length)+')">刪除本機投稿</button>':'')+'</article>'}).join('')+(window.irCloudScripts||[]).map(function(s){return '<article class="card"><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><span class="tag">正式發布</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><p><b>作者：</b>'+esc(s.author)+'</p></article>'}).join('')}
 window.removeDraft=function(i){var a=drafts();a.splice(i,1);localStorage.setItem('ir_scripts',JSON.stringify(a));renderScripts()};
 $('draw').onclick=function(){var lo=order.indexOf($('minDiff').value),hi=order.indexOf($('maxDiff').value);if(lo>hi){$('drawresult').textContent='難度區間設定錯誤。';return}var a=all($('includeDraft').value==='yes').filter(function(s){var d=order.indexOf(s.diff);return d>=lo&&d<=hi&&($('filterType').value==='全部'||s.type===$('filterType').value)});if(!a.length){$('drawresult').textContent='沒有符合條件的劇本，請調整範圍或類型。';return}var s=a[Math.floor(Math.random()*a.length)];$('drawresult').innerHTML='<div class="result"><span class="tag">難度 '+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'：'+esc(s.sub)+'</h3><p>'+esc(s.intro)+'</p><p><b>明線任務：</b>'+esc(s.main)+'</p><p><b>暗線任務：</b>'+esc(s.hidden)+'</p><p><b>特殊規則：</b>'+esc(s.rules)+'</p><small>作者：'+esc(s.author)+'</small></div>'};
 renderScripts();
@@ -56,6 +56,12 @@ const el = id => document.getElementById(id);
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function statusText(status){return ({draft:'草稿',review:'等待審核',published:'已發布',archived:'已封存'})[status] || status;}
 function authMessage(message, error=false){el('authStatus').textContent=message;el('authStatus').style.color=error?'#ff9b9b':'#aab8d1';}
+async function loadPublicScripts(){
+ const {data,error}=await db.from('published_knowledge').select('title,summary,structured_data,category').eq('category','scripts').limit(200);
+ if(error){console.warn('公開劇本載入失敗：',error.message);return;}
+ window.irCloudScripts=(data||[]).map(row=>({title:row.title,sub:row.structured_data?.sub||'',diff:row.structured_data?.diff||'C',type:row.structured_data?.type||'其他',intro:row.structured_data?.intro||row.summary||'',main:row.structured_data?.main||'',hidden:row.structured_data?.hidden||'',rules:row.structured_data?.rules||'',author:row.structured_data?.author||'INFINITE REALM'}));
+ if(typeof window.renderScripts==='function')window.renderScripts();
+}
 async function refreshAccount(){
  const {data:{session}} = await db.auth.getSession();
  currentUser = session?.user ?? null; currentRole='player';
@@ -142,5 +148,6 @@ window.addEventListener('ir-submit-script',async event=>{
  catch(e){el('submsg').textContent='雲端投稿失敗：'+e.message;}
 });
 await refreshAccount();
+await loadPublicScripts();
 </script>
 </body></html>
