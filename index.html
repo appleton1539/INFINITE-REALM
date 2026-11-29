@@ -203,16 +203,13 @@ async function loadPublicCharacters(){
    const rows=Object.entries(d.attributes).map(([k,v])=>{
     const normalized=v!==null&&typeof v==='object';
     const value=normalized?(v.value??'—'):(v??'—');
-    const pointCost=normalized?(v.point_cost??'—'):'—';
-    const modifier=normalized?(v.modifier_label??(v.modifier===undefined?'—':((v.modifier>0?'+':'')+v.modifier))):'—';
-    return '<tr><td>'+safe(k)+'</td><td>'+safe(value)+'</td><td>'+safe(pointCost)+'</td><td>'+safe(modifier)+'</td></tr>';
+    return '<tr><td>'+safe(k)+'</td><td>'+safe(value)+'</td></tr>';
    }).join('');
-   attrs='<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th><th>點數</th><th>修正值</th></tr></thead><tbody>'+rows+'</tbody></table></div><p>購點：'+safe(d.attribute_point_total?.spent??d.pointCost??'未提供')+(d.attribute_point_total?.maximum!==undefined?'／'+safe(d.attribute_point_total.maximum):'')+'</p>';
+   attrs='<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   }
   const bloodline=blood.human!==undefined||blood.angel!==undefined?'｜血統：人類 '+safe(blood.human??'—')+'%／天使 '+safe(blood.angel??'—')+'%':'';
   const gender=d.gender?('性別：'+safe(d.gender)+'｜'):'';
-  const notes=Array.isArray(d.completion_notes)&&d.completion_notes.length?'<ul>'+d.completion_notes.map(n=>'<li>'+safe(n)+'</li>').join('')+'</ul>':'<p>無</p>';
-  return '<article class="card">'+portrait+'<span class="tag">'+safe(characterClass)+'</span><span class="tag">'+safe(characterAge)+' 歲</span><h3>'+safe(characterName)+'</h3><p class="gold">'+safe(characterTitle)+'</p><p>'+safe(row.summary||'')+'</p><p>'+gender+'種族／血統：'+safe(characterRace)+bloodline+'</p><details><summary>查看完整角色資料</summary><h4>外貌與性格</h4><p>'+textBlock(d.appearance||d.cappearance||'尚未填寫')+'</p><h4>背景</h4><p>'+textBlock(background)+'</p><h4>技能與能力</h4>'+skills+'<h4>法術</h4>'+spells+'<h4>裝備</h4>'+equipment+'<h4>基本屬性</h4>'+attrs+'<h4>待補資料</h4>'+notes+'</details></article>';
+  return '<article class="card">'+portrait+'<span class="tag">'+safe(characterClass)+'</span><span class="tag">'+safe(characterAge)+' 歲</span><h3>'+safe(characterName)+'</h3><p class="gold">'+safe(characterTitle)+'</p><p>'+safe(row.summary||'')+'</p><p>'+gender+'種族／血統：'+safe(characterRace)+bloodline+'</p><details><summary>查看完整角色資料</summary><h4>外貌與性格</h4><p>'+textBlock(d.appearance||d.cappearance||'尚未填寫')+'</p><h4>背景</h4><p>'+textBlock(background)+'</p><h4>技能與能力</h4>'+skills+'<h4>法術</h4>'+spells+'<h4>裝備</h4>'+equipment+'<h4>基本屬性</h4>'+attrs+'+'</details></article>';
  })).then(cards=>cards.join(''));
 }
 async function loadPublicScripts(){
