@@ -191,6 +191,18 @@ for select to authenticated using (private.ir_is_admin());
 create policy "admins insert audit logs" on public.audit_logs
 for insert to authenticated with check (private.ir_is_admin());
 
+-- Explicit Data API privileges; RLS remains the row-level security boundary.
+grant select on public.profiles to authenticated;
+grant insert, update, delete on public.profiles to authenticated;
+grant select on public.entries to anon, authenticated;
+grant insert, update, delete on public.entries to authenticated;
+grant select on public.entry_versions to anon, authenticated;
+grant insert, update, delete on public.entry_versions to authenticated;
+grant select, insert, update, delete on public.import_jobs to authenticated;
+grant select, insert, update, delete on public.knowledge_chunks to authenticated;
+grant select on public.knowledge_chunks to anon;
+grant select, insert on public.audit_logs to authenticated;
+
 create view public.published_knowledge
 with (security_invoker = true) as
 select e.id as entry_id, e.category, e.slug, e.title, e.summary, e.tags,
@@ -206,4 +218,5 @@ join lateral (
 
 -- After the first admin account signs up, promote it manually:
 -- update public.profiles set role='admin' where id='AUTH_USER_UUID';
+grant select on public.published_knowledge to anon, authenticated;
 -- Never expose the Supabase service_role key in browser code.
