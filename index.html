@@ -210,18 +210,17 @@ async function loadPublicCharacters(){
   const old=legacyAbilities(d.cskills);
   const passives=Array.isArray(d.passives)?d.passives:old.passives;
   const actives=Array.isArray(d.active_abilities)?d.active_abilities:old.actives;
-  const attrs=d.attributes&&typeof d.attributes==='object'?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th><th>修正</th></tr></thead><tbody>'+statOrder.map(k=>{const x=d.attributes[k];const val=x&&typeof x==='object'?x.value:x;const mod=x&&typeof x==='object'?x.modifier:null;return '<tr><td>'+k+'</td><td>'+safe(val??'—')+'</td><td>'+safe(mod===null||mod===undefined?'—':(mod>0?'+'+mod:mod))+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">尚未設定</p>';
+  const attrs=d.attributes&&typeof d.attributes==='object'?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>最終值</th></tr></thead><tbody>'+statOrder.map(k=>{const x=d.attributes[k];const finalValue=x&&typeof x==='object'&&x.value!==undefined?(Number(x.value)+(Number(x.modifier)||0)):x;return '<tr><td>'+k+'</td><td>'+safe(finalValue??'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">尚未設定</p>';
   const spells=list(d.spells);
   let equipment='<p class="muted">尚未填寫</p>';
   if(Array.isArray(d.equipment)&&d.equipment.length){equipment='<ul>'+d.equipment.map(x=>'<li><b>'+safe(x.name||'未命名裝備')+'</b> '+(x.rank?'<span class="tag">'+safe(x.rank)+'</span>':'')+'<p>'+block(x.description||'')+'</p>'+((x.abilities||[]).length?'<ul>'+x.abilities.map(a=>'<li><b>'+safe(a.name||'裝備能力')+'</b>：'+block(a.description||'')+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul>';}
   else if(d.cgear)equipment='<p>'+block(d.cgear)+'</p>';
   const appearance=d.appearance||d.cappearance||'尚未填寫';
   const background=d.background||d.cbackground||'尚未填寫';
-  const pointCost=d.pointCost??d.point_cost??'未記錄';
   return '<article class="card character-card" style="display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);gap:18px;align-items:start">'+
    '<div>'+portrait+'</div><div><div><span class="tag">'+safe(cls)+'</span><span class="tag">'+safe(age)+' 歲</span><span class="tag">正式角色</span></div><h3>'+safe(name)+'</h3><p class="gold">'+safe(title)+'</p><p>'+safe(row.summary||'')+'</p>'+
    '<div class="fields"><div><b>性別</b><p>'+safe(gender)+'</p></div><div><b>種族</b><p>'+safe(race)+'</p></div><div><b>血統</b><p>'+lineage+'</p></div><div><b>出身／所屬</b><p>'+safe(origin)+'</p></div></div>'+
-   '<details style="margin-top:14px"><summary>查看完整角色資料</summary><h4>八項基本屬性</h4>'+attrs+'<p class="muted">購點消耗：'+safe(pointCost)+'</p><h4>被動能力</h4>'+abilityList(passives)+'<h4>主動技能</h4>'+abilityList(actives)+'<h4>法術</h4>'+spells+'<h4>裝備與裝備能力</h4>'+equipment+'<h4>外貌與性格</h4><p>'+block(appearance)+'</p><h4>角色背景</h4><p>'+block(background)+'</p></details></div></article>';
+   '<details style="margin-top:14px"><summary>查看完整角色資料</summary><h4>八項基本屬性</h4>'+attrs+'<h4>被動能力</h4>'+abilityList(passives)+'<h4>主動技能</h4>'+abilityList(actives)+'<h4>法術</h4>'+spells+'<h4>裝備與裝備能力</h4>'+equipment+'<h4>外貌與性格</h4><p>'+block(appearance)+'</p><h4>角色背景</h4><p>'+block(background)+'</p></details></div></article>';
  })).then(cards=>cards.join(''));
 }
 async function loadPublicScripts(){
