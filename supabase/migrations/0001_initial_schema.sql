@@ -181,7 +181,12 @@ for select to anon, authenticated using (
 );
 create policy "users create own draft or review submission" on public.entry_versions
 for insert to authenticated with check (
-  created_by = (select auth.uid()) and status in ('draft','review')
+  created_by = (select auth.uid())
+  and status in ('draft','review')
+  and exists (
+    select 1 from public.entries e
+    where e.id = entry_id and e.created_by = (select auth.uid())
+  )
 );
 create policy "admins update versions" on public.entry_versions
 for update to authenticated using ((select private.ir_is_admin())) with check ((select private.ir_is_admin()));
