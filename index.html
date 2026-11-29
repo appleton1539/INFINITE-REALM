@@ -114,7 +114,15 @@ async function loadPublicScripts(){
  if(typeof window.renderScripts==='function')window.renderScripts();
 }
 async function refreshAccount(){
- const {data:{session}} = await db.auth.getSession();
+ let session=null;
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  session=data?.session??null;
+ }catch(error){
+  authMessage('讀取登入狀態失敗：'+(error?.message||String(error))+'。請檢查網路後重新整理。',true);
+  throw error;
+ }
  currentUser = session?.user ?? null; currentRole='player';
  el('logoutBtn').style.display=currentUser?'inline-block':'none';
  el('loginBtn').style.display=currentUser?'none':'inline-block';
@@ -177,8 +185,22 @@ async function reviewVersion(id,nextStatus){
  await loadReviewQueue();await loadMySubmissions();
 }
 el('loginBtn').onclick=async()=>{
- const {error}=await db.auth.signInWithPassword({email:el('authEmail').value.trim(),password:el('authPassword').value});
- if(error){authMessage('登入失敗：'+error.message,true);return;} authMessage('登入成功。');await refreshAccount();
+ const button=el('loginBtn');
+ if(button.disabled)return;
+ const email=el('authEmail').value.trim(),password=el('authPassword').value;
+ if(!email||!password){authMessage('請先輸入電子郵件與密碼。',true);return;}
+ button.disabled=true;button.textContent='登入中…';
+ try{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data?.session)throw new Error('登入請求完成，但沒有取得有效登入工作階段。');
+  authMessage('登入成功，正在載入帳號資料…');
+  await refreshAccount();
+ }catch(error){
+  authMessage('登入／載入帳號失敗：'+(error?.message||String(error)),true);
+ }finally{
+  button.disabled=false;button.textContent='登入';
+ }
 };
 el('signupBtn').onclick=async()=>{
  const email=el('authEmail').value.trim(),password=el('authPassword').value;
@@ -209,8 +231,13 @@ window.addEventListener('ir-submit-script',async event=>{
  try{const d=event.detail;const msg=await submitEntry({category:'scripts',title:d.title,summary:d.sub||d.intro,content:JSON.stringify(d,null,2),structured:d});el('submsg').textContent=msg;}
  catch(e){el('submsg').textContent='雲端投稿失敗：'+e.message;}
 });
-await refreshAccount();
-await loadPublicScripts();
-await loadPublicCharacters();
+try{
+ await refreshAccount();
+ await loadPublicScripts();
+ await loadPublicCharacters();
+}catch(error){
+ console.error('INFINITE REALM 初始化失敗：',error);
+ authMessage('網站初始化時發生錯誤：'+(error?.message||String(error))+'。請重新整理；若仍無法登入，請提供此訊息。',true);
+}
 </script>
 </body></html>
