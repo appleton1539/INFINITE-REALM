@@ -162,34 +162,32 @@ for delete to authenticated using ((select private.ir_is_admin()));
 create policy "published entries public, drafts owner or admin" on public.entries
 for select to anon, authenticated using (
   exists (select 1 from public.entry_versions v where v.entry_id = id and v.status = 'published')
-  or created_by = (select auth.uid()) or private.ir_is_admin()
+  or created_by = (select auth.uid()) or (select private.ir_is_admin())
 );
 create policy "signed-in users submit entries" on public.entries
-for insert to authenticated with check (created_by = auth.uid());
+for insert to authenticated with check (created_by = (select auth.uid()));
 create policy "admins update entries" on public.entries
-for update to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
+for update to authenticated using ((select private.ir_is_admin())) with check ((select private.ir_is_admin()));
 create policy "admins delete entries" on public.entries
-for delete to authenticated using (private.ir_is_admin());
+for delete to authenticated using ((select private.ir_is_admin()));
 
 create policy "published versions public, drafts owner or admin" on public.entry_versions
 for select to anon, authenticated using (
-  status = 'published' or created_by = auth.uid() or private.ir_is_admin()
+  status = 'published' or created_by = (select auth.uid()) or (select private.ir_is_admin())
 );
 create policy "users create own draft or review submission" on public.entry_versions
 for insert to authenticated with check (
-  created_by = auth.uid() and status in ('draft','review')
+  created_by = (select auth.uid()) and status in ('draft','review')
 );
 create policy "admins update versions" on public.entry_versions
-for update to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
+for update to authenticated using (private.ir_is_admin()) with check ((select private.ir_is_admin()));
 create policy "admins delete versions" on public.entry_versions
 for delete to authenticated using (private.ir_is_admin());
 
 create policy "owners and admins view import jobs" on public.import_jobs
-for select to authenticated using (created_by = auth.uid() or private.ir_is_admin());
+for select to authenticated using (created_by = auth.uid() or (select private.ir_is_admin()));
 create policy "users create import jobs" on public.import_jobs
 for insert to authenticated with check (created_by = auth.uid());
-create policy "admins insert import jobs" on public.import_jobs
-for insert to authenticated with check ((select private.ir_is_admin()));
 create policy "admins update import jobs" on public.import_jobs
 for update to authenticated using ((select private.ir_is_admin()))
 with check ((select private.ir_is_admin()));
@@ -213,7 +211,7 @@ for delete to authenticated using ((select private.ir_is_admin()));
 create policy "admins read audit logs" on public.audit_logs
 for select to authenticated using (private.ir_is_admin());
 create policy "admins insert audit logs" on public.audit_logs
-for insert to authenticated with check (private.ir_is_admin());
+for insert to authenticated with check ((select private.ir_is_admin()));
 
 -- Explicit Data API privileges; RLS remains the row-level security boundary.
 grant select on public.profiles to authenticated;
