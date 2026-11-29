@@ -51,7 +51,12 @@ returns boolean language sql stable security definer
 set search_path = ''
 as $$ select exists (
   select 1 from public.profiles p where p.id = auth.uid() and p.role in ('admin','gm')
-); $$;
+); $;
+
+revoke all on function private.ir_is_admin() from public;
+revoke all on function private.ir_is_gm_or_admin() from public;
+grant execute on function private.ir_is_admin() to anon, authenticated;
+grant execute on function private.ir_is_gm_or_admin() to authenticated;
 
 create table public.entries (
   id uuid primary key default gen_random_uuid(),
