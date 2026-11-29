@@ -1,7 +1,12 @@
 -- INFINITE REALM database foundation
 -- Supabase / PostgreSQL. Apply via Supabase SQL Editor or Supabase CLI.
 create extension if not exists pgcrypto;
-create extension if not exists vector;
+create extension if not exists vector with schema extensions;
+
+-- Internal authorization helpers are kept outside the exposed public schema.
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
 
 create type public.ir_role as enum ('admin','gm','player');
 create type public.ir_status as enum ('draft','review','published','archived');
@@ -19,9 +24,9 @@ create table public.profiles (
 );
 
 -- Automatically provision a player profile at signup; privilege is never user-selectable.
-create or replace function public.ir_handle_new_user()
+create or replace function private.ir_handle_new_user()
 returns trigger language plpgsql security definer
-set search_path = public
+set search_path = ''
 as $ir_trigger$
 begin
   insert into public.profiles(id, display_name, role)
@@ -29,20 +34,21 @@ begin
   return new;
 end;
 $ir_trigger$;
+revoke all on function private.ir_handle_new_user() from public, anon, authenticated;
 create trigger ir_on_auth_user_created
 after insert on auth.users
-for each row execute procedure public.ir_handle_new_user();
+for each row execute procedure private.ir_handle_new_user();
 
-create or replace function public.ir_is_admin()
+create or replace function private.ir_is_admin()
 returns boolean language sql stable security definer
-set search_path = public
+set search_path = ''
 as $$ select exists (
   select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
 ); $$;
 
-create or replace function public.ir_is_gm_or_admin()
+create or replace function private.ir_is_gm_or_admin()
 returns boolean language sql stable security definer
-set search_path = public
+set search_path = ''
 as $$ select exists (
   select 1 from public.profiles p where p.id = auth.uid() and p.role in ('admin','gm')
 ); $$;
@@ -101,14 +107,14 @@ create table public.knowledge_chunks (
   chunk_index integer not null,
   content text not null,
   token_count integer,
-  embedding vector(1536),
+  embedding extensions.vector(1536),
   metadata jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   unique(version_id,chunk_index)
 );
 create index knowledge_chunks_version_idx on public.knowledge_chunks(version_id);
 create index knowledge_chunks_embedding_idx on public.knowledge_chunks
-  using ivfflat (embedding vector_cosine_ops) with (lists = 100);
+  using hnsw (embedding extensions.vector_cosine_ops);
 
 create table public.audit_logs (
   id bigint generated always as identity primary key,
@@ -132,53 +138,53 @@ create policy "profiles readable by signed-in users" on public.profiles
 for select to authenticated using (true);
 -- Profile role and profile writes are admin-controlled; users cannot promote themselves.
 create policy "admins manage profiles" on public.profiles
-for all to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+for all to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
 
 create policy "published entries public, drafts owner or admin" on public.entries
 for select to anon, authenticated using (
   exists (select 1 from public.entry_versions v where v.entry_id = id and v.status = 'published')
-  or created_by = auth.uid() or public.ir_is_admin()
+  or created_by = auth.uid() or private.ir_is_admin()
 );
 create policy "signed-in users submit entries" on public.entries
 for insert to authenticated with check (created_by = auth.uid());
 create policy "admins update entries" on public.entries
-for update to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+for update to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
 create policy "admins delete entries" on public.entries
-for delete to authenticated using (public.ir_is_admin());
+for delete to authenticated using (private.ir_is_admin());
 
 create policy "published versions public, drafts owner or admin" on public.entry_versions
 for select to anon, authenticated using (
-  status = 'published' or created_by = auth.uid() or public.ir_is_admin()
+  status = 'published' or created_by = auth.uid() or private.ir_is_admin()
 );
 create policy "users create own draft or review submission" on public.entry_versions
 for insert to authenticated with check (
   created_by = auth.uid() and status in ('draft','review')
 );
 create policy "admins update versions" on public.entry_versions
-for update to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+for update to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
 create policy "admins delete versions" on public.entry_versions
-for delete to authenticated using (public.ir_is_admin());
+for delete to authenticated using (private.ir_is_admin());
 
 create policy "owners and admins view import jobs" on public.import_jobs
-for select to authenticated using (created_by = auth.uid() or public.ir_is_admin());
+for select to authenticated using (created_by = auth.uid() or private.ir_is_admin());
 create policy "users create import jobs" on public.import_jobs
 for insert to authenticated with check (created_by = auth.uid());
 create policy "admins manage import jobs" on public.import_jobs
-for all to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+for all to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
 
 create policy "published chunks searchable" on public.knowledge_chunks
 for select to anon, authenticated using (
   exists (select 1 from public.entry_versions v
     where v.id = version_id and v.status = 'published')
-  or public.ir_is_admin()
+  or private.ir_is_admin()
 );
 create policy "admins manage chunks" on public.knowledge_chunks
-for all to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+for all to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
 
 create policy "admins read audit logs" on public.audit_logs
-for select to authenticated using (public.ir_is_admin());
+for select to authenticated using (private.ir_is_admin());
 create policy "admins insert audit logs" on public.audit_logs
-for insert to authenticated with check (public.ir_is_admin());
+for insert to authenticated with check (private.ir_is_admin());
 
 create view public.published_knowledge
 with (security_invoker = true) as
