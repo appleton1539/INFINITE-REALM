@@ -47,6 +47,44 @@ window.removeDraft=function(i){var a=drafts();a.splice(i,1);localStorage.setItem
 $('draw').onclick=function(){var lo=order.indexOf($('minDiff').value),hi=order.indexOf($('maxDiff').value);if(lo>hi){$('drawresult').textContent='難度區間設定錯誤。';return}var a=all($('includeDraft').value==='yes').filter(function(s){var d=order.indexOf(s.diff);return d>=lo&&d<=hi&&($('filterType').value==='全部'||s.type===$('filterType').value)});if(!a.length){$('drawresult').textContent='沒有符合條件的劇本，請調整範圍或類型。';return}var s=a[Math.floor(Math.random()*a.length)];$('drawresult').innerHTML='<div class="result"><span class="tag">難度 '+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'：'+esc(s.sub)+'</h3><p>'+esc(s.intro)+'</p><p><b>明線任務：</b>'+esc(s.main)+'</p><p><b>暗線任務：</b>'+esc(s.hidden)+'</p><p><b>特殊規則：</b>'+esc(s.rules)+'</p><small>作者：'+esc(s.author)+'</small></div>'};
 renderScripts();
 </script>
+<script>
+(function(){
+ const button=document.getElementById('loginBtn');
+ const status=document.getElementById('authStatus');
+ if(!button||!status)return;
+ button.addEventListener('click',async function(event){
+  event.preventDefault();
+  if(button.disabled)return;
+  const email=document.getElementById('authEmail')?.value.trim();
+  const password=document.getElementById('authPassword')?.value;
+  if(!email||!password){status.textContent='請先輸入電子郵件與密碼。';status.style.color='#ff9b9b';return;}
+  const oldText=button.textContent;
+  button.disabled=true;button.textContent='登入中…';
+  status.textContent='正在連線驗證服務…';status.style.color='#aab8d1';
+  try{
+   const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.57.4');
+   const client=createClient('https://rblbxkupztphkehhzojr.supabase.co','sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO');
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   if(!data?.session)throw new Error('登入未取得有效工作階段。');
+   status.textContent='登入成功，正在更新帳號資訊…';status.style.color='#aab8d1';
+   window.dispatchEvent(new CustomEvent('ir-auth-login-success'));
+   setTimeout(function(){
+    if(status.textContent==='登入成功，正在更新帳號資訊…')status.textContent='登入成功。若帳號資訊沒有更新，請重新整理頁面。';
+   },2500);
+  }catch(error){
+   status.textContent='登入失敗：'+(error?.message||String(error));status.style.color='#ff9b9b';
+  }finally{button.disabled=false;button.textContent=oldText;}
+ });
+ window.addEventListener('error',function(event){
+  if(status&&event.message){status.textContent='網站腳本錯誤：'+event.message;status.style.color='#ff9b9b';}
+ });
+ window.addEventListener('unhandledrejection',function(event){
+  status.textContent='網站執行錯誤：'+(event.reason?.message||String(event.reason||'未知錯誤'));
+  status.style.color='#ff9b9b';
+ });
+})();
+</script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 const SUPABASE_URL = 'https://rblbxkupztphkehhzojr.supabase.co';
@@ -184,24 +222,10 @@ async function reviewVersion(id,nextStatus){
  if(error){alert('審核操作失敗：'+error.message);return;}
  await loadReviewQueue();await loadMySubmissions();
 }
-el('loginBtn').onclick=async()=>{
- const button=el('loginBtn');
- if(button.disabled)return;
- const email=el('authEmail').value.trim(),password=el('authPassword').value;
- if(!email||!password){authMessage('請先輸入電子郵件與密碼。',true);return;}
- button.disabled=true;button.textContent='登入中…';
- try{
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error)throw error;
-  if(!data?.session)throw new Error('登入請求完成，但沒有取得有效登入工作階段。');
-  authMessage('登入成功，正在載入帳號資料…');
-  await refreshAccount();
- }catch(error){
-  authMessage('登入／載入帳號失敗：'+(error?.message||String(error)),true);
- }finally{
-  button.disabled=false;button.textContent='登入';
- }
-};
+window.addEventListener('ir-auth-login-success',async()=>{
+  try{await refreshAccount();}
+  catch(error){authMessage('登入成功，但載入帳號資料失敗：'+(error?.message||String(error)),true);}
+ });
 el('signupBtn').onclick=async()=>{
  const email=el('authEmail').value.trim(),password=el('authPassword').value;
  if(password.length<8){authMessage('密碼至少需要 8 個字元。',true);return;}
