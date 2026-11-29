@@ -16,8 +16,8 @@
 <div class="actions"><button data-page="character">前往角色創建</button><button id="reloadCharacterRules">重新載入規則書</button></div>
 </section>
 <section id="characters" class="section"><h2>角色圖鑑</h2><p class="muted">只展示已經由管理員正式發布的角色。</p><div id="publicCharacters" class="grid"><div class="card muted">正在載入正式角色資料…</div></div></section>
-<section id="scripts" class="section"><h2>劇本資料庫</h2><p class="muted">瀏覽預設示例劇本與本機投稿草稿。</p><div id="scriptlist" class="grid"></div></section>
-<section id="submit" class="section"><h2>劇本投稿</h2><p class="muted">登入後投稿會直接送入雲端資料庫並進入管理員審核佇列。</p><div class="card"><div class="fields"><div class="field"><label>劇本主標題</label><input id="stitle"></div><div class="field"><label>副標題</label><input id="ssub"></div><div class="field"><label>難度</label><select id="sdiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>類型</label><select id="stype"><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿者</label><input id="sauthor"></div><div class="field wide"><label>世界背景與劇本簡介</label><textarea id="sintro"></textarea></div><div class="field wide"><label>明線任務</label><textarea id="smain"></textarea></div><div class="field wide"><label>暗線任務／隱藏線索</label><textarea id="shidden"></textarea></div><div class="field wide"><label>特殊規則與備註</label><textarea id="srules"></textarea></div></div><div class="actions"><button id="submitscript">儲存投稿草稿</button></div><div id="submsg" class="muted"></div></div></section>
+<section id="scripts" class="section"><h2>劇本資料庫</h2><p class="muted">顯示資料庫中已正式發布的劇本；本機草稿只會顯示在目前瀏覽器。</p><div id="scriptlist" class="grid"><div class="card muted">正在載入資料庫劇本…</div></div></section>
+<section id="submit" class="section"><h2>劇本投稿</h2><p class="muted">登入後提交會同時建立劇本與版本紀錄，並送交管理員審核；核准後才會出現在公開資料庫。</p><div class="card"><div class="fields"><div class="field"><label>劇本主標題</label><input id="stitle"></div><div class="field"><label>副標題</label><input id="ssub"></div><div class="field"><label>難度</label><select id="sdiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>類型</label><select id="stype"><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿者</label><input id="sauthor"></div><div class="field wide"><label>世界背景與劇本簡介</label><textarea id="sintro"></textarea></div><div class="field wide"><label>明線任務</label><textarea id="smain"></textarea></div><div class="field wide"><label>暗線任務／隱藏線索</label><textarea id="shidden"></textarea></div><div class="field wide"><label>特殊規則與備註</label><textarea id="srules"></textarea></div></div><div class="actions"><button id="submitscript">送交管理員審核</button></div><div id="submsg" class="muted"></div></div></section>
 <section id="random" class="section"><h2>劇本隨機抽取</h2><p class="muted">設定難度區間與類型，從資料庫抽取一個劇本。</p><div class="card"><div class="fields"><div class="field"><label>最低難度</label><select id="minDiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>最高難度</label><select id="maxDiff"><option>E</option><option>D</option><option>C</option><option>B</option><option selected>A</option><option>EX</option></select></div><div class="field"><label>劇本類型</label><select id="filterType"><option value="全部">全部類型</option><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿草稿</label><select id="includeDraft"><option value="yes">包含本機投稿</option><option value="no">只抽預設劇本</option></select></div></div><div class="actions"><button id="draw">抽取劇本</button></div><div id="drawresult"></div></div></section>
 
 <section id="account" class="section"><h2>帳號與資料審核</h2>
@@ -30,14 +30,9 @@
 </main><footer><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>雲端整合版本 0.2 · Supabase Auth、角色／劇本投稿與管理員審核。</div></footer>
 <script>
 var $=function(id){return document.getElementById(id)}, names=['STR','DEX','CON','INT','WIS','CHA','LUK','WIL'], costs={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9}, order=['E','D','C','B','A','EX'];
-var presets=[
-{title:'斯坦索姆的抉擇',sub:'血色黎明',diff:'C',type:'歷史介入',intro:'瘟疫蔓延的洛丹倫城鎮，王子即將做出不可逆的決定。',main:'查明瘟疫來源，並在城鎮陷落前作出抉擇。',hidden:'追查瘟疫背後的操縱者與各方立場。',rules:'重大選擇將改變後續世界線。',author:'管理局資料庫'},
-{title:'SCP-5000',sub:'為何？',diff:'A',type:'恐怖／異常',intro:'一份來自異常收容組織的紀錄揭露了人類命運的異變。',main:'追查事件起因並設法存活。',hidden:'拼湊組織決策與異常現象之間的關係。',rules:'資訊不完整，需謹慎判斷紀錄可信度。',author:'管理局資料庫'},
-{title:'海加爾山之戰',sub:'保衛諾達希爾',diff:'A',type:'奇幻',intro:'燃燒軍團大舉入侵，世界之樹面臨威脅。',main:'協助聯軍抵禦燃燒軍團並守護世界之樹。',hidden:'查明敵軍部署與關鍵戰場節點。',rules:'大型戰場、多線任務與階段性首領戰。',author:'管理局資料庫'},
-{title:'北裂境遠征',sub:'冰封王座的陰影',diff:'B',type:'奇幻',intro:'遠征軍踏入冰封的北方大陸，亡靈威脅逐步擴大。',main:'建立前線據點並調查天譴軍團活動。',hidden:'追查巫妖王勢力的深層計畫。',rules:'嚴寒、補給與區域探索。',author:'管理局資料庫'},
-{title:'SCP-4000：即死年',sub:'禁忌之林',diff:'EX',type:'恐怖／異常',intro:'踏入一處名稱與語言皆不可信的異常領域。',main:'尋找離開異常區域的方法。',hidden:'理解命名禁忌與界域規則。',rules:'錯誤稱呼、記錄或認知可能引發嚴重後果。',author:'管理局資料庫'}];
+var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
-function all(include){return presets.concat(window.irCloudScripts||[],include?drafts():[])}
+function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});window.scrollTo(0,0);if(id==='scripts')renderScripts();if(id==='characterRules')loadCharacterRulebook()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
@@ -49,7 +44,12 @@ $('savechar').onclick=function(){var d=charData();if(d.pointCost>27){$('charsave
 $('exportchar').onclick=function(){var blob=new Blob([JSON.stringify(charData(),null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='INFINITE_REALM_character.json';a.click();URL.revokeObjectURL(u)};
 $('resetchar').onclick=function(){if(!confirm('確定清空目前角色表單？'))return;document.querySelectorAll('#character input,#character textarea').forEach(function(x){x.value=x.id.indexOf('stat_')===0?8:''});updatePoints();window.clearCharacterPhoto?.();$('charsaved').textContent='表單已重設。'};
 $('submitscript').onclick=function(){var d={title:$('stitle').value.trim(),sub:$('ssub').value.trim(),diff:$('sdiff').value,type:$('stype').value,author:$('sauthor').value.trim()||'匿名投稿',intro:$('sintro').value,main:$('smain').value,hidden:$('shidden').value,rules:$('srules').value};if(!d.title){$('submsg').textContent='請至少填寫劇本主標題。';return}window.dispatchEvent(new CustomEvent('ir-submit-script',{detail:d}));};
-function renderScripts(){var a=presets.concat(drafts());$('scriptlist').innerHTML=a.map(function(s,i){return '<article class="card"><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><p><b>作者：</b>'+esc(s.author)+'</p>'+(i>=presets.length?'<button onclick="removeDraft('+ (i-presets.length)+')">刪除本機投稿</button>':'')+'</article>'}).join('')+(window.irCloudScripts||[]).map(function(s){return '<article class="card"><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><span class="tag">正式發布</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><p><b>作者：</b>'+esc(s.author)+'</p></article>'}).join('')}
+function renderScripts(){
+ var cloud=window.irCloudScripts||[],local=drafts();
+ var cards=cloud.map(function(s){return '<article class="card"><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><span class="tag">正式發布</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><details><summary>更多劇本資訊</summary><p><b>暗線：</b>'+esc(s.hidden)+'</p><p><b>特殊規則：</b>'+esc(s.rules)+'</p></details><p><b>作者：</b>'+esc(s.author)+'</p></article>'}); 
+ cards=cards.concat(local.map(function(s,i){return '<article class="card"><span class="tag">本機草稿</span><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><details><summary>更多劇本資訊</summary><p><b>暗線：</b>'+esc(s.hidden)+'</p><p><b>特殊規則：</b>'+esc(s.rules)+'</p></details><p><b>作者：</b>'+esc(s.author)+'</p><button onclick="removeDraft('+i+')">刪除本機草稿</button></article>'}));
+ $('scriptlist').innerHTML=cards.join('')||'<div class="card muted">目前沒有已發布劇本。登入後可投稿新劇本。</div>';
+}
 window.removeDraft=function(i){var a=drafts();a.splice(i,1);localStorage.setItem('ir_scripts',JSON.stringify(a));renderScripts()};
 $('draw').onclick=function(){var lo=order.indexOf($('minDiff').value),hi=order.indexOf($('maxDiff').value);if(lo>hi){$('drawresult').textContent='難度區間設定錯誤。';return}var a=all($('includeDraft').value==='yes').filter(function(s){var d=order.indexOf(s.diff);return d>=lo&&d<=hi&&($('filterType').value==='全部'||s.type===$('filterType').value)});if(!a.length){$('drawresult').textContent='沒有符合條件的劇本，請調整範圍或類型。';return}var s=a[Math.floor(Math.random()*a.length)];$('drawresult').innerHTML='<div class="result"><span class="tag">難度 '+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'：'+esc(s.sub)+'</h3><p>'+esc(s.intro)+'</p><p><b>明線任務：</b>'+esc(s.main)+'</p><p><b>暗線任務：</b>'+esc(s.hidden)+'</p><p><b>特殊規則：</b>'+esc(s.rules)+'</p><small>作者：'+esc(s.author)+'</small></div>'};
 renderScripts();
@@ -213,9 +213,10 @@ async function loadPublicCharacters(){
  })).then(cards=>cards.join(''));
 }
 async function loadPublicScripts(){
- const {data,error}=await db.from('published_knowledge').select('title,summary,structured_data,category').eq('category','scripts').limit(200);
- if(error){console.warn('公開劇本載入失敗：',error.message);return;}
- window.irCloudScripts=(data||[]).map(row=>({title:row.title,sub:row.structured_data?.sub||'',diff:row.structured_data?.diff||'C',type:row.structured_data?.type||'其他',intro:row.structured_data?.intro||row.summary||'',main:row.structured_data?.main||'',hidden:row.structured_data?.hidden||'',rules:row.structured_data?.rules||'',author:row.structured_data?.author||'INFINITE REALM'}));
+ const target=el('scriptlist');
+ const {data,error}=await db.from('published_knowledge').select('entry_id,title,summary,structured_data,category').eq('category','scripts').order('published_at',{ascending:false}).limit(200);
+ if(error){console.warn('公開劇本載入失敗：',error.message);if(target)target.innerHTML='<div class="card">劇本資料庫載入失敗：'+safe(error.message)+'</div>';return;}
+ window.irCloudScripts=(data||[]).map(row=>({id:row.entry_id,title:row.title,sub:row.structured_data?.sub||'',diff:row.structured_data?.diff||'C',type:row.structured_data?.type||'其他',intro:row.structured_data?.intro||row.summary||'',main:row.structured_data?.main||'',hidden:row.structured_data?.hidden||'',rules:row.structured_data?.rules||'',author:row.structured_data?.author||'INFINITE REALM'}));
  if(typeof window.renderScripts==='function')window.renderScripts();
 }
 async function refreshAccount(){
@@ -244,25 +245,26 @@ async function refreshAccount(){
 async function submitEntry({category,title,summary,content,structured}){
  if(!currentUser){throw new Error('請先登入，再提交資料。');}
  if(!title.trim()) throw new Error('標題不可空白。');
- const slug='entry-'+crypto.randomUUID();
- const {data:entry,error:entryError}=await db.from('entries').insert({
-  category,slug,title:title.trim(),summary:summary||'',created_by:currentUser.id,tags:[category]
- }).select('id').single();
- if(entryError) throw entryError;
- const {data:version,error:versionError}=await db.from('entry_versions').insert({
-  entry_id:entry.id,version_label:'v1',status:'review',content_md:content,
-  structured_data:structured,created_by:currentUser.id,change_summary:'網站提交'
- }).select('id').single();
- if(versionError) throw versionError;
+ const {data:entryId,error:submitError}=await db.rpc('submit_entry_with_version',{
+  p_category:category,p_slug:'entry-'+crypto.randomUUID(),p_title:title.trim(),
+  p_summary:summary||'',p_tags:[category],p_version_label:'v1',
+  p_content_md:content,p_structured_data:structured,p_change_summary:'網站提交'
+ });
+ if(submitError) throw submitError;
  if(currentRole==='admin'){
+  const {data:version,error:versionError}=await db.from('entry_versions').select('id')
+   .eq('entry_id',entryId).eq('status','review').single();
+  if(versionError) throw versionError;
+  const now=new Date().toISOString();
   const {error:publishError}=await db.from('entry_versions').update({
-   status:'published',reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),
-   published_by:currentUser.id,published_at:new Date().toISOString()
+   status:'published',reviewed_by:currentUser.id,reviewed_at:now,
+   published_by:currentUser.id,published_at:now
   }).eq('id',version.id);
   if(publishError) throw publishError;
  }
  await loadMySubmissions();
  if(currentRole==='admin') await loadReviewQueue();
+ if(category==='scripts') await loadPublicScripts();
  return currentRole==='admin'?'管理員資料已直接發布。':'提交成功，已送交管理員審核。';
 }
 async function loadMySubmissions(){
@@ -320,8 +322,15 @@ window.addEventListener('ir-submit-character',async()=>{
  }
 });
 window.addEventListener('ir-submit-script',async event=>{
- try{const d=event.detail;const msg=await submitEntry({category:'scripts',title:d.title,summary:d.sub||d.intro,content:JSON.stringify(d,null,2),structured:d});el('submsg').textContent=msg;}
- catch(e){el('submsg').textContent='雲端投稿失敗：'+e.message;}
+ const button=el('submitscript');
+ if(button.disabled)return;
+ button.disabled=true;button.textContent='正在送出…';el('submsg').textContent='正在安全寫入資料庫…';
+ try{
+  const d=event.detail;
+  const msg=await submitEntry({category:'scripts',title:d.title,summary:d.sub||d.intro,content:JSON.stringify(d,null,2),structured:d});
+  el('submsg').textContent=msg;
+ }catch(e){el('submsg').textContent='雲端投稿失敗：'+(e?.message||String(e));}
+ finally{button.disabled=false;button.textContent='送交管理員審核';}
 });
 try{
  await refreshAccount();
