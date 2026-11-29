@@ -42,9 +42,9 @@ for each row execute procedure private.ir_handle_new_user();
 create or replace function private.ir_is_admin()
 returns boolean language sql stable security definer
 set search_path = ''
-as $$ select exists (
+as $ir_admin$ select exists (
   select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-); $$;
+); $ir_admin$;
 
 create or replace function private.ir_is_gm_or_admin()
 returns boolean language sql stable security definer
