@@ -2,6 +2,7 @@
 -- Supabase / PostgreSQL. Apply via Supabase SQL Editor or Supabase CLI.
 create extension if not exists pgcrypto;
 create extension if not exists vector with schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
 
 -- Internal authorization helpers are kept outside the exposed public schema.
 create schema if not exists private;
@@ -39,7 +40,7 @@ create trigger ir_on_auth_user_created
 after insert on auth.users
 for each row execute procedure private.ir_handle_new_user();
 
-create or replace function private.ir_is_admin()
+create or replace function (select private.ir_is_admin())
 returns boolean language sql stable security definer
 set search_path = ''
 as $ir_admin$ select exists (
@@ -89,7 +90,11 @@ create table public.entry_versions (
   unique(entry_id, version_label)
 );
 create index entry_versions_entry_status_idx on public.entry_versions(entry_id,status);
+create index entry_versions_created_by_idx on public.entry_versions(created_by);
+create index entry_versions_reviewed_by_idx on public.entry_versions(reviewed_by);
+create index entry_versions_published_by_idx on public.entry_versions(published_by);
 create index entries_category_idx on public.entries(category);
+create index entries_created_by_idx on public.entries(created_by);
 
 create table public.import_jobs (
   id uuid primary key default gen_random_uuid(),
@@ -121,6 +126,8 @@ create index knowledge_chunks_version_idx on public.knowledge_chunks(version_id)
 create index knowledge_chunks_embedding_idx on public.knowledge_chunks
   using hnsw (embedding extensions.vector_cosine_ops);
 
+create index import_jobs_created_by_idx on public.import_jobs(created_by);
+
 create table public.audit_logs (
   id bigint generated always as identity primary key,
   actor_id uuid references auth.users(id),
@@ -132,6 +139,8 @@ create table public.audit_logs (
   created_at timestamptz not null default now()
 );
 
+create index audit_logs_actor_id_idx on public.audit_logs(actor_id);
+
 alter table public.profiles enable row level security;
 alter table public.entries enable row level security;
 alter table public.entry_versions enable row level security;
@@ -142,13 +151,18 @@ alter table public.audit_logs enable row level security;
 create policy "profiles readable by signed-in users" on public.profiles
 for select to authenticated using (true);
 -- Profile role and profile writes are admin-controlled; users cannot promote themselves.
-create policy "admins manage profiles" on public.profiles
-for all to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
+create policy "admins insert profiles" on public.profiles
+for insert to authenticated with check ((select private.ir_is_admin()));
+create policy "admins update profiles" on public.profiles
+for update to authenticated using ((select private.ir_is_admin()))
+with check ((select private.ir_is_admin()));
+create policy "admins delete profiles" on public.profiles
+for delete to authenticated using ((select private.ir_is_admin()));
 
 create policy "published entries public, drafts owner or admin" on public.entries
 for select to anon, authenticated using (
   exists (select 1 from public.entry_versions v where v.entry_id = id and v.status = 'published')
-  or created_by = auth.uid() or private.ir_is_admin()
+  or created_by = (select auth.uid()) or private.ir_is_admin()
 );
 create policy "signed-in users submit entries" on public.entries
 for insert to authenticated with check (created_by = auth.uid());
@@ -174,8 +188,13 @@ create policy "owners and admins view import jobs" on public.import_jobs
 for select to authenticated using (created_by = auth.uid() or private.ir_is_admin());
 create policy "users create import jobs" on public.import_jobs
 for insert to authenticated with check (created_by = auth.uid());
-create policy "admins manage import jobs" on public.import_jobs
-for all to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
+create policy "admins insert import jobs" on public.import_jobs
+for insert to authenticated with check ((select private.ir_is_admin()));
+create policy "admins update import jobs" on public.import_jobs
+for update to authenticated using ((select private.ir_is_admin()))
+with check ((select private.ir_is_admin()));
+create policy "admins delete import jobs" on public.import_jobs
+for delete to authenticated using ((select private.ir_is_admin()));
 
 create policy "published chunks searchable" on public.knowledge_chunks
 for select to anon, authenticated using (
@@ -183,8 +202,13 @@ for select to anon, authenticated using (
     where v.id = version_id and v.status = 'published')
   or private.ir_is_admin()
 );
-create policy "admins manage chunks" on public.knowledge_chunks
-for all to authenticated using (private.ir_is_admin()) with check (private.ir_is_admin());
+create policy "admins insert chunks" on public.knowledge_chunks
+for insert to authenticated with check ((select private.ir_is_admin()));
+create policy "admins update chunks" on public.knowledge_chunks
+for update to authenticated using ((select private.ir_is_admin()))
+with check ((select private.ir_is_admin()));
+create policy "admins delete chunks" on public.knowledge_chunks
+for delete to authenticated using ((select private.ir_is_admin()));
 
 create policy "admins read audit logs" on public.audit_logs
 for select to authenticated using (private.ir_is_admin());
