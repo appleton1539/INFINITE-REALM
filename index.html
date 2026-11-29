@@ -173,8 +173,19 @@ el('signupBtn').onclick=async()=>{
 el('logoutBtn').onclick=async()=>{await db.auth.signOut();authMessage('已登出。');await refreshAccount();};
 db.auth.onAuthStateChange(()=>{setTimeout(refreshAccount,0);});
 window.addEventListener('ir-submit-character',async()=>{
- try{const d=window.charData();el('charsaved').textContent='正在上傳角色照片並儲存角色資料…';d.portrait=await uploadCharacterPhoto();const msg=await submitEntry({category:'characters',title:d.cname||'未命名角色',summary:[d.crace,d.cclass].filter(Boolean).join('／'),content:JSON.stringify(d,null,2),structured:d});clearCharacterPhoto();el('charsaved').textContent=msg+' 角色與照片已存入雲端資料庫。';}
- catch(e){el('charsaved').textContent='雲端儲存失敗：'+e.message;}
+ let uploadedPath=null;
+ try{
+  const d=window.charData();
+  el('charsaved').textContent='正在上傳角色照片並儲存角色資料…';
+  d.portrait=await uploadCharacterPhoto();
+  uploadedPath=d.portrait?.path||null;
+  const msg=await submitEntry({category:'characters',title:d.cname||'未命名角色',summary:[d.crace,d.cclass].filter(Boolean).join('／'),content:JSON.stringify(d,null,2),structured:d});
+  clearCharacterPhoto();
+  el('charsaved').textContent=msg+' 角色與照片已存入雲端資料庫。';
+ }catch(e){
+  if(uploadedPath)await db.storage.from('character-images').remove([uploadedPath]);
+  el('charsaved').textContent='雲端儲存失敗：'+e.message;
+ }
 });
 window.addEventListener('ir-submit-script',async event=>{
  try{const d=event.detail;const msg=await submitEntry({category:'scripts',title:d.title,summary:d.sub||d.intro,content:JSON.stringify(d,null,2),structured:d});el('submsg').textContent=msg;}
