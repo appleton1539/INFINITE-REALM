@@ -28,3 +28,11 @@
 ## GitHub Pages
 
 在 Repository 的 **Settings → Pages** 中，將 Build and deployment 設為 **Deploy from a branch**，Branch 選 `main`，資料夾選 `/(root)`，再按 Save。
+
+## 中央資料庫（第一階段）
+
+資料庫架構與設定說明：[docs/DATABASE_ARCHITECTURE.md](docs/DATABASE_ARCHITECTURE.md)
+
+Supabase 初始資料庫 migration：[0001_initial_schema.sql](supabase/migrations/0001_initial_schema.sql)
+
+本階段建立完整分類的知識項目／版本資料模型、管理員權限、投稿狀態、批次匯入紀錄、RAG 文件切片與稽核紀錄。SQL 尚待在實際 Supabase 專案執行與測試；目前網站尚未連接資料庫或 AI API。
