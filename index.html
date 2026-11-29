@@ -175,6 +175,8 @@ async function loadCharacterRulebook(){
   content.innerHTML='<p class="muted">請確認網路連線，或稍後重新載入。若你已登入，也可以重新整理網站後再試一次。</p>';
  }
 }
+window.loadCharacterRulebook=loadCharacterRulebook;
+
 async function loadPublicCharacters(){
  const target=el('publicCharacters');if(!target)return;
  const {data,error}=await db.from('published_knowledge').select('entry_id,title,summary,structured_data,published_at').eq('category','characters').order('published_at',{ascending:false}).limit(100);
