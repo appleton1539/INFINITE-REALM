@@ -49,9 +49,9 @@ as $ir_admin$ select exists (
 create or replace function private.ir_is_gm_or_admin()
 returns boolean language sql stable security definer
 set search_path = ''
-as $$ select exists (
+as $ir_gm_admin$ select exists (
   select 1 from public.profiles p where p.id = auth.uid() and p.role in ('admin','gm')
-); $;
+); $ir_gm_admin$;
 
 revoke all on function private.ir_is_admin() from public;
 revoke all on function private.ir_is_gm_or_admin() from public;
