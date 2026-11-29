@@ -255,3 +255,40 @@ join lateral (
 -- update public.profiles set role='admin' where id='AUTH_USER_UUID';
 grant select on public.published_knowledge to anon, authenticated;
 -- Never expose the Supabase service_role key in browser code.
+
+-- Private character image storage. Files are isolated by authenticated user ID.
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('character-images','character-images',false,5242880,
+  array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update set
+  public=false,
+  file_size_limit=5242880,
+  allowed_mime_types=array['image/jpeg','image/png','image/webp','image/gif'];
+
+create policy "users upload own character images" on storage.objects
+for insert to authenticated
+with check (
+  bucket_id = 'character-images'
+  and (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+create policy "owners and admins read character images" on storage.objects
+for select to authenticated
+using (
+  bucket_id = 'character-images'
+  and (
+    (storage.foldername(name))[1] = (select auth.uid())::text
+    or (select private.ir_is_admin())
+  )
+);
+
+create policy "owners and admins delete character images" on storage.objects
+for delete to authenticated
+using (
+  bucket_id = 'character-images'
+  and (
+    (storage.foldername(name))[1] = (select auth.uid())::text
+    or (select private.ir_is_admin())
+  )
+);
+
