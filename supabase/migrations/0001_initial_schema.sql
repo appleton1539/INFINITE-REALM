@@ -217,7 +217,11 @@ for select to authenticated using (private.ir_is_admin());
 create policy "admins insert audit logs" on public.audit_logs
 for insert to authenticated with check ((select private.ir_is_admin()));
 
--- Explicit Data API privileges; RLS remains the row-level security boundary.
+-- Explicit least-privilege Data API grants; RLS remains the row-level security boundary.
+revoke all privileges on all tables in schema public from public;
+revoke all privileges on all tables in schema public from anon;
+revoke all privileges on all tables in schema public from authenticated;
+
 grant select on public.profiles to authenticated;
 grant insert, update, delete on public.profiles to authenticated;
 grant select on public.entries to anon, authenticated;
