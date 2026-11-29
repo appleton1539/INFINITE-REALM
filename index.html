@@ -3,7 +3,7 @@
 <style>
 :root{--bg:#0b1020;--panel:#17233a;--line:#344866;--ink:#edf2ff;--muted:#aab8d1;--gold:#e8bd72}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1d2b4b,transparent 45%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Noto Sans TC",sans-serif}a{color:#9dc4ff}button,.btn{background:#29456e;color:white;border:1px solid #61799f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{background:#3b5e8d}.wrap{max-width:1100px;margin:auto;padding:0 20px}header{position:sticky;top:0;background:#0b1020ed;padding:13px 0;border-bottom:1px solid var(--line);z-index:3}.nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.brand{color:var(--gold);font-weight:900;letter-spacing:.12em;margin-right:auto}.section{display:none;padding:35px 0 65px}.section.active{display:block}.hero{padding:65px 0 35px}.hero h1{font-size:clamp(42px,8vw,80px);line-height:1.05;margin:8px 0}.gold,h2,h3{color:var(--gold)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#101827);border:1px solid var(--line);border-radius:13px;padding:18px;margin:12px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:#c5d2e8;font-size:.9rem}.field input,.field select,.field textarea{background:#0c1425;color:white;border:1px solid #405574;border-radius:7px;padding:9px;font:inherit}.field textarea{min-height:85px}.wide{grid-column:1/-1}.stat{display:flex;gap:10px;align-items:center;padding:7px;border-bottom:1px solid var(--line)}.stat input{width:75px;background:#0c1425;color:white;border:1px solid #405574;padding:6px}.tag{border:1px solid #536888;border-radius:20px;padding:2px 9px;font-size:.8rem;margin-right:4px}.notice{background:#252439;border-left:3px solid var(--gold);padding:12px 15px;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.result{background:#242235;border:1px solid #8b754e;border-radius:10px;padding:18px;margin-top:15px}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted)}@media(max-width:600px){.wrap{padding:0 14px}.hero{padding:35px 0}.nav button{font-size:.8rem;padding:7px}}
 </style></head><body>
-<header><div class="wrap nav"><div class="brand">INFINITE REALM</div><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="character">角色創建</button><button data-page="scripts">劇本資料庫</button><button data-page="submit">劇本投稿</button><button data-page="random">隨機抽取</button><a class="btn" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 Excel ↗</a></div></header>
+<header><div class="wrap nav"><div class="brand">INFINITE REALM</div><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="character">角色創建</button><button data-page="scripts">劇本資料庫</button><button data-page="submit">劇本投稿</button><button data-page="random">隨機抽取</button><button data-page="account">帳號／審核</button><a class="btn" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 Excel ↗</a></div></header>
 <main class="wrap">
 <section id="home" class="section active"><div class="hero"><div class="gold">MULTIVERSE · INFINITE JOURNEY</div><h1>INFINITE<br><span class="gold">REALM</span></h1><h2>無限輪迴</h2><p class="muted">世界之外，仍有世界。每一次選擇都可能改變命運，每一次輪迴都將你帶往未知的界域。加入無限管理局，探索無盡的可能。</p><div class="actions"><button data-page="character">建立角色</button><button data-page="random">抽取劇本</button><button data-page="world">認識世界</button></div></div><div class="grid"><div class="card"><h3>多元界域</h3><p>探索彼此獨立、規則各異的世界，從奇幻大陸到異常收容設施。</p></div><div class="card"><h3>輪迴者</h3><p>以自己的選擇與能力面對任務。死亡並非必然終點，但復活總有代價。</p></div><div class="card"><h3>劇本探索</h3><p>從資料庫選擇劇本，或投稿你的原創世界與冒險。</p></div></div><div class="notice">目前為前端原型。角色草稿與投稿資料儲存在目前瀏覽器，不會自動同步至其他玩家或雲端。</div></section>
 <section id="world" class="section"><h2>世界背景</h2><p class="muted">在無限多元宇宙之中，無數界域以不同方式存在。</p><div class="card"><h3>無限管理局</h3><p>管理局負責觀測、探索與連結不同界域，處理跨界異常並招募具備潛力的輪迴者。管理局並非全知全能：權力受到界域規則、高階存在與內部制衡限制。</p><p>輪迴者與管理局以合作為核心。管理局提供情報、設施與委託，輪迴者可依自身意願承接任務。</p></div><div class="grid"><div class="card"><h3>加入方式</h3><p>隨機徵召、定向招募，或由個人自主申請。</p></div><div class="card"><h3>管理局設施</h3><p>任務大廳、交易市場、訓練中心、個人空間、醫療中心與研究中心。</p></div><div class="card"><h3>三層世界</h3><p>主世界：全體共享的社交與補給空間。<br>共享界域：多支隊伍共同探索，世界狀態持續演變。<br>獨立劇本：獨立進度、NPC、事件與結局。</p></div><div class="card"><h3>死亡與復活</h3><p>死亡後可能透過支付輪迴點或素材復活；靈魂摧毀、存在抹除或因果封鎖仍可能造成永久死亡。</p></div></div><div class="notice">本頁為世界觀摘要；未列出的設定以正式規則書與 GM 公告為準。</div></section>
@@ -11,6 +11,14 @@
 <section id="scripts" class="section"><h2>劇本資料庫</h2><p class="muted">瀏覽預設示例劇本與本機投稿草稿。</p><div id="scriptlist" class="grid"></div></section>
 <section id="submit" class="section"><h2>劇本投稿</h2><p class="muted">投稿先儲存在本機，不會自動公開或送交管理員審核。</p><div class="card"><div class="fields"><div class="field"><label>劇本主標題</label><input id="stitle"></div><div class="field"><label>副標題</label><input id="ssub"></div><div class="field"><label>難度</label><select id="sdiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>類型</label><select id="stype"><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿者</label><input id="sauthor"></div><div class="field wide"><label>世界背景與劇本簡介</label><textarea id="sintro"></textarea></div><div class="field wide"><label>明線任務</label><textarea id="smain"></textarea></div><div class="field wide"><label>暗線任務／隱藏線索</label><textarea id="shidden"></textarea></div><div class="field wide"><label>特殊規則與備註</label><textarea id="srules"></textarea></div></div><div class="actions"><button id="submitscript">儲存投稿草稿</button></div><div id="submsg" class="muted"></div></div></section>
 <section id="random" class="section"><h2>劇本隨機抽取</h2><p class="muted">設定難度區間與類型，從資料庫抽取一個劇本。</p><div class="card"><div class="fields"><div class="field"><label>最低難度</label><select id="minDiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>最高難度</label><select id="maxDiff"><option>E</option><option>D</option><option>C</option><option>B</option><option selected>A</option><option>EX</option></select></div><div class="field"><label>劇本類型</label><select id="filterType"><option value="全部">全部類型</option><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿草稿</label><select id="includeDraft"><option value="yes">包含本機投稿</option><option value="no">只抽預設劇本</option></select></div></div><div class="actions"><button id="draw">抽取劇本</button></div><div id="drawresult"></div></div></section>
+
+<section id="account" class="section"><h2>帳號與資料審核</h2>
+<div class="card"><h3>登入／註冊</h3><p class="muted">登入後才能將角色與投稿儲存到雲端資料庫。新帳號預設為一般玩家。</p>
+<div class="fields"><div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label>密碼（至少 8 個字元）</label><input id="authPassword" type="password" autocomplete="current-password"></div></div>
+<div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="logoutBtn" style="display:none">登出</button></div><div id="authStatus" class="muted">尚未登入。</div><div id="userStatus" class="muted"></div></div>
+<div class="card"><h3>我的提交</h3><p class="muted">只有你與管理員能看到尚未發布的提交。</p><div id="mySubmissions" class="muted">登入後載入。</div></div>
+<div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div id="reviewQueue">載入中…</div></div>
+</section>
 </main><footer><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>原型版本 0.1 · 角色與投稿資料僅儲存於本機瀏覽器。</div></footer>
 <script>
 var $=function(id){return document.getElementById(id)}, names=['STR','DEX','CON','INT','WIS','CHA','LUK','WIL'], costs={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9}, order=['E','D','C','B','A','EX'];
@@ -29,12 +37,110 @@ function updatePoints(){var spent=0;names.forEach(function(n){var e=$('stat_'+n)
 $('stats').innerHTML=names.map(function(n){return '<div class="stat"><b>'+n+'</b><input type="number" min="8" max="'+(n==='LUK'?13:15)+'" value="8" id="stat_'+n+'"><small id="cost_'+n+'">成本 0</small></div>'}).join('');
 names.forEach(function(n){$('stat_'+n).addEventListener('input',updatePoints)});updatePoints();
 function charData(){var d={};['cname','ctitle','crace','cclass','cage','corigin','cappearance','cbackground','cskills','cgear'].forEach(function(id){d[id]=$(id).value});d.attributes={};names.forEach(function(n){d.attributes[n]=Number($('stat_'+n).value)});d.pointCost=names.reduce(function(a,n){return a+(costs[d.attributes[n]]||0)},0);d.ruleNote='原型草案，正式規則以最新版本為準';return d}
-$('savechar').onclick=function(){var d=charData();localStorage.setItem('ir_character',JSON.stringify(d));$('charsaved').textContent='角色草稿已儲存於此瀏覽器。總花費 '+d.pointCost+'/27。'};
+$('savechar').onclick=function(){var d=charData();if(d.pointCost>27){$('charsaved').textContent='點數超出上限，請調整後再提交。';return;}window.dispatchEvent(new CustomEvent('ir-submit-character'));};
 $('exportchar').onclick=function(){var blob=new Blob([JSON.stringify(charData(),null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='INFINITE_REALM_character.json';a.click();URL.revokeObjectURL(u)};
 $('resetchar').onclick=function(){if(!confirm('確定清空目前角色表單？'))return;document.querySelectorAll('#character input,#character textarea').forEach(function(x){x.value=x.id.indexOf('stat_')===0?8:''});updatePoints();$('charsaved').textContent='表單已重設。'};
-$('submitscript').onclick=function(){var d={title:$('stitle').value.trim(),sub:$('ssub').value.trim(),diff:$('sdiff').value,type:$('stype').value,author:$('sauthor').value.trim()||'匿名投稿',intro:$('sintro').value,main:$('smain').value,hidden:$('shidden').value,rules:$('srules').value};if(!d.title){$('submsg').textContent='請至少填寫劇本主標題。';return}var a=drafts();a.push(d);localStorage.setItem('ir_scripts',JSON.stringify(a));$('submsg').textContent='投稿草稿已儲存於本機，其他玩家目前無法看到。';['stitle','ssub','sauthor','sintro','smain','shidden','srules'].forEach(function(id){$(id).value=''})};
+$('submitscript').onclick=function(){var d={title:$('stitle').value.trim(),sub:$('ssub').value.trim(),diff:$('sdiff').value,type:$('stype').value,author:$('sauthor').value.trim()||'匿名投稿',intro:$('sintro').value,main:$('smain').value,hidden:$('shidden').value,rules:$('srules').value};if(!d.title){$('submsg').textContent='請至少填寫劇本主標題。';return}window.dispatchEvent(new CustomEvent('ir-submit-script',{detail:d}));};
 function renderScripts(){var a=all(true);$('scriptlist').innerHTML=a.map(function(s,i){return '<article class="card"><span class="tag">'+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'</h3><p class="muted">'+esc(s.sub)+'</p><p>'+esc(s.intro)+'</p><p><b>明線：</b>'+esc(s.main)+'</p><p><b>作者：</b>'+esc(s.author)+'</p>'+(i>=presets.length?'<button onclick="removeDraft('+ (i-presets.length)+')">刪除本機投稿</button>':'')+'</article>'}).join('')}
 window.removeDraft=function(i){var a=drafts();a.splice(i,1);localStorage.setItem('ir_scripts',JSON.stringify(a));renderScripts()};
 $('draw').onclick=function(){var lo=order.indexOf($('minDiff').value),hi=order.indexOf($('maxDiff').value);if(lo>hi){$('drawresult').textContent='難度區間設定錯誤。';return}var a=all($('includeDraft').value==='yes').filter(function(s){var d=order.indexOf(s.diff);return d>=lo&&d<=hi&&($('filterType').value==='全部'||s.type===$('filterType').value)});if(!a.length){$('drawresult').textContent='沒有符合條件的劇本，請調整範圍或類型。';return}var s=a[Math.floor(Math.random()*a.length)];$('drawresult').innerHTML='<div class="result"><span class="tag">難度 '+esc(s.diff)+'</span><span class="tag">'+esc(s.type)+'</span><h3>'+esc(s.title)+'：'+esc(s.sub)+'</h3><p>'+esc(s.intro)+'</p><p><b>明線任務：</b>'+esc(s.main)+'</p><p><b>暗線任務：</b>'+esc(s.hidden)+'</p><p><b>特殊規則：</b>'+esc(s.rules)+'</p><small>作者：'+esc(s.author)+'</small></div>'};
 renderScripts();
-</script></body></html>
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+const SUPABASE_URL = 'https://rblbxkupztphkehhzojr.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO';
+const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null, currentRole = 'player';
+const el = id => document.getElementById(id);
+const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function statusText(status){return ({draft:'草稿',review:'等待審核',published:'已發布',archived:'已封存'})[status] || status;}
+function authMessage(message, error=false){el('authStatus').textContent=message;el('authStatus').style.color=error?'#ff9b9b':'#aab8d1';}
+async function refreshAccount(){
+ const {data:{session}} = await db.auth.getSession();
+ currentUser = session?.user ?? null; currentRole='player';
+ el('logoutBtn').style.display=currentUser?'inline-block':'none';
+ el('loginBtn').style.display=currentUser?'none':'inline-block';
+ el('signupBtn').style.display=currentUser?'none':'inline-block';
+ if(!currentUser){el('userStatus').textContent='';el('mySubmissions').textContent='請先登入。';el('adminPanel').style.display='none';return;}
+ const {data:profile,error} = await db.from('profiles').select('display_name,role').eq('id',currentUser.id).single();
+ if(error){authMessage('已登入，但讀取個人資料失敗：'+error.message,true);return;}
+ currentRole=profile.role;
+ el('userStatus').textContent='目前登入：'+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
+ el('adminPanel').style.display=currentRole==='admin'?'block':'none';
+ await loadMySubmissions();
+ if(currentRole==='admin') await loadReviewQueue();
+}
+async function submitEntry({category,title,summary,content,structured}){
+ if(!currentUser){throw new Error('請先登入，再提交資料。');}
+ if(!title.trim()) throw new Error('標題不可空白。');
+ const slug='entry-'+crypto.randomUUID();
+ const {data:entry,error:entryError}=await db.from('entries').insert({
+  category,slug,title:title.trim(),summary:summary||'',created_by:currentUser.id,tags:[category]
+ }).select('id').single();
+ if(entryError) throw entryError;
+ const {data:version,error:versionError}=await db.from('entry_versions').insert({
+  entry_id:entry.id,version_label:'v1',status:'review',content_md:content,
+  structured_data:structured,created_by:currentUser.id,change_summary:'網站提交'
+ }).select('id').single();
+ if(versionError) throw versionError;
+ if(currentRole==='admin'){
+  const {error:publishError}=await db.from('entry_versions').update({
+   status:'published',reviewed_by:currentUser.id,reviewed_at:new Date().toISOString(),
+   published_by:currentUser.id,published_at:new Date().toISOString()
+  }).eq('id',version.id);
+  if(publishError) throw publishError;
+ }
+ await loadMySubmissions();
+ if(currentRole==='admin') await loadReviewQueue();
+ return currentRole==='admin'?'管理員資料已直接發布。':'提交成功，已送交管理員審核。';
+}
+async function loadMySubmissions(){
+ const {data,error}=await db.from('entry_versions').select('id,status,version_label,created_at,change_summary,entries(title,category)').eq('created_by',currentUser.id).order('created_at',{ascending:false}).limit(30);
+ if(error){el('mySubmissions').textContent='載入失敗：'+error.message;return;}
+ el('mySubmissions').innerHTML=data.length?data.map(v=>'<div class="stat"><span><b>'+safe(v.entries?.title||'未命名')+'</b> · '+safe(v.entries?.category||'')+' · '+safe(statusText(v.status))+'</span><small class="muted">'+new Date(v.created_at).toLocaleString()+'</small></div>').join(''):'目前沒有提交紀錄。';
+}
+async function loadReviewQueue(){
+ const {data,error}=await db.from('entry_versions').select('id,entry_id,status,content_md,structured_data,created_at,entries(title,category,summary)').eq('status','review').order('created_at',{ascending:true}).limit(100);
+ if(error){el('reviewQueue').textContent='讀取審核清單失敗：'+error.message;return;}
+ if(!data.length){el('reviewQueue').textContent='目前沒有待審核項目。';return;}
+ el('reviewQueue').innerHTML=data.map(v=>'<article class="card"><span class="tag">'+safe(v.entries?.category)+'</span><span class="tag">待審核</span><h3>'+safe(v.entries?.title)+'</h3><p>'+safe(v.entries?.summary)+'</p><details><summary>查看提交內容</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(v.content_md)+'</pre></details><div class="actions"><button data-approve="'+v.id+'">核准並發布</button><button data-return="'+v.id+'">退回草稿</button></div></article>').join('');
+ el('reviewQueue').querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.approve,'published'));
+ el('reviewQueue').querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.return,'draft'));
+}
+async function reviewVersion(id,nextStatus){
+ const note=nextStatus==='draft'?prompt('請輸入退回原因（會記錄在審核摘要）：','請補充或修正內容。'):null;
+ if(nextStatus==='draft' && note===null)return;
+ const now=new Date().toISOString();
+ const patch=nextStatus==='published'
+  ?{status:'published',reviewed_by:currentUser.id,reviewed_at:now,published_by:currentUser.id,published_at:now,change_summary:'管理員審核通過'}
+  :{status:'draft',reviewed_by:currentUser.id,reviewed_at:now,change_summary:'管理員退回：'+note};
+ const {error}=await db.from('entry_versions').update(patch).eq('id',id);
+ if(error){alert('審核操作失敗：'+error.message);return;}
+ await loadReviewQueue();await loadMySubmissions();
+}
+el('loginBtn').onclick=async()=>{
+ const {error}=await db.auth.signInWithPassword({email:el('authEmail').value.trim(),password:el('authPassword').value});
+ if(error){authMessage('登入失敗：'+error.message,true);return;} authMessage('登入成功。');await refreshAccount();
+};
+el('signupBtn').onclick=async()=>{
+ const email=el('authEmail').value.trim(),password=el('authPassword').value;
+ if(password.length<8){authMessage('密碼至少需要 8 個字元。',true);return;}
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){authMessage('註冊失敗：'+error.message,true);return;}
+ if(data.session){authMessage('帳號建立成功，已登入。');await refreshAccount();}
+ else authMessage('註冊申請成功。請先到電子郵件收取驗證信，再回網站登入。');
+};
+el('logoutBtn').onclick=async()=>{await db.auth.signOut();authMessage('已登出。');await refreshAccount();};
+db.auth.onAuthStateChange(()=>{setTimeout(refreshAccount,0);});
+window.addEventListener('ir-submit-character',async()=>{
+ try{const d=window.charData();const msg=await submitEntry({category:'characters',title:d.cname||'未命名角色',summary:[d.crace,d.cclass].filter(Boolean).join('／'),content:JSON.stringify(d,null,2),structured:d});el('charsaved').textContent=msg+' 角色已存入雲端資料庫。';}
+ catch(e){el('charsaved').textContent='雲端儲存失敗：'+e.message;}
+});
+window.addEventListener('ir-submit-script',async event=>{
+ try{const d=event.detail;const msg=await submitEntry({category:'scripts',title:d.title,summary:d.sub||d.intro,content:JSON.stringify(d,null,2),structured:d});el('submsg').textContent=msg;}
+ catch(e){el('submsg').textContent='雲端投稿失敗：'+e.message;}
+});
+await refreshAccount();
+</script>
+</body></html>
