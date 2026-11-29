@@ -98,11 +98,12 @@ async function loadPublicCharacters(){
  target.innerHTML=await Promise.all(data.map(async row=>{
   const d=row.structured_data||{},blood=d.bloodline||{},photoPath=d.portrait?.path;
   let portrait='<div class="card muted" style="min-height:170px;display:flex;align-items:center;justify-content:center">尚未提供角色照片</div>';
-  if(photoPath){const {data:signed}=await db.storage.from('character-images').createSignedUrl(photoPath,3600);if(signed?.signedUrl)portrait='<img class="photo-preview" style="width:100%;max-height:300px;object-fit:contain" alt="'+safe(row.title)+'" src="'+safe(signed.signedUrl)+'">';}
+  if(d.portrait?.data_url){portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(row.title)+' 角色立繪" src="'+safe(d.portrait.data_url)+'">';}
+  else if(photoPath){const {data:signed}=await db.storage.from('character-images').createSignedUrl(photoPath,3600);if(signed?.signedUrl)portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(row.title)+'" src="'+safe(signed.signedUrl)+'">';}
   const passives=(d.passives||[]).map(x=>'<li><b>'+safe(x.name)+' '+safe(x.rank)+'</b>：'+safe((x.effects||[]).join('；'))+'</li>').join('');
   const spells=(d.spells||[]).map(x=>'<li>'+safe(x.name)+'（'+safe(x.rank)+'）</li>').join('');
   const gear=(d.equipment||[]).map(x=>'<li><b>'+safe(x.name)+'（'+safe(x.rank)+'）</b>：'+safe(x.description)+'<ul>'+((x.abilities||[]).map(a=>'<li>'+safe(a.name)+'：'+safe(a.description)+'</li>').join(''))+'</ul></li>').join('');
-  const attrs=d.attributes?Object.entries(d.attributes).map(([k,v])=>safe(k)+': '+safe(v)).join('　'):'尚未設定';
+  const attrs=d.attributes?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th><th>點數</th><th>修正值</th></tr></thead><tbody>'+Object.entries(d.attributes).map(([k,v])=>'<tr><td>'+safe(k)+'</td><td>'+safe(v.value)+'</td><td>'+safe(v.point_cost)+'</td><td>'+safe(v.modifier_label||((v.modifier>0?'+':'')+v.modifier))+'</td></tr>').join('')+'</tbody></table></div><p>點數合計：'+safe(d.attribute_point_total?.spent)+'／'+safe(d.attribute_point_total?.maximum)+'</p>':'尚未設定';
   return '<article class="card">'+portrait+'<span class="tag">'+safe(d.class||'未設定職業')+'</span><span class="tag">'+safe(d.age??'')+' 歲</span><h3>'+safe(row.title)+'</h3><p class="gold">'+safe(d.title||'')+'</p><p>'+safe(row.summary||'')+'</p><p>性別：'+safe(d.gender||'未設定')+'｜血統：人類 '+safe(blood.human??'—')+'%／天使 '+safe(blood.angel??'—')+'%</p><details><summary>查看完整角色資料</summary><h4>背景</h4><p>'+safe(d.background||'')+'</p><h4>被動能力</h4><ul>'+passives+'</ul><h4>法術</h4><ul>'+spells+'</ul><h4>裝備</h4><ul>'+gear+'</ul><h4>基本屬性</h4><p>'+attrs+'</p><h4>待補資料</h4><ul>'+((d.completion_notes||[]).map(n=>'<li>'+safe(n)+'</li>').join(''))+'</ul></details></article>';
  })).then(cards=>cards.join(''));
 }
