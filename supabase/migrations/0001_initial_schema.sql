@@ -18,6 +18,21 @@ create table public.profiles (
   updated_at timestamptz not null default now()
 );
 
+-- Automatically provision a player profile at signup; privilege is never user-selectable.
+create or replace function public.ir_handle_new_user()
+returns trigger language plpgsql security definer
+set search_path = public
+as $
+begin
+  insert into public.profiles(id, display_name, role)
+  values (new.id, coalesce(new.raw_user_meta_data->>'display_name',''), 'player');
+  return new;
+end;
+$;
+create trigger ir_on_auth_user_created
+after insert on auth.users
+for each row execute procedure public.ir_handle_new_user();
+
 create or replace function public.ir_is_admin()
 returns boolean language sql stable security definer
 set search_path = public
@@ -115,9 +130,7 @@ alter table public.audit_logs enable row level security;
 
 create policy "profiles readable by signed-in users" on public.profiles
 for select to authenticated using (true);
-create policy "users update own profile display fields" on public.profiles
-for update to authenticated using (id = auth.uid() and not public.ir_is_admin())
-with check (id = auth.uid() and role = (select p.role from public.profiles p where p.id = auth.uid()));
+-- Profile role and profile writes are admin-controlled; users cannot promote themselves.
 create policy "admins manage profiles" on public.profiles
 for all to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
 
