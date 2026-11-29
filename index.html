@@ -182,16 +182,37 @@ async function loadPublicCharacters(){
  const {data,error}=await db.from('published_knowledge').select('entry_id,title,summary,structured_data,published_at').eq('category','characters').order('published_at',{ascending:false}).limit(100);
  if(error){target.textContent='角色圖鑑載入失敗：'+error.message;return;}
  if(!data?.length){target.innerHTML='<div class="card muted">目前尚無正式發布的角色。</div>';return;}
+ const textBlock=value=>safe(value||'').replace(/\r?\n/g,'<br>');
  target.innerHTML=await Promise.all(data.map(async row=>{
   const d=row.structured_data||{},blood=d.bloodline||{},photoPath=d.portrait?.path;
+  const characterName=d.cname||row.title||'未命名角色';
+  const characterClass=d.class||d.cclass||'未設定職業';
+  const characterAge=d.age??d.cage??'未設定';
+  const characterTitle=d.title||d.ctitle||'';
+  const characterRace=d.race||d.crace||'未設定';
+  const background=d.background||d.cbackground||'尚未填寫';
   let portrait='<div class="card muted" style="min-height:170px;display:flex;align-items:center;justify-content:center">尚未提供角色照片</div>';
-  if(d.portrait?.data_url){portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(row.title)+' 角色立繪" src="'+safe(d.portrait.data_url)+'">';}
-  else if(photoPath){const {data:signed}=await db.storage.from('character-images').createSignedUrl(photoPath,3600);if(signed?.signedUrl)portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(row.title)+'" src="'+safe(signed.signedUrl)+'">';}
-  const passives=(d.passives||[]).map(x=>'<li><b>'+safe(x.name)+' '+safe(x.rank)+'</b>：'+safe((x.effects||[]).join('；'))+(x.lore?'<p>'+safe(x.lore)+'</p>':'')+'</li>').join('');
-  const spells=(d.spells||[]).map(x=>'<li>'+safe(x.name)+'（'+safe(x.rank)+'）</li>').join('');
-  const gear=(d.equipment||[]).map(x=>'<li><b>'+safe(x.name)+'（'+safe(x.rank)+'）</b>：'+safe(x.description)+'<ul>'+((x.abilities||[]).map(a=>'<li>'+safe(a.name)+'：'+safe(a.description)+'</li>').join(''))+'</ul></li>').join('');
-  const attrs=d.attributes?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th><th>點數</th><th>修正值</th></tr></thead><tbody>'+Object.entries(d.attributes).map(([k,v])=>'<tr><td>'+safe(k)+'</td><td>'+safe(v.value)+'</td><td>'+safe(v.point_cost)+'</td><td>'+safe(v.modifier_label||((v.modifier>0?'+':'')+v.modifier))+'</td></tr>').join('')+'</tbody></table></div><p>點數合計：'+safe(d.attribute_point_total?.spent)+'／'+safe(d.attribute_point_total?.maximum)+'</p>':'尚未設定';
-  return '<article class="card">'+portrait+'<span class="tag">'+safe(d.class||'未設定職業')+'</span><span class="tag">'+safe(d.age??'')+' 歲</span><h3>'+safe(row.title)+'</h3><p class="gold">'+safe(d.title||'')+'</p><p>'+safe(row.summary||'')+'</p><p>性別：'+safe(d.gender||'未設定')+'｜血統：人類 '+safe(blood.human??'—')+'%／天使 '+safe(blood.angel??'—')+'%</p><details><summary>查看完整角色資料</summary><h4>背景</h4><p>'+safe(d.background||'')+'</p><h4>被動能力</h4><ul>'+passives+'</ul><h4>法術</h4><ul>'+spells+'</ul><h4>裝備</h4><ul>'+gear+'</ul><h4>基本屬性</h4><p>'+attrs+'</p><h4>待補資料</h4><ul>'+((d.completion_notes||[]).map(n=>'<li>'+safe(n)+'</li>').join(''))+'</ul></details></article>';
+  if(d.portrait?.data_url){portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(characterName)+' 角色立繪" src="'+safe(d.portrait.data_url)+'">';}
+  else if(photoPath){const {data:signed}=await db.storage.from('character-images').createSignedUrl(photoPath,3600);if(signed?.signedUrl)portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(characterName)+'" src="'+safe(signed.signedUrl)+'">';}
+  const passiveItems=Array.isArray(d.passives)?d.passives.map(x=>'<li><b>'+safe(x.name||'未命名能力')+' '+safe(x.rank||'')+'</b>：'+safe(Array.isArray(x.effects)?x.effects.join('；'):x.effects||'')+(x.lore?'<p>'+textBlock(x.lore)+'</p>':'')+'</li>').join(''):'';
+  const skills=passiveItems|| (d.cskills?'<p>'+textBlock(d.cskills)+'</p>':'<p>尚未填寫</p>');
+  const spells=Array.isArray(d.spells)&&d.spells.length?'<ul>'+d.spells.map(x=>'<li>'+safe(x.name||'未命名法術')+'（'+safe(x.rank||'未設定等級')+'）</li>').join('')+'</ul>':'<p>未另外拆分法術清單；請參閱技能與能力欄位。</p>';
+  const equipment=Array.isArray(d.equipment)?'<ul>'+d.equipment.map(x=>'<li><b>'+safe(x.name||'未命名裝備')+'（'+safe(x.rank||'未設定等級')+'）</b>：'+safe(x.description||'')+'<ul>'+((x.abilities||[]).map(a=>'<li>'+safe(a.name||'能力')+'：'+safe(a.description||'')+'</li>').join(''))+'</ul></li>').join('')+'</ul>':(d.cgear?'<p>'+textBlock(d.cgear)+'</p>':'<p>尚未填寫</p>');
+  let attrs='尚未設定';
+  if(d.attributes&&typeof d.attributes==='object'){
+   const rows=Object.entries(d.attributes).map(([k,v])=>{
+    const normalized=v!==null&&typeof v==='object';
+    const value=normalized?(v.value??'—'):(v??'—');
+    const pointCost=normalized?(v.point_cost??'—'):'—';
+    const modifier=normalized?(v.modifier_label??(v.modifier===undefined?'—':((v.modifier>0?'+':'')+v.modifier))):'—';
+    return '<tr><td>'+safe(k)+'</td><td>'+safe(value)+'</td><td>'+safe(pointCost)+'</td><td>'+safe(modifier)+'</td></tr>';
+   }).join('');
+   attrs='<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th><th>點數</th><th>修正值</th></tr></thead><tbody>'+rows+'</tbody></table></div><p>購點：'+safe(d.attribute_point_total?.spent??d.pointCost??'未提供')+(d.attribute_point_total?.maximum!==undefined?'／'+safe(d.attribute_point_total.maximum):'')+'</p>';
+  }
+  const bloodline=blood.human!==undefined||blood.angel!==undefined?'｜血統：人類 '+safe(blood.human??'—')+'%／天使 '+safe(blood.angel??'—')+'%':'';
+  const gender=d.gender?('性別：'+safe(d.gender)+'｜'):'';
+  const notes=Array.isArray(d.completion_notes)&&d.completion_notes.length?'<ul>'+d.completion_notes.map(n=>'<li>'+safe(n)+'</li>').join('')+'</ul>':'<p>無</p>';
+  return '<article class="card">'+portrait+'<span class="tag">'+safe(characterClass)+'</span><span class="tag">'+safe(characterAge)+' 歲</span><h3>'+safe(characterName)+'</h3><p class="gold">'+safe(characterTitle)+'</p><p>'+safe(row.summary||'')+'</p><p>'+gender+'種族／血統：'+safe(characterRace)+bloodline+'</p><details><summary>查看完整角色資料</summary><h4>外貌與性格</h4><p>'+textBlock(d.appearance||d.cappearance||'尚未填寫')+'</p><h4>背景</h4><p>'+textBlock(background)+'</p><h4>技能與能力</h4>'+skills+'<h4>法術</h4>'+spells+'<h4>裝備</h4>'+equipment+'<h4>基本屬性</h4>'+attrs+'<h4>待補資料</h4>'+notes+'</details></article>';
  })).then(cards=>cards.join(''));
 }
 async function loadPublicScripts(){
