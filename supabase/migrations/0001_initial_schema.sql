@@ -1,0 +1,185 @@
+-- INFINITE REALM database foundation
+-- Supabase / PostgreSQL. Apply via Supabase SQL Editor or Supabase CLI.
+create extension if not exists pgcrypto;
+create extension if not exists vector;
+
+create type public.ir_role as enum ('admin','gm','player');
+create type public.ir_status as enum ('draft','review','published','archived');
+create type public.ir_category as enum (
+  'rules','characters','spells','skills','equipment','scripts',
+  'worlds','factions','items','npcs','changelogs','other'
+);
+
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text,
+  role public.ir_role not null default 'player',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create or replace function public.ir_is_admin()
+returns boolean language sql stable security definer
+set search_path = public
+as $$ select exists (
+  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
+); $$;
+
+create or replace function public.ir_is_gm_or_admin()
+returns boolean language sql stable security definer
+set search_path = public
+as $$ select exists (
+  select 1 from public.profiles p where p.id = auth.uid() and p.role in ('admin','gm')
+); $$;
+
+create table public.entries (
+  id uuid primary key default gen_random_uuid(),
+  category public.ir_category not null,
+  slug text not null unique,
+  title text not null,
+  summary text,
+  tags text[] not null default '{}',
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Versions are append-only: corrections create a new version, never overwrite history.
+create table public.entry_versions (
+  id uuid primary key default gen_random_uuid(),
+  entry_id uuid not null references public.entries(id) on delete cascade,
+  version_label text not null,
+  status public.ir_status not null default 'draft',
+  content_md text not null default '',
+  structured_data jsonb not null default '{}'::jsonb,
+  source_note text,
+  change_summary text,
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  reviewed_by uuid references auth.users(id),
+  reviewed_at timestamptz,
+  published_by uuid references auth.users(id),
+  published_at timestamptz,
+  unique(entry_id, version_label)
+);
+create index entry_versions_entry_status_idx on public.entry_versions(entry_id,status);
+create index entries_category_idx on public.entries(category);
+
+create table public.import_jobs (
+  id uuid primary key default gen_random_uuid(),
+  filename text not null,
+  storage_path text,
+  mime_type text,
+  status text not null default 'queued'
+    check (status in ('queued','processing','completed','failed','needs_review')),
+  records_total integer not null default 0,
+  records_imported integer not null default 0,
+  error_report jsonb not null default '[]'::jsonb,
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  completed_at timestamptz
+);
+
+create table public.knowledge_chunks (
+  id uuid primary key default gen_random_uuid(),
+  version_id uuid not null references public.entry_versions(id) on delete cascade,
+  chunk_index integer not null,
+  content text not null,
+  token_count integer,
+  embedding vector(1536),
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  unique(version_id,chunk_index)
+);
+create index knowledge_chunks_version_idx on public.knowledge_chunks(version_id);
+create index knowledge_chunks_embedding_idx on public.knowledge_chunks
+  using ivfflat (embedding vector_cosine_ops) with (lists = 100);
+
+create table public.audit_logs (
+  id bigint generated always as identity primary key,
+  actor_id uuid references auth.users(id),
+  action text not null,
+  table_name text not null,
+  record_id uuid,
+  before_data jsonb,
+  after_data jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table public.profiles enable row level security;
+alter table public.entries enable row level security;
+alter table public.entry_versions enable row level security;
+alter table public.import_jobs enable row level security;
+alter table public.knowledge_chunks enable row level security;
+alter table public.audit_logs enable row level security;
+
+create policy "profiles readable by signed-in users" on public.profiles
+for select to authenticated using (true);
+create policy "users update own profile display fields" on public.profiles
+for update to authenticated using (id = auth.uid() and not public.ir_is_admin())
+with check (id = auth.uid() and role = (select p.role from public.profiles p where p.id = auth.uid()));
+create policy "admins manage profiles" on public.profiles
+for all to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+
+create policy "published entries public, drafts owner or admin" on public.entries
+for select to anon, authenticated using (
+  exists (select 1 from public.entry_versions v where v.entry_id = id and v.status = 'published')
+  or created_by = auth.uid() or public.ir_is_admin()
+);
+create policy "signed-in users submit entries" on public.entries
+for insert to authenticated with check (created_by = auth.uid());
+create policy "admins update entries" on public.entries
+for update to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+create policy "admins delete entries" on public.entries
+for delete to authenticated using (public.ir_is_admin());
+
+create policy "published versions public, drafts owner or admin" on public.entry_versions
+for select to anon, authenticated using (
+  status = 'published' or created_by = auth.uid() or public.ir_is_admin()
+);
+create policy "users create own draft or review submission" on public.entry_versions
+for insert to authenticated with check (
+  created_by = auth.uid() and status in ('draft','review')
+);
+create policy "admins update versions" on public.entry_versions
+for update to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+create policy "admins delete versions" on public.entry_versions
+for delete to authenticated using (public.ir_is_admin());
+
+create policy "owners and admins view import jobs" on public.import_jobs
+for select to authenticated using (created_by = auth.uid() or public.ir_is_admin());
+create policy "users create import jobs" on public.import_jobs
+for insert to authenticated with check (created_by = auth.uid());
+create policy "admins manage import jobs" on public.import_jobs
+for all to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+
+create policy "published chunks searchable" on public.knowledge_chunks
+for select to anon, authenticated using (
+  exists (select 1 from public.entry_versions v
+    where v.id = version_id and v.status = 'published')
+  or public.ir_is_admin()
+);
+create policy "admins manage chunks" on public.knowledge_chunks
+for all to authenticated using (public.ir_is_admin()) with check (public.ir_is_admin());
+
+create policy "admins read audit logs" on public.audit_logs
+for select to authenticated using (public.ir_is_admin());
+create policy "admins insert audit logs" on public.audit_logs
+for insert to authenticated with check (public.ir_is_admin());
+
+create view public.published_knowledge
+with (security_invoker = true) as
+select e.id as entry_id, e.category, e.slug, e.title, e.summary, e.tags,
+       v.id as version_id, v.version_label, v.content_md, v.structured_data,
+       v.source_note, v.published_at
+from public.entries e
+join lateral (
+  select ev.* from public.entry_versions ev
+  where ev.entry_id = e.id and ev.status = 'published'
+  order by ev.published_at desc nulls last, ev.created_at desc
+  limit 1
+) v on true;
+
+-- After the first admin account signs up, promote it manually:
+-- update public.profiles set role='admin' where id='AUTH_USER_UUID';
+-- Never expose the Supabase service_role key in browser code.
