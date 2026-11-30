@@ -501,3 +501,88 @@ A lower-priority rule cannot override a higher-priority rule. Specificity only r
 - Retry/idempotency, transaction rollback, and audit completeness.
 
 This policy defines how to handle gaps without turning AI improvisation into unapproved game law. Temporary proposals remain non-authoritative until an authorized and validated workflow permits their use.
+
+
+## 17. Transactional event execution and recovery
+
+**Decision:** D — complete event management. All consequential game actions must use a server-authoritative event pipeline with transactional state changes, idempotency, version checks, audit provenance, and controlled correction/rollback. AI GM never writes authoritative game state directly.
+
+### Core model
+
+- The database's committed state is authoritative. The event log records accepted state transitions and their provenance.
+- Every consequential action is represented as a typed command, validated by the server, resolved by deterministic rules, and committed as one or more events.
+- AI GM may request commands through narrow typed tools; it cannot issue arbitrary SQL or unrestricted database writes.
+- Event sourcing is adopted for the authoritative game-action history and auditability. Current state may be maintained as transactionally updated projections/snapshots for efficient reads; the first release does not need to rebuild every screen by replaying the entire history.
+- Realtime messages are notifications of committed changes, not the source of truth.
+
+### Required command/event envelope
+
+Each command and resulting event must carry, as applicable:
+- globally unique command/operation ID and event ID;
+- room, instance, campaign, actor, and target identifiers;
+- actor type and authenticated principal (player, AI GM, human GM, system);
+- command/event type and schema version;
+- expected aggregate/state version;
+- source turn/message/event and AI provider/model attribution when AI initiated;
+- validated authorization basis and relevant rule/template IDs and versions;
+- server timestamp and deterministic resolution inputs/results;
+- outcome, rejection reason, and references to affected records.
+
+Do not store API keys, secrets, or unnecessary sensitive prompt content in event records.
+
+### Atomic execution pipeline
+
+1. **Receive:** accept a typed command with a unique idempotency key.
+2. **Authenticate and authorize:** verify the actor, room membership, role, scope, and allowed operation.
+3. **Load and version-check:** read authoritative state and compare the expected version to prevent stale actions.
+4. **Validate:** check schema, preconditions, resource costs, range, line of sight, turn/action limits, ownership, and applicable rules.
+5. **Resolve:** use deterministic server-side rule functions for dice, damage, movement, statuses, inventory, spells, and other mechanics.
+6. **Commit atomically:** write the event, update affected state projections, consume resources, and record the idempotency result in one database transaction. Either all required writes succeed or none do.
+7. **Publish:** after commit, notify subscribers through Realtime or another transport. A notification failure does not undo a committed event; clients recover by fetching authoritative state.
+8. **Acknowledge:** report success only after commit. On rejection or failure, return a clear result and preserve the prior committed state.
+
+### Idempotency, concurrency, and ordering
+
+- Repeated submissions with the same idempotency key return the original outcome and must not apply damage, spend resources, grant rewards, or advance turns twice.
+- Commands include expected state/aggregate versions. Concurrent conflicting commands must be serialized or rejected for refresh/retry; never silently overwrite a newer state.
+- Events receive a server-controlled sequence/order within their relevant room or aggregate.
+- Multi-entity operations (for example, death, revival, and item consumption) must commit atomically when they form one indivisible game operation.
+- Long-running AI generation happens outside database transactions. The AI response is converted into commands and revalidated against current state immediately before commit.
+
+### Rollback, compensation, and corrections
+
+- Before commit, a failed transaction leaves no partial game-state changes.
+- After commit, do not delete or silently rewrite historical events. If a committed event must be corrected, use an authorized compensating/correction event referencing the original event and explaining the reason.
+- A rollback of a sequence is allowed only through a permission-checked workflow that checks dependent later events and either safely reverses them or requires an explicit GM/admin reconciliation.
+- Human GM/admin emergency corrections must record actor, reason, affected event IDs, before/after state references, and timestamp.
+- AI GM cannot rollback, erase, or rewrite committed history on its own.
+
+### Recovery and client synchronization
+
+- On reconnect, clients fetch an authoritative snapshot plus events after the snapshot version/sequence.
+- Pending client commands retain their idempotency IDs and are reconciled against server outcomes.
+- If a response is lost after commit, retrying the same command returns the original result.
+- If a Realtime message is missed, the client must still recover from the database snapshot/event cursor.
+- Preserve a last-known committed state if AI/provider services fail. Manual GM mode can continue from that state.
+
+### Supabase and free-tier implementation constraints
+
+- Use PostgreSQL transactions and server-side functions/RPC or trusted backend handlers for atomic multi-table operations; do not rely on a sequence of independent browser requests.
+- Keep authoritative writes behind RLS and narrow privileged functions. Never expose service-role credentials to the browser or AI model.
+- Use indexes and bounded event retention/archival to control database growth. Define which records are immutable audit history and which high-volume transient events may be compacted under an explicit retention policy.
+- Realtime is a best-effort delivery mechanism; avoid treating it as durable event storage.
+- Do not assume free-tier backups or point-in-time recovery. Export and test restore procedures separately.
+
+### Required validation tests
+
+- Duplicate command retries do not duplicate effects.
+- Concurrent actions cannot overwrite newer state.
+- Multi-step death/revival/resource consumption either fully commits or fully aborts.
+- Realtime delivery loss does not lose committed state.
+- AI timeout before commit creates no game-state changes.
+- Lost acknowledgement after commit is safely reconciled.
+- Unauthorized rollback and event tampering are rejected.
+- Compensating events preserve history and correctly update projections.
+- Recovery from snapshots and event cursors reproduces the authoritative state.
+
+This defines the target event architecture. Event tables, transactional RPCs, command handlers, recovery cursors, and automated tests are not yet implemented.
