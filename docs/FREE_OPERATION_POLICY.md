@@ -1100,3 +1100,77 @@ If a player secretly kills an NPC and leaves no witness, audible trace, discover
 - Unsupported AI claims fail validation and do not become canonical NPC knowledge.
 
 This defines the knowledge-provenance contract. Perception validation, communication delivery, investigation mechanics, NPC-scoped retrieval, and automated anti-omniscience tests remain implementation work.
+
+
+## 25. NPC personality integrity, boundaries, and identity-consistent behavior
+
+**Decision:** D — full personality simulation with enforceable individual boundaries. NPCs have independent agency and must act consistently with their identity, role, history, knowledge, motives, relationships, emotional state, capabilities, and circumstances. Player requests do not create an obligation to comply.
+
+### Structured personality and boundary profile
+
+Each NPC should define applicable fields such as:
+- stable personality traits, temperament, values, beliefs, worldview, moral framework, and habits;
+- personal goals, needs, interests, fears, loyalties, ambitions, and conflicting motivations;
+- explicit hard boundaries: actions the NPC will not take under ordinary circumstances;
+- conditional boundaries: actions the NPC may consider only under specified pressure, incentives, obligations, or exceptional circumstances;
+- negotiable preferences: matters open to persuasion, bargaining, compromise, or changing circumstances;
+- identity and social constraints: occupation, rank, authority, duties, laws, culture, faction rules, family obligations, and public reputation;
+- capabilities and limitations: knowledge, skills, authority, resources, physical/mental condition, and practical opportunity;
+- trust, respect, resentment, debt, fear, affection, and relationship history with each relevant character;
+- boundary rationale and provenance: why a boundary exists, what experiences or beliefs support it, and what could legitimately change it.
+
+Do not reduce personality to a single numeric like/dislike score. Numerical traits may support simulation, but decisions must preserve the reasons and context behind them.
+
+### Player requests and NPC response
+
+For every meaningful player request, the NPC decision process must:
+1. Understand the actual request and intended consequences.
+2. Check whether the NPC understands it and has the relevant knowledge.
+3. Check authority, ability, resources, risk, duties, loyalties, and likely consequences.
+4. Compare the request with hard boundaries, conditional boundaries, values, goals, and current emotional/relationship state.
+5. Select a plausible response: accept, refuse, negotiate, ask for clarification, delay, deceive, disengage, seek help, or respond with proportionate hostility where justified.
+6. Explain or portray the response through the NPC's own knowledge and personality, without revealing hidden system variables or information the NPC does not know.
+
+A player cannot bypass a boundary merely by repeating a request, using persuasive wording, invoking the AI GM, or claiming an authority the character does not possess. Persuasion, intimidation, bribery, coercion, reputation, evidence, and relationship changes may influence outcomes only when the NPC's profile and the rules make that influence plausible. No social check guarantees compliance with an action the NPC considers impossible or absolutely unacceptable.
+
+### Identity-consistent behavior
+
+- A guard considers duty, orders, jurisdiction, personal risk, loyalty, and available support; a merchant considers stock, price, trust, danger, and livelihood; a priest considers doctrine, vows, community, and conscience. These are examples, not universal stereotypes: the authored individual profile takes precedence over generic role assumptions.
+- Rank or profession does not automatically determine personality. NPCs sharing an occupation may respond differently because of individual histories, values, motives, and circumstances.
+- NPCs must not perform actions beyond their authority, knowledge, capabilities, or resources merely because a player requests them.
+- NPCs may disagree with players, protect their own interests, withhold information, lie, bargain, refuse, leave, report misconduct, or seek assistance when supported by their profile and circumstances.
+- Compliance must account for meaningful cost and risk. A request that endangers family, violates an oath, threatens livelihood, or exposes the NPC to severe punishment requires a credible motivation or exceptional circumstance before acceptance.
+- Do not force artificial conflict: if a request is reasonable, within the NPC's authority, compatible with their boundaries, and beneficial or acceptable under their motives, they may agree naturally.
+
+### Personality change and exceptional circumstances
+
+- Stable traits and hard boundaries cannot change simply because the player asks, because a scene needs a convenient outcome, or because the model wants to be agreeable.
+- Change requires identifiable causes and a plausible process, such as accumulated experiences, new evidence, major loss, sustained relationship development, ideological crisis, coercion, or other scenario-supported events.
+- Distinguish temporary emotional reactions from lasting personality or value changes.
+- Exceptional boundary violations require a specific, credible cause and must preserve consequences such as guilt, trauma, distrust, legal exposure, faction repercussions, or relationship damage where appropriate.
+- Record significant changes as events with prior state, new state, cause, time, and provenance. Preserve history rather than silently rewriting the profile.
+- Scenario authors may define immutable character facts or mandatory behavior constraints; AI cannot silently override them.
+
+### Anti-sycophancy and AI safeguards
+
+- NPC dialogue generation must not optimize for player satisfaction at the expense of established characterization.
+- Do not treat player claims about an NPC's personality, relationship, authority, promises, or past events as canon without validation.
+- The AI must use only the NPC's authorized knowledge, consistent with the information-provenance rules.
+- When profile data is incomplete, use conservative behavior consistent with known identity and circumstances; do not invent extreme loyalty, attraction, obedience, or boundary changes.
+- The rules engine validates mechanical actions, resources, permissions, and social mechanics. AI selects or proposes character-consistent intent but cannot fabricate successful persuasion, resources, or outcomes.
+- If the model cannot establish a plausible reason for compliance, it should choose refusal, negotiation, clarification, or uncertainty rather than automatic agreement.
+
+### Required validation tests
+
+- NPCs with different profiles respond differently to the same request for credible reasons.
+- A player request alone cannot override a hard boundary.
+- Repeated requests do not automatically increase compliance.
+- Persuasion or intimidation affects behavior only through supported mechanics and plausible profile conditions.
+- NPCs do not act beyond their knowledge, authority, capabilities, or resources.
+- Role expectations do not erase individual personality differences.
+- Significant personality changes require traceable causes and preserve consequences.
+- NPCs can reasonably accept, refuse, negotiate, deceive, disengage, or seek help as appropriate.
+- AI-generated dialogue does not contradict immutable profile facts or the NPC's authorized knowledge.
+- Missing personality data does not cause the NPC to become universally agreeable or obedient.
+
+This defines the NPC characterization and boundary contract. Profile authoring tools, decision scoring/policy, social mechanics integration, and automated characterization tests remain implementation work.
