@@ -2870,3 +2870,15 @@ The world maintains a persistent, causally structured history extending from its
 - If an action or effect has a duration that does not align exactly with a round boundary, the rules engine must preserve its precise remaining duration and resolve its expiration at the correct point on the shared clock rather than rounding inconsistently.
 - The 6-second round duration is a fixed combat rule. Non-combat activities may use different display units and action durations, but all must convert to the same authoritative scenario-time representation.
 - This section defines the rule specification; it does not claim that the combat clock or scheduler has been implemented.
+
+
+## 54. Dynamic precision for non-combat scenario time
+
+- The scenario uses one authoritative, high-precision internal time representation for all activities. Seconds, minutes, hours, and days are units for defining, calculating, and displaying durations; they are not separate clocks.
+- Combat remains fixed at 6 seconds per round. Non-combat actions use the precision appropriate to their duration and rules: seconds for brief actions, minutes for searches or short tasks, hours for extended work, and days for long journeys or downtime.
+- Unit conversion must be consistent: 60 seconds per minute, 60 minutes per hour, and 24 hours per day unless the scenario's approved calendar or cosmology explicitly defines a different in-world day structure.
+- The rules engine stores and resolves exact elapsed durations internally. Display rounding must never alter authoritative elapsed time, action completion, effect expiration, cooldowns, or scheduling.
+- Actions, concurrent tasks, interruptions, dependencies, and event ordering continue to use the shared scenario clock and the scheduling rules defined in Sections 50–52.
+- Ongoing spells, conditions, injuries, fatigue, cooldowns, NPC schedules, economic processes, and environmental simulation must reference the same authoritative clock.
+- A scenario may configure its calendar, time display, and permitted action-duration precision, but may not create disconnected time systems. Any non-standard conversion must be explicit, versioned, and validated at scenario creation.
+- This section defines the time-system specification; it does not claim that the clock or scheduler has been implemented.
