@@ -1,0 +1,95 @@
+# Free-tier operation policy — INFINITE REALM
+
+**Decision:** D — mixed graceful degradation. The platform must never automatically upgrade a plan, create a paid resource, or incur a charge on the owner's behalf.
+
+## 1. Design principles
+
+1. Keep the core tabletop loop usable for as long as the underlying free services are available: sign-in, character sheets, room membership, text actions, dice results, turn state, and essential map state.
+2. Degrade optional/high-cost features before core play.
+3. Do not promise unlimited availability, storage, traffic, AI inference, or backups.
+4. Warn administrators before a known quota is exhausted whenever usage metrics are available.
+5. Do not treat a browser-side counter as authoritative. Enforce permissions and hard limits in trusted database policies/functions or hosting configuration.
+6. Do not store provider secrets, service-role keys, or user AI keys in the public repository or shared database.
+
+## 2. Degradation levels
+
+| Level | Trigger (initial operational target) | Platform behavior |
+|---|---|---|
+| Normal | Below 70% of a monitored monthly quota | All enabled features operate within configured limits. |
+| Watch | 70% or higher | Notify administrators; show usage status; tighten upload and message rate limits if needed. |
+| Restricted | 85% or higher, or sustained resource pressure | Disable optional AI calls, image generation, large uploads, nonessential analytics, and background indexing; compress/limit map assets. |
+| Core-only | 95% or higher, or a provider warns of imminent limit | Stop new optional workloads; limit creation of new rooms; retain existing rooms and essential text/dice/state operations where the backend remains healthy. |
+| Service pause | Hard quota reached, provider suspension, or risk of data integrity/security | Stop accepting new sessions and nonessential writes; show a clear maintenance notice. Never claim that writes succeeded when they did not. |
+
+Percentages are operational thresholds, not guaranteed provider quota signals. Some free plans expose usage with delay or enforce hard limits without a warning period. If a metric is unavailable, use conservative static caps and administrator checks.
+
+## 3. Feature priority
+
+### P0 — preserve first
+- Authentication and account access, while the identity provider is available.
+- Existing character sheets and essential character data.
+- Room membership and basic room state.
+- Text actions/chat with rate limits.
+- Dice rolls and authoritative results.
+- Turn order and essential combat state.
+- Essential map positions and active persistent effects.
+
+### P1 — limit when under pressure
+- Creating new rooms and instances.
+- New image uploads; retain existing image references.
+- Map asset uploads and large imported maps.
+- Long-term chat history and event-log retention.
+- Nonessential notifications and presence refresh frequency.
+
+### P2 — disable first
+- AI GM generation and AI NPC dialogue.
+- Image generation and other external AI features.
+- RAG ingestion, embeddings, and re-indexing.
+- Nonessential analytics, previews, and background jobs.
+- Automated content enrichment.
+
+The P0 list is a product priority, not a guarantee that the free provider will continue serving requests after a hard quota or project pause.
+
+## 4. Initial application safeguards
+
+- Set configurable per-user and per-room message rate limits.
+- Set explicit upload size/type limits and compress images before upload.
+- Paginate and archive old chat/event history; avoid unbounded realtime broadcasts.
+- Send only state deltas to subscribed clients rather than full map snapshots.
+- Persist authoritative game state in Postgres; treat Realtime as a notification/synchronization channel, not the only copy of state.
+- On reconnect, fetch a fresh authoritative snapshot and reconcile pending client actions.
+- Use idempotency keys for game actions that may be retried.
+- If a write fails, display failure and keep the action pending or allow retry; never show a false success.
+- Keep a small admin usage/status panel, but do not rely on client-only usage calculations.
+
+## 5. AI GM cost boundary
+
+AI GM is optional and must not be required to complete a basic game session.
+
+For the first free-only release:
+- Ship deterministic rule resolution and manual GM controls first.
+- Keep AI GM disabled unless a separately configured provider is available.
+- If player-provided API keys are later supported, keep them per-user and do not write them to shared tables, logs, analytics, or the repository. Prefer short-lived in-memory use; explain that browser-based use cannot fully protect a key from the device owner or malicious extensions.
+- Never silently switch to a paid model or platform-owned API key.
+
+## 6. Backups and recovery
+
+- Export database schema and data regularly to a location controlled by the project owner.
+- Keep versioned migration files in Git.
+- Test restore procedures on a separate environment before relying on them.
+- Keep user-uploaded assets separately backed up when practical.
+- Show the timestamp of the latest verified backup to administrators.
+- Do not claim point-in-time recovery on a plan that does not provide it.
+
+## 7. Release gates
+
+Before opening the platform to more than a small test group:
+1. Verify actual current provider quotas and hard-limit behavior.
+2. Add automated tests for rate limits, upload limits, RLS, reconnect, duplicate action retries, and quota-mode transitions.
+3. Test restricted/core-only/service-pause modes manually.
+4. Confirm the platform never attempts plan upgrades or creates billable resources automatically.
+5. Publish a clear maintenance and data-retention policy.
+
+## 8. Scope and status
+
+This document records the product decision and implementation requirements. It does not mean quota monitoring, degradation automation, backup automation, or AI key handling has already been implemented.
