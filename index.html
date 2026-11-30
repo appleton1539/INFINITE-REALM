@@ -586,7 +586,7 @@ function setCharacterFormLocked(locked,message){
  const status=el('characterFormLockNotice');
  if(status)status.textContent=message||'';
 }
-function renderMyCharacter(row,returnReason='',learnedTechniques=[]){
+function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryItems=[],equippedItems=[]){
  const target=el('myCharacterContent');if(!target)return;
  if(!row){target.innerHTML='<div class="card muted">目前帳號尚未建立角色。請前往「角色創建」提交角色與立繪。</div>';return;}
  const d=row.character_data||{};
@@ -632,7 +632,10 @@ function renderMyCharacter(row,returnReason='',learnedTechniques=[]){
  const skillsHtml=Array.isArray(skills)?renderList(skills,'skills'):skills?'<p style="white-space:pre-wrap">'+safe(skills)+'</p>':'<p class="muted">尚無已知技能。</p>';
  const spellsHtml=renderList(spells,'spells');
  const passivesHtml=renderList(passives,'passives');
- const equipmentHtml=Array.isArray(equipment)?renderList(equipment,'equipment'):equipment?'<p style="white-space:pre-wrap">'+safe(equipment)+'</p>':'<p class="muted">尚無已知資料。</p>';
+ const equipmentHtml=Array.isArray(equipment)?renderList(equipment,'equipment'):equipment?'<p style="white-space:pre-wrap">'+safe(equipment)+'</p>':'<p class="muted">尚無舊版裝備備註。</p>';
+ const inventoryHtml=inventoryItems.length?'<div class="grid">'+inventoryItems.map(item=>{const t=item.items||{};return '<article class="card"><h4>'+safe(t.name||item.item_id)+'</h4><span class="tag">'+safe(t.category||'物品')+'</span> '+(t.rank?'<span class="tag">'+safe(t.rank)+'</span>':'')+'<p>數量：'+safe(item.quantity)+'｜重量：'+safe(t.weight??'—')+'</p>'+(item.durability_current!==null&&item.durability_max!==null?'<p>耐久度：'+safe(item.durability_current)+' / '+safe(item.durability_max)+'</p>':'')+(t.description?'<p>'+safe(t.description)+'</p>':'')+'</article>';}).join('')+'</div>':'<p class="muted">背包目前沒有正式登記的物品。</p>';
+ const inventoryMap=new Map(inventoryItems.map(item=>[item.id,item]));
+ const equippedHtml=equippedItems.length?'<div class="grid">'+equippedItems.map(e=>{const item=inventoryMap.get(e.inventory_item_id),t=item?.items||{};return '<article class="card"><h4>'+safe(t.name||item?.item_id||'未知物品')+'</h4><span class="tag">'+safe(irEquipmentSlots[e.slot]||e.slot)+'</span><p class="muted">'+safe(t.weapon_category||t.category||'裝備')+'</p></article>';}).join('')+'</div>':'<p class="muted">目前沒有已裝備的物品。</p>';
  const sections=[
   '<section><h3>基本資料</h3><div class="fields">'+field('角色姓名',d.cname||d.name)+field('稱號',d.ctitle||d.title)+field('種族／血統',d.crace||d.race||d.bloodline)+field('職業',d.cclass||d.class)+field('性別／年齡',d.cage||d.age||d.gender)+field('出身／所屬',d.corigin||d.origin)+field('外貌與性格',d.cappearance||d.appearance)+field('角色背景',d.cbackground||d.background)+'</div></section>',
   '<section><h3>生命與魔力</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))"><div class="admin-metric"><small>生命值 HP</small><b>'+safe(d.derived_stats?.current_hp??d.derived_stats?.max_hp??d.derived_stats?.HP?.value??'—')+' / '+safe(d.derived_stats?.max_hp??d.derived_stats?.HP?.value??'—')+'</b><span class="muted">上限公式：20 + CON × 5</span></div><div class="admin-metric"><small>魔力值 MP</small><b>'+safe(d.derived_stats?.current_mp??d.derived_stats?.max_mp??d.derived_stats?.MP?.value??'—')+' / '+safe(d.derived_stats?.max_mp??d.derived_stats?.MP?.value??'—')+'</b><span class="muted">上限公式：10 + INT × 5</span></div></div></section>',
@@ -641,7 +644,8 @@ function renderMyCharacter(row,returnReason='',learnedTechniques=[]){
   '<section><h3>已學會的法術</h3>'+spellsHtml+'</section>',
   '<section><h3>被動能力與特性</h3>'+passivesHtml+'</section>',
   '<section><h3>已學會的戰技</h3>'+(learnedTechniques.length?'<div class="grid">'+learnedTechniques.map(link=>{const t=link.techniques||{};return '<article class="card"><h4>'+safe(t.name||link.technique_id)+'</h4><span class="tag">'+safe(t.rank||'未定級')+'</span> <span class="tag">'+safe(t.weapon_category||'未分類')+'</span><p class="muted">MP 消耗：'+safe(t.mp_cost??0)+'｜熟練度：'+safe(link.proficiency??0)+'</p>'+(t.damage_dice&&t.damage_dice!=='—'?'<p>傷害骰池：'+safe(t.damage_dice)+'</p>':'')+(t.effect_description?'<p>'+safe(t.effect_description)+'</p>':'')+'</article>';}).join('')+'</div>':'<p class="muted">目前尚未取得已學會的戰技。戰技將由管理員依照角色進度授予。</p>')+'</section>',
-  '<section><h3>物品與裝備</h3>'+equipmentHtml+'</section>',
+  '<section><h3>角色背包</h3>'+inventoryHtml+(equipment?' <details><summary>舊版裝備備註</summary>'+equipmentHtml+'</details>':'')+'</section>',
+  '<section><h3>目前裝備</h3>'+equippedHtml+'</section>',
   '<section><h3>貨幣與資產</h3>'+renderList(d.known_assets)+'</section>',
   '<section><h3>人際關係</h3>'+(Array.isArray(d.relationships)&&d.relationships.length?'<ul>'+d.relationships.map(x=>'<li>'+safe(x.name||'未知對象')+' · '+safe(x.type||'關係未分類')+'</li>').join('')+'</ul>':'<p class="muted">尚無已知關係。</p>')+'</section>',
   '<section><h3>任務紀錄</h3>'+renderList(d.known_tasks)+'</section>',
@@ -712,13 +716,16 @@ async function loadMyCharacter(){
  const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
  if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
  window.irMyCharacter=data||null;
- let learnedTechniques=[];
+ let learnedTechniques=[],inventoryItems=[],equippedItems=[];
  if(data){
-  const {data:links,error:techniqueError}=await db.from('character_techniques')
-   .select('technique_id,proficiency,status,techniques(name,weapon_category,rank,mp_cost,damage_dice,effect_description)')
-   .eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true});
-  if(techniqueError)console.warn('角色戰技清單載入失敗：',techniqueError.message);
-  else learnedTechniques=links||[];
+  const [techniquesResult,inventoryResult,equipmentResult]=await Promise.all([
+   db.from('character_techniques').select('technique_id,proficiency,status,techniques(name,weapon_category,rank,mp_cost,damage_dice,effect_description)').eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true}),
+   db.from('character_inventory').select('id,item_id,quantity,durability_current,durability_max,status,items(name,category,weapon_category,rank,weight,attack_bonus,defense_bonus,damage_dice,description,equipment_slot)').eq('character_id',data.id).eq('status','active').order('acquired_at',{ascending:true}),
+   db.from('character_equipment').select('slot,inventory_item_id').eq('character_id',data.id)
+  ]);
+  if(techniquesResult.error)console.warn('角色戰技清單載入失敗：',techniquesResult.error.message);else learnedTechniques=techniquesResult.data||[];
+  if(inventoryResult.error)console.warn('角色背包載入失敗：',inventoryResult.error.message);else inventoryItems=inventoryResult.data||[];
+  if(equipmentResult.error)console.warn('角色裝備載入失敗：',equipmentResult.error.message);else equippedItems=equipmentResult.data||[];
  }
  let returnReason='';
  if(data?.status==='returned'){
@@ -726,7 +733,7 @@ async function loadMyCharacter(){
   const returned=(versions||[]).find(v=>v.change_summary?.startsWith('管理員退回：'));
   returnReason=returned?.change_summary?.replace(/^管理員退回：/,'')||'管理員尚未提供文字退回原因。';
  }
- renderMyCharacter(data||null,returnReason,learnedTechniques);renderHubIdentity();
+ renderMyCharacter(data||null,returnReason,learnedTechniques,inventoryItems,equippedItems);renderHubIdentity();
  if(data){
   const msg=data.status==='returned'?'你的角色投稿已退回；請前往「我的角色」修改資料並重新提交。':'此帳號已經有角色紀錄（一個帳號只能持有一名角色），角色創建表單已鎖定。';
   setCharacterFormLocked(true,msg);
