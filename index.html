@@ -180,6 +180,7 @@ footer .wrap{line-height:1.9}
   <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="random">隨機抽取</button></div>
   <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
   <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
+  <div class="nav-group" aria-label="經濟系統"><span class="nav-label">經濟</span><button data-page="economy">貨幣與結算</button></div>
   <a class="btn spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 ↗</a>
  </nav>
 </div></header>
@@ -222,6 +223,24 @@ footer .wrap{line-height:1.9}
 </section>
 <section id="characters" class="section"><h2>角色圖鑑</h2><p class="muted">只展示已經由管理員正式發布的角色。</p><div id="publicCharacters" class="grid"><div class="card muted">正在載入正式角色資料…</div></div></section>
 <section id="scripts" class="section"><h2>劇本資料庫</h2><p class="muted">顯示資料庫中已正式發布的劇本；本機草稿只會顯示在目前瀏覽器。</p><div id="scriptlist" class="grid"><div class="card muted">正在載入資料庫劇本…</div></div></section>
+<section id="economy" class="section">
+<h2>世界貨幣與副本結算</h2><p class="muted">世界迴響用於一般交易；世界之心是稀有貨幣，將用於高階物品、特殊法術與戰技。</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">
+ <div class="card wallet-currency echo"><small>世界迴響</small><b id="economyEchoBalance">—</b><p class="muted">一般副本獎勵與交易貨幣</p></div>
+ <div class="card wallet-currency heart"><small>世界之心</small><b id="economyHeartBalance">—</b><p class="muted">每場副本最高貢獻者專屬獎勵</p></div>
+</div>
+<div class="card"><h3>貨幣收支紀錄</h3><p class="muted">僅顯示目前登入帳號的交易紀錄。</p><div id="currencyHistory" aria-live="polite">登入後載入。</div></div>
+<div id="gmSettlementPanel" class="card" style="display:none;margin-top:18px"><h3>GM 副本評分與結算</h3>
+<p class="muted">選擇進行中的副本，為每位正式參與者記錄貢獻分數。完成度大於 0 時，最高分者獲得 1 枚世界之心。若最高分並列，必須先調整分數。</p>
+<div class="field"><label for="settlementInstanceSelect">進行中的副本</label><select id="settlementInstanceSelect"><option value="">載入副本中…</option></select></div>
+<div id="contributionRoster" class="muted" style="margin-top:12px">請先選擇副本。</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px">
+ <div class="field"><label for="settlementDifficulty">副本難度（1–10）</label><select id="settlementDifficulty"><option value="1" >1 級</option><option value="2" >2 級</option><option value="3" selected>3 級</option><option value="4" >4 級</option><option value="5" >5 級</option><option value="6" >6 級</option><option value="7" >7 級</option><option value="8" >8 級</option><option value="9" >9 級</option><option value="10" >10 級</option></select></div>
+ <div class="field"><label for="settlementCompletion">完成度（0–100%）</label><input id="settlementCompletion" type="number" min="0" max="100" step="1" value="100"></div>
+</div>
+<div class="notice" id="settlementPreview" style="margin-top:12px">請選擇副本並完成貢獻評分。</div>
+<div class="actions"><button type="button" id="settleInstanceBtn" disabled>確認結算並發放獎勵</button><button type="button" id="reloadSettlementInstances" class="secondary">重新載入副本</button></div>
+<div id="settlementStatus" class="muted" aria-live="polite"></div></div></section>
 <section id="submit" class="section"><h2>劇本投稿</h2><p class="muted">登入後提交會同時建立劇本與版本紀錄，並送交管理員審核；核准後才會出現在公開資料庫。</p><div class="card"><div class="fields"><div class="field"><label>劇本主標題</label><input id="stitle"></div><div class="field"><label>副標題</label><input id="ssub"></div><div class="field"><label>難度</label><select id="sdiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>類型</label><select id="stype"><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿者</label><input id="sauthor"></div><div class="field wide"><label>世界背景與劇本簡介</label><textarea id="sintro"></textarea></div><div class="field wide"><label>明線任務</label><textarea id="smain"></textarea></div><div class="field wide"><label>暗線任務／隱藏線索</label><textarea id="shidden"></textarea></div><div class="field wide"><label>特殊規則與備註</label><textarea id="srules"></textarea></div></div><div class="actions"><button id="submitscript">送交管理員審核</button></div><div id="submsg" class="muted"></div></div></section>
 <section id="random" class="section"><h2>劇本隨機抽取</h2><p class="muted">設定難度區間與類型，從資料庫抽取一個劇本。</p><div class="card"><div class="fields"><div class="field"><label>最低難度</label><select id="minDiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>最高難度</label><select id="maxDiff"><option>E</option><option>D</option><option>C</option><option>B</option><option selected>A</option><option>EX</option></select></div><div class="field"><label>劇本類型</label><select id="filterType"><option value="全部">全部類型</option><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿草稿</label><select id="includeDraft"><option value="yes">包含本機投稿</option><option value="no">只抽預設劇本</option></select></div></div><div class="actions"><button id="draw">抽取劇本</button></div><div id="drawresult"></div></div></section>
 
@@ -284,8 +303,14 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
+el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
+document.addEventListener('click',e=>{
+ if(e.target?.id==='saveContributionScores')saveContributionScores();
+ if(e.target?.id==='settleInstanceBtn')executeInstanceSettlement();
+ if(e.target?.id==='reloadSettlementInstances')loadSettlementInstances();
+});
 function getAttributeValue(name){return Number($('stat_'+name)?.value)||8}
 function calculateResources(attributes){return {max_hp:20+Number(attributes.CON||8)*5,max_mp:10+Number(attributes.INT||8)*5}}
 function updateResourcePreview(){var attrs={};names.forEach(function(n){attrs[n]=getAttributeValue(n)});var r=calculateResources(attrs);var hp=$('previewHP'),mp=$('previewMP');if(hp)hp.textContent=r.max_hp;if(mp)mp.textContent=r.max_mp}
@@ -634,6 +659,85 @@ async function loadMyWallet(){
  if(echoEl)echoEl.textContent=Number(data?.world_echoes||0).toLocaleString('zh-TW');
  if(heartEl)heartEl.textContent=Number(data?.world_hearts||0).toLocaleString('zh-TW');
 }
+async function loadCurrencyHistory(){
+ const target=el('currencyHistory');if(!target)return;
+ if(!currentUser){target.innerHTML='<p class="muted">請先登入以查看貨幣紀錄。</p>';return;}
+ target.innerHTML='<p class="muted">正在載入交易紀錄…</p>';
+ const {data,error}=await db.from('world_currency_transactions').select('currency,amount,balance_after,transaction_type,reason,created_at').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(50);
+ if(error){target.innerHTML='<p class="muted">讀取失敗：'+safe(error.message)+'</p>';return;}
+ if(!data?.length){target.innerHTML='<p class="muted">目前尚無貨幣收支紀錄。</p>';return;}
+ const names={world_echoes:'世界迴響',world_hearts:'世界之心'};
+ target.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>時間</th><th>項目</th><th>變動</th><th>餘額</th><th>原因</th></tr></thead><tbody>'+data.map(r=>'<tr><td>'+safe(new Date(r.created_at).toLocaleString('zh-TW'))+'</td><td>'+names[r.currency]+'</td><td>'+(r.amount>0?'+':'')+Number(r.amount).toLocaleString('zh-TW')+'</td><td>'+Number(r.balance_after).toLocaleString('zh-TW')+'</td><td>'+safe(r.reason)+'</td></tr>').join('')+'</tbody></table></div>';
+}
+let irSettlementInstances=[];
+async function loadSettlementInstances(){
+ const select=el('settlementInstanceSelect'),roster=el('contributionRoster');if(!select||!currentUser)return;
+ select.innerHTML='<option value="">正在載入…</option>';
+ let q=db.from('instances').select('id,title,gm_id,status').eq('status','active').order('started_at',{ascending:false});
+ if(currentRole==='gm')q=q.eq('gm_id',currentUser.id);
+ const {data,error}=await q;
+ if(error){select.innerHTML='<option value="">載入失敗</option>';if(roster)roster.textContent='載入副本失敗：'+error.message;return;}
+ irSettlementInstances=data||[];
+ select.innerHTML='<option value="">請選擇副本</option>'+irSettlementInstances.map(i=>'<option value="'+safe(i.id)+'">'+safe(i.title)+'</option>').join('');
+ if(roster)roster.textContent=irSettlementInstances.length?'請選擇副本以載入參與者。':'目前沒有可結算的進行中副本。';
+}
+async function loadContributionRoster(instanceId){
+ const target=el('contributionRoster'),btn=el('settleInstanceBtn');if(!target)return;
+ if(!instanceId){target.textContent='請先選擇副本。';if(btn)btn.disabled=true;return;}
+ target.innerHTML='<p class="muted">正在載入參與者與評分…</p>';
+ const {data:members,error}=await db.from('instance_members').select('user_id,character_id').eq('instance_id',instanceId).eq('status','approved');
+ if(error){target.textContent='讀取參與者失敗：'+error.message;if(btn)btn.disabled=true;return;}
+ if(!members?.length){target.textContent='此副本沒有已核准的玩家。';if(btn)btn.disabled=true;return;}
+ const uids=[...new Set(members.map(m=>m.user_id))],cids=[...new Set(members.map(m=>m.character_id))];
+ const [p,k]=await Promise.all([
+  db.from('profiles').select('id,display_name').in('id',uids),
+  db.from('instance_contributions').select('user_id,contribution_score,contribution_note').eq('instance_id',instanceId)
+ ]);
+ if(p.error||k.error){target.textContent='讀取評分資料失敗：'+(p.error||k.error).message;if(btn)btn.disabled=true;return;}
+ const pm=new Map((p.data||[]).map(x=>[x.id,x])),km=new Map((k.data||[]).map(x=>[x.user_id,x]));
+ target.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>玩家</th><th>貢獻分數</th><th>貢獻說明</th><th>狀態</th></tr></thead><tbody>'+members.map(m=>{
+  const profile=pm.get(m.user_id),old=km.get(m.user_id);
+  return '<tr><td><b>'+safe(profile?.display_name||'未設定暱稱')+'</b></td><td><input class="contribution-score" data-user-id="'+safe(m.user_id)+'" type="number" min="0" max="10000" value="'+Number(old?.contribution_score||0)+'" style="width:95px"></td><td><input class="contribution-note" data-user-id="'+safe(m.user_id)+'" maxlength="300" value="'+safe(old?.contribution_note||'')+'" placeholder="貢獻說明"></td><td>'+(old?'已評分':'尚未評分')+'</td></tr>';
+ }).join('')+'</tbody></table></div>';
+ if(btn)btn.disabled=false;
+}
+async function saveContributionScores(){
+ const instanceId=el('settlementInstanceSelect')?.value,status=el('contributionSaveStatus');if(!instanceId)return;
+ const inputs=[...document.querySelectorAll('.contribution-score')],button=el('saveContributionScores');
+ if(button){button.disabled=true;button.textContent='儲存中…';}
+ try{
+  for(const input of inputs){
+   const uid=input.dataset.userId,note=[...document.querySelectorAll('.contribution-note')].find(x=>x.dataset.userId===uid)?.value||'',score=Number(input.value);
+   if(!Number.isInteger(score)||score<0||score>10000)throw new Error('貢獻分數必須介於 0 至 10000。');
+   const {error}=await db.rpc('set_instance_contribution',{p_instance_id:instanceId,p_user_id:uid,p_score:score,p_note:note});if(error)throw error;
+  }
+  if(status)status.textContent='所有參與者的貢獻評分已儲存。';await loadContributionRoster(instanceId);
+ }catch(e){if(status)status.textContent='儲存失敗：'+(e?.message||String(e));}
+ finally{if(button){button.disabled=false;button.textContent='儲存所有評分';}}
+}
+async function executeInstanceSettlement(){
+ const instanceId=el('settlementInstanceSelect')?.value,difficulty=Number(el('settlementDifficulty')?.value),completion=Number(el('settlementCompletion')?.value),status=el('settlementStatus'),button=el('settleInstanceBtn');
+ if(!instanceId){if(status)status.textContent='請先選擇副本。';return;}
+ if(!Number.isInteger(completion)||completion<0||completion>100){if(status)status.textContent='完成度必須介於 0 至 100。';return;}
+ if(!confirm('確定結算此副本？結算後不可重複發放貨幣，副本將標記為已完成。'))return;
+ if(button){button.disabled=true;button.textContent='結算中…';}
+ try{
+  const {data,error}=await db.rpc('settle_instance',{p_instance_id:instanceId,p_difficulty:difficulty,p_completion_percent:completion});if(error)throw error;
+  if(status)status.textContent='結算完成：每位正式參與者獲得 '+Number(data?.world_echoes_per_player||0)+' 枚世界迴響；'+(data?.world_heart_winner?'已發放 1 枚世界之心給最高貢獻者。':'本次未發放世界之心。');
+  await loadMyWallet();await loadCurrencyHistory();await loadSettlementInstances();
+ }catch(e){if(status)status.textContent='結算失敗：'+(e?.message||String(e));}
+ finally{if(button){button.disabled=false;button.textContent='確認結算並發放獎勵';}}
+}
+async function loadEconomyPage(){
+ if(!currentUser){el('currencyHistory').innerHTML='<p class="muted">請先登入以查看貨幣紀錄。</p>';return;}
+ const {data,error}=await db.from('world_currency_accounts').select('world_echoes,world_hearts').eq('user_id',currentUser.id).maybeSingle();
+ if(error){el('currencyHistory').textContent='讀取貨幣帳戶失敗：'+error.message;return;}
+ el('economyEchoBalance').textContent=Number(data?.world_echoes||0).toLocaleString('zh-TW');
+ el('economyHeartBalance').textContent=Number(data?.world_hearts||0).toLocaleString('zh-TW');
+ await loadCurrencyHistory();
+ const panel=el('gmSettlementPanel'),allowed=currentRole==='gm'||currentRole==='admin';
+ panel.style.display=allowed?'block':'none';if(allowed)await loadSettlementInstances();
+}
 async function refreshAccount(){
  let session=null;
  try{
@@ -650,6 +754,10 @@ async function refreshAccount(){
  el('authCredentialsPanel').style.display=currentUser?'none':'block';
  el('authSessionPanel').style.display=currentUser?'flex':'none';
  if(!currentUser){
+  if(el('gmSettlementPanel'))el('gmSettlementPanel').style.display='none';
+  if(el('economyEchoBalance'))el('economyEchoBalance').textContent='—';
+  if(el('economyHeartBalance'))el('economyHeartBalance').textContent='—';
+  if(el('currencyHistory'))el('currencyHistory').textContent='登入後載入。';
   authMessage('尚未登入，請輸入電子郵件與密碼。');
   el('userStatus').textContent='';
   el('mySubmissions').textContent='請先登入。';
