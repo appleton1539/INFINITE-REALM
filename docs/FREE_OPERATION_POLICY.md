@@ -3244,3 +3244,17 @@ The world maintains a persistent, causally structured history extending from its
 - The system must settle and close instance currency through the authoritative ledger and event pipeline, preventing duplicate balances, conversion exploits, or transfer through alternate accounts or containers.
 - The AI GM cannot promise, create, convert, or transfer instance currency into persistent-world wealth. Any exceptional cross-instance currency mechanism requires a separately authorized, explicit rule and auditable event; it is not implied by this policy.
 - This policy records the required behavior; it does not mean instance-currency settlement or closure has already been implemented.
+
+
+## 88. Information and knowledge legitimately learned in an instance persist with the character
+
+- Information and knowledge a character legitimately acquires during an instance are retained in that character's persistent memory when the instance ends. Instance closure does not automatically erase what the character learned.
+- This includes, where applicable, historical information, observed events, research findings, magical or technical principles, enemy weaknesses, maps and location knowledge, clues, languages, procedures, and other learned information.
+- Retention means the character remembers or possesses the knowledge; it does not make the information objectively true, universally accessible, or automatically public. The record must preserve epistemic status such as confirmed, observed, reported, inferred, hypothesized, rumored, disputed, outdated, or disproven.
+- Each retained knowledge record must preserve provenance and context, including its source, acquisition method, relevant time and place, confidence, scope, and any limitations. A character must not retain information they did not actually perceive, learn, research, or receive through a valid in-world channel.
+- Knowledge about an instance-specific world remains knowledge about that world. It does not imply that the same places, people, laws, magic, technology, or facts exist in another world or instance. Cross-world applicability must be evaluated rather than assumed.
+- Knowledge retention does not automatically grant a skill level, attribute increase, special ability, spell, license, physical item, map ownership, or permission. Any mechanical capability or progression must be separately granted under the authoritative rules.
+- Private, restricted, secret, or third-party information remains subject to its established confidentiality, ownership, and access rules. A character remembering information does not automatically authorize publication, disclosure to other characters, or access by the AI GM/NPCs who were not entitled to know it.
+- Character memory must remain distinct from shared-world canon and NPC knowledge. Other characters and NPCs learn retained information only through a valid communication, observation, research, or other acquisition path.
+- The AI GM must not invent memories, silently upgrade rumors into facts, or erase legitimately acquired knowledge at instance closure. Corrections and memory updates must preserve provenance and history through the authorized memory workflow.
+- This policy records the required behavior; it does not mean persistent character knowledge storage, cross-instance retrieval, or knowledge transfer controls have already been implemented.
