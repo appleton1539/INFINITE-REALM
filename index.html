@@ -182,7 +182,8 @@ footer .wrap{line-height:1.9}
   <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="techniques">戰技資料庫</button><button data-page="random">隨機抽取</button></div>
   <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
   <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
-  <div class="nav-group" aria-label="副本"><span class="nav-label">副本</span><button data-page="instances">副本大廳</button></div>
+  <div class="nav-group" aria-label="戰鬥"><span class="nav-label">戰鬥</span><button data-page="combatRules">戰鬥判定測試</button></div>
+ <div class="nav-group" aria-label="副本"><span class="nav-label">副本</span><button data-page="instances">副本大廳</button></div>
   <div class="nav-group" aria-label="經濟系統"><span class="nav-label">經濟</span><button data-page="economy">貨幣與結算</button></div>
   <a class="btn spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 ↗</a>
   <a class="btn techniques-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQA3MWvp895MTpXr1SzOXIUlAaVZvNSNvcqNuR0ecNLtL5c" target="_blank" rel="noopener">戰技表 ↗</a>
@@ -212,6 +213,33 @@ footer .wrap{line-height:1.9}
 <h2>我的角色資料</h2>
 <p class="muted">只有你與最高管理員可以查閱完整角色資料。正式角色在副本結束並完成結算後更新。</p>
 <div id="myCharacterContent"><div class="card muted">登入後載入角色資料。</div></div>
+</section>
+<section id="combatRules" class="section">
+<h2>戰鬥判定測試器</h2>
+<p class="muted">D20 加值對抗制原型。此工具只供測試公式，不會扣除角色資源、修改角色資料或保存正式戰鬥結果。</p>
+<div class="card">
+ <h3>基本判定</h3>
+ <div class="fields">
+  <div><label for="combatAttribute">使用屬性</label><select id="combatAttribute"><option value="STR">STR 力量</option><option value="DEX" selected>DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
+  <div><label for="combatAttributeValue">屬性值</label><input id="combatAttributeValue" type="number" value="10" min="1" max="999"></div>
+  <div><label for="combatSkillBonus">技能／熟練加值</label><input id="combatSkillBonus" type="number" value="0"></div>
+  <div><label for="combatSituationBonus">情境加值／減值</label><input id="combatSituationBonus" type="number" value="0"></div>
+  <div><label for="combatDC">目標難度（DC）</label><input id="combatDC" type="number" value="12" min="1"></div>
+ </div>
+ <p class="muted">屬性修正 = floor((屬性值 − 10) ÷ 2)。判定總值 = D20 + 屬性修正 + 技能／熟練加值 + 情境加值／減值。</p>
+ <div class="actions"><button id="combatRollBtn">擲 D20</button><button id="combatResetBtn" class="secondary">重設測試值</button></div>
+ <div id="combatRollResult" class="notice" aria-live="polite">設定參數後按下「擲 D20」。</div>
+</div>
+<div class="card">
+ <h3>目前採用的判定原則</h3>
+ <ul>
+  <li>一般檢定以 D20 + 屬性修正 + 適用加值，對抗目標 DC。</li>
+  <li>屬性修正採角色規則書 V1.2 公式；LUK 不套用一般屬性修正。</li>
+  <li>自然 20 與自然 1 依原始骰面標記；特殊效果尚待正式戰鬥規則定義。</li>
+  <li>運氣干涉須在擲骰後、結果結算前進行，並保留原始骰面與調整紀錄。</li>
+  <li>攻擊命中、閃避、格擋、護甲減傷等仍需個別規則，不由此測試器自行推定。</li>
+ </ul>
+</div>
 </section>
 <section id="characterRules" class="section">
 <h2>角色創建規則書</h2>
@@ -1441,6 +1469,18 @@ async function reviewVersion(id,nextStatus){
  await loadReviewQueue();await loadMySubmissions();await loadMyCharacter();await loadPublicCharacters();
 }
 el('reloadCharacterRules')?.addEventListener('click',loadCharacterRulebook);
+function rollCombatCheck(){
+ const attr=el('combatAttribute').value,raw=Number(el('combatAttributeValue').value),skill=Number(el('combatSkillBonus').value)||0,situational=Number(el('combatSituationBonus').value)||0,dc=Number(el('combatDC').value);
+ if(!Number.isFinite(raw)||raw<1||!Number.isFinite(dc)||dc<1){el('combatRollResult').textContent='請輸入有效的屬性值與 DC（至少 1）。';return;}
+ const modifier=Math.floor((raw-10)/2);
+ const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);const die=(bytes[0]%20)+1;
+ const total=die+modifier+skill+situational;
+ const success=total>=dc;
+ const natural=die===20?'自然 20（特殊效果待規則定義）':die===1?'自然 1（特殊效果待規則定義）':'一般骰面';
+ el('combatRollResult').innerHTML='<b>原始骰面：D20 = '+die+'</b><br>屬性：'+safe(attr)+' '+(modifier>=0?'+':'')+modifier+'<br>技能／熟練：'+(skill>=0?'+':'')+skill+'<br>情境：'+(situational>=0?'+':'')+situational+'<br><b>總結果：'+total+' vs DC '+dc+'</b><br><b>'+(success?'判定成功':'判定失敗')+'</b><br><small>'+natural+'；本次為測試擲骰，未寫入角色資料。</small>';
+}
+el('combatRollBtn')?.addEventListener('click',rollCombatCheck);
+el('combatResetBtn')?.addEventListener('click',()=>{el('combatAttribute').value='DEX';el('combatAttributeValue').value='10';el('combatSkillBonus').value='0';el('combatSituationBonus').value='0';el('combatDC').value='12';el('combatRollResult').textContent='測試值已重設。';});
 window.addEventListener('ir-auth-login-success',async()=>{
   try{await refreshAccount();}
   catch(error){authMessage('登入成功，但載入帳號資料失敗：'+(error?.message||String(error)),true);}
