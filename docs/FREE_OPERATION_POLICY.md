@@ -3271,3 +3271,16 @@ The world maintains a persistent, causally structured history extending from its
 - Emotional memories may continue to affect the character according to the applicable character and psychological rules, but must not automatically grant skills, attributes, abilities, items, permissions, or control over another character or NPC.
 - The AI GM must not erase legitimate character relationship memories at instance closure, invent reciprocal feelings or commitments, or assume cross-instance NPC continuity. Other characters and NPCs may learn these memories only through valid in-world information paths.
 - This policy records the required behavior; it does not mean persistent relationship-memory storage or cross-instance NPC continuity has already been implemented.
+
+
+## 90. Physical injuries do not persist from an instance, while soul-level and curse effects do
+
+- When a character leaves or an instance closes, physical injuries and bodily harm acquired within that instance are not carried into the character's persistent cross-instance body state. This includes ordinary wounds, fractures, bodily damage, and other instance-acquired physical injuries; their resolution follows the character's defined exit/reconstitution procedure.
+- Effects that directly affect the soul, spiritual essence, or equivalent non-physical core persist beyond the instance when validly acquired. Examples include soul damage, soul corruption, spiritual contamination, possession or binding of the soul, and other explicitly classified soul-level conditions.
+- Curses and comparable supernatural afflictions persist when their authoritative effect definition classifies them as persistent cross-instance conditions. This includes curses that may also manifest physical symptoms; their underlying curse is retained even if ordinary physical injury is not.
+- A visible bodily symptom must be distinguished from its underlying cause. Removing or restoring physical damage does not automatically remove a persistent curse, soul effect, spiritual contract, or other retained supernatural cause. Conversely, a temporary physical manifestation does not become a permanent soul condition merely because it was caused by magic.
+- The character's exit procedure must classify each condition by its authoritative effect definition, cause, target layer (body, soul, mind, or other), duration, and cross-instance persistence flag. Mixed effects must be separated into their independently defined components where possible.
+- This rule does not automatically clear ordinary psychological memories or relationship experiences, which remain governed by the character-memory policy. Mental or spiritual mechanical conditions must follow their explicit effect classification rather than being inferred from narrative wording alone.
+- The rules engine performs the exit-state reconciliation. The AI GM must not arbitrarily retain physical injuries, erase soul damage, remove curses, or reclassify an effect to change its persistence.
+- If an effect lacks a clear classification or cross-instance rule, it must be held for an authorized ruling rather than guessed by the AI GM.
+- This policy records the required behavior; it does not mean cross-instance body restoration, soul-condition persistence, or curse reconciliation has already been implemented.
