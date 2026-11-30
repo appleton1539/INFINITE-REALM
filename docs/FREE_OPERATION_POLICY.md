@@ -3369,3 +3369,15 @@ When a character enters an instance through soul transfer:
 - Retained proficiency does not grant anatomy, physical attributes, organs, species traits, equipment, or other bodily prerequisites that the host body does not possess.
 - Where a skill requires bodily execution, the rules engine evaluates whether the host body can physically perform the required movement or action; any limitation comes from the missing physical prerequisite, not from loss of the character's skill proficiency.
 - The AI GM must not arbitrarily reset or downgrade retained skills because of soul transfer.
+
+
+## 98. Attribute inheritance during soul transfer
+
+When a character enters an instance through soul transfer, attributes are divided by what they fundamentally represent:
+
+- Physical attributes, including Strength, Agility, and Constitution, use the host body's actual recorded values.
+- Non-physical attributes, including Intelligence, Spirit, and Willpower (WIL), retain the original character's recorded values.
+- Attributes not explicitly listed must be classified by their underlying mechanical function, not merely by their names. Attributes representing bodily capability use the host body; attributes representing the soul, mind, or will use the original character.
+- Hybrid attributes or derived values must be recalculated according to their component requirements and the applicable instance rules. The system must not silently treat a hybrid value as wholly physical or wholly non-physical.
+- Retaining non-physical attributes does not grant missing bodily structures, physical capabilities, bloodline traits, or equipment. Using host-body physical values does not erase the character's original non-physical attributes.
+- The rules engine is authoritative for attribute classification and calculations. The AI GM must not arbitrarily alter attribute values during transfer.
