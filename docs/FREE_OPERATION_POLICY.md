@@ -1249,3 +1249,72 @@ Only use information the NPC is authorized to know. A player's unsupported asser
 - AI cannot alter dice, difficulty, modifiers, character skills, or authoritative mechanical results.
 
 This defines the social interaction contract. Social skill data, resolution integration, relationship state transitions, dialogue intent parsing, and anti-spam enforcement remain implementation work.
+
+
+## 27. NPC lifecycle and persistent world consequences
+
+**Decision:** D — full NPC life-cycle simulation. NPCs are independent world entities with life histories and changing circumstances. Their lives may progress without player interaction according to the instance's authoritative time policy, simulation tier, scenario constraints, and available resources. Consequences must follow validated causal events and information-provenance rules.
+
+### Life-cycle model
+
+Support applicable life stages and life events, including:
+- birth, age progression, maturation, education, training, and capability development;
+- family, household, friendship, romance, mentorship, rivalry, and other relationships;
+- occupation, livelihood, duties, schedules, travel, residence, and faction membership;
+- changes in status such as promotion, demotion, wealth change, relocation, recruitment, exile, or retirement;
+- injuries, illness, disability, capture, imprisonment, recovery, and other condition changes;
+- conflict, cooperation, betrayal, reconciliation, marriage, separation, parenthood, and other consequential events;
+- death, disappearance, legacy, estate/succession, dependents, unfinished obligations, and posthumous consequences where applicable.
+
+Not every NPC requires every field or a detailed biological simulation. Scenario authors configure relevant life-cycle scope and simulation fidelity. Background population changes may be aggregated when individual detail is not needed, but named or player-relevant NPC state must remain traceable.
+
+### Time, autonomy, and constraints
+
+- NPC life progression follows the instance's authoritative in-world clock and the previously defined hybrid simulation tiers.
+- Schedules, travel, aging, recovery, work, resource consumption, and other time-based changes require explicit durations, prerequisites, and valid state transitions.
+- Real-world time does not advance an instance unless its configured time policy permits it.
+- NPCs may pursue independent goals and make consequential choices, but only within their knowledge, capabilities, resources, identity, personality, and scenario permissions.
+- Authored immutable facts, protected characters, fixed events, and scenario boundaries must be respected. Any protected outcome or exception must be explicit in the scenario data, not improvised by the AI.
+- Major irreversible changes follow the established authorization tiers. AI cannot bypass approval requirements by describing a proposed change as already completed.
+
+### Death, disappearance, and causal consequences
+
+- NPC death is a validated world-state event with a cause, time, location, responsible/causal factors where known, and source event references. Death cannot be narrated as canon until the authoritative state transition is committed.
+- Death does not automatically reveal itself to relatives, friends, coworkers, faction members, authorities, or enemies. Every observer must have a valid information acquisition path under the provenance-validated NPC information network.
+- Distinguish death, disappearance, absence, presumed death, and confirmed death. An unexplained absence must not be upgraded to confirmed death without evidence.
+- Consequences may include vacancies, succession disputes, disrupted services, dependents needing support, property/estate changes, faction instability, investigations, revenge, mourning, or quest changes only when supported by the relevant rules, relationships, institutions, resources, and causal events.
+- A consequence must not be applied merely because it would make a dramatic story. Establish the responsible actor or system, its knowledge, motive, authority, capability, timing, and prerequisites.
+- NPCs may react only to what they know or can validly infer. For example, a faction may notice that a leader missed required duties, but it cannot automatically know the leader was murdered or identify the killer.
+- Physical evidence, possessions, contracts, offices, and inheritance are handled by explicit world and rules data. Death does not create duplicate items, currency, or resources; transfer or succession requires a valid ownership/estate rule and committed event.
+
+### Instance isolation and shared-world effects
+
+- NPC life histories and mutable state belong to their scenario instance by default, consistent with the lazy-created instance data-space architecture.
+- Playing the same scenario in two separate instances must not cause NPCs to share deaths, relationships, possessions, or life events.
+- Cross-instance or persistent shared-world consequences require an explicit authorized publication/transfer event into the relevant shared-world scope.
+- The canonical scenario template remains unchanged by runtime NPC life events. A new run initializes from its selected published scenario version.
+- Exports and archives preserve event provenance and distinguish canonical template facts from instance-specific outcomes.
+
+### Cost-aware simulation and recovery
+
+- Use deterministic rules and scheduled/event-driven state transitions for routine aging, schedules, work, travel, and other predictable changes.
+- Reserve AI inference for consequential choices, ambiguous motivations, and player-facing interactions where model reasoning adds value.
+- Apply per-instance population limits, simulation budgets, and bounded offline catch-up. If a quota is exhausted, pause or simplify nonessential simulation without fabricating completed life events.
+- Record each consequential state change in the authoritative event pipeline with idempotency, state-version validation, and audit provenance.
+- Support reconstruction of current NPC state from authoritative snapshots and committed life-event history.
+
+### Required validation tests
+
+- NPC life progression follows the instance clock and configured simulation scope.
+- NPCs do not age, travel, recover, work, or consume resources without valid time and rule conditions.
+- Protected scenario facts and characters are not changed by autonomous simulation.
+- A death event is not canon until validated and committed.
+- An absence is not automatically treated as death; death is not automatically treated as publicly known.
+- Relatives, friends, coworkers, and factions learn of death only through valid information paths.
+- Succession, property transfer, faction changes, and other consequences require explicit authority, ownership, prerequisites, and event records.
+- Separate instances of the same scenario have independent NPC life histories and outcomes.
+- Shared-world consequences require explicit authorized publication.
+- Offline catch-up and quota degradation do not duplicate or fabricate life events.
+- AI cannot bypass approval tiers or directly mutate authoritative NPC/world state.
+
+This defines the NPC life-cycle and causal-world contract. Life-event schemas, time-based transitions, death/succession rules, simulation jobs, and automated causality tests remain implementation work.
