@@ -1329,7 +1329,7 @@ async function loadAdminSpellResolution(){
   db.from('spell_cast_logs').select(selectFields).eq('resolution_status','pending').order('cast_at',{ascending:true}),
   db.from('spell_cast_logs').select(selectFields+',resolved_at,resolution_note').eq('resolution_status','success').order('resolved_at',{ascending:false}).limit(100),
   db.from('spell_effect_resolutions').select('cast_log_id').order('applied_at',{ascending:false}).limit(500),
-  db.from('character_effects').select('id,character_id,effect_name,effect_type,amount,remaining_rounds,last_tick_round,characters(character_data)').eq('status','active').order('created_at',{ascending:false}).limit(100)
+  db.from('character_effects').select('id,character_id,effect_name,effect_type,amount,remaining_rounds,last_tick_round,metadata,characters(character_data)').eq('status','active').order('created_at',{ascending:false}).limit(100)
  ]);
  if(pendingError||successError||effectError||activeError){target.textContent='載入失敗：'+(pendingError||successError||effectError||activeError).message;return;}
  const settledCastIds=new Set((effectRows||[]).map(row=>row.cast_log_id));
