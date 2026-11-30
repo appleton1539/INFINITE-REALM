@@ -18,6 +18,8 @@ create index if not exists instance_resource_events_instance_created_idx
   on public.instance_resource_events(instance_id, created_at desc);
 create index if not exists instance_resource_events_character_created_idx
   on public.instance_resource_events(character_id, created_at desc);
+create index if not exists instance_resource_events_actor_created_idx
+  on public.instance_resource_events(actor_id, created_at desc);
 
 alter table public.instance_resource_events enable row level security;
 revoke all on public.instance_resource_events from anon, authenticated;
@@ -74,16 +76,27 @@ begin
   v_max_mp := 10 + v_int * 5;
 
   if tg_op = 'UPDATE' then
-    v_current_hp := coalesce(
-      nullif(regexp_replace(coalesce(v_stats->>'current_hp', ''), '[^0-9-]', '', 'g'), '')::integer,
-      nullif(regexp_replace(coalesce(old.character_data->'derived_stats'->>'current_hp', ''), '[^0-9-]', '', 'g'), '')::integer,
-      v_max_hp
-    );
-    v_current_mp := coalesce(
-      nullif(regexp_replace(coalesce(v_stats->>'current_mp', ''), '[^0-9-]', '', 'g'), '')::integer,
-      nullif(regexp_replace(coalesce(old.character_data->'derived_stats'->>'current_mp', ''), '[^0-9-]', '', 'g'), '')::integer,
-      v_max_mp
-    );
+    if current_setting('ir.allow_character_resource_change', true) = 'on' then
+      v_current_hp := coalesce(
+        nullif(regexp_replace(coalesce(v_stats->>'current_hp', ''), '[^0-9-]', '', 'g'), '')::integer,
+        nullif(regexp_replace(coalesce(old.character_data->'derived_stats'->>'current_hp', ''), '[^0-9-]', '', 'g'), '')::integer,
+        v_max_hp
+      );
+      v_current_mp := coalesce(
+        nullif(regexp_replace(coalesce(v_stats->>'current_mp', ''), '[^0-9-]', '', 'g'), '')::integer,
+        nullif(regexp_replace(coalesce(old.character_data->'derived_stats'->>'current_mp', ''), '[^0-9-]', '', 'g'), '')::integer,
+        v_max_mp
+      );
+    else
+      v_current_hp := coalesce(
+        nullif(regexp_replace(coalesce(old.character_data->'derived_stats'->>'current_hp', ''), '[^0-9-]', '', 'g'), '')::integer,
+        v_max_hp
+      );
+      v_current_mp := coalesce(
+        nullif(regexp_replace(coalesce(old.character_data->'derived_stats'->>'current_mp', ''), '[^0-9-]', '', 'g'), '')::integer,
+        v_max_mp
+      );
+    end if;
   else
     v_current_hp := v_max_hp;
     v_current_mp := v_max_mp;
@@ -194,6 +207,7 @@ begin
   v_hp_after := greatest(0, least(v_hp_max, v_hp_before + p_hp_delta));
   v_mp_after := greatest(0, least(v_mp_max, v_mp_before + p_mp_delta));
 
+  perform set_config('ir.allow_character_resource_change', 'on', true);
   update public.characters
   set character_data = jsonb_set(
     jsonb_set(character_data, '{derived_stats,current_hp}', to_jsonb(v_hp_after), true),
