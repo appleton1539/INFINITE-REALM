@@ -216,30 +216,29 @@ footer .wrap{line-height:1.9}
 </section>
 <section id="combatRules" class="section">
 <h2>戰鬥判定測試器</h2>
-<p class="muted">D20 加值對抗制原型。此工具只供測試公式，不會扣除角色資源、修改角色資料或保存正式戰鬥結果。</p>
-<div class="card">
- <h3>基本判定</h3>
- <div class="fields">
-  <div><label for="combatAttribute">使用屬性</label><select id="combatAttribute"><option value="STR">STR 力量</option><option value="DEX" selected>DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
-  <div><label for="combatAttributeValue">屬性值</label><input id="combatAttributeValue" type="number" value="10" min="1" max="999"></div>
-  <div><label for="combatSkillBonus">技能／熟練加值</label><input id="combatSkillBonus" type="number" value="0"></div>
-  <div><label for="combatSituationBonus">情境加值／減值</label><input id="combatSituationBonus" type="number" value="0"></div>
-  <div><label for="combatDC">目標難度（DC）</label><input id="combatDC" type="number" value="12" min="1"></div>
- </div>
- <p class="muted">屬性修正 = floor((屬性值 − 10) ÷ 2)。判定總值 = D20 + 屬性修正 + 技能／熟練加值 + 情境加值／減值。</p>
- <div class="actions"><button id="combatRollBtn">擲 D20</button><button id="combatResetBtn" class="secondary">重設測試值</button></div>
- <div id="combatRollResult" class="notice" aria-live="polite">設定參數後按下「擲 D20」。</div>
-</div>
-<div class="card">
- <h3>目前採用的判定原則</h3>
- <ul>
-  <li>一般檢定以 D20 + 屬性修正 + 適用加值，對抗目標 DC。</li>
-  <li>屬性修正採角色規則書 V1.2 公式；LUK 不套用一般屬性修正。</li>
-  <li>自然 20 與自然 1 依原始骰面標記；特殊效果尚待正式戰鬥規則定義。</li>
-  <li>運氣干涉須在擲骰後、結果結算前進行，並保留原始骰面與調整紀錄。</li>
-  <li>攻擊命中、閃避、格擋、護甲減傷等仍需個別規則，不由此測試器自行推定。</li>
- </ul>
-</div>
+<p class="muted">採用混合制：一般攻擊對抗固定防禦值；目標主動閃避、格擋或嘗試反擊時，改採雙方 D20 對抗。本頁僅測試判定，不會修改角色或消耗資源。</p>
+<div class="card"><h3>攻擊者設定</h3><div class="fields">
+<div><label for="combatAttribute">攻擊屬性</label><select id="combatAttribute"><option value="STR" selected>STR 力量</option><option value="DEX">DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
+<div><label for="combatAttributeValue">攻擊者屬性值</label><input id="combatAttributeValue" type="number" value="10" min="1" max="999"></div>
+<div><label for="combatSkillBonus">攻擊技能／熟練加值</label><input id="combatSkillBonus" type="number" value="0"></div>
+<div><label for="combatSituationBonus">攻擊情境加值／減值</label><input id="combatSituationBonus" type="number" value="0"></div></div></div>
+<div class="card"><h3>防禦方式</h3><div class="field"><label for="combatDefenseMode">選擇防禦模式</label><select id="combatDefenseMode"><option value="fixed">一般防禦：對抗固定防禦值</option><option value="active">主動反應：雙方擲骰對抗</option></select></div>
+<div id="combatFixedFields" class="fields"><div><label for="combatDC">目標固定防禦值（暫用 DC）</label><input id="combatDC" type="number" value="12" min="1"></div></div>
+<div id="combatActiveFields" class="fields" style="display:none">
+<div><label for="combatReaction">防禦者反應</label><select id="combatReaction"><option value="dodge">閃避（DEX）</option><option value="block">格擋（STR）</option><option value="counter">反擊（依武器／戰技選屬性）</option></select></div>
+<div><label for="combatDefAttribute">防禦屬性</label><select id="combatDefAttribute"><option value="DEX" selected>DEX 敏捷</option><option value="STR">STR 力量</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
+<div><label for="combatDefAttributeValue">防禦者屬性值</label><input id="combatDefAttributeValue" type="number" value="10" min="1" max="999"></div>
+<div><label for="combatDefSkillBonus">防禦技能／熟練加值</label><input id="combatDefSkillBonus" type="number" value="0"></div>
+<div><label for="combatDefSituationBonus">防禦情境加值／減值</label><input id="combatDefSituationBonus" type="number" value="0"></div></div>
+<p class="muted">屬性修正 = floor((屬性值 − 10) ÷ 2)。總值 = D20 + 屬性修正 + 技能／熟練加值 + 情境加值／減值。</p>
+<div class="actions"><button id="combatRollBtn">進行攻擊判定</button><button id="combatResetBtn" class="secondary">重設測試值</button></div><div id="combatRollResult" class="notice" aria-live="polite">設定雙方參數後開始測試。</div></div>
+<div class="card"><h3>混合制規則原則</h3><ul>
+<li>一般攻擊：攻擊者擲 D20，總值達到或超過目標固定防禦值即命中。</li>
+<li>主動閃避／格擋：防禦者選擇反應並擲 D20；防禦總值大於或等於攻擊總值時，防禦成功。</li>
+<li>反擊：先以雙方對抗判定是否成功化解攻擊；成功後取得反擊機會，反擊本身另行發動攻擊判定。</li>
+<li>自然 20／自然 1 目前只標記原始骰面；暴擊、失誤、平手等特殊效果待完整戰鬥規則定義。</li>
+<li>運氣干涉沿用既有規則：擲骰後、結算前調整，記錄原始骰面與調整值；本測試器尚未實際扣除運氣。</li>
+<li>固定防禦值、護甲減傷、傷害結算、反應次數與行動成本仍屬待定規則。</li></ul></div>
 </section>
 <section id="characterRules" class="section">
 <h2>角色創建規則書</h2>
@@ -1470,17 +1469,30 @@ async function reviewVersion(id,nextStatus){
 }
 el('reloadCharacterRules')?.addEventListener('click',loadCharacterRulebook);
 function rollCombatCheck(){
- const attr=el('combatAttribute').value,raw=Number(el('combatAttributeValue').value),skill=Number(el('combatSkillBonus').value)||0,situational=Number(el('combatSituationBonus').value)||0,dc=Number(el('combatDC').value);
- if(!Number.isFinite(raw)||raw<1||!Number.isFinite(dc)||dc<1){el('combatRollResult').textContent='請輸入有效的屬性值與 DC（至少 1）。';return;}
- const modifier=Math.floor((raw-10)/2);
- const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);const die=(bytes[0]%20)+1;
- const total=die+modifier+skill+situational;
- const success=total>=dc;
- const natural=die===20?'自然 20（特殊效果待規則定義）':die===1?'自然 1（特殊效果待規則定義）':'一般骰面';
- el('combatRollResult').innerHTML='<b>原始骰面：D20 = '+die+'</b><br>屬性：'+safe(attr)+' '+(modifier>=0?'+':'')+modifier+'<br>技能／熟練：'+(skill>=0?'+':'')+skill+'<br>情境：'+(situational>=0?'+':'')+situational+'<br><b>總結果：'+total+' vs DC '+dc+'</b><br><b>'+(success?'判定成功':'判定失敗')+'</b><br><small>'+natural+'；本次為測試擲骰，未寫入角色資料。</small>';
+ const v=id=>Number(el(id).value),mod=n=>Math.floor((n-10)/2);
+ const die=()=>{const b=new Uint32Array(1);crypto.getRandomValues(b);return b[0]%20+1;};
+ const attr=el('combatAttribute').value,av=v('combatAttributeValue'),sk=v('combatSkillBonus')||0,sit=v('combatSituationBonus')||0;
+ if(!Number.isFinite(av)||av<1){el('combatRollResult').textContent='請輸入有效的攻擊者屬性值。';return;}
+ const ad=die(),am=mod(av),at=ad+am+sk+sit,mode=el('combatDefenseMode').value;
+ const nat=n=>n===20?'自然 20':n===1?'自然 1':'一般骰面';
+ let h='<b>攻擊 D20：'+ad+'（'+nat(ad)+'）</b><br>攻擊屬性 '+safe(attr)+' 修正：'+(am>=0?'+':'')+am+'<br>技能／熟練：'+(sk>=0?'+':'')+sk+'<br>情境：'+(sit>=0?'+':'')+sit+'<br><b>攻擊總值：'+at+'</b><hr>';
+ if(mode==='fixed'){
+ const dc=v('combatDC');if(!Number.isFinite(dc)||dc<1){el('combatRollResult').textContent='請輸入有效的固定防禦值。';return;}
+ h+='固定防禦值：'+dc+'<br><b>'+(at>=dc?'命中':'未命中')+'</b>';
+ }else{
+ const da=el('combatDefAttribute').value,dv=v('combatDefAttributeValue'),ds=v('combatDefSkillBonus')||0,dt=v('combatDefSituationBonus')||0;
+ if(!Number.isFinite(dv)||dv<1){el('combatRollResult').textContent='請輸入有效的防禦者屬性值。';return;}
+ const dd=die(),dm=mod(dv),dtotal=dd+dm+ds+dt,react=el('combatReaction').value,label={dodge:'閃避',block:'格擋',counter:'反擊'}[react];
+ h+='<b>防禦反應（'+label+'）D20：'+dd+'（'+nat(dd)+'）</b><br>防禦屬性 '+safe(da)+' 修正：'+(dm>=0?'+':'')+dm+'<br>技能／熟練：'+(ds>=0?'+':'')+ds+'<br>情境：'+(dt>=0?'+':'')+dt+'<br><b>防禦總值：'+dtotal+'</b><br>';
+ h+='<b>'+(dtotal>=at?(react==='counter'?'防禦成功：取得反擊機會':'防禦成功：攻擊被化解'):'防禦失敗：攻擊命中')+'</b>';
+ }
+ h+='<br><small>測試擲骰；尚未計算傷害、護甲、狀態效果或運氣消耗。</small>';el('combatRollResult').innerHTML=h;
 }
+
+el('combatDefenseMode')?.addEventListener('change',()=>{const a=el('combatDefenseMode').value==='active';el('combatFixedFields').style.display=a?'none':'grid';el('combatActiveFields').style.display=a?'grid':'none';});
+el('combatReaction')?.addEventListener('change',()=>{const r=el('combatReaction').value;if(r==='dodge')el('combatDefAttribute').value='DEX';else if(r==='block')el('combatDefAttribute').value='STR';});
 el('combatRollBtn')?.addEventListener('click',rollCombatCheck);
-el('combatResetBtn')?.addEventListener('click',()=>{el('combatAttribute').value='DEX';el('combatAttributeValue').value='10';el('combatSkillBonus').value='0';el('combatSituationBonus').value='0';el('combatDC').value='12';el('combatRollResult').textContent='測試值已重設。';});
+el('combatResetBtn')?.addEventListener('click',()=>{el('combatAttribute').value='STR';el('combatAttributeValue').value='10';el('combatSkillBonus').value='0';el('combatSituationBonus').value='0';el('combatDC').value='12';el('combatDefenseMode').value='fixed';el('combatDefAttribute').value='DEX';el('combatDefAttributeValue').value='10';el('combatDefSkillBonus').value='0';el('combatDefSituationBonus').value='0';el('combatFixedFields').style.display='grid';el('combatActiveFields').style.display='none';el('combatRollResult').textContent='測試值已重設。';});
 window.addEventListener('ir-auth-login-success',async()=>{
   try{await refreshAccount();}
   catch(error){authMessage('登入成功，但載入帳號資料失敗：'+(error?.message||String(error)),true);}
