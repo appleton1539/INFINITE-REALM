@@ -1458,3 +1458,65 @@ An NPC may speak differently to a superior, subordinate, friend, stranger, enemy
 - Dialogue generation cannot directly alter authoritative NPC attributes, memories, relationships, or world state.
 
 This defines the NPC dialogue voice contract. Voice-profile schemas, prompt/context assembly, multilingual handling, dialogue evaluation, and UI controls remain implementation work.
+
+
+## 30. Persistent, layered NPC memory system
+
+**Decision:** D — layered persistent memory. NPC memories are retained across relevant scenes and time according to explicit memory scopes, retention policies, and authorized information paths. Persistence does not imply omniscience or automatic cross-instance sharing. This section specializes the previously established AI GM layered-memory architecture for individual NPC memory.
+
+### Memory layers and scope
+
+- **Short-term interaction memory:** Current dialogue, immediate intentions, unresolved questions, and near-term context. May be compacted or expire according to configured retention rules.
+- **Scene memory:** Events and observations from a particular scene, including participants, time, location, and what the NPC personally perceived.
+- **Instance memory:** The NPC's experiences, decisions, relationships, promises, injuries, and consequential events within one specific game instance.
+- **Individual long-term memory:** Durable biographical experiences, significant relationships, learned lessons, important promises, loyalties, grievances, and life events belonging to that NPC's persistent identity within its authorized world scope.
+- **Shared-world memory:** Publicly published events and facts that have been formally transferred to shared-world scope. Each NPC still requires a valid path to learn the information; publication does not automatically make every NPC aware of it.
+
+Each memory record must include applicable owner/NPC ID, scope, source event, time, location, content, provenance, confidence, epistemic status, visibility/permissions, retention policy, and links to affected entities. Preserve distinctions among observation, confirmed fact, report, rumor, inference, suspicion, disputed claim, and false belief.
+
+### Persistence and cross-instance boundaries
+
+- Scene and instance memories remain scoped to their originating instance by default.
+- Separate runs of the same scenario do not share NPC memories, relationships, deaths, or experiences by default.
+- Individual long-term memory persists only for the same authorized NPC identity in the same persistent world lineage. It must not merge memories from separate NPC copies or parallel scenario instances.
+- Cross-instance memory transfer requires an explicit, authorized event with source, destination, permitted content, scope, and audit record. No AI inference or narrative convenience may create such a transfer.
+- Shared-world publication and NPC awareness are separate steps: an event may be public in the world while a particular NPC remains unaware until a valid information path reaches them.
+- Ending a game instance archives its instance memories. Archival does not automatically publish them or incorporate them into an NPC's long-term memory.
+- Memory retention, deletion, correction, and migration must follow explicit system policy and authorized operations. Corrections must preserve audit provenance rather than silently rewriting history.
+
+### Memory formation and recall
+
+- NPCs may remember only what they personally experienced, were validly told, observed through an established channel, or reasonably inferred from evidence available to them.
+- Every acquired memory must retain its acquisition path and the exact content received. A recipient cannot remember details that were never communicated or observable.
+- Repeated rumors do not become confirmed facts merely through repetition. Memory may preserve the rumor's sources and repetition history without upgrading its truth status.
+- NPCs do not automatically share memories with family, friends, colleagues, factions, or other NPCs. Each transfer requires an actual communication or other valid acquisition event.
+- Recall must be relevance-filtered and permission-filtered before memory is supplied to an AI model. The model must not receive hidden memories, GM-only facts, or other NPCs' private records unless explicitly authorized for the task.
+- Memory retrieval may be incomplete or uncertain. Distinguish forgotten, unavailable, inaccessible, misunderstood, uncertain, and deliberately withheld information.
+- If the system supports memory loss, distortion, trauma, magical alteration, or other interference, those effects must be explicit rule/state events with scope and duration; the AI cannot invent memory impairment to excuse inconsistency.
+- NPC recollection is an epistemic representation, not the authoritative world record. A character may sincerely remember incorrectly; canonical facts remain in the authoritative event/world data.
+
+### Retention, summarization, and cost controls
+
+- Preserve important commitments, relationship-changing events, major personal experiences, and consequential information as structured durable records.
+- Short-term conversational details may be summarized or expired under policy, but summarization must not erase material facts or alter their epistemic status.
+- Memory summaries must retain references to source events and may not become a replacement for authoritative mechanical state.
+- Use deterministic filters and structured retrieval before semantic retrieval. Any semantic/vector search must occur only after scope and permission filtering.
+- Apply bounded memory retrieval, token budgets, and tiered simulation. Low-priority NPCs may use compact memory summaries; important recurring NPCs may receive richer recall.
+- If memory retrieval fails, the NPC must not pretend to remember unavailable details. It should respond with uncertainty or ask for a reminder where plausible.
+
+### Required validation tests
+
+- An NPC remembers a consequential event across scenes in the same instance.
+- Instance memories are archived at run end and do not automatically enter shared-world memory.
+- Parallel instances do not leak NPC memories or relationship changes into one another.
+- Cross-instance memory transfer requires an explicit authorized event.
+- A public-world event does not make every NPC automatically aware of it.
+- Every memory has a valid acquisition path and preserves the content actually received.
+- Rumors, beliefs, observations, and confirmed facts remain distinguishable.
+- NPC memory retrieval excludes information outside that NPC's authorized knowledge.
+- Memory summaries preserve source references and epistemic status.
+- Memory loss or alteration occurs only through explicit authorized mechanics.
+- An NPC does not fabricate recollection when records are missing or inaccessible.
+- Memory storage and retrieval remain bounded by the configured free-tier resource budget.
+
+This defines the NPC memory contract. Memory schemas, retention jobs, recall retrieval, authorized cross-scope transfer, summarization, and memory integrity tests remain implementation work.
