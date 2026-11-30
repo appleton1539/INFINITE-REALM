@@ -675,7 +675,7 @@ function setCharacterFormLocked(locked,message){
  const status=el('characterFormLockNotice');
  if(status)status.textContent=message||'';
 }
-function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[],spellCastLogs=[],activeCharacterEffects=[]){
+function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[],spellCastLogs=[],activeCharacterEffects=[],lifeEvents=[]){
  const target=el('myCharacterContent');if(!target)return;
  if(!row){target.innerHTML='<div class="card muted">目前帳號尚未建立角色。請前往「角色創建」提交角色與立繪。</div>';return;}
  const d=row.character_data||{};
@@ -751,6 +751,7 @@ function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryIte
   '<section><h3>任務紀錄</h3>'+renderList(d.known_tasks)+'</section>',
   '<section><h3>重大里程碑</h3>'+renderList(d.known_milestones)+'</section>',
   '<section><h3>目前狀態效果</h3>'+activeEffectsHtml+(Array.isArray(d.known_effects)&&d.known_effects.length?'<details><summary>角色背景記載的狀態</summary>'+renderList(d.known_effects)+'</details>':'')+'</section>',
+  '<section><h3>死亡與復活紀錄</h3>'+(lifeEvents.length?'<div class="table-wrap"><table><thead><tr><th>事件</th><th>HP</th><th>死亡門檻</th><th>紀錄</th><th>時間</th></tr></thead><tbody>'+lifeEvents.map(event=>'<tr><td>'+(event.event_type==='death'?'正式死亡':'復活')+'</td><td>'+safe(event.hp_value)+'</td><td>'+safe(event.death_threshold)+'</td><td>'+safe(event.description)+'</td><td>'+safe(new Date(event.created_at).toLocaleString('zh-TW'))+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">尚無死亡或復活紀錄。</p>')+(d.derived_stats?.dead===true&&(currentRole==='gm'||currentRole==='admin'||currentRole==='super_admin')?(()=>{const latestDeath=[...lifeEvents].reverse().find(event=>event.event_type==='death'&&!lifeEvents.some(other=>other.event_type==='revival'&&other.related_event_id===event.id));return latestDeath?'<div class="card" style="margin-top:12px"><h4>GM 復活處理</h4><p class="muted">此操作會解除死亡狀態並寫入復活紀錄。復活代價由 GM 依劇情與規則裁定並填寫；系統不會自行扣除尚未定義的貨幣或道具。</p><div class="fields"><div class="field"><label>復活後 HP（1 至 '+safe(d.derived_stats?.max_hp??d.derived_stats?.HP?.max??20)+'）</label><input type="number" min="1" max="'+safe(d.derived_stats?.max_hp??d.derived_stats?.HP?.max??20)+'" value="1" id="reviveHpValue"></div><div class="field"><label>復活代價／GM 核准理由（必填）</label><textarea id="reviveCostDescription" rows="3" maxlength="1000" placeholder="例如：消耗稀有復活道具、永久失去部分能力，或 GM 核准的特殊劇情代價"></textarea></div></div><button type="button" data-revive-death-id="'+safe(latestDeath.id)+'">確認復活並記錄代價</button><p id="reviveCharacterMessage" class="muted" aria-live="polite"></p></div>':'';})():'')+'</section>',
   '<section><h3>角色歷史</h3>'+renderList(d.character_history)+'</section>'
  ];
  const returnedEditor=row.status==='returned'
@@ -816,7 +817,7 @@ async function loadMyCharacter(){
  const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
  if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
  window.irMyCharacter=data||null;
- let learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[],spellCastLogs=[],activeCharacterEffects=[];
+ let learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[],spellCastLogs=[],activeCharacterEffects=[],lifeEvents=[];
  if(data){
   const [techniquesResult,inventoryResult,equipmentResult,spellsResult,castLogsResult,effectsResult]=await Promise.all([
    db.from('character_techniques').select('technique_id,proficiency,status,techniques(name,weapon_category,rank,mp_cost,damage_dice,effect_description)').eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true}),
@@ -832,6 +833,8 @@ async function loadMyCharacter(){
   if(spellsResult.error)console.warn('角色法術清單載入失敗：',spellsResult.error.message);else learnedSpells=spellsResult.data||[];
    if(castLogsResult.error)console.warn('施法紀錄載入失敗：',castLogsResult.error.message);else spellCastLogs=castLogsResult.data||[];
    if(effectsResult.error)console.warn('角色狀態載入失敗：',effectsResult.error.message);else activeCharacterEffects=effectsResult.data||[];
+  const lifeEventsResult=await db.from('character_life_events').select('id,event_type,hp_value,con_value,death_threshold,description,related_event_id,created_at').eq('character_id',data.id).order('created_at',{ascending:true});
+  if(lifeEventsResult.error)console.warn('角色死亡／復活紀錄載入失敗：',lifeEventsResult.error.message);else lifeEvents=lifeEventsResult.data||[];
  }
  let returnReason='';
  if(data?.status==='returned'){
@@ -839,8 +842,20 @@ async function loadMyCharacter(){
   const returned=(versions||[]).find(v=>v.change_summary?.startsWith('管理員退回：'));
   returnReason=returned?.change_summary?.replace(/^管理員退回：/,'')||'管理員尚未提供文字退回原因。';
  }
- renderMyCharacter(data||null,returnReason,learnedTechniques,inventoryItems,equippedItems,learnedSpells,spellCastLogs,activeCharacterEffects);renderHubIdentity();
+ renderMyCharacter(data||null,returnReason,learnedTechniques,inventoryItems,equippedItems,learnedSpells,spellCastLogs,activeCharacterEffects,lifeEvents);renderHubIdentity();
   target.onclick=async function(event){
+   const reviveButton=event.target.closest('[data-revive-death-id]');
+   if(reviveButton){
+    const deathEventId=reviveButton.getAttribute('data-revive-death-id'),hp=Number(el('reviveHpValue')?.value),cost=(el('reviveCostDescription')?.value||'').trim(),message=el('reviveCharacterMessage');
+    if(!Number.isFinite(hp)||hp<=0){if(message)message.textContent='復活後 HP 必須大於 0。';return;}
+    if(!cost){if(message)message.textContent='請填寫復活代價或 GM 核准理由。';return;}
+    if(!confirm('確定執行復活？系統會解除死亡狀態並留下不可重複使用的復活紀錄。請確認已依劇情裁定代價。'))return;
+    reviveButton.disabled=true;reviveButton.textContent='正在執行復活…';
+    const {data:reviveResult,error:reviveError}=await db.rpc('revive_character_from_death',{p_death_event_id:deathEventId,p_hp_after:hp,p_cost_description:cost});
+    if(reviveError){if(message)message.textContent='復活失敗：'+reviveError.message;reviveButton.disabled=false;reviveButton.textContent='確認復活並記錄代價';}
+    else{if(message)message.textContent='復活完成：HP '+reviveResult.hp_after+' / '+reviveResult.max_hp+'。已建立復活紀錄。';await loadMyCharacter();}
+    return;
+   }
    const button=event.target.closest('[data-cast-spell]');if(!button)return;
    const spellId=button.getAttribute('data-cast-spell');if(!spellId||!window.irMyCharacter?.id)return;
    if(!confirm('確定施放此法術並扣除固定 MP？若角色正在戰鬥中，系統還會自動消耗 2 AP。此操作會寫入正式角色資料。'))return;
