@@ -3463,3 +3463,15 @@ When a character enters an instance through soul transfer:
 - Recognition by NPCs, institutions, factions, or societies is not automatically transferred. Whether others know or acknowledge a title must still follow their actual knowledge, evidence, and the instance's world context; retaining a title does not grant the host body an invented reputation.
 - Titles and achievements belonging to the host body remain separate and are not merged into the original character's record.
 - The rules engine governs mechanical effects, while NPC knowledge and recognition follow established information-access rules. The AI GM must not fabricate recognition or arbitrarily remove retained titles and achievements.
+
+
+## 106. Language proficiency during soul transfer
+
+When a character enters an instance through soul transfer:
+
+- All languages the original character has genuinely learned or can use remain known to that character, including spoken, written, signed, constructed, ancient, and supernatural languages where applicable.
+- The host body's language knowledge does not replace or erase the original character's language proficiency.
+- Languages known only by the host body are not automatically inherited by the transferred character.
+- The character does not automatically understand or speak languages they have never learned, including languages unique to the instance, unless a separately applicable ability, translation effect, or instance rule provides that capability.
+- Language comprehension and communication must respect the character's actual proficiency level and the medium involved; knowing a spoken language does not automatically grant literacy, and literacy does not automatically grant fluent speech unless the recorded proficiency includes both.
+- The rules engine and recorded character knowledge determine language capabilities. The AI GM must not invent language proficiency or grant universal translation without an applicable rule.
