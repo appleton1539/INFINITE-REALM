@@ -84,6 +84,21 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,sele
 #publicCharacters{align-items:stretch}
 #publicCharacters>.card{width:100%;max-width:none}
 #publicCharacters img{border-radius:12px;background:#091426}
+.hub-layout{display:grid;grid-template-columns:minmax(270px,.82fr) minmax(0,1.5fr);gap:18px;align-items:stretch;margin-top:22px}
+.hub-core{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:360px;margin:0;padding:28px;background:radial-gradient(circle at 50% 18%,#33496d 0,#172640 44%,#101a2d 100%);border-color:#796647}
+.hub-orbit{width:112px;height:112px;border:1px solid #d7b979;border-radius:50%;display:grid;place-items:center;margin:0 auto 18px;position:relative;box-shadow:0 0 0 12px #d7b9790d,0 0 38px #d7b97922}
+.hub-orbit:before,.hub-orbit:after{content:"";position:absolute;border:1px solid #8ebcff66;border-radius:50%;inset:-10px;transform:rotate(-28deg) scaleY(.35)}
+.hub-orbit:after{transform:rotate(55deg) scaleY(.35)}.hub-orbit span{font-size:2rem;font-weight:900;letter-spacing:.12em;color:var(--gold)}
+.hub-core-copy{width:100%}.hub-core-copy h3{font-size:1.5rem;margin:12px 0 4px}
+.hub-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 8px}.hub-stats>div{padding:10px 6px;background:#09142688;border:1px solid #344b6c;border-radius:10px}
+.hub-stats small,.hub-stats b{display:block}.hub-stats small{font-size:.72rem;color:var(--muted)}.hub-stats b{margin-top:4px;color:var(--gold);font-size:.88rem}
+.hub-facilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:stretch}
+.hub-facility{display:flex;align-items:center;gap:13px;text-align:left;min-height:100px;padding:16px;background:linear-gradient(145deg,#172640,#101a2d);border:1px solid #344b6c;border-radius:15px;color:var(--ink);cursor:pointer}
+.hub-facility:hover{border-color:#b9955d;transform:translateY(-2px)}.hub-facility .facility-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #806b48;border-radius:12px;color:var(--gold);font-size:1.35rem;background:#d7b9790d}
+.hub-facility span:nth-child(2){display:grid;gap:4px;flex:1}.hub-facility b{font-size:.96rem}.hub-facility small{font-size:.76rem;color:var(--muted);font-weight:400}.hub-facility i{font-style:normal;color:var(--gold);font-size:1.4rem}
+.hub-facility.unavailable{opacity:.58;cursor:not-allowed;filter:saturate(.55)}
+@media(max-width:850px){.hub-layout{grid-template-columns:1fr}.hub-core{min-height:300px}}
+@media(max-width:560px){.hub-facilities{grid-template-columns:1fr}.hub-stats{gap:5px}.hub-stats>div{padding:9px 3px}.hub-stats b{font-size:.78rem}}
 .rulebook-content{max-width:100%;line-height:1.9}
 .rulebook-content table{border-radius:10px;overflow:hidden}
 #account .card{max-width:100%}
@@ -132,7 +147,7 @@ footer .wrap{line-height:1.9}
 <header class="site-header"><div class="wrap header-inner">
  <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
  <nav class="nav" aria-label="主要導覽">
-  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="random">隨機抽取</button></div>
+  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="random">隨機抽取</button></div>
   <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
   <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
   <a class="btn spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 ↗</a>
@@ -140,6 +155,22 @@ footer .wrap{line-height:1.9}
 </div></header>
 <main class="wrap" id="mainContent">
 <section id="home" class="section active"><div class="hero"><div class="gold">MULTIVERSE · INFINITE JOURNEY</div><h1>INFINITE<br><span class="gold">REALM</span></h1><h2>無限輪迴</h2><p class="muted">世界之外，仍有世界。每一次選擇都可能改變命運，每一次輪迴都將你帶往未知的界域。加入無限管理局，探索無盡的可能。</p><div class="actions"><button data-page="character">建立角色</button><button data-page="random">抽取劇本</button><button data-page="world">認識世界</button></div></div><div class="grid"><div class="card"><h3>多元界域</h3><p>探索彼此獨立、規則各異的世界，從奇幻大陸到異常收容設施。</p></div><div class="card"><h3>輪迴者</h3><p>以自己的選擇與能力面對任務。死亡並非必然終點，但復活總有代價。</p></div><div class="card"><h3>劇本探索</h3><p>從資料庫選擇劇本，或投稿你的原創世界與冒險。</p></div></div><div class="notice">網站已連接 Supabase：登入後提交角色與劇本會儲存至雲端；一般玩家的提交須經管理員審核才會公開。</div></section>
+<section id="hub" class="section">
+<h2>主神空間</h2><p class="muted">輪迴者的中樞據點。查看個人狀態，並前往管理局各項設施。</p>
+<div class="hub-layout">
+ <article class="hub-core card"><div class="hub-orbit" aria-hidden="true"><span>IR</span></div><div class="hub-core-copy"><span class="tag">輪迴者識別</span><h3 id="hubCharacterName">尚未登入</h3><p id="hubAccountStatus" class="muted">登入後顯示你的帳號與角色狀態。</p><div class="hub-stats"><div><small>帳號權限</small><b id="hubRole">訪客</b></div><div><small>角色狀態</small><b id="hubCharacterStatus">未確認</b></div><div><small>連線狀態</small><b id="hubConnection">未登入</b></div></div><div class="actions"><button data-page="myCharacter">查看角色資料</button><button data-page="account">帳號管理</button></div></div></article>
+ <div class="hub-facilities">
+  <button class="hub-facility" data-page="scripts"><span class="facility-icon">⌘</span><span><b>任務大廳</b><small>瀏覽已發布劇本與可探索界域</small></span><i>›</i></button>
+  <button class="hub-facility" data-page="random"><span class="facility-icon">✧</span><span><b>任務抽選</b><small>依難度與類型抽取劇本</small></span><i>›</i></button>
+  <button class="hub-facility" data-page="characters"><span class="facility-icon">♙</span><span><b>輪迴者檔案館</b><small>查看公開角色圖鑑</small></span><i>›</i></button>
+  <button class="hub-facility" data-page="world"><span class="facility-icon">◎</span><span><b>管理局情報中心</b><small>了解世界架構與管理局設施</small></span><i>›</i></button>
+  <div class="hub-facility unavailable"><span class="facility-icon">⇄</span><span><b>交易市場</b><small>玩家交易與系統商人｜尚未開放</small></span><i>—</i></div>
+  <div class="hub-facility unavailable"><span class="facility-icon">⌂</span><span><b>個人空間</b><small>個人領地與設施｜尚未開放</small></span><i>—</i></div>
+  <div class="hub-facility unavailable"><span class="facility-icon">⚑</span><span><b>組織中心</b><small>建立、加入與管理組織｜尚未開放</small></span><i>—</i></div>
+  <div class="hub-facility unavailable"><span class="facility-icon">✚</span><span><b>醫療與訓練中心</b><small>治療、訓練與能力研究｜尚未開放</small></span><i>—</i></div>
+ </div>
+</div><div class="notice">目前主神空間先整合已完成的角色、劇本與情報功能。交易、個人空間、組織等設施會在對應資料與權限系統完成後啟用，不會顯示虛構的資產或角色數值。</div>
+</section>
 <section id="world" class="section"><h2>世界背景</h2><p class="muted">在無限多元宇宙之中，無數界域以不同方式存在。</p><div class="card"><h3>無限管理局</h3><p>管理局負責觀測、探索與連結不同界域，處理跨界異常並招募具備潛力的輪迴者。管理局並非全知全能：權力受到界域規則、高階存在與內部制衡限制。</p><p>輪迴者與管理局以合作為核心。管理局提供情報、設施與委託，輪迴者可依自身意願承接任務。</p></div><div class="grid"><div class="card"><h3>加入方式</h3><p>隨機徵召、定向招募，或由個人自主申請。</p></div><div class="card"><h3>管理局設施</h3><p>任務大廳、交易市場、訓練中心、個人空間、醫療中心與研究中心。</p></div><div class="card"><h3>三層世界</h3><p>主世界：全體共享的社交與補給空間。<br>共享界域：多支隊伍共同探索，世界狀態持續演變。<br>獨立劇本：獨立進度、NPC、事件與結局。</p></div><div class="card"><h3>死亡與復活</h3><p>死亡後可能透過支付輪迴點或素材復活；靈魂摧毀、存在抹除或因果封鎖仍可能造成永久死亡。</p></div></div><div class="notice">本頁為世界觀摘要；未列出的設定以正式規則書與 GM 公告為準。</div></section>
 <section id="character" class="section"><h2>角色創建</h2><p class="muted">依目前可確認的 27 點購點草案建立角色；正式規則更新時請以最新規則書為準。</p><div id="characterFormLockNotice" class="notice">請登入後提交角色；每個帳號僅能建立一名角色。</div><div class="card"><h3>基本資料</h3><div class="fields"><div class="field"><label>角色姓名</label><input id="cname"></div><div class="field"><label>稱號</label><input id="ctitle"></div><div class="field"><label>種族／血統</label><input id="crace"></div><div class="field"><label>職業</label><input id="cclass"></div><div class="field"><label>性別／年齡</label><input id="cage"></div><div class="field"><label>出身／所屬勢力</label><input id="corigin"></div><div class="field wide"><label>外貌與性格</label><textarea id="cappearance"></textarea></div><div class="field wide"><label>角色背景</label><textarea id="cbackground"></textarea></div><div class="field wide"><label>技能、能力與特性</label><textarea id="cskills" placeholder="填寫名稱、等級與效果"></textarea></div><div class="field wide"><label>裝備</label><textarea id="cgear"></textarea></div></div></div><div class="card"><h3>角色照片</h3><p class="muted">可上傳角色立繪或頭像。支援 JPG、PNG、WebP、GIF，單張最大 5 MB。照片會隨角色資料一起送交審核。</p><div class="fields"><div class="field"><label for="characterPhoto">選擇角色照片</label><input id="characterPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="field"><label>照片預覽</label><div id="characterPhotoPreview" style="min-height:150px;display:flex;align-items:center;justify-content:center;border:1px dashed #536888;border-radius:10px;padding:10px;color:#aab8d1">尚未選擇照片</div></div></div><div class="actions"><button type="button" id="clearCharacterPhoto">移除照片</button></div><div id="characterPhotoStatus" class="muted" aria-live="polite"></div></div><div class="card"><h3>八項基本屬性</h3><p class="muted">初始值 8；可分配 27 點。一般屬性上限 15，LUK 上限 13。成本：8=0、9=1、10=2、11=3、12=4、13=5、14=7、15=9。</p><div id="stats"></div><p>剩餘點數：<b id="points" class="gold">27</b></p><p class="muted">屬性修正值參考：⌊(屬性值−10)/2⌋。LUK 的實際干涉與消耗另依運氣系統規則判定。</p><div class="actions"><button id="savechar">提交角色審核</button><button id="exportchar">匯出角色 JSON</button><button id="resetchar">重設表單</button></div><div id="charsaved" class="muted"></div></div><div class="notice">尚未整合 V1.4 完整戰鬥、HP／MP 與傷害公式；本原型的購點結果不等同最終角色審核。</div></section>
 <section id="myCharacter" class="section">
@@ -377,13 +408,23 @@ function renderMyCharacter(row){
   });
  }
 }
+function renderHubIdentity(){
+ const name=el('hubCharacterName'),account=el('hubAccountStatus'),role=el('hubRole'),status=el('hubCharacterStatus'),connection=el('hubConnection');
+ if(!name)return;
+ if(!currentUser){name.textContent='尚未登入';account.textContent='登入後顯示你的帳號與角色狀態。';role.textContent='訪客';status.textContent='未確認';connection.textContent='未登入';return;}
+ const row=window.irMyCharacter||null,d=row?.character_data||{};
+ name.textContent=d.cname||d.name||'輪迴者';account.textContent='已登入帳號：'+(currentUser.email||'已驗證帳號');
+ role.textContent=currentRole==='admin'?'最高管理員':'一般玩家';
+ status.textContent=row?({pending:'審核中',active:'正式角色',returned:'已退回',suspended:'已暫停'}[row.status]||row.status):'尚無角色';
+ connection.textContent='已連線';
+}
 async function loadMyCharacter(){
  const target=el('myCharacterContent');if(!target)return;
  if(!currentUser){target.innerHTML='<div class="card muted">請先登入以查看自己的角色資料。</div>';setCharacterFormLocked(false,'請登入後提交角色。');return;}
  const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
  if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
  window.irMyCharacter=data||null;
- renderMyCharacter(data||null);
+ renderMyCharacter(data||null);renderHubIdentity();
  if(data){
   const msg=data.status==='returned'?'你的角色投稿已退回；目前先保留原角色資料，請等待修正功能開放。':'此帳號已經有角色紀錄（一個帳號只能持有一名角色），角色創建表單已鎖定。';
   setCharacterFormLocked(true,msg);
