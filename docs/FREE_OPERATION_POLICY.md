@@ -2933,3 +2933,17 @@ The world maintains a persistent, causally structured history extending from its
 - Once an action has been authoritatively committed, later actions cannot retroactively reorder or erase it. Corrections must use the authorized correction/compensation event process.
 - The scheduler records the ordering inputs, effective priority, tie-break result, dependencies, and resolution outcomes for audit and replay.
 - This section defines the speed-based conflict-resolution policy; it does not claim that the scheduler or speed formula has been implemented.
+
+
+## 59. Hybrid tie-breaking for equal action priority
+
+- When two or more characters have equal effective speed priority for conflicting actions, the scheduler resolves the tie in the following order:
+  1. Compare their authoritative initiative values; the higher initiative value acts first.
+  2. If initiative values are also equal, conduct the rules-defined speed contest; the higher result acts first.
+  3. If the contest remains tied, use a server-generated, auditable, reproducible random result to determine the order.
+- The speed-contest dice, modifiers, and initiative values must come from the authoritative rules and character state. The AI cannot alter the formula, dice, modifiers, or result.
+- The final random tie-break must use a secure, server-authoritative randomness process with a retained seed or equivalent replay-verifiable commitment, so the result can be audited and reproduced without allowing clients to choose or manipulate it.
+- The system records the participants, relevant character-state version, effective speed, initiative values, contest formula, dice and modifiers, random tie-break inputs, final order, and event identifiers.
+- If multiple participants are tied, the procedure must produce a complete deterministic ordering, applying the same rules consistently until all positions are resolved.
+- Network arrival order must never be used as an implicit tie-break.
+- This section defines the tie-breaking policy; it does not claim that the dice or randomness infrastructure has been implemented.
