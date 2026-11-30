@@ -2038,3 +2038,52 @@ Each setting may operate a complete legal and criminal ecosystem. Laws, enforcem
 - Cross-jurisdiction pursuit, extradition, and information sharing require applicable law, agreements, actual communications, or other valid transfer paths.
 - Legal status and criminal knowledge are not universally shared. An NPC or faction learns of a case only through a valid information path.
 - All consequential legal, investigative, and criminal actions are auditable. Corrections to committed records require authorized compensating events rather than silent history edits.
+
+
+## 40. Full education, knowledge transmission, and civilization development system
+
+The world supports persistent systems for education, knowledge preservation, research, technical development, and intergenerational transmission. Knowledge and technology emerge through valid learning, observation, experimentation, collaboration, and historical continuity. AI must not grant NPCs or civilizations unsupported knowledge or inventions.
+
+### 40.1 Education institutions and learning paths
+- Education may occur through families, communities, apprenticeships, tutors, schools, academies, universities, military institutions, religious institutions, libraries, guilds, laboratories, and other setting-appropriate organizations.
+- Educational systems may define admission requirements, curricula, teaching quality, costs, duration, credentials, restrictions, language of instruction, and access based on explicit world rules.
+- Different regions, cultures, factions, and civilizations may develop distinct educational models, institutions, traditions, and areas of expertise.
+- Individual NPC learning depends on aptitude, prior knowledge, language, access, time, resources, instruction quality, motivation, and personal circumstances.
+- Credentials and professional qualifications require completion of their defined training or assessment path; attendance alone does not automatically grant mastery.
+
+### 40.2 Knowledge domains and epistemic status
+- Knowledge may cover language, history, mathematics, natural sciences, medicine, engineering, crafts, military theory, politics, religion, magic, and other setting-defined domains.
+- The system distinguishes known and mastered knowledge, partially learned material, active research, hypotheses, disputed theories, verified findings, false beliefs, forgotten knowledge, and lost knowledge.
+- Each knowledge record tracks its source, creator or discoverer where known, transmission history, evidence, verification status, access restrictions, language, time, and relevant version.
+- A character's personal knowledge is separate from public, institutional, factional, and civilization-level archives. Access to an archive does not mean every member has read or understood its contents.
+- Knowledge held by an institution or civilization is not automatically present in every member's personal memory.
+
+### 40.3 Research, experimentation, and invention
+- NPCs and institutions may formulate hypotheses, conduct research, perform experiments, test prototypes, publish findings, and improve existing methods.
+- Research requires an identifiable question or objective, relevant prior knowledge, qualified participants, materials, tools, facilities, funding, time, and an appropriate method.
+- Results may fail, remain inconclusive, be misinterpreted, cause accidents, or produce partial improvements. Success is not guaranteed by narrative intent.
+- New technology, spells, techniques, or scientific principles must follow the setting's creation and approval rules. Research progress does not itself authorize a new mechanical ability or game rule.
+- Any invention that changes mechanical capabilities, item definitions, spell effects, production recipes, or other authoritative game data requires the appropriate validation and approval before use.
+- AI may propose research plans or candidate discoveries, but cannot declare an unverified hypothesis to be established fact or bypass content approval.
+
+### 40.4 Preservation, teaching, and transmission
+- Knowledge may be preserved in books, manuscripts, maps, oral traditions, artifacts, archives, libraries, institutional records, or other setting-appropriate media.
+- Knowledge transmission requires an actual teaching, publication, translation, copying, communication, demonstration, or discovery path.
+- Language barriers, literacy, censorship, secrecy, damaged records, copying errors, deliberate misinformation, and loss of institutions may affect transmission and fidelity.
+- A student may misunderstand or incompletely learn material. Possessing a book or hearing a lecture does not automatically confer mastery.
+- Knowledge may be forgotten, suppressed, destroyed, rediscovered, or become inaccessible through documented historical events and resource constraints.
+- Secret, restricted, or proprietary knowledge remains subject to access permissions and the established per-NPC information provenance rules.
+
+### 40.5 Cultural and civilization development
+- Civilizations may develop distinct education systems, scholarly traditions, technologies, crafts, institutions, languages, and cultural practices over time.
+- Development is influenced by population, resources, geography, trade, conflict, governance, infrastructure, environment, institutions, and contact with other societies.
+- Knowledge and technology may spread through migration, trade, diplomacy, conquest, scholarship, espionage, or other valid channels, each with its own costs and consequences.
+- War, disaster, persecution, institutional collapse, resource scarcity, and political decisions may interrupt education or destroy access to accumulated knowledge.
+- Cultural and technological change must have traceable causes and a plausible timeline; the AI must not advance a civilization arbitrarily to satisfy a plot.
+
+### 40.6 Authority, simulation, and audit
+- NPC learning and institutional research integrate with the established daily-life, economy, progression, faction, travel, time, and simulation systems.
+- Education and research consume actual time, labor, funding, materials, and institutional capacity according to authoritative rules.
+- Personal learning records, institutional archives, and civilization-level knowledge remain distinct and are shared only through valid access and transmission paths.
+- Cross-instance knowledge transfer follows the established instance isolation and explicit publication or transfer authorization rules.
+- Mechanical consequences of learning, invention, or technological development are validated by the rules engine and committed through the event pipeline with provenance, rule version, and audit history.
