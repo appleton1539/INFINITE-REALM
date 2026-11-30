@@ -2858,3 +2858,15 @@ The world maintains a persistent, causally structured history extending from its
 - Use state versions, idempotency, and transactional event resolution to prevent duplicate responses, double advancement, and race conditions.
 - The UI must show the current instance time, whether time is advancing, which tasks are running or paused, and which decisions are awaiting input, subject to each viewer's information permissions.
 - Integrate with concurrent scheduling, action-duration calculation, combat, NPC simulation, offline catch-up, and all time-dependent world systems.
+
+
+## 53. Combat round duration and shared scenario clock
+
+- A combat round represents exactly 6 seconds of in-world scenario time.
+- The authoritative scenario clock advances by 6 seconds for each fully resolved combat round; 10 rounds equal 1 minute and 100 rounds equal 10 minutes.
+- Movement, attacks, spell durations, cooldowns, ongoing effects, conditions, and other time-dependent mechanics must use the same authoritative clock and resolve consistently against the 6-second round boundary.
+- A player's real-world decision or response time is not automatically counted as in-world time. Decision waiting and scenario time are separate; any timeout behavior must follow the scenario's explicit time-control policy and must not silently cause a player character to take an unapproved action.
+- When combat begins or ends, the scenario clock remains continuous. Entering or leaving combat does not reset, rewind, or discard elapsed scenario time.
+- If an action or effect has a duration that does not align exactly with a round boundary, the rules engine must preserve its precise remaining duration and resolve its expiration at the correct point on the shared clock rather than rounding inconsistently.
+- The 6-second round duration is a fixed combat rule. Non-combat activities may use different display units and action durations, but all must convert to the same authoritative scenario-time representation.
+- This section defines the rule specification; it does not claim that the combat clock or scheduler has been implemented.
