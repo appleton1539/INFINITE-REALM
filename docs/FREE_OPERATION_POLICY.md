@@ -3009,3 +3009,13 @@ The world maintains a persistent, causally structured history extending from its
 - If an action is interrupted after execution has begun, the full assigned duration is still consumed under this policy; any additional interruption effects are resolved separately by the rules. Explicit abilities or rules may override this only when they clearly state a different time-cost behavior.
 - Resource costs and time costs remain separate: each is applied according to its own authoritative rule, and neither may be invented by the AI.
 - This section defines the failed-action time-cost policy; it does not claim that action timing has been implemented.
+
+
+## 65. Cooperative actions do not reduce the base duration
+
+- When multiple characters cooperate on the same action or shared task, the action's rules-defined base duration does not decrease merely because more participants are involved.
+- Additional participants may improve the chance of success or contribute other benefits only where the applicable rules explicitly allow those benefits. The AI may not invent a success bonus, modifier, or other mechanical advantage.
+- Each participant must be eligible to help and must contribute in a manner permitted by the action rules. The system must validate required skills, tools, access, space, and other prerequisites.
+- This policy applies to cooperation on the same task. It does not prohibit genuinely independent tasks from running concurrently under the existing concurrent-action scheduling rules; parallel tasks are not treated as one cooperative action.
+- If a specific skill, ability, tool, or scenario rule explicitly changes the duration of a cooperative task, that exception may apply according to its written conditions. Participant count alone is not a duration reduction.
+- This section defines the cooperative-action duration policy; it does not claim that cooperative action calculations have been implemented.
