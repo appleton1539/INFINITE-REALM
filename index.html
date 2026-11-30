@@ -250,7 +250,7 @@ footer .wrap{line-height:1.9}
 </div>
 <div class="card" id="combatEncounterManager">
 <h3>正式戰鬥管理（GM）</h3>
-<p class="muted">建立戰鬥、指定我方／敵方角色與手動排序回合。此階段不會自動推定先攻值；角色依勾選順序排列回合，隊伍由下方選單指定。開始後可逐位推進回合並保存戰鬥狀態。</p>
+<p class="muted">建立戰鬥、指定我方／敵方角色、設定每回合 AP 並手動排序回合。1 回合固定 6 秒；每輪所有參戰者完成行動後，遊戲時間增加 6 秒，並自動處理持續效果與控制抵抗。開始後可逐位推進回合並保存戰鬥狀態。</p>
 <div id="combatGmOnly" style="display:none">
 <div class="fields">
 <div class="field"><label for="combatEncounterTitle">戰鬥名稱</label><input id="combatEncounterTitle" maxlength="120" placeholder="例如：古堡地下室遭遇戰"></div>
@@ -1809,7 +1809,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  else if(end){if(!confirm('確定結束這場戰鬥？'))return;result=await db.rpc('end_combat_encounter',{p_encounter_id:end.dataset.combatEnd,p_note:''});}
  else return;
  if(result.error){if(el('combatEncounterStatus'))el('combatEncounterStatus').textContent='操作失敗：'+result.error.message;return;}
- if(el('combatEncounterStatus'))el('combatEncounterStatus').textContent=start?'戰鬥已開始。':next?'已推進回合。':'戰鬥已結束。';
+ if(el('combatEncounterStatus'))el('combatEncounterStatus').textContent=start?'戰鬥已開始：每回合 6 秒，AP 已重設。':next?'回合已推進；若進入新回合，遊戲時間增加 6 秒，持續效果與控制抵抗已自動處理。':'戰鬥已結束。';
  await loadCombatEncounters();
 });
 el('combatResetBtn')?.addEventListener('click',()=>{el('combatAttribute').value='STR';el('combatAttributeValue').value='10';el('combatSkillBonus').value='0';el('combatSituationBonus').value='0';el('combatDC').value='12';el('combatDefenseMode').value='fixed';el('combatDefAttribute').value='DEX';el('combatDefAttributeValue').value='10';el('combatDefSkillBonus').value='0';el('combatDefSituationBonus').value='0';el('combatFixedFields').style.display='grid';el('combatActiveFields').style.display='none';el('combatRollResult').textContent='測試值已重設。';});
