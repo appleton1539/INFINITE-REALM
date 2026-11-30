@@ -3451,3 +3451,15 @@ When a character enters an instance through soul transfer, resistances are class
 - Hybrid resistances must be evaluated by their separate components and requirements. The system must not automatically apply the full original resistance or host-body resistance when only part of its prerequisites are present.
 - Original-character and host-body resistance records remain distinct and must not overwrite or merge with one another during transfer.
 - The rules engine determines resistance values and checks. The AI GM must not arbitrarily grant, remove, or reclassify resistances.
+
+
+## 105. Title and achievement inheritance during soul transfer
+
+When a character enters an instance through soul transfer:
+
+- All titles, achievements, honors, milestones, and recorded accomplishments belonging to the original character remain fully retained and recognized as the character's own.
+- Their records, descriptions, acquisition history, and any intrinsic mechanical effects remain attached to the original character and are not replaced by the host body's titles or achievements.
+- Any title or achievement effects that are defined as intrinsic to the character continue to apply during the instance, subject to their recorded rules and the instance's applicable rules.
+- Recognition by NPCs, institutions, factions, or societies is not automatically transferred. Whether others know or acknowledge a title must still follow their actual knowledge, evidence, and the instance's world context; retaining a title does not grant the host body an invented reputation.
+- Titles and achievements belonging to the host body remain separate and are not merged into the original character's record.
+- The rules engine governs mechanical effects, while NPC knowledge and recognition follow established information-access rules. The AI GM must not fabricate recognition or arbitrarily remove retained titles and achievements.
