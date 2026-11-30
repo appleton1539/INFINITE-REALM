@@ -1389,3 +1389,72 @@ Validation must verify:
 - Every committed NPC creation has traceable provenance and an authoritative event record.
 
 This defines the NPC creation contract. NPC schemas, template management, generation prompts, validation services, approval UI, and runtime generation workflows remain implementation work.
+
+
+## 29. NPC linguistic personality and contextual dialogue system
+
+**Decision:** D — full linguistic personality system. Every NPC has an individually recognizable communication profile. Dialogue is shaped by the NPC's identity, personality, culture, upbringing, education, occupation, language knowledge, emotional state, relationship with the interlocutor, and current context. Contextual adaptation must preserve individual voice rather than replacing it with generic mood labels.
+
+### Individual linguistic profile
+
+Store applicable structured traits for each NPC:
+- vocabulary range, formality, register, dialect, idioms, jargon, preferred and avoided expressions;
+- sentence length and structure, directness, verbosity, politeness, rhetorical habits, questioning style, and use of metaphor, humor, sarcasm, or understatement;
+- speech rhythm, pace, hesitation, pauses, repetitions, and conversational turn-taking tendencies;
+- address forms, titles, honorifics, nicknames, and relationship-specific forms of address;
+- habitual phrases or catchphrases, used sparingly and naturally rather than repeated mechanically;
+- known languages, dialects, literacy, fluency, accent description where relevant, and domain-specific vocabulary;
+- communication constraints such as limited language proficiency, inability to read, speech impairment, secrecy, or culturally specific conventions, when established by the character data.
+
+### Contextual adaptation
+
+Dialogue generation must consider:
+- interlocutor identity, relationship, rank, familiarity, trust, respect, fear, resentment, and social distance;
+- location, audience, privacy, ceremony, danger, urgency, professional duties, and cultural expectations;
+- current emotions and temporary psychological/physical conditions;
+- the NPC's goals, knowledge, beliefs, personality, values, and boundaries;
+- whether the NPC is speaking, writing, using a formal document, communicating through an intermediary, or using another established channel.
+
+An NPC may speak differently to a superior, subordinate, friend, stranger, enemy, or vulnerable person, while retaining recognizable vocabulary, reasoning habits, and communication patterns. Emotional changes may affect delivery and word choice but do not automatically rewrite long-term personality.
+
+### Knowledge, language, and truthfulness safeguards
+
+- NPC dialogue may contain only information the NPC knows, can reasonably infer, or is explicitly authorized to disclose.
+- A linguistic style must never be used as an excuse to reveal hidden GM notes, inaccessible secrets, or information outside the NPC's knowledge scope.
+- Distinguish what the NPC knows, believes, suspects, remembers, lies about, misunderstands, and refuses to disclose. Do not present an NPC's false belief as objective world fact.
+- Language comprehension must respect established language proficiency and available translation mechanisms. Do not assume every NPC understands every player message.
+- Specialized vocabulary and technical claims must be supported by the NPC's knowledge, education, experience, or authorized role.
+- Deception, omission, and evasiveness are character actions governed by the NPC's goals, knowledge, personality, and social rules; they are not automatic stylistic flourishes.
+- Do not infer sensitive personal attributes or unsupported cultural stereotypes from occupation, species, faction, nationality, or appearance. Individual character data and scenario canon take precedence.
+
+### Voice consistency and evolution
+
+- Maintain a compact, structured voice profile and use it consistently across scenes and sessions.
+- Avoid reducing an NPC to catchphrases, caricatured accents, repetitive sentence templates, or one-dimensional emotional speech.
+- Significant changes in vocabulary, fluency, beliefs, or communication habits require a plausible cause such as education, injury, trauma, deliberate disguise, language learning, or sustained character development.
+- Temporary emotion, intoxication, injury, exhaustion, or stress may affect speech only to the degree supported by the current state and rules.
+- Disguise or impersonation must not grant perfect imitation automatically; it depends on the character's capability, exposure, evidence, and applicable checks.
+- If profile data is incomplete, use a restrained voice consistent with known facts; do not invent elaborate accents, catchphrases, or cultural stereotypes.
+
+### Generation and cost controls
+
+- AI may generate dialogue from authorized NPC profile and scene context, but must receive only information the NPC is allowed to know.
+- Keep authoritative personality, relationship, knowledge, and language profile data separate from transient dialogue-generation context.
+- Reuse compact voice-profile data instead of repeatedly generating large biographies.
+- For low-priority background NPCs, use simpler deterministic profiles or templates; reserve richer generation for named, recurring, or player-facing NPCs.
+- If AI generation is unavailable or over budget, fall back to simpler text presentation without changing NPC knowledge, personality, or world state.
+
+### Required validation tests
+
+- The same NPC remains recognizably consistent across different scenes and emotional states.
+- Different NPCs do not all share the same generic voice or identical catchphrases.
+- Rank, relationship, privacy, and context produce plausible changes in address and register.
+- NPC dialogue never reveals information outside that NPC's authorized knowledge.
+- A false belief or lie is not silently converted into objective canon.
+- Language proficiency and translation rules are respected.
+- Temporary emotion does not silently rewrite permanent personality.
+- Accent and cultural expression do not rely on unsupported stereotypes.
+- Missing voice-profile data produces conservative, identity-consistent dialogue.
+- Dialogue generation cannot directly alter authoritative NPC attributes, memories, relationships, or world state.
+
+This defines the NPC dialogue voice contract. Voice-profile schemas, prompt/context assembly, multilingual handling, dialogue evaluation, and UI controls remain implementation work.
