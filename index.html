@@ -45,7 +45,7 @@ function updatePoints(){var spent=0;names.forEach(function(n){var e=$('stat_'+n)
 $('stats').innerHTML=names.map(function(n){return '<div class="stat"><b>'+n+'</b><input type="number" min="8" max="'+(n==='LUK'?13:15)+'" value="8" id="stat_'+n+'"><small id="cost_'+n+'">成本 0</small></div>'}).join('');
 names.forEach(function(n){$('stat_'+n).addEventListener('input',updatePoints)});updatePoints();
 function charData(){var d={};['cname','ctitle','crace','cclass','cage','corigin','cappearance','cbackground','cskills','cgear'].forEach(function(id){d[id]=$(id).value});d.attributes={};names.forEach(function(n){d.attributes[n]=Number($('stat_'+n).value)});d.pointCost=names.reduce(function(a,n){return a+(costs[d.attributes[n]]||0)},0);d.ruleNote='原型草案，正式規則以最新版本為準';return d}
-$('savechar').onclick=function(){var d=charData();if(d.pointCost>27){$('charsaved').textContent='點數超出上限，請調整後再提交。';return;}window.dispatchEvent(new CustomEvent('ir-submit-character'));};
+$('savechar').onclick=function(){var d=charData();if(!String(d.cname||'').trim()){$('charsaved').textContent='請填寫角色姓名。';return;}if(d.pointCost>27){$('charsaved').textContent='點數超出上限，請調整後再提交。';return;}window.dispatchEvent(new CustomEvent('ir-submit-character'));};
 $('exportchar').onclick=function(){var blob=new Blob([JSON.stringify(charData(),null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='INFINITE_REALM_character.json';a.click();URL.revokeObjectURL(u)};
 $('resetchar').onclick=function(){if(!confirm('確定清空目前角色表單？'))return;document.querySelectorAll('#character input,#character textarea').forEach(function(x){x.value=x.id.indexOf('stat_')===0?8:''});updatePoints();window.clearCharacterPhoto?.();$('charsaved').textContent='表單已重設。'};
 $('submitscript').onclick=function(){var d={title:$('stitle').value.trim(),sub:$('ssub').value.trim(),diff:$('sdiff').value,type:$('stype').value,author:$('sauthor').value.trim()||'匿名投稿',intro:$('sintro').value,main:$('smain').value,hidden:$('shidden').value,rules:$('srules').value};if(!d.title){$('submsg').textContent='請至少填寫劇本主標題。';return}window.dispatchEvent(new CustomEvent('ir-submit-script',{detail:d}));};
@@ -220,18 +220,18 @@ function renderMyCharacter(row){
   ?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th></tr></thead><tbody>'+statNames.map(key=>'<tr><td>'+key+'</td><td>'+safe(d.attributes[key]??'—')+'</td></tr>').join('')+'</tbody></table></div>'
   :'<p class="muted">尚無已知屬性資料。</p>';
  const list=(value)=>Array.isArray(value)&&value.length?'<ul>'+value.map(item=>'<li>'+safe(typeof item==='string'?item:JSON.stringify(item))+'</li>').join('')+'</ul>':'<p class="muted">尚無已知資料。</p>';
- const skills=d.skills||d.passives||d.active_abilities||d.cskills;
- const equipment=d.items||d.inventory||d.equipment||d.cgear;
+ const skills=d.known_skills||d.passives||d.active_abilities||d.cskills;
+ const equipment=d.identified_items||d.equipment||d.cgear;
  const sections=[
   '<section><h3>基本資料</h3><div class="fields">'+field('角色姓名',d.cname||d.name)+field('稱號',d.ctitle||d.title)+field('種族／血統',d.crace||d.race)+field('職業',d.cclass||d.class)+field('性別／年齡',d.cage||d.age)+field('出身／所屬',d.corigin||d.origin)+field('外貌與性格',d.cappearance||d.appearance)+field('角色背景',d.cbackground||d.background)+'</div></section>',
   '<section><h3>屬性</h3>'+attrs+'</section>',
   '<section><h3>技能與能力</h3>'+ (Array.isArray(skills)?list(skills):'<p>'+safe(skills||'尚無已知資料')+'</p>')+'</section>',
   '<section><h3>物品與裝備</h3>'+ (Array.isArray(equipment)?list(equipment):'<p>'+safe(equipment||'尚無已知資料')+'</p>')+'</section>',
   '<section><h3>貨幣與資產</h3>'+list(d.assets)+'</section>',
-  '<section><h3>人際關係</h3>'+list(d.relationships)+'</section>',
-  '<section><h3>任務紀錄</h3>'+list(d.known_tasks||d.tasks)+'</section>',
+  '<section><h3>人際關係</h3>'+(Array.isArray(d.relationships)&&d.relationships.length?'<ul>'+d.relationships.map(x=>'<li>'+safe(x.name||'未知對象')+' · '+safe(x.type||'關係未分類')+'</li>').join('')+'</ul>':'<p class="muted">尚無已知關係。</p>')+'</section>',
+  '<section><h3>任務紀錄</h3>'+list(d.known_tasks)+'</section>',
   '<section><h3>重大里程碑</h3>'+list(d.milestones)+'</section>',
-  '<section><h3>已知狀態效果</h3>'+list(d.known_effects||d.status_effects)+'</section>',
+  '<section><h3>已知狀態效果</h3>'+list(d.known_effects)+'</section>',
   '<section><h3>角色歷史</h3>'+list(d.character_history)+'</section>'
  ];
  target.innerHTML='<article class="card"><div class="grid" style="grid-template-columns:minmax(160px,260px) minmax(0,1fr);align-items:start"><div id="myCharacterPortraitWrap">'+portrait+'</div><div><span class="tag">'+safe(statusLabel)+'</span><h3>'+safe(d.cname||d.name||'未命名角色')+'</h3><p class="muted">角色資料唯讀；需要修改時依管理流程處理。</p></div></div>'+sections.join('<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">')+'</article>';
