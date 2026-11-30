@@ -2422,3 +2422,67 @@ The world maintains a persistent, causally structured history extending from its
 - Generate high-level geography first and detailed local/tactical maps on demand. Use bounded procedural generation, caching, and simulation tiers to avoid generating or simulating an entire world at maximum detail.
 - Store source scenario version, generator provenance, draft and approved map versions, validation reports, approvals, edits, and consequential runtime changes.
 - All authoritative map edits and world changes must use the established permission, versioning, event, and audit controls. AI must not directly bypass the rules engine or modify canonical map state.
+
+
+## 47. Dynamic cartographic knowledge, exploration, and fog of war
+
+**Decision:** D — full dynamic information fog. The authoritative world geography is separate from the maps and geographic knowledge available to each player, party, NPC, faction, and organization. Knowledge changes only through valid acquisition paths and may be incomplete, uncertain, outdated, or wrong.
+
+### 47.1 Separate world truth from map knowledge
+- Maintain authoritative world geography separately from each actor's or group's cartographic knowledge and map presentation.
+- The existence of a location, road, dungeon, settlement, secret entrance, or geographic feature in the database does not make it visible or known to every player or NPC.
+- Each knowledge record must identify its owner and scope (individual, party, organization, faction, or explicitly shared public map), source and provenance, acquisition time, geographic coverage, epistemic status, confidence where appropriate, and last verification time.
+- A character's map is a representation of what that character or authorized group knows, not a guaranteed accurate rendering of the entire world.
+- Do not expose hidden map layers, undiscovered coordinates, secret routes, or unobserved features through client payloads, API responses, map metadata, or AI context.
+
+### 47.2 Cartographic knowledge states
+- Support distinct states including unknown, personally explored/observed, confirmed, inferred, rumor-reported, outdated, disproven/incorrect, and invalidated/destroyed.
+- Preserve the original source and history when a map claim is corrected. Do not silently overwrite an old map or erase the fact that an actor previously held incorrect information.
+- Confidence and verification are claim-specific: confirming a road exists does not confirm its safety, ownership, current accessibility, or travel time.
+- A map may combine claims of different states. Its visual style must clearly distinguish verified geography from uncertain, rumored, outdated, and unknown areas.
+- A feature's current objective state and the state of an actor's knowledge about it are separate records.
+
+### 47.3 Valid information acquisition
+- Exploration can reveal only what the actor could actually perceive or investigate, considering position, visibility, terrain, distance, light, obstacles, weather, time, tools, and applicable rules.
+- Surveying, cartography, scouting, navigation, aerial observation, magical detection, remote sensing, and other special methods must use their defined abilities, range, limitations, costs, and resolution rules.
+- Maps, documents, guides, merchants, travelers, public notices, and informants can transmit only the information they actually possess and are authorized or willing to disclose.
+- Purchased or copied maps retain their source, creation date, coverage, scale, known limitations, and possible inaccuracies. Buying a map does not make it current or complete.
+- Inference may reveal a hypothesis, not certainty. Repeated rumors do not automatically become confirmed facts.
+- Information transmission must follow the established per-NPC and per-organization knowledge provenance rules. Each recipient receives only the content actually conveyed through a valid path.
+
+### 47.4 Personal, party, and organizational map sharing
+- Individual maps are private by default. Party members do not automatically share all personal discoveries unless party policy or an explicit sharing action permits it.
+- Support explicit map sharing, annotation, copying, trade, publication, and revocation where technically and legally appropriate.
+- Shared party or organizational maps must record who contributed each claim, when it was contributed, and whether the contributor marked it as observed, confirmed, inferred, rumored, or uncertain.
+- A party member leaving the party does not automatically retain future updates to the shared map; access and copied knowledge follow the configured sharing policy.
+- Factions and governments may maintain surveys, intelligence maps, military maps, trade maps, and public maps with different coverage, precision, secrecy, and reliability.
+- An organization's membership does not imply that every member knows every map detail. Access follows actual authorization and information distribution.
+
+### 47.5 NPC and faction cartographic knowledge
+- NPCs and factions maintain their own maps according to their location, occupation, travel, resources, surveys, informants, documents, and actual communications.
+- A merchant may know trade routes but not secret military tunnels; a local resident may know nearby paths but not distant regions. Such differences must arise from individual experience and information sources, not arbitrary stereotypes.
+- NPCs cannot see the player's map or discoveries unless those details are actually shared through a valid information path.
+- Faction intelligence maps require real scouts, reports, records, surveillance, or other established acquisition paths. Political influence or organizational rank alone does not reveal all geographic secrets.
+- NPC knowledge updates must respect simulation tiers and bounded catch-up. No automatic omniscient map synchronization is permitted.
+
+### 47.6 Dynamic world changes and map staleness
+- Roads, bridges, settlements, borders, hazards, waterways, buildings, dungeons, and landmarks may change through authorized world events.
+- A world change does not instantly update every map. Each map claim remains as previously known until its owner receives a valid update or verifies the area again.
+- When a known feature changes, affected maps may become outdated or invalidated only for actors who have enough information to recognize the change; actors without that information may continue to rely on old claims.
+- Newly discovered locations are added to the discoverer's knowledge only after a valid discovery or information event.
+- Preserve the difference between a location that objectively no longer exists and an actor who merely cannot currently find it.
+
+### 47.7 Map rendering, permissions, and anti-leakage
+- Render each map from the requesting actor's authorized knowledge and visibility scope. Server-side filtering is mandatory; hiding a layer only in the frontend is insufficient.
+- Apply existing map roles and permissions for players, GMs, assistant GMs, observers, and administrators. GM visibility does not automatically become player knowledge.
+- Tactical visibility, line of sight, current visual perception, explored-area memory, and long-term cartographic knowledge are distinct layers.
+- Current line of sight may reveal a visible enemy or feature without permanently adding it to the map; explored-area memory may retain a previously observed location without implying it is currently visible.
+- Secret and hidden content must be excluded from unauthorized database queries, AI prompts, tool outputs, logs, and client responses wherever practical.
+- Audit sharing, publication, correction, and privileged access to hidden map information.
+
+### 47.8 Integration, isolation, and validation
+- Integrate with the geography generator, hierarchical maps, tactical grid, NPC knowledge provenance, faction intelligence, travel, economy, exploration, and the event pipeline.
+- Travel planning may use only the actor's available map knowledge unless the actor explicitly requests an authorized GM-assisted or paid intelligence service.
+- Estimated route safety, distance, travel time, and accessibility must be distinguished from confirmed facts and calculated under the instance's movement, weather, transport, and hazard rules.
+- Different instances retain separate map knowledge and cartographic histories. Cross-instance transfer or publication requires explicit authorization and provenance-preserving events.
+- All map discoveries, updates, sharing, corrections, and invalidations must be versioned and auditable. AI may propose a map interpretation but cannot directly grant knowledge or bypass authoritative validation.
