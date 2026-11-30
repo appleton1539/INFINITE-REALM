@@ -2907,3 +2907,16 @@ The world maintains a persistent, causally structured history extending from its
 - This rule does not pause the instance while other players remain online. The instance continues under its normal clock and scheduling policy. When the last online player leaves, the full-instance pause policy in Section 55 applies.
 - Disconnects, reconnects, offline instruction activation, and GM takeover must be server-authoritative, permission-checked, idempotent, and auditable. A network interruption must not be mistaken for consent to autonomous control.
 - This section defines the offline-character policy; it does not claim that disconnect handling or offline instructions have been implemented.
+
+
+## 57. Contextual protection and threat resolution for disconnected characters
+
+- A player disconnect does not grant the character invulnerability, and it does not grant the AI authority to invent discretionary player-character actions.
+- Hostile actors may only detect, locate, identify, or target a disconnected character through valid perception, information, tracking, and knowledge paths. Disconnection itself does not reveal the character's location or existence.
+- If an enemy has legitimately detected the character, it may act according to its own knowledge, capabilities, motives, resources, tactical logic, and the scenario's rules. NPC decisions remain subject to the NPC knowledge and personality constraints defined elsewhere in this specification.
+- Attacks and other hostile effects against a disconnected character are resolved by the normal authoritative rules engine, including line of sight, range, action economy, defenses, reactions, hit resolution, damage, conditions, resource costs, and death rules.
+- Previously authorized offline defensive instructions may execute only within their explicit conditions and scope. They cannot grant new abilities, extra reactions, free resources, or actions that the character could not legally perform while online.
+- If no valid offline instruction covers a required discretionary choice, the system must not fabricate a player decision. It follows only an explicitly defined default behavior in the rules or scenario policy; otherwise the decision remains unresolved or the applicable combat procedure handles the character as an uncommanded participant without inventing intent.
+- Disconnection does not itself impose additional damage, penalties, or death checks. Nor does it cancel ordinary world risks once the character is legitimately exposed to them.
+- All hostile actions, defenses, damage, conditions, incapacitation, and death must be recorded through the authoritative event pipeline with provenance and audit history. Reconnection must show the player the relevant events and resulting state.
+- This section defines the contextual threat policy; it does not claim that offline combat handling has been implemented.
