@@ -3404,3 +3404,15 @@ When a character enters an instance through soul transfer:
 - Features based on the character's soul, mind, spirit, will, or learned class knowledge remain available when their own requirements are met.
 - Hybrid class features must be evaluated by their constituent requirements; retaining class identity does not automatically grant missing bodily prerequisites.
 - The rules engine determines feature availability and calculations. The AI GM must not arbitrarily change class identity, levels, progression, or feature eligibility.
+
+
+## 101. Character level and experience during soul transfer
+
+When a character enters an instance through soul transfer:
+
+- The character's general character level, current experience points, and progress toward the next general level use the host body's recorded values rather than the original body's values.
+- The original character's general level and experience progression are not applied to the host body during that instance.
+- This rule applies specifically to general character level and experience. It does not erase the separately retained skill proficiency, class identity, class progression, class levels, talents, or other advancement records established by the preceding soul-transfer rules.
+- Any derived values that depend on general character level must be recalculated using the host body's applicable level and the instance's rules.
+- The system must keep the original character's and host body's progression records distinct and must not overwrite or destroy either record during transfer.
+- The rules engine is authoritative for level and experience values. The AI GM must not arbitrarily alter, merge, or grant progression.
