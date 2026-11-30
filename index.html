@@ -248,6 +248,21 @@ footer .wrap{line-height:1.9}
 <p class="muted">目前只計算原始傷害。護甲減傷、傷害類型抗性、破甲效果、HP 扣除與戰鬥紀錄尚未套用；不會把裝備防禦加值直接當成傷害減免。</p>
 <div class="notice">武器目錄目前沒有已建立的物品紀錄，因此此版本先支援戰技傷害試算；待管理員建立武器與護甲資料後，再接入武器與護甲的實際結算。</div>
 </div>
+<div class="card" id="combatEncounterManager">
+<h3>正式戰鬥管理（GM）</h3>
+<p class="muted">建立戰鬥、指定參戰角色與手動排序回合。此階段不會自動推定先攻值；回合順序由 GM 排列。開始後可逐位推進回合並保存戰鬥狀態。</p>
+<div id="combatGmOnly" style="display:none">
+<div class="fields">
+<div class="field"><label for="combatEncounterTitle">戰鬥名稱</label><input id="combatEncounterTitle" maxlength="120" placeholder="例如：古堡地下室遭遇戰"></div>
+<div class="field"><label for="combatInstanceId">關聯副本 ID（選填）</label><input id="combatInstanceId" placeholder="可留空"></div>
+</div>
+<div class="field"><label>選擇參戰角色（至少 2 名，最多 30 名）</label><div id="combatCharacterPicker" class="grid"><p class="muted">登入 GM 帳號後載入角色。</p></div></div>
+<div class="actions"><button type="button" id="createCombatEncounterBtn">建立戰鬥</button><button type="button" class="secondary" id="reloadCombatEncountersBtn">重新載入</button></div>
+<div id="combatEncounterStatus" class="notice" aria-live="polite">GM 可在此建立及管理正式戰鬥。</div>
+<div id="combatEncounterList"></div>
+</div>
+<p id="combatGmHint" class="muted">此功能僅供 GM、管理員與最高管理員使用。</p>
+</div>
 <div class="card"><h3>混合制規則原則</h3><ul>
 <li>一般攻擊：攻擊者擲 D20，總值達到或超過目標固定防禦值即命中。</li>
 <li>主動閃避／格擋：防禦者選擇反應並擲 D20；防禦總值大於或等於攻擊總值時，防禦成功。</li>
@@ -448,7 +463,7 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='combatRules')loadCombatEncounters();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
 el('createInstanceBtn')?.addEventListener('click',createInstance);
@@ -1746,6 +1761,47 @@ function rollCombatCheck(){
 el('combatDefenseMode')?.addEventListener('change',()=>{const a=el('combatDefenseMode').value==='active';el('combatFixedFields').style.display=a?'none':'grid';el('combatActiveFields').style.display=a?'grid':'none';});
 el('combatReaction')?.addEventListener('change',()=>{const r=el('combatReaction').value;if(r==='dodge')el('combatDefAttribute').value='DEX';else if(r==='block')el('combatDefAttribute').value='STR';});
 el('combatRollBtn')?.addEventListener('click',rollCombatCheck);
+async function loadCombatEncounters(){
+ const panel=el('combatGmOnly'),hint=el('combatGmHint'),picker=el('combatCharacterPicker'),list=el('combatEncounterList'),status=el('combatEncounterStatus');
+ if(!panel)return;
+ const canManage=!!currentUser&&['gm','admin','super_admin'].includes(currentRole);
+ panel.style.display=canManage?'block':'none';if(hint)hint.style.display=canManage?'none':'block';
+ if(!canManage)return;
+ if(picker)picker.innerHTML='<p class="muted">正在載入正式角色…</p>';
+ const [chars,encs]=await Promise.all([
+  db.from('characters').select('id,owner_id,character_data').eq('status','active').order('created_at',{ascending:false}).limit(200),
+  db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,created_at,combat_participants(id,character_id,side,turn_order,is_active,characters(character_data))').order('created_at',{ascending:false}).limit(30)
+ ]);
+ if(chars.error){if(picker)picker.innerHTML='<p class="warning-text">角色列表載入失敗：'+safe(chars.error.message)+'</p>';}
+ else if(picker){const rows=chars.data||[];picker.innerHTML=rows.length?rows.map(c=>'<label class="card" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-combat-character value="'+safe(c.id)+'"><span><b>'+safe(c.character_data?.cname||c.character_data?.name||'未命名角色')+'</b><br><small class="muted">'+safe(c.id)+'</small></span></label>').join(''):'<p class="muted">目前沒有已核准的正式角色。</p>';}
+ if(encs.error){if(list)list.innerHTML='<div class="card">戰鬥列表載入失敗：'+safe(encs.error.message)+'</div>';return;}
+ const rows=encs.data||[];
+ if(list)list.innerHTML=rows.length?rows.map(e=>{
+  const ps=(e.combat_participants||[]).sort((a,b)=>a.turn_order-b.turn_order),active=ps.find(p=>p.is_active&&p.turn_order===e.active_turn_index),activeName=active?.characters?.character_data?.cname||active?.characters?.character_data?.name||active?.character_id;
+  const statusLabel={draft:'準備中',active:'進行中',ended:'已結束'}[e.status]||e.status;
+  return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><h4>'+safe(e.title)+'</h4><span class="tag">'+statusLabel+'</span></div><p class="muted">戰鬥 ID：'+safe(e.id)+'</p><p>回合：'+safe(e.round_number)+'｜目前行動：'+safe(e.status==='active'?(activeName||'未指定'):'尚未開始')+'</p><ol>'+ps.map(p=>'<li>'+safe(p.characters?.character_data?.cname||p.characters?.character_data?.name||p.character_id)+' <small class="muted">（'+(p.side==='ally'?'我方':p.side==='enemy'?'敵方':'中立')+'）</small></li>').join('')+'</ol><div class="actions">'+(e.status==='draft'?'<button type="button" data-combat-start="'+safe(e.id)+'">開始戰鬥</button>':'')+(e.status==='active'?'<button type="button" data-combat-next="'+safe(e.id)+'">下一位／下一回合</button><button type="button" class="secondary" data-combat-end="'+safe(e.id)+'">結束戰鬥</button>':'')+'</div></article>';
+ }).join(''):'<p class="muted">尚未建立戰鬥。</p>';
+}
+el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
+ if(!currentUser||!['gm','admin','super_admin'].includes(currentRole)){alert('只有 GM 或管理員可以建立戰鬥。');return;}
+ const title=el('combatEncounterTitle').value.trim(),instanceId=el('combatInstanceId').value.trim()||null,ids=Array.from(document.querySelectorAll('[data-combat-character]:checked')).map(x=>x.value);
+ if(!title||ids.length<2||ids.length>30){alert('請輸入戰鬥名稱並選擇 2 至 30 名角色。');return;}
+ const {data,error}=await db.rpc('create_combat_encounter',{p_title:title,p_character_ids:ids,p_instance_id:instanceId,p_notes:''});
+ if(error){el('combatEncounterStatus').textContent='建立失敗：'+error.message;return;}
+ el('combatEncounterStatus').textContent='戰鬥建立成功。參戰順序依照角色選取順序排列，請確認後開始。';el('combatEncounterTitle').value='';document.querySelectorAll('[data-combat-character]:checked').forEach(x=>x.checked=false);await loadCombatEncounters();
+});
+el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
+el('combatEncounterList')?.addEventListener('click',async event=>{
+ const start=event.target.closest('[data-combat-start]'),next=event.target.closest('[data-combat-next]'),end=event.target.closest('[data-combat-end]');
+ let result;
+ if(start){if(!confirm('開始這場戰鬥？開始後回合計數將從第 1 回合起算。'))return;result=await db.rpc('start_combat_encounter',{p_encounter_id:start.dataset.combatStart});}
+ else if(next){result=await db.rpc('advance_combat_turn',{p_encounter_id:next.dataset.combatNext});}
+ else if(end){if(!confirm('確定結束這場戰鬥？'))return;result=await db.rpc('end_combat_encounter',{p_encounter_id:end.dataset.combatEnd,p_note:''});}
+ else return;
+ if(result.error){if(el('combatEncounterStatus'))el('combatEncounterStatus').textContent='操作失敗：'+result.error.message;return;}
+ if(el('combatEncounterStatus'))el('combatEncounterStatus').textContent=start?'戰鬥已開始。':next?'已推進回合。':'戰鬥已結束。';
+ await loadCombatEncounters();
+});
 el('combatResetBtn')?.addEventListener('click',()=>{el('combatAttribute').value='STR';el('combatAttributeValue').value='10';el('combatSkillBonus').value='0';el('combatSituationBonus').value='0';el('combatDC').value='12';el('combatDefenseMode').value='fixed';el('combatDefAttribute').value='DEX';el('combatDefAttributeValue').value='10';el('combatDefSkillBonus').value='0';el('combatDefSituationBonus').value='0';el('combatFixedFields').style.display='grid';el('combatActiveFields').style.display='none';el('combatRollResult').textContent='測試值已重設。';});
 window.addEventListener('ir-auth-login-success',async()=>{
   try{await refreshAccount();}
