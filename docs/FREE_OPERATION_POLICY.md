@@ -968,3 +968,53 @@ Use PostgreSQL tables/JSONB for structured authoritative state and event history
 - Shared-world publication requires an explicit authorized event.
 
 This defines the storage and lifecycle contract. Physical storage layout, instance initialization, RLS policies, lifecycle tooling, and automated isolation tests remain implementation work.
+
+
+## 23. Hybrid NPC world-time simulation
+
+**Decision:** D — hybrid autonomous simulation. NPCs advance through a combination of event-driven updates, scheduled time ticks, and on-demand full decisions when players interact with them. Simulation depth and frequency depend on NPC importance and current relevance.
+
+### Simulation tiers
+
+- **Major NPCs:** Use event-driven updates plus scheduled evaluations while their goals or world consequences are active. They may receive full AI reasoning for consequential decisions within the instance budget.
+- **Supporting NPCs:** Use event-driven updates and less frequent scheduled evaluations. Prefer deterministic goal/state transitions; use AI selectively for meaningful choices or dialogue.
+- **Background NPCs:** Use low-cost deterministic or aggregate simulation. Do not invoke a model for every routine activity. Update individual detail only when the NPC becomes relevant to a player-facing scene.
+
+Scenario configuration may adjust tier, schedule, simulation scope, and allowed autonomy. A tier controls simulation effort, not permission to violate rules or grant unsupported capabilities.
+
+### Time and update triggers
+
+- **Event-driven:** Update only affected NPCs when relevant committed events occur, such as witnessing an event, receiving a message, a faction change, a threat, a quest milestone, or a resource change.
+- **Scheduled:** Evaluate eligible NPCs at configured in-world time intervals, using a scheduler/queue rather than continuous polling or one model call per NPC.
+- **On-demand:** When a player encounters, addresses, observes, or directly affects an NPC, load current authoritative state and perform the required interaction/decision update.
+- **Catch-up:** When an instance resumes after inactivity, calculate elapsed in-world time according to that scenario's time policy. Process bounded deterministic transitions and relevant queued events; do not blindly replay every missed AI tick.
+
+### Time policy and causality
+
+- Each instance defines its authoritative in-world clock, pause/resume behavior, time scale, and whether time advances while no players are connected.
+- Real-world elapsed time must not automatically imply in-world time passage unless the scenario explicitly configures that behavior.
+- NPC actions must respect schedules, travel duration, resources, location, knowledge, and prerequisites.
+- Resolve causally dependent events in a deterministic order and record their source events, simulation time, and resulting state changes.
+- If two NPC plans conflict, resolve them through explicit scenario rules and authoritative event ordering; do not let model response timing decide canon.
+
+### Cost, safety, and recovery
+
+- Use deterministic state transitions for routine needs and background activity; reserve model inference for consequential, ambiguous, or player-facing decisions.
+- Apply per-instance limits for NPC count, scheduled jobs, catch-up work, model requests, and token budgets.
+- Batch eligible updates where safe, but keep each NPC's knowledge and permissions isolated.
+- If a budget or provider limit is reached, pause or simplify nonessential simulation and disclose the degraded behavior; never fabricate completed actions.
+- All state changes pass through the server authorization, rules engine, transaction, and audit-event pipeline.
+- Scheduled jobs must be idempotent and resumable. Store cursors/checkpoints so retries do not duplicate movement, trades, messages, or other effects.
+
+### Required validation tests
+
+- Event-triggered updates affect only relevant NPCs.
+- Major, supporting, and background NPCs use their configured simulation depth.
+- Scheduled updates respect the instance clock and pause policy.
+- Offline catch-up is bounded, deterministic where possible, and does not duplicate events.
+- NPC schedules, travel, resources, and knowledge constraints are enforced.
+- Conflicting NPC actions resolve by defined rules rather than model timing.
+- AI quota exhaustion falls back to simplified simulation without inventing outcomes.
+- Reconnect and scheduler retries preserve authoritative state and event ordering.
+
+This defines the simulation policy. The scheduler, time engine, NPC tier processing, catch-up logic, and automated tests remain implementation work.
