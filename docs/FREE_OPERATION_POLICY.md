@@ -3075,3 +3075,14 @@ The world maintains a persistent, causally structured history extending from its
 - The action definition must specify progress units, dependency links, output validity, quality checks, interruption consequences, recovery procedures, and any additional time or resource costs.
 - Progress, completed outputs, quality, remaining workload, and remediation requirements must be tracked separately.
 - The authoritative rules engine determines what remains valid and what must be repeated or repaired. The AI GM must not invent retention or recovery rules.
+
+
+## 71. The effect of a late cooperative participant is action-specific
+
+- Each action or work category must define which parts of an in-progress task a late participant may affect.
+- By default, a late participant contributes only to eligible work performed after their validated join time. Their contribution is not retroactively applied to completed work or previously resolved checks.
+- Action rules may permit contribution to remaining work only, a specific unfinished phase, or reassigned subtasks. They may also require existing outputs to be inspected or revalidated before the new participant can contribute to dependent stages.
+- Any recalculation of success probability, quality, progress, resource use, or remaining workload must be explicitly defined by the action rule and apply only to the scope it specifies.
+- Completed stages and committed outcomes are not silently reopened. Revalidation or correction must follow explicit rules and be recorded as new events.
+- The action definition must specify join eligibility, effective join time, affected work scope, phase dependencies, validation requirements, and any additional costs.
+- The authoritative rules engine validates and calculates the late participant's contribution. The AI GM must not invent retroactive bonuses or expand the participant's scope.
