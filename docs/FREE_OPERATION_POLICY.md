@@ -212,3 +212,63 @@ This records the selected policy and implementation requirements; no API-key ent
 - Stage 4: test adversarial prompts, malformed tool calls, duplicate requests, provider outages, quota exhaustion, and player-agency protections.
 
 This decision specifies the target behavior. Full autonomous AI GM functionality is not yet implemented and must pass the above validation and recovery tests before release.
+## 12. Layered AI GM memory architecture
+
+**Decision:** D — layered memory. AI GM uses separate memory scopes with explicit ownership, visibility, retention, and retrieval rules. A model's conversational context is not the authoritative record; structured database state and event history are authoritative.
+
+### Memory layers
+
+1. **Working / conversation memory:** current scene, recent turns, unresolved questions, active initiative, and immediate tactical context. Short-lived and compacted as needed.
+2. **Scenario / instance memory:** facts, clues, locations, events, NPCs, encounter outcomes, and unresolved threads belonging to one adventure instance. Isolated by default from other instances.
+3. **Character long-term memory:** persistent facts associated with a character, including experienced events, relationships, promises, injuries/conditions history where appropriate, and player-approved personal notes. Access is scoped to that character and authorized participants.
+4. **Shared-world memory:** canonical public-world history, factions, locations, world events, and shared consequences. Only explicitly published or authorized facts enter this layer.
+5. **NPC memory:** per-NPC knowledge, beliefs, goals, relationships, and witnessed events. An NPC must not know information it did not perceive, learn, or receive through a valid in-world channel.
+
+### Scope and isolation rules
+
+- Each memory record has a stable ID, scope/type, owner or instance ID, visibility, source event, creation time, update time, retention policy, and provenance.
+- Private instance memories do not automatically leak into another instance or the shared world.
+- Character memory follows the character across eligible adventures, but does not expose private notes or hidden information to other players.
+- Shared-world memory is available only to sessions attached to that world and only according to participant permissions.
+- NPC memories are individually scoped. Do not merge all NPC knowledge into one omniscient pool.
+- Cross-scope transfer requires an explicit rule or authorized event, such as a character recounting an event, a public announcement, or a world-state publication.
+
+### Retrieval and context assembly
+
+- Before each AI GM response, assemble a bounded context from current state, recent turns, relevant instance memories, relevant character memories, applicable world facts, and only the memories of NPCs currently involved.
+- Retrieval must respect access control before relevance ranking; unauthorized memories must never enter the model prompt.
+- Prefer structured exact state for mechanical facts. Use semantic retrieval only for narrative recall and discovery, not to decide authoritative HP, inventory, position, permissions, or rule outcomes.
+- Attach provenance/source IDs to retrieved facts so the AI can distinguish established facts, player claims, rumors, hypotheses, and generated suggestions.
+- If memory conflicts with current authoritative state or a newer committed event, use the authoritative/newer state and flag the conflict for reconciliation.
+
+### Summaries, updates, and forgetting
+
+- Summarize long conversations into candidate memory records, but validate and commit them through a controlled memory-write workflow.
+- Store facts with confidence/status such as confirmed, reported, rumor, inferred, or unresolved; never silently convert speculation into canon.
+- Support corrections and supersession: retain provenance and history rather than silently overwriting important campaign facts.
+- Provide player-facing controls to inspect, correct, and request deletion of eligible character-owned memories, subject to campaign ownership and audit requirements.
+- Define retention and deletion behavior for temporary instance data, closed campaigns, abandoned rooms, and NPC records before launch.
+
+### Storage and free-tier strategy
+
+- Store canonical structured memory and event references in the existing Supabase database; do not require vector embeddings for the first release.
+- Begin with indexed relational queries, compact summaries, and bounded context windows. Add embeddings/RAG only if measured retrieval quality justifies their storage and compute costs.
+- Keep large transcripts and generated assets out of frequently queried state tables; apply retention/archival limits consistent with the free-operation policy.
+- If AI or retrieval quotas are exhausted, retain canonical game state and allow manual GM continuation. Memory retrieval failure must not corrupt or block core game state.
+
+### Initial release stages
+
+- Stage 1: define memory schemas, scope isolation, access-control rules, event provenance, and manual summaries.
+- Stage 2: implement working and per-instance memory with bounded context assembly.
+- Stage 3: add character, shared-world, and per-NPC memory with explicit cross-scope transfer rules.
+- Stage 4: add optional semantic retrieval, memory review tools, correction/deletion workflows, and long-session consistency tests.
+
+### Required validation
+
+- Test that one instance cannot retrieve another instance's private memories.
+- Test that one character cannot read another character's private memories without permission.
+- Test NPC knowledge boundaries and prevent omniscient leakage.
+- Test conflicting facts, rumor versus confirmed canon, superseded facts, reconnects, and summary compaction.
+- Test that quota exhaustion or retrieval failure never changes authoritative game state.
+
+This defines the target architecture. Layered memory schemas, retrieval, memory UI, and lifecycle automation are not yet implemented.
