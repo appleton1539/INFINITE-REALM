@@ -231,7 +231,7 @@ function renderMyCharacter(row){
   '<section><h3>貨幣與資產</h3>'+list(d.assets)+'</section>',
   '<section><h3>人際關係</h3>'+(Array.isArray(d.relationships)&&d.relationships.length?'<ul>'+d.relationships.map(x=>'<li>'+safe(x.name||'未知對象')+' · '+safe(x.type||'關係未分類')+'</li>').join('')+'</ul>':'<p class="muted">尚無已知關係。</p>')+'</section>',
   '<section><h3>任務紀錄</h3>'+list(d.known_tasks)+'</section>',
-  '<section><h3>重大里程碑</h3>'+list(d.milestones)+'</section>',
+  '<section><h3>重大里程碑</h3>'+list(d.known_milestones)+'</section>',
   '<section><h3>已知狀態效果</h3>'+list(d.known_effects)+'</section>',
   '<section><h3>角色歷史</h3>'+list(d.character_history)+'</section>'
  ];
