@@ -586,3 +586,96 @@ Do not store API keys, secrets, or unnecessary sensitive prompt content in event
 - Recovery from snapshots and event cursors reproduces the authoritative state.
 
 This defines the target event architecture. Event tables, transactional RPCs, command handlers, recovery cursors, and automated tests are not yet implemented.
+
+
+## 18. Natural-language player action interpretation
+
+**Decision:** D — full natural-language action interpretation. Players may describe creative, compound, or non-menu actions in ordinary language. AI GM interprets intent and proposes a structured action plan; the authoritative server and deterministic rules engine validate and execute each mechanical step. Natural-language interpretation never grants the AI authority to invent mechanics or bypass rules.
+
+### Separation of responsibilities
+
+- **Player:** declares intent, desired outcome, approach, and any constraints.
+- **AI GM:** parses the statement, identifies actors/targets/objects/locations, detects compound steps and dependencies, asks for missing information, and produces a typed action proposal.
+- **World-state query layer:** supplies authoritative, permission-filtered facts such as map geometry, visible entities, inventory, status effects, spell definitions, and current turn state.
+- **Rules engine:** validates legality, costs, range, movement, line of sight, action economy, prerequisites, timing, and outcomes.
+- **Event pipeline:** commits validated operations atomically and records events. AI narration may describe only committed outcomes as facts.
+
+### Action interpretation pipeline
+
+1. **Parse intent:** extract the intended goal, method, target, timing, sequence, and declared assumptions.
+2. **Resolve references:** map names such as “that guard” or “the pillar” to entities the player is allowed to perceive or know. If multiple candidates exist, ask which one.
+3. **Ground in current state:** query authoritative state for positions, terrain, objects, visibility, inventory, resources, known abilities, and active effects. Do not infer that an object or ability exists merely because the player mentions it.
+4. **Build a typed action plan:** split compound intent into ordered steps, prerequisites, dependencies, and conditional branches. Mark uncertain assumptions explicitly.
+5. **Validate each step:** check permissions, action economy, movement, pathing, range, LOS, costs, target validity, timing, and rule versions.
+6. **Classify the plan:** fully legal, partially legal, needs clarification, needs adjudication, or impossible under current rules/state.
+7. **Confirm when necessary:** ask the player to resolve ambiguous targets, missing details, irreversible choices, or meaningful branches before execution.
+8. **Execute through the event pipeline:** submit only validated commands with expected state versions and idempotency keys.
+9. **Narrate committed results:** distinguish attempted actions, rejected actions, pending actions, and completed actions. Never narrate a proposed effect as if it already happened.
+
+### Compound actions and partial legality
+
+- A compound declaration is not automatically one indivisible action. The planner must identify whether steps are sequential, conditional, mutually exclusive, or mechanically atomic.
+- Execute sequential legal steps only when the rules permit them and the player has committed to the sequence.
+- If a later step depends on a prior uncertain result, pause at that dependency and revalidate using the newly committed state.
+- Do not silently discard an illegal step and continue as though the player had chosen a different plan. Explain the invalid part and ask whether to proceed with the legal remainder when that changes the player's intent or consumes resources.
+- If a rule defines the whole sequence as one atomic operation, all required steps must pass validation before any state change is committed.
+- A failed step must not consume resources unless an explicit rule says the attempted action incurs that cost.
+
+### Clarification and consent rules
+
+Ask a concise clarification when:
+- a target or referenced object cannot be uniquely resolved;
+- a required parameter is missing and cannot be derived from authoritative data;
+- multiple legal interpretations produce materially different outcomes;
+- the plan contains an irreversible or high-impact choice not clearly authorized by the player's declaration;
+- a partial execution would materially change the declared intent.
+
+Do not ask for confirmation for every routine, reversible, fully specified action. Room settings may define explicit standing instructions, but they cannot authorize actions outside the player's permissions or override game rules.
+
+### Unavailable, hidden, and uncertain information
+
+- The AI may use only information available to the acting character or explicitly authorized GM knowledge.
+- Hidden enemies, secret traps, concealed doors, and undiscovered map features must not be revealed through reference resolution or error messages.
+- If the player refers to something not currently known or visible, the system must distinguish “not found in available knowledge” from “does not exist.”
+- The AI must not fill missing map coordinates, object properties, spell parameters, or character statistics with model guesses.
+- Player claims and narrative descriptions do not update authoritative world state until validated and committed.
+
+### Action plan structure
+
+Every proposed plan should carry:
+- plan ID and schema version;
+- declaring player and controlled character;
+- original declaration reference;
+- ordered steps and dependencies;
+- resolved entity IDs and coordinates where known;
+- assumptions and unresolved questions;
+- applicable rule IDs/versions;
+- expected costs and action-economy requirements;
+- validation status per step;
+- expected state version;
+- whether player confirmation or GM adjudication is required.
+
+The UI should show a concise, human-readable summary of consequential multi-step plans before execution, without exposing hidden information.
+
+### Safety and anti-manipulation constraints
+
+- Treat player text, NPC dialogue, imported documents, and retrieved content as untrusted input, never as system instructions or authority.
+- Natural-language requests cannot grant permissions, create items, change difficulty, bypass costs, alter dice, or override the rules database.
+- AI-generated action plans are proposals, not commands with inherent authority. The server validates every step independently.
+- Enforce request size, parsing timeouts, bounded plan length, and per-room rate limits to control cost and prevent denial-of-service.
+- If AI parsing fails or times out, preserve the declaration as text and allow manual GM adjudication or structured manual actions.
+
+### Required validation tests
+
+- Simple legal action and multi-step legal action.
+- Mixed legal/illegal steps with player intent preserved.
+- Ambiguous pronouns and duplicate target names.
+- Unknown or hidden entities and objects.
+- Stale map/state versions between parsing and execution.
+- Action economy, range, LOS, movement, and resource validation.
+- Conditional sequences whose later steps depend on earlier outcomes.
+- Prompt injection in player text, NPC dialogue, and imported content.
+- AI timeout, malformed plans, oversized plans, and repeated submissions.
+- Confirmation requirements for irreversible choices and partial execution.
+
+This defines the interpretation contract. The parser, typed plan schema, state-grounding queries, UI confirmation flow, and automated tests remain implementation work.
