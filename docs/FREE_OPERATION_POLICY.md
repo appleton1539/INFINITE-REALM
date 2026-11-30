@@ -3207,3 +3207,16 @@ The world maintains a persistent, causally structured history extending from its
 - Instance completion, failure, character death, or failure to complete the primary objective does not by itself erase growth that was validly earned and committed.
 - At instance closure, the system reconciles and commits any eligible pending progression through the authoritative event pipeline. Unvalidated proposals or uncommitted claims are not treated as earned growth.
 - The AI GM cannot award, remove, or alter persistent progression outside the rules engine. Any correction must use an authorized, auditable correction event.
+
+
+## 85. Instance item extraction is determined by item category
+
+- Items acquired or held during an instance are not governed by one universal extraction rule. Their post-instance treatment is determined by an explicit item category and the applicable extraction policy.
+- The item schema must identify its category and extraction behavior. Categories must distinguish at least ordinary equipment/items, consumables, quest or instance-bound items, and special or exceptional items. More specific subcategories may be defined when needed.
+- Ordinary equipment and items, consumables, quest items, and special items may each have different retention, conversion, expiration, or removal rules. The category alone must not imply an outcome unless its policy explicitly defines one.
+- Quest or instance-bound items must be checked against their purpose and quest state so that obsolete instance-specific objects do not become unrestricted persistent-world assets.
+- Special items, including artifacts, world cores, cursed items, and instance-exclusive objects, require explicit cross-instance handling rules. Their effects, permissions, and compatibility must be validated before transfer.
+- Extraction checks must preserve provenance, legitimate acquisition, ownership, quantity, item state, restrictions, and any valid contracts or third-party claims. An item must not be duplicated, upgraded, converted, or transferred merely because the instance ends.
+- The instance closure process must classify and resolve each item through the authoritative rules engine and event pipeline. Unclassified items or missing/ambiguous extraction rules must be held for an authorized ruling rather than decided by the AI GM.
+- The extraction policy must be visible to players before they enter the instance, including any category-specific limitations or exceptions. The AI GM cannot invent retention rules or promise that an item can be extracted.
+- This policy defines category-based handling; it does not mean item extraction, cross-instance inventory transfer, or closure settlement has already been implemented.
