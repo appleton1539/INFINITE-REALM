@@ -375,3 +375,54 @@ Instance-scoped content stays inside that instance by default. It must not autom
 - If the database or validation service is unavailable, do not treat proposed content as committed canon; continue only with non-mechanical narration that does not assert unverified facts.
 
 This decision defines a controlled creation capability, not unrestricted improvisation. AI-generated content becomes authoritative only after the configured validation, authorization, and successful database commit.
+
+
+## 15. Tiered approval for AI-generated content
+
+**Decision:** D — tiered authorization. AI-generated content is automatically committed only for explicitly low-impact categories under configured scenario permissions. Higher-impact content requires the appropriate human authorization. This approval policy complements Section 14 and does not weaken Section 13's canon, difficulty, reward, or anti-fabrication constraints.
+
+### Approval tiers
+
+| Content category | Default approval path | Conditions |
+|---|---|---|
+| Ordinary NPCs, minor clues, ambient details, routine side events | Automatic after server validation | Must fit the active instance's templates, scope, generation budget, and canon constraints. |
+| Important NPCs, major plot branches, key locations, consequential side quests | Room/campaign approval according to its configured policy | If no authorized approver is available, keep the proposal pending; do not present it as committed canon. |
+| Shared-world major events, faction changes, permanent world facts, cross-instance publication | Authorized shared-world GM or administrator approval | Must include impact preview, affected scopes, provenance, and rollback/correction plan where feasible. |
+| Items, equipment, spells, skills, mechanical effects, rules, difficulty, loot tables, reward definitions | Separate formal content/rules approval workflow | AI GM cannot self-approve. Normal gameplay reward distribution remains governed by existing reward definitions and Section 13. |
+
+### Authority and permission checks
+
+- Approval authority is determined by server-side role and scope permissions, never by a claim in chat or by the AI model.
+- Room owners/authorized GMs may approve only categories and scopes explicitly delegated to them.
+- Shared-world administrators may approve shared-world changes within their assigned authority; platform administrators retain platform-level controls.
+- A player cannot approve changes to their own rewards, difficulty, character data, or permissions unless a separate explicit rule grants that exact permission.
+- AI GM may submit a proposal and explain its intended narrative purpose, but cannot approve its own proposal or grant itself additional permissions.
+- Approval requests must identify the proposed changes, affected entities/scopes, mechanical impact, source/trigger, and relevant validation results.
+
+### Approval workflow
+
+1. AI creates a typed proposal and marks it **pending approval**.
+2. The server validates schema, scope, permissions, templates, generation limits, uniqueness, and mechanical constraints before showing the proposal to an approver.
+3. The authorized approver reviews the proposed content and its impact, then approves, rejects, or requests edits.
+4. On approval, the server revalidates current state and permissions to prevent stale approvals, then commits the content transactionally.
+5. The database records approver identity, role/scope, proposal version, approval decision, timestamp, validation result, and committed record IDs.
+6. Rejected or expired proposals remain non-canonical and cannot affect play. Revised proposals require a new validation and approval cycle.
+7. If an approval service or database is unavailable, the proposal remains pending; the AI must not imply that it was accepted.
+
+### User experience and auditability
+
+- Clearly distinguish **draft**, **pending approval**, **approved/committed**, and **rejected** states.
+- Show approvers a concise impact summary and the exact fields that will change.
+- Notify the relevant approver without blocking unrelated play where safe.
+- Preserve proposal and decision history for consequential content. Corrections should create traceable superseding records rather than silently rewriting history.
+- Provide an emergency pause/disable control for AI content generation at room and platform levels.
+
+### Initial release defaults
+
+- Enable automatic creation only for low-impact, instance-scoped NPCs, clues, ambient details, and routine side events after strict validation.
+- Require approval for important NPCs, major plot branches, key locations, and consequential quests unless the room owner explicitly configures a narrower safe auto-approval policy.
+- Require authorized human approval for all shared-world permanent changes and all new mechanical definitions.
+- Keep AI-created items, spells, skills, rules, difficulty changes, and reward definitions disabled by default.
+- Test unauthorized approvals, role escalation, stale approvals, concurrent edits, rejected proposals, cross-instance scope leaks, and duplicate commit retries.
+
+This defines approval policy requirements; approval screens, permission tables, notification workflows, and automated validators are not yet implemented.
