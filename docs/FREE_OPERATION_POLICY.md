@@ -744,3 +744,97 @@ The interface should clearly distinguish usable, unavailable, out-of-range, insu
 - Mobile and keyboard-accessible action selection.
 
 Direct controls are a first-class gameplay path, not a fallback or shortcut. AI assists with interpretation and narration but is never a mandatory intermediary for actions that can be represented by structured controls.
+
+
+## 20. Tactical grid combat interaction
+
+**Decision:** D — full tactical grid controls. Combat supports direct click/tap, drag, keyboard shortcuts, path previews, targeting previews, directional previews, target selection, and cancellation. Natural-language action input remains available as a parallel path. AI is not required for direct tactical operations.
+
+### Core interaction model
+
+- The battlefield is a grid of authoritative cells with map scale, terrain, elevation/height layers, obstacles, occupancy, visibility, and interactive objects.
+- Each unit is a selectable entity with stable ID, footprint/size, faction, controller, position, facing where relevant, movement capabilities, and status.
+- The server remains authoritative for movement and action resolution. Client path and range overlays are previews only.
+- The grid supports the previously selected dynamic map scale and movement-distance algorithm per map, as well as multi-cell creatures, vehicles, flight, height, LOS, and persistent spell layers.
+
+### Player interaction
+
+- **Select:** click/tap a friendly controlled unit or select it from the initiative/unit panel.
+- **Move:** choose a destination cell or drag the unit toward a destination. Dragging is a destination-selection gesture, not a client-authoritative position change.
+- **Preview path:** show the proposed route, movement cost, remaining movement, blocked cells, terrain modifiers, hazards, and any relevant opportunity/reaction risks when known.
+- **Confirm movement:** submit the destination and expected state version; server recomputes path legality and commits the result.
+- **Select action:** choose a skill, spell, item, or other action from the action panel/quick bar.
+- **Select target/geometry:** choose a unit, cell, direction, line, cone, radius, or other shape required by the ability.
+- **Preview effect:** show affected cells and currently known targets, distinguishing confirmed effects from uncertain/hidden information.
+- **Confirm/cancel:** allow the player to confirm or cancel before submission. Cancellation before commit has no game-state effect.
+- **Keyboard:** support configurable selection, movement, action-bar, confirm, cancel, and panel navigation shortcuts where practical.
+- **Touch:** provide tap-to-select and tap-to-destination, with optional drag; avoid relying on hover-only information.
+
+### Movement and pathfinding
+
+- Pathfinding must use the map's configured movement rules, grid scale, diagonal-distance algorithm, terrain costs, elevation, unit footprint, movement modes, and occupied/blocked cells.
+- The UI should distinguish reachable cells, traversable but currently out-of-range cells, blocked cells, and unknown/unseen cells.
+- For multi-cell units, validate the full footprint throughout the path, not only the anchor cell.
+- Flying, climbing, swimming, teleportation, forced movement, and other special movement modes must use explicit capability/rule definitions.
+- If the map changes or another unit occupies a cell after preview, the server revalidates and rejects or requests a new destination; never trust a stale preview.
+- Dragging must never bypass collision, terrain, movement cost, or action-economy rules.
+
+### Skill and spell targeting geometry
+
+The action system must support data-driven targeting shapes, including:
+- single unit or single cell;
+- self and self-centered radius;
+- straight line with direction and maximum range;
+- cone with direction, angle, and range;
+- radius/circle and ring;
+- square, rectangle, and custom polygon;
+- cross/plus and other defined patterns;
+- chain targets with explicit jump limits and selection rules;
+- placement zones, summon locations, walls, barriers, and persistent area effects.
+
+Each ability definition must specify its geometry, range metric, origin, height interaction, LOS/obstruction rules, target filters, friendly-fire policy, occupancy rules, and whether the affected area is fixed at cast time or follows an entity. The engine computes the authoritative affected cells; client graphics only preview them.
+
+### Facing and direction
+
+- Direction-sensitive actions may require a facing/direction choice.
+- Direction representation must be consistent with the map grid and support the chosen diagonal movement/targeting rules.
+- Direction and distance are validated by the rules engine, including height and obstruction.
+- If an action's geometry is ambiguous, require explicit player selection instead of AI guessing.
+
+### Persistent effects and map layers
+
+- Persistent spells, hazards, zones, barriers, summons, and other spatial effects appear as distinct map overlays with clear ownership and duration/status indicators where visible.
+- Visual footprint and mechanical footprint are separate data fields.
+- Overlapping effects follow explicit stacking/priority/interactions defined in the rules database; no visual overlay alone changes mechanics.
+- Expiration, dispelling, movement-following, and destruction are server events and synchronized to all authorized clients.
+
+### UI layout and mobile support
+
+- Desktop: battlefield as the primary workspace, with unit/initiative panel, contextual action bar, character status, and expandable chat/log.
+- Mobile: touch-first battlefield with collapsible unit/action panels, large touch targets, and no essential action hidden behind hover.
+- Keep selection state, target preview, and pending command state visually distinct.
+- Provide undo/cancel only before server commit unless a separately authorized correction workflow exists.
+- Provide accessible keyboard navigation, focus indication, and non-color-only cues for legal/illegal/reachable/selected cells.
+
+### Synchronization and concurrency
+
+- Every command includes actor/unit ID, destination or target parameters, expected state version, and idempotency key.
+- Server validates unit control, turn/action budget, occupancy, path, costs, LOS, target geometry, and rule versions.
+- On successful commit, broadcast the committed event. On missed notifications or reconnect, clients refresh from authoritative snapshot plus event cursor.
+- Simultaneous movement/targeting conflicts are resolved server-side using the room's event ordering/turn policy; clients cannot reserve cells merely by previewing them.
+
+### Required validation tests
+
+- Mouse click, drag, keyboard, and mobile touch movement.
+- Path preview versus server-authoritative path result.
+- Diagonal movement and dynamic map scale.
+- Multi-cell units navigating narrow passages.
+- Terrain, obstacles, elevation, flight, and LOS.
+- Directional line/cone/radius/custom area targeting.
+- Hidden units and undiscovered cells are not leaked by previews.
+- Stale preview after concurrent map/unit change.
+- Cancel before commit and retry after lost acknowledgement.
+- Persistent area overlays, stacking, expiration, and synchronization.
+- Direct action remains functional with AI disabled.
+
+This defines the interaction contract. The tactical map renderer, pathfinding implementation, geometry engine, responsive controls, and realtime synchronization remain implementation work.
