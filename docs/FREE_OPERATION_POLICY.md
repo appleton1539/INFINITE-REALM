@@ -3149,3 +3149,13 @@ The world maintains a persistent, causally structured history extending from its
 - Dependencies between supporting tasks and the primary action must be represented explicitly and scheduled according to the action's phase and parallelism rules.
 - Participants assigned to separate tasks do not count as contributors to the full phase unless they later join an eligible phase through its validated join procedure and capacity is available.
 - The rules engine validates task existence, capacity, dependencies, and outcomes. The AI GM must not invent extra tasks, benefits, or resources to accommodate excess participants.
+
+
+## 78. The primary contributor receives the default ownership of cooperative outputs
+
+- Unless an explicit action rule, valid agreement, contract, commission, or ownership rule states otherwise, the primary contributor is the default recipient and owner of the output produced by a cooperative action.
+- Supporting participation, specialist assistance, or non-specialist support does not automatically grant co-ownership or a share of the output.
+- Supporting participants may receive compensation, materials, or other benefits only when supported by an existing valid agreement, contract, commission, or applicable rule.
+- Pre-existing ownership of materials, tools, premises, and other inputs is preserved. The primary contributor's default ownership of the resulting output does not automatically extinguish another party's property rights or contractual claims.
+- Before execution, any applicable ownership constraints or agreements must be validated and recorded. The rules engine determines the resulting ownership and ledger changes.
+- The AI GM must not invent agreements, compensation, ownership transfers, or exceptions. Any transfer after creation must be a separately authorized and recorded event.
