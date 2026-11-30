@@ -2087,3 +2087,51 @@ The world supports persistent systems for education, knowledge preservation, res
 - Personal learning records, institutional archives, and civilization-level knowledge remain distinct and are shared only through valid access and transmission paths.
 - Cross-instance knowledge transfer follows the established instance isolation and explicit publication or transfer authorization rules.
 - Mechanical consequences of learning, invention, or technological development are validated by the rules engine and committed through the event pipeline with provenance, rule version, and audit history.
+
+
+## 41. Full culture, religion, and civilization identity system
+
+The world supports evolving cultures, communities, languages, belief systems, religions, traditions, arts, philosophies, and religious institutions. Cultural and religious identity influences NPC life, social relationships, education, politics, law, economy, diplomacy, and conflict, but must not reduce individuals to stereotypes or override their personal agency.
+
+### 41.1 Cultural identities and practices
+- Civilizations, ethnic or cultural communities, regions, and social groups may have distinct histories, identities, languages, dialects, writing systems, customs, values, and traditions.
+- Cultural practices may include food, clothing, family structures, marriage customs, etiquette, taboos, rites of passage, funerals, festivals, commemorations, and seasonal ceremonies.
+- Cultural expression may include music, dance, literature, visual arts, architecture, crafts, oral traditions, folklore, games, and other forms supported by the setting.
+- Philosophical and ethical traditions may shape ideas about duty, justice, authority, community, nature, life, death, and the meaning of existence.
+- Individual NPCs may identify with, reinterpret, combine, question, or reject aspects of their inherited culture. Group identity does not determine every individual's beliefs or behavior.
+
+### 41.2 Language and cultural transmission
+- Languages and dialects may have documented vocabularies, scripts, grammar, registers, regional variations, and historical relationships.
+- Language learning and comprehension follow the established education and knowledge acquisition rules. Shared cultural origin does not guarantee mutual intelligibility.
+- Cultural practices spread through family, education, migration, trade, diplomacy, conquest, intermarriage, art, religion, and other valid transmission paths.
+- Cultural records distinguish established traditions, regional variants, contested interpretations, revived practices, and newly emerging customs.
+- Translation, adaptation, borrowing, and language change require plausible contact and time; AI must not silently rewrite established linguistic canon.
+
+### 41.3 Religion and belief systems
+- A religion or belief system may define its origin stories, cosmology, deities or objects of worship, doctrines, scriptures, moral teachings, rites, prohibitions, sacred places, and views of death or the afterlife.
+- Religious organizations may include congregations, temples, churches, shrines, monasteries, priesthoods, hierarchies, orders, schools, and administrative institutions.
+- Religious practice may include prayer, worship, sacrifice, pilgrimage, festivals, initiation, funerary rites, charity, teaching, and other setting-defined activities.
+- Religious groups may possess property, income, expenses, personnel, political influence, internal rules, and relationships with other factions, all governed by the established economy and organization systems.
+- NPC belief is individual and may be devout, uncertain, syncretic, reformist, skeptical, nonreligious, or changing. Membership or cultural background does not automatically prove personal faith.
+- The existence of a religion or a claimed supernatural being does not by itself establish the objective truth of its doctrines. Metaphysical facts are determined by world canon and authorized evidence, not by NPC belief.
+
+### 41.4 Religious diversity and historical change
+- Religions may develop denominations, schools of interpretation, reform movements, schisms, heresies, revivals, missionary movements, and new traditions through traceable historical processes.
+- Religious institutions may cooperate, compete, negotiate, expand, decline, lose authority, or change doctrine through legitimate organizational and political processes.
+- Pilgrimage, conversion, missionary work, religious education, and the spread of doctrine require actual participants, routes, resources, time, and valid communication or teaching paths.
+- Religious conflict, persecution, tolerance, syncretism, and interfaith dialogue may occur when supported by motives, institutions, resources, events, and the setting's legal and political conditions.
+- No religion or denomination automatically represents every member's beliefs, and no group is inherently virtuous, evil, violent, or peaceful solely because of its label.
+
+### 41.5 NPC identity, interaction, and social consequences
+- An NPC's cultural and religious profile may include upbringing, self-identification, languages, practices, personal convictions, degree of observance, doubts, and changes over time.
+- Reactions to customs, sacred objects, rituals, outsiders, and religious or cultural disputes depend on the NPC's actual knowledge, beliefs, personality, values, relationships, and circumstances.
+- Cultural misunderstandings and religious disputes require a plausible cause; the AI must not assume hostility or agreement from group membership alone.
+- Cultural and religious identity may affect social access, trust, education, law, politics, and faction relations only where explicit setting rules or established social practices support the effect.
+- Conversion, loss of faith, cultural assimilation, revival, and identity change require a meaningful personal or social process and traceable events; they cannot be imposed merely to satisfy a plot.
+
+### 41.6 Canon, knowledge, and simulation integrity
+- Cultural and religious canon is versioned and scoped to the relevant world, region, group, or instance. New major doctrines, historical events, languages, and permanent cultural changes follow the established content approval rules.
+- NPC knowledge of religious teachings, cultural practices, and historical claims follows the established per-NPC knowledge provenance rules. Public existence does not mean universal awareness or understanding.
+- Education, economy, politics, law, daily life, travel, faction development, and world-time simulation must use consistent cultural and religious data where relevant.
+- AI may generate ordinary local expressions or propose cultural developments within authorized templates, but cannot silently establish major world canon or mechanical supernatural effects.
+- All consequential institutional, political, economic, or mechanical changes are validated and committed through the established event pipeline with provenance and audit history.
