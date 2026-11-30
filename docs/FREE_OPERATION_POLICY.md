@@ -3097,3 +3097,13 @@ The world maintains a persistent, causally structured history extending from its
 - Contributions from different specializations apply to their relevant phases or validated subtasks. They are not automatically added together as a universal bonus to the entire action.
 - The action definition must specify how phase results combine, whether a specialist's output is required by later phases, and how defects or failures propagate.
 - The rules engine validates expertise, phase completion, and resulting effects. The AI GM must not infer qualifications or invent cross-specialty bonuses.
+
+
+## 73. Work-phase sequencing and parallelism are action-specific
+
+- Each action or work category defines its own phase dependencies, ordering constraints, and conditions for parallel execution. There is no universal rule requiring all phases to be sequential or all phases to run in parallel.
+- A phase may begin only when its explicit prerequisites are satisfied. Phases without dependency paths may run in parallel when participants, tools, workspaces, and other resources are available.
+- Action definitions must identify required predecessors, optional dependencies, synchronization points, resource conflicts, completion criteria, and how failure or interruption affects dependent phases.
+- Parallel phases must not bypass prerequisite work, duplicate exclusive resource use, or create impossible simultaneous assignments for the same participant.
+- Examples include parallel material preparation and design before a dependent enchanting phase; parallel collection of independent research sources before synthesis; medical preparation alongside permitted parallel tasks while critical procedural steps remain ordered; and concurrent construction in independent areas while structural dependencies remain sequential.
+- The authoritative rules engine schedules phases, validates dependencies and resource availability, and advances the instance clock. The AI GM must not invent dependencies, bypass prerequisites, or alter durations.
