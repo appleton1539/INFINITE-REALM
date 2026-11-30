@@ -3116,3 +3116,13 @@ The world maintains a persistent, causally structured history extending from its
 - Only actions that materially support the work and are permitted by its definition count as contributions. Mere presence or unrelated activity does not qualify.
 - Each action definition may restrict support roles, participant counts, tools, workspace access, and resource use.
 - The rules engine validates task eligibility and contribution effects. The AI GM must not infer or grant specialist qualifications merely because a player participates.
+
+
+## 75. Qualified non-specialist support may provide a limited cooperative benefit
+
+- A participant without specialist qualifications may provide a limited benefit through a permitted non-specialist support task that materially assists the specialist work.
+- Depending on the action rule, such support may improve success probability, reduce avoidable errors or risks, or improve work quality. It does not necessarily affect every outcome dimension.
+- Non-specialist support benefits must remain lower or more restricted than specialist contributions and must never substitute for a required specialist qualification or phase.
+- The participant must actually perform the support task; merely being present or declaring assistance provides no benefit.
+- Each applicable action rule must define eligible support tasks, the outcome dimensions affected, the calculation method, and any limits or caps. The AI GM must not invent numerical bonuses or assume that every support task improves success probability.
+- The rules engine validates the support task and calculates its permitted effect.
