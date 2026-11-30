@@ -197,6 +197,27 @@ footer .wrap{line-height:1.9}
 .dice-stage-caption{width:100%;text-align:center;color:#d6c49f;font-size:.82rem;letter-spacing:.14em;z-index:2}
 .dice-result-total{font-size:1.12rem;color:var(--gold);font-weight:800;text-align:center;margin:8px 0}
 @media(prefers-reduced-motion:reduce){.ir-die-wrap.rolling,.dice-stage.is-result .ir-die-wrap,.dice-stage.is-rolling .ir-die{animation:none!important}}
+
+/* INFINITE REALM：依面數區分骰型 */
+.ir-die{overflow:hidden;isolation:isolate;transition:clip-path .25s ease,filter .25s ease}
+.ir-die-kind{position:absolute;right:5px;bottom:4px;font-size:.48rem;letter-spacing:.08em;color:#f0d9a5aa;text-shadow:0 1px 3px #000;line-height:1}
+.ir-die.side-4{clip-path:polygon(50% 2%,98% 91%,2% 91%)}
+.ir-die.side-4:before{clip-path:polygon(50% 4%,94% 88%,6% 88%)}
+.ir-die.side-4 .ir-die-value{transform:translateY(8px)}
+.ir-die.side-6{clip-path:polygon(18% 2%,82% 2%,98% 18%,98% 82%,82% 98%,18% 98%,2% 82%,2% 18%)}
+.ir-die.side-6:before{clip-path:polygon(18% 2%,82% 2%,98% 18%,98% 82%,82% 98%,18% 98%,2% 82%,2% 18%)}
+.ir-die.side-8{clip-path:polygon(50% 0%,91% 25%,91% 75%,50% 100%,9% 75%,9% 25%)}
+.ir-die.side-8:before{clip-path:polygon(50% 0%,91% 25%,91% 75%,50% 100%,9% 75%,9% 25%)}
+.ir-die.side-10{clip-path:polygon(50% 0%,94% 35%,78% 94%,22% 94%,6% 35%)}
+.ir-die.side-10:before{clip-path:polygon(50% 0%,94% 35%,78% 94%,22% 94%,6% 35%)}
+.ir-die.side-12{clip-path:polygon(50% 0%,76% 7%,94% 27%,100% 53%,88% 82%,64% 98%,36% 98%,12% 82%,0% 53%,6% 27%,24% 7%)}
+.ir-die.side-12:before{clip-path:polygon(50% 0%,76% 7%,94% 27%,100% 53%,88% 82%,64% 98%,36% 98%,12% 82%,0% 53%,6% 27%,24% 7%)}
+.ir-die.side-20{clip-path:polygon(50% 0%,84% 12%,100% 43%,88% 82%,50% 100%,12% 82%,0% 43%,16% 12%)}
+.ir-die.side-20:before{clip-path:polygon(50% 0%,84% 12%,100% 43%,88% 82%,50% 100%,12% 82%,0% 43%,16% 12%)}
+.ir-die.side-100{clip-path:polygon(50% 0%,78% 8%,94% 29%,100% 50%,94% 71%,78% 92%,50% 100%,22% 92%,6% 71%,0% 50%,6% 29%,22% 8%);background:radial-gradient(circle at 35% 28%,#657b9a,#17243a 58%,#090f1d)}
+.ir-die.side-100:before{clip-path:inherit}
+.ir-die.side-100 .ir-die-value{font-size:1.18rem}
+@media(prefers-reduced-motion:reduce){.ir-die{transition:none!important}}
 </style></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -1116,11 +1137,15 @@ function renderInstanceDiceVisual(breakdown,rolling){
  const stage=el('instanceDiceStage');if(!stage)return;
  const dice=[];
  (breakdown||[]).forEach(term=>{
-  if(term.type==='dice')(term.rolls||[]).forEach((value,index)=>dice.push({value,sides:term.sides,index}));
+  if(term.type==='dice')(term.rolls||[]).forEach((value,index)=>dice.push({value,sides:Number(term.sides)||20,index}));
  });
  const shown=dice.slice(0,36);
  stage.className='dice-stage'+(rolling?' is-rolling':' is-result');
- stage.innerHTML=shown.map((d,i)=>'<div class="ir-die-wrap '+(rolling?'rolling':'')+'" style="--die-index:'+i+'"><div class="ir-die"><span class="ir-die-value">'+(rolling?'✦':safe(d.value))+'</span></div></div>').join('')+'<div class="dice-stage-caption">'+(rolling?'ROLLING THE FATE':'FATE HAS BEEN CAST')+(dice.length>36?' · 顯示前 36 顆':'')+'</div>';
+ stage.innerHTML=shown.map((d,i)=>{
+  const sides=[4,6,8,10,12,20,100].includes(d.sides)?d.sides:20;
+  const shape='side-'+sides;
+  return '<div class="ir-die-wrap '+(rolling?'rolling':'')+'" style="--die-index:'+i+'" title="D'+sides+'：'+(rolling?'擲骰中':safe(d.value))+'"><div class="ir-die '+shape+'" data-sides="'+sides+'"><span class="ir-die-value">'+(rolling?'✦':safe(d.value))+'</span><span class="ir-die-kind">D'+sides+'</span></div></div>';
+ }).join('')+'<div class="dice-stage-caption">'+(rolling?'ROLLING THE FATE':'FATE HAS BEEN CAST')+(dice.length>36?' · 顯示前 36 顆':'')+'</div>';
 }
 
 async function loadInstanceDiceHistory(instanceId){
