@@ -3232,3 +3232,15 @@ The world maintains a persistent, causally structured history extending from its
 - Item state, ownership, provenance, and any attached claims or restrictions must be reconciled through the authoritative rules engine and event pipeline. No durability, enchantment, curse, modification, charge, or other state may be invented or altered by the AI GM during extraction.
 - Any repair, cleansing, dispelling, conversion, or other state change after extraction must be a separate valid action under the applicable rules.
 - This policy records the required behavior; it does not mean cross-instance item transfer or state reconciliation has already been implemented.
+
+
+## 87. Instance currency is cleared when the instance ends
+
+- Currency acquired within an instance is instance-scoped by default and cannot be extracted into the persistent world or a different instance.
+- At instance closure, all remaining instance currency held by characters, parties, containers, or other instance entities is closed out and removed from the active instance economy. It does not become persistent character wealth.
+- Currency spent, transferred, earned, or lost during the instance remains part of that instance's historical ledger and audit record; clearing the active balance must not erase transaction history.
+- This rule applies to currency balances, not automatically to physical items, valuables, trade goods, or other assets. Those are handled by their own item-category extraction policies and must not be silently converted into persistent currency.
+- Any currency-like token, voucher, credit, or exchange instrument must be classified explicitly. Unless an authorized rule defines it as an extractable item rather than instance currency, it follows the instance-currency restriction.
+- The system must settle and close instance currency through the authoritative ledger and event pipeline, preventing duplicate balances, conversion exploits, or transfer through alternate accounts or containers.
+- The AI GM cannot promise, create, convert, or transfer instance currency into persistent-world wealth. Any exceptional cross-instance currency mechanism requires a separately authorized, explicit rule and auditable event; it is not implied by this policy.
+- This policy records the required behavior; it does not mean instance-currency settlement or closure has already been implemented.
