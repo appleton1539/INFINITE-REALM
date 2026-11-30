@@ -724,7 +724,7 @@ async function loadAdminPlayerDirectory(){
  target.textContent='正在讀取玩家與角色資料…';
  const [{data:profiles,error:profileError},{data:characters,error:characterError}]=await Promise.all([
   db.from('profiles').select('id,display_name,role').order('display_name',{ascending:true}),
-  db.from('characters').select('id,owner_id,status,character_data').order('created_at',{ascending:false})
+  db.from('characters').select('id,owner_id,status,character_data,portrait_path').order('created_at',{ascending:false})
  ]);
  if(profileError){target.textContent='玩家清單載入失敗：'+profileError.message;return;}
  if(characterError){target.textContent='角色資料載入失敗：'+characterError.message;return;}
@@ -742,12 +742,39 @@ async function loadAdminPlayerDirectory(){
   if(!rows.length){target.innerHTML=playerRows.length?'沒有符合條件的玩家。':'目前沒有可顯示的玩家資料。';return;}
   target.innerHTML='<p class="muted">顯示 '+rows.length+'／'+playerRows.length+' 位玩家</p>'+rows.map(profile=>{
    const owned=byOwner.get(profile.id)||[],roleLabel=profile.role==='admin'?'最高管理員':'一般玩家';
-   const chars=owned.length?owned.map(c=>'<div class="admin-player-details"><b>'+safe(c.character_data?.cname||c.character_data?.name||'未命名角色')+'</b><div class="admin-player-meta"><span>角色 ID：'+safe(c.id)+'</span><span>狀態：'+safe(c.status||'未標示')+'</span></div></div>').join(''):'<div class="admin-player-details muted">尚無正式角色</div>';
+   const chars=owned.length?owned.map(c=>'<div class="admin-player-details"><b>'+safe(c.character_data?.cname||c.character_data?.name||'未命名角色')+'</b><div class="admin-player-meta"><span>角色 ID：'+safe(c.id)+'</span><span>狀態：'+safe(c.status||'未標示')+'</span></div><button type="button" data-admin-view-character="${safe(c.id)}">查看完整角色資料</button><div class="admin-character-inspect" data-admin-character-panel="${safe(c.id)}" hidden></div></div>').join(''):'<div class="admin-player-details muted">尚無正式角色</div>';
    return '<article class="admin-player-card"><div class="admin-player-main"><b>'+safe(profile.display_name||'未設定暱稱')+'</b><div class="admin-player-meta"><span>'+safe(roleLabel)+'</span><span>帳號 ID：'+safe(profile.id)+'</span><span>正式角色：'+owned.length+'</span></div>'+chars+'</div><div class="admin-player-actions"><button type="button" data-copy-player="'+safe(profile.id)+'">複製帳號 ID</button></div></article>';
   }).join('');
   target.querySelectorAll('[data-copy-player]').forEach(button=>button.onclick=async()=>{
    try{await navigator.clipboard.writeText(button.dataset.copyPlayer);button.textContent='已複製';}
    catch(error){button.textContent='無法複製';}
+  });
+  target.querySelectorAll('[data-admin-view-character]').forEach(button=>button.onclick=async()=>{
+   const id=button.dataset.adminViewCharacter,panel=target.querySelector('[data-admin-character-panel="'+id+'"]');
+   const character=characterRows.find(row=>row.id===id);if(!panel||!character)return;
+   if(!panel.hidden){panel.hidden=true;button.textContent='查看完整角色資料';return;}
+   button.disabled=true;button.textContent='載入中…';
+   try{
+    const d=character.character_data||{};
+    const list=(items)=>Array.isArray(items)&&items.length?'<ul>'+items.map(item=>'<li>'+safe(typeof item==='string'?item:[item.name||item.title||item.skill_name||'未命名',item.rank?'階級：'+item.rank:'',item.category||'',item.description||item.note||item.lore||'',item.effects||'',item.abilities||''].filter(Boolean).join('｜'))+'</li>').join('')+'</ul>':'<p class="muted">無資料</p>';
+    const stats=d.attributes||d.stats||{};
+    const statHtml=Object.keys(stats).length?'<div class="admin-player-meta">'+Object.entries(stats).map(([key,value])=>'<span>'+safe(key)+'：'+safe(value&&typeof value==='object'?(value.value??'—')+(value.role?'（'+value.role+'）':''):value)+'</span>').join('')+'</div>':'<p class="muted">無屬性資料</p>';
+    let portrait=d.portrait?.data_url||'';
+    if(!portrait&&character.portrait_path){const {data:stored}=await db.storage.from('character-images').createSignedUrl(character.portrait_path,1800);portrait=stored?.signedUrl||'';}
+    const skills=d.known_skills??d.cskills??[];
+    const equipment=d.identified_items??d.cgear??d.equipment??[];
+    const skillHtml=Array.isArray(skills)?list(skills):'<pre>'+safe(skills)+'</pre>';
+    const gearHtml=Array.isArray(equipment)?list(equipment):'<pre>'+safe(equipment)+'</pre>';
+    panel.innerHTML=(portrait?'<img class="photo-preview" style="max-width:190px;max-height:240px" src="'+safe(portrait)+'" alt="角色立繪">':'<p class="muted">尚無可顯示立繪</p>')+
+     '<h4>基本資料</h4><p>'+safe(d.cname||d.name||'未命名角色')+'｜'+safe(d.crace||d.race||'種族未設定')+'｜'+safe(d.cclass||d.class||'職業未設定')+'</p>'+
+     '<h4>屬性</h4>'+statHtml+
+     '<h4>技能／法術</h4>'+skillHtml+(Array.isArray(d.spells)&&d.spells.length?'<h5>法術</h5>'+list(d.spells):'')+(Array.isArray(d.passives)&&d.passives.length?'<h5>被動能力</h5>'+list(d.passives):'')+
+     '<h4>裝備</h4>'+gearHtml+
+     (d.derived_stats?'<h4>衍生屬性</h4><pre>'+safe(JSON.stringify(d.derived_stats,null,2))+'</pre>':'')+
+     (d.background||d.description?'<h4>背景／描述</h4><p>'+safe(d.background||d.description)+'</p>':'');
+    panel.hidden=false;button.textContent='收起角色資料';
+   }catch(error){panel.innerHTML='<p class="muted">讀取角色資料失敗：'+safe(error?.message||String(error))+'</p>';panel.hidden=false;button.textContent='收起角色資料';}
+   finally{button.disabled=false;}
   });
  };
  if(search)search.oninput=render;if(roleFilter)roleFilter.onchange=render;render();
