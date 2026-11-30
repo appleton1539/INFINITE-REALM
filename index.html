@@ -232,6 +232,22 @@ footer .wrap{line-height:1.9}
 <div><label for="combatDefSituationBonus">防禦情境加值／減值</label><input id="combatDefSituationBonus" type="number" value="0"></div></div>
 <p class="muted">屬性修正 = floor((屬性值 − 10) ÷ 2)。總值 = D20 + 屬性修正 + 技能／熟練加值 + 情境加值／減值。</p>
 <div class="actions"><button id="combatRollBtn">進行攻擊判定</button><button id="combatResetBtn" class="secondary">重設測試值</button></div><div id="combatRollResult" class="notice" aria-live="polite">設定雙方參數後開始測試。</div></div>
+<div class="card" id="damageCalculator">
+<h3>戰技傷害試算器</h3>
+<p class="muted">直接讀取資料庫已發布的戰技資料，依戰技表既有公式計算原始傷害。這是試算，不會扣除 HP／MP、消耗運氣或寫入戰鬥紀錄。</p>
+<div class="fields">
+<div><label for="damageTechniqueSelect">選擇已發布戰技</label><select id="damageTechniqueSelect"><option value="">正在載入戰技資料…</option></select></div>
+<div><label for="damageAttributeValue">主要屬性數值</label><input id="damageAttributeValue" type="number" value="10" min="0" max="999"></div>
+<div><label for="damageBaseBonus">固定傷害加值（B）</label><input id="damageBaseBonus" type="number" value="0"></div>
+<div><label for="damageCoefficient">主要屬性係數（M）</label><input id="damageCoefficient" type="number" value="0" min="0" max="10" step="0.001"></div>
+<div><label for="damageDicePool">傷害骰池</label><input id="damageDicePool" type="text" value="1D4" placeholder="例如 1D4、2D6、—"></div>
+</div>
+<p class="muted">計算公式：D = B + floor(A × M) + 傷害骰結果。若選擇戰技，B、M、骰池與屬性欄位會自動帶入資料庫值，也可以手動修改作測試。</p>
+<div class="actions"><button type="button" id="damageRollBtn">擲傷害骰</button><button type="button" class="secondary" id="damageResetBtn">重載戰技資料</button></div>
+<div id="damageRollResult" class="notice" aria-live="polite">選擇戰技並設定主要屬性後，即可試算傷害。</div>
+<p class="muted">目前只計算原始傷害。護甲減傷、傷害類型抗性、破甲效果、HP 扣除與戰鬥紀錄尚未套用；不會把裝備防禦加值直接當成傷害減免。</p>
+<div class="notice">武器目錄目前沒有已建立的物品紀錄，因此此版本先支援戰技傷害試算；待管理員建立武器與護甲資料後，再接入武器與護甲的實際結算。</div>
+</div>
 <div class="card"><h3>混合制規則原則</h3><ul>
 <li>一般攻擊：攻擊者擲 D20，總值達到或超過目標固定防禦值即命中。</li>
 <li>主動閃避／格擋：防禦者選擇反應並擲 D20；防禦總值大於或等於攻擊總值時，防禦成功。</li>
@@ -799,6 +815,7 @@ async function loadTechniqueCatalog(){
  const {data,error}=await db.from('techniques').select('id,name,weapon_category,rank,mp_cost,base_damage_bonus,primary_attribute,attribute_coefficient,damage_dice,action_condition,effect_description,technique_type').eq('status','published').order('rank').order('id');
  if(error){if(status)status.textContent='戰技目錄載入失敗：'+error.message;return;}
  irTechniqueRows=data||[];
+ renderDamageTechniqueOptions();
  const select=el('techniqueWeaponFilter');
  if(select){
   const current=select.value;
@@ -807,6 +824,48 @@ async function loadTechniqueCatalog(){
  }
  renderTechniqueCatalog();
 }
+function renderDamageTechniqueOptions(){
+ const select=el('damageTechniqueSelect');if(!select)return;
+ const current=select.value;
+ select.innerHTML='<option value="">自訂傷害公式</option>'+irTechniqueRows.map(t=>'<option value="'+safe(t.id)+'">'+safe(t.name)+'（'+safe(t.rank)+'／'+safe(t.id)+'）</option>').join('');
+ if([...select.options].some(o=>o.value===current))select.value=current;
+}
+function applySelectedDamageTechnique(){
+ const id=el('damageTechniqueSelect')?.value;
+ const t=irTechniqueRows.find(row=>row.id===id);
+ if(!t)return;
+ el('damageBaseBonus').value=Number(t.base_damage_bonus)||0;
+ el('damageCoefficient').value=Number(t.attribute_coefficient)||0;
+ el('damageDicePool').value=t.damage_dice||'—';
+ el('damageAttributeValue').value=10;
+ const attrLabel=t.primary_attribute||'未指定';
+ el('damageRollResult').textContent='已載入「'+t.name+'」：主要屬性 '+attrLabel+'。請輸入角色該屬性的實際數值，再擲傷害骰。';
+}
+function parseDamageDice(expression){
+ const text=String(expression||'').trim().toUpperCase().replace(/\s/g,'');
+ if(!text||text==='—'||text==='-'||text==='無')return {count:0,sides:0,label:'無傷害骰'};
+ const match=text.match(/^(\d*)D(\d+)$/);
+ if(!match)throw new Error('骰池格式不正確，請使用 1D4、2D6 或 —。');
+ const count=match[1]?Number(match[1]):1,sides=Number(match[2]);
+ if(count<1||count>100||sides<2||sides>1000)throw new Error('骰池數量或面數超出允許範圍。');
+ return {count,sides,label:count+'D'+sides};
+}
+function rollDamageTest(){
+ try{
+  const attr=Number(el('damageAttributeValue').value),base=Number(el('damageBaseBonus').value),coef=Number(el('damageCoefficient').value);
+  if(!Number.isFinite(attr)||attr<0||!Number.isFinite(base)||!Number.isFinite(coef)||coef<0)throw new Error('請輸入有效的屬性、固定加值與非負係數。');
+  const dice=parseDamageDice(el('damageDicePool').value),rolls=[];
+  const bytes=new Uint32Array(dice.count);
+  if(dice.count)crypto.getRandomValues(bytes);
+  for(let i=0;i<dice.count;i++)rolls.push((bytes[i]%dice.sides)+1);
+  const attributePart=Math.floor(attr*coef),diceTotal=rolls.reduce((sum,n)=>sum+n,0),total=base+attributePart+diceTotal;
+  const diceText=dice.count?dice.label+'：['+rolls.join('、')+'] = '+diceTotal:'無傷害骰（0）';
+  el('damageRollResult').innerHTML='<b>原始傷害：'+total+'</b><br>固定加值 B：'+base+'<br>屬性項：floor('+attr+' × '+coef+') = '+attributePart+'<br>傷害骰：'+safe(diceText)+'<br><small>此為尚未套用護甲、抗性、減傷與特殊效果的原始傷害值。</small>';
+ }catch(error){el('damageRollResult').textContent=error.message;}
+}
+el('damageTechniqueSelect')?.addEventListener('change',applySelectedDamageTechnique);
+el('damageRollBtn')?.addEventListener('click',rollDamageTest);
+el('damageResetBtn')?.addEventListener('click',async()=>{el('damageTechniqueSelect').innerHTML='<option value="">正在重新載入…</option>';await loadTechniqueCatalog();applySelectedDamageTechnique();});
 window.loadTechniqueCatalog=loadTechniqueCatalog;
 el('techniqueSearch')?.addEventListener('input',renderTechniqueCatalog);
 el('techniqueWeaponFilter')?.addEventListener('change',renderTechniqueCatalog);
