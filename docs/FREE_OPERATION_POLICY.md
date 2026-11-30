@@ -3187,3 +3187,13 @@ The world maintains a persistent, causally structured history extending from its
 - Partial success may qualify for growth tied to completed and meaningful work phases, subject to the normal progression rules.
 - Growth eligibility is evaluated per participant and per relevant progression track. A group's failure or success does not automatically grant identical growth to every participant.
 - The authoritative progression rules define evidence of learning, eligibility, amounts, repetition controls, and caps. The AI GM may describe observed learning but must not invent or directly award experience or advancement.
+
+
+## 83. Skill growth has per-instance caps
+
+- Each game instance defines a separate growth cap for each skill or progression track. Caps are not shared across unrelated skills.
+- The cap applies to the total qualifying growth a character may gain for that skill within that instance, including growth from successful work, partial success, and failures that meet the established learning-value criteria.
+- Different instances may define different caps according to their scenario rules and progression configuration.
+- Reaching an instance's cap prevents further growth in that skill from being awarded within that instance, even if the character continues performing relevant work. It does not prevent the character from continuing the activity or gaining other independently eligible benefits.
+- The cap is a ceiling, not an entitlement: each growth award must still satisfy the authoritative progression and learning rules.
+- The instance configuration must define the cap and its scope. The AI GM must not invent, raise, reset, or bypass caps. Any authorized change must be explicit, versioned, and auditable.
