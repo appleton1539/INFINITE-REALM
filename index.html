@@ -420,7 +420,7 @@ function renderHubIdentity(){
 }
 async function loadMyCharacter(){
  const target=el('myCharacterContent');if(!target)return;
- if(!currentUser){target.innerHTML='<div class="card muted">請先登入以查看自己的角色資料。</div>';setCharacterFormLocked(false,'請登入後提交角色。');return;}
+ if(!currentUser){target.innerHTML='<div class="card muted">請先登入以查看自己的角色資料。</div>';setCharacterFormLocked(false,'請登入後提交角色。');renderHubIdentity();return;}
  const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
  if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
  window.irMyCharacter=data||null;
