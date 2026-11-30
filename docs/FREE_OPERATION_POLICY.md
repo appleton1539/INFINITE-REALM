@@ -2608,3 +2608,71 @@ The world maintains a persistent, causally structured history extending from its
 - Record scenario version, generation policy version, algorithm/model provenance, seed or reproducibility data, parent location, validation results, approval, commit event, and later changes.
 - Integrate with the authoritative cosmology, geography, history, ecology, economy, NPC simulation, cartographic knowledge, tactical maps, and event pipeline.
 - AI may propose or produce candidate content, but only validated and authorized server-side operations may commit authoritative world state.
+
+
+## 49. Per-instance layered dynamic time and simulation clock
+
+**Decision:** D — layered dynamic time. Every scenario instance owns its own authoritative game clock, time scale, and advancement policy. Time may advance continuously, while players are active, through explicit events or actions, or remain paused. NPCs, factions, economies, ecology, and world events update according to their simulation tier and the instance's time policy.
+
+### 49.1 Independent instance clocks
+- Each instance maintains an authoritative clock independent of real-world time and of every other instance.
+- Configure the calendar, time zone or local time convention, day length, seasons, year length, and any setting-specific temporal rules required by the scenario.
+- Configure a time-advancement policy per instance: real-time continuous, activity-based, event/action-based, paused, or an explicitly defined hybrid.
+- Configure the mapping between real elapsed time and game elapsed time where applicable. Examples include one real hour equaling one game day, or one real minute equaling one game minute.
+- Time scale and policy must be explicit, versioned, visible to authorized participants, and never silently changed by AI.
+- A scenario may define multiple local clocks or time-flow domains, but their relationships, conversion rules, boundaries, and consequences must be established by approved cosmological laws.
+
+### 49.2 Advancement modes and transitions
+- Continuous mode advances according to the configured real-time mapping while the instance is active, including when no player is currently online if the instance policy permits it.
+- Activity-based mode advances only during explicitly defined active periods or participant actions. Define whether activity means at least one player present, a GM-authorized session, or another precise condition.
+- Event/action-based mode advances by explicit durations attached to validated actions, travel, rest, crafting, investigation, combat rounds, or scheduled world events.
+- Paused mode freezes the instance clock and all time-dependent simulation. Administrative access or background maintenance must not accidentally advance game time.
+- Hybrid policies may combine modes, but transitions must be defined by explicit conditions, such as session start/end, scheduled downtime, GM pause, or instance lifecycle state.
+- Changing modes or time scale must create an authorized, auditable event with effective time and a defined conversion policy. Never retroactively alter already committed durations or outcomes.
+
+### 49.3 Authoritative clock and temporal event processing
+- The server-side instance clock is authoritative. Client clocks and browser timers are display aids only and cannot determine game time or cooldown completion.
+- Represent elapsed time and scheduled deadlines consistently, with sufficient precision for the scenario's rules. Use monotonic elapsed-time accounting where appropriate and preserve the scenario's calendar representation.
+- All time-dependent actions must record their start, duration, completion or interruption, and the clock version or time boundary used for resolution.
+- Scheduled events must have stable IDs, due times, scope, prerequisites, and idempotent processing so retries cannot duplicate events.
+- Resolve ordering for events with the same timestamp using a deterministic ordering policy and explicit causal dependencies.
+- Handle clock pauses, rate changes, server restarts, delayed jobs, and missed deadlines without double-advancing or losing elapsed game time.
+
+### 49.4 Layered simulation frequency
+- Use the established simulation tiers rather than updating every entity at every clock tick.
+- Critical NPCs, active encounters, imminent threats, and plot-critical events receive high-priority event-driven or frequent updates when their consequences matter.
+- Important NPCs and active organizations use scheduled evaluations and event-triggered updates.
+- Ordinary NPCs and background populations use lower-frequency or aggregate deterministic simulation.
+- Economy, ecology, weather, politics, travel, and infrastructure use domain-specific intervals and event triggers appropriate to their causal timescales.
+- Inactive or distant regions may be aggregated, but consequential outcomes and causal history must be preserved.
+- Simulation frequency must not change the underlying rules or create advantages merely because an entity is processed more often.
+
+### 49.5 Offline progression and bounded catch-up
+- Whether the world advances while players are offline is determined by the instance policy, not by a universal platform assumption.
+- On reconnect or instance reactivation, calculate the elapsed game time from the authoritative clock and process due simulation within bounded workloads.
+- Catch-up must be deterministic where possible, idempotent, and ordered by dependencies. It must not duplicate NPC actions, income, expenses, production, travel, encounters, or world events.
+- Use aggregation for long inactive intervals while preserving important milestones, resource accounting, deaths, conflicts, and other consequential outcomes.
+- If catch-up exceeds safe processing limits, continue in bounded batches and expose a pending simulation state to authorized operators; do not silently skip important events.
+- Player actions must not resolve against a stale world state while required catch-up events remain unapplied.
+
+### 49.6 Time-sensitive rules and gameplay
+- Combat rounds, action durations, movement, spell durations, cooldowns, conditions, poison, bleeding, healing, rest, crafting, travel, hunger, fatigue, and other timed mechanics use the instance clock and their explicit rule definitions.
+- Continuous effects and persistent spell areas must update or expire according to game time, not browser session duration.
+- A pause freezes time-dependent effects unless an approved rule explicitly defines an exception, such as an external clock or a time-immune entity.
+- Time travel, time stop, dilation, loops, alternate timelines, and asynchronous planes must be defined by approved cosmological rules and handled by explicit temporal domains; they cannot bypass event ordering, resource accounting, or audit history.
+- Deadlines and scheduled encounters must use the same authoritative clock as NPC schedules, travel, and world events.
+
+### 49.7 NPCs, factions, economy, and world continuity
+- NPC routines, needs, relationships, travel, education, growth, aging, health, and autonomous plans progress only according to the instance clock and their simulation tier.
+- Faction politics, diplomacy, military logistics, legal processes, economic production, trade, prices, and resource consumption use consistent timestamps and causal ordering.
+- Ecology, weather, climate events, construction, destruction, and natural resource regeneration use domain-specific time models linked to the same instance clock.
+- The absence of players does not automatically freeze or accelerate the world; the configured policy decides.
+- Newly materialized areas must reconstruct their current state using the same clock and bounded simulation rules, rather than assuming they remained unchanged while unvisited.
+
+### 49.8 Permissions, visibility, and audit
+- Only authorized instance owners, authors, GMs, or administrators may configure or change time policies, subject to the role and approval rules.
+- Players may view the time information permitted by the scenario, but cannot directly set the clock, change multipliers, pause progression, or trigger privileged catch-up.
+- NPCs and players know only the time and events available through their own valid information paths; a world clock does not grant knowledge of events that occurred elsewhere.
+- Record clock configuration versions, advancement intervals, pauses, rate changes, processed event ranges, catch-up batches, failures, and authorized corrections.
+- Integrate with the event pipeline, NPC simulation, world history, economy, ecology, travel, combat, persistent spells, and on-demand generation.
+- The instance clock and all consequential temporal transitions are server-authoritative. AI cannot directly modify timestamps or advance time outside validated commands.
