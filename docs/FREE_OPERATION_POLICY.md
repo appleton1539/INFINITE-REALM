@@ -2920,3 +2920,16 @@ The world maintains a persistent, causally structured history extending from its
 - Disconnection does not itself impose additional damage, penalties, or death checks. Nor does it cancel ordinary world risks once the character is legitimately exposed to them.
 - All hostile actions, defenses, damage, conditions, incapacitation, and death must be recorded through the authoritative event pipeline with provenance and audit history. Reconnection must show the player the relevant events and resulting state.
 - This section defines the contextual threat policy; it does not claim that offline combat handling has been implemented.
+
+
+## 58. Speed-based resolution of conflicting concurrent player actions
+
+- When player actions conflict and cannot legally resolve in parallel, their resolution order is determined by the characters' applicable speed-related attributes and the relevant action/initiative rules, not by network packet arrival or server request arrival order.
+- The scheduler first identifies whether actions are independent, mutually exclusive, or causally dependent. Independent actions may proceed concurrently; conflicting actions enter an ordered resolution queue.
+- Speed is evaluated using the authoritative character state and the applicable rules for the action. The exact speed formula, attribute contribution, modifiers, and any action-specific exceptions must be defined by the game rules rather than improvised by the AI.
+- This policy integrates with the established dynamic initiative system. It does not create a separate competing initiative system; the same authoritative ordering framework must resolve combat turns, reactions, interrupts, and conflicting concurrent actions where applicable.
+- If two or more actions have equal effective priority, the system uses a deterministic, rules-defined tie-break procedure. The tie-break must be reproducible and auditable and must not depend on arbitrary network timing.
+- Before an action resolves, the scheduler validates its prerequisites and relevant world state. If an earlier action changes the conditions, later dependent actions are revalidated and may proceed, change outcome, become invalid, or require player clarification according to the rules.
+- Once an action has been authoritatively committed, later actions cannot retroactively reorder or erase it. Corrections must use the authorized correction/compensation event process.
+- The scheduler records the ordering inputs, effective priority, tie-break result, dependencies, and resolution outcomes for audit and replay.
+- This section defines the speed-based conflict-resolution policy; it does not claim that the scheduler or speed formula has been implemented.
