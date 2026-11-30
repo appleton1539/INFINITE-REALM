@@ -327,6 +327,37 @@ footer .wrap{line-height:1.9}
 <div class="field"><label for="adminTechniqueSearch">搜尋角色／玩家</label><input id="adminTechniqueSearch" type="search" placeholder="輸入玩家暱稱、角色名稱或角色 ID"></div>
 <div id="adminTechniqueManager" aria-live="polite">登入管理員帳號後載入。</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>物品與裝備管理</h3>
+<p class="muted">建立正式物品資料、發放至角色背包，並管理角色裝備欄位。裝備欄位會依物品設定檢查相容性。</p>
+<div class="card">
+ <h4>新增物品</h4>
+ <div class="fields">
+  <div class="field"><label for="itemIdInput">物品 ID</label><input id="itemIdInput" maxlength="80" placeholder="例如：WPN-001"></div>
+  <div class="field"><label for="itemNameInput">物品名稱</label><input id="itemNameInput" maxlength="100" placeholder="輸入物品名稱"></div>
+  <div class="field"><label for="itemCategoryInput">物品類型</label><select id="itemCategoryInput"><option value="weapon">武器</option><option value="armor">防具</option><option value="accessory">飾品</option><option value="consumable">消耗品</option><option value="material">素材</option><option value="quest">任務物品</option><option value="special">特殊物品</option></select></div>
+  <div class="field"><label for="itemSlotInput">裝備欄位</label><select id="itemSlotInput"><option value="">不適用</option><option value="weapon_main">主手武器</option><option value="weapon_off">副手武器</option><option value="head">頭部</option><option value="body">身體</option><option value="hands">手部</option><option value="legs">腿部</option><option value="feet">足部</option><option value="cloak">披風</option><option value="necklace">項鍊</option><option value="belt">腰帶</option><option value="accessory_1">飾品欄 1</option><option value="accessory_2">飾品欄 2</option></select></div>
+  <div class="field"><label for="itemWeaponCategoryInput">武器類別</label><input id="itemWeaponCategoryInput" placeholder="單手劍、長槍、弓、棍…"></div>
+  <div class="field"><label for="itemRankInput">物品等級</label><select id="itemRankInput"><option value="">未定級</option><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>EX</option></select></div>
+  <div class="field"><label for="itemRarityInput">稀有度</label><select id="itemRarityInput"><option value="common">普通</option><option value="uncommon">優良</option><option value="rare">稀有</option><option value="epic">史詩</option><option value="legendary">傳說</option><option value="artifact">神器</option></select></div>
+  <div class="field"><label for="itemWeightInput">重量</label><input id="itemWeightInput" type="number" min="0" step="0.1" value="0"></div>
+  <div class="field"><label for="itemAttackInput">攻擊加值</label><input id="itemAttackInput" type="number" step="1" value="0"></div>
+  <div class="field"><label for="itemDefenseInput">防禦加值</label><input id="itemDefenseInput" type="number" step="1" value="0"></div>
+  <div class="field"><label for="itemDamageDiceInput">傷害骰池</label><input id="itemDamageDiceInput" value="—"></div>
+  <div class="field"><label for="itemStatusInput">發布狀態</label><select id="itemStatusInput"><option value="draft">草稿</option><option value="published">正式發布</option></select></div>
+  <div class="field"><label><input id="itemStackableInput" type="checkbox"> 可堆疊</label></div>
+  <div class="field"><label for="itemMaxStackInput">最大堆疊數</label><input id="itemMaxStackInput" type="number" min="1" max="9999" value="1"></div>
+  <div class="field wide"><label for="itemDescriptionInput">物品描述與效果</label><textarea id="itemDescriptionInput" rows="3" placeholder="描述物品用途、效果、限制及特殊規則"></textarea></div>
+ </div>
+ <button type="button" id="saveItemBtn">新增物品</button>
+ <p id="itemSaveStatus" class="muted" aria-live="polite"></p>
+</div>
+<div class="card">
+ <h4>物品目錄</h4>
+ <div id="adminItemCatalog" class="grid">載入中…</div>
+</div>
+<div class="field"><label for="adminInventorySearch">搜尋角色背包</label><input id="adminInventorySearch" type="search" placeholder="玩家暱稱、角色名稱或角色 ID"></div>
+<div id="adminInventoryManager" aria-live="polite">登入管理員帳號後載入。</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>管理員操作稽核紀錄</h3>
 <p class="muted">僅最高管理員可查閱。顯示操作者、操作類型、資料表、紀錄 ID 與時間；不直接展開可能包含個資的前後資料快照。</p>
 <div class="admin-filterbar">
@@ -967,7 +998,7 @@ async function refreshAccount(){
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家');
  el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin')?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminAuditLogs();}
+ if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminItemManager();await loadAdminAuditLogs();}
 }
 el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
  const input=el('profileDisplayName'),status=el('displayNameStatus'),button=el('saveDisplayNameBtn');
@@ -1038,7 +1069,7 @@ async function loadAdminOverview(){
 }
 el('refreshAdminOverview')?.addEventListener('click',async()=>{
  const button=el('refreshAdminOverview');button.disabled=true;button.textContent='更新中…';
- try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminAuditLogs();}
+ try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminItemManager();await loadAdminAuditLogs();}
  finally{button.disabled=false;button.textContent='重新整理統計';}
 });
 async function loadReviewQueue(){
@@ -1137,6 +1168,109 @@ async function loadAdminTechniqueManager(){
  };
  render();
  if(el('adminTechniqueSearch'))el('adminTechniqueSearch').oninput=render;
+}
+const irEquipmentSlots={weapon_main:'主手武器',weapon_off:'副手武器',head:'頭部',body:'身體',hands:'手部',legs:'腿部',feet:'足部',cloak:'披風',necklace:'項鍊',belt:'腰帶',accessory_1:'飾品欄 1',accessory_2:'飾品欄 2'};
+function syncItemSlotInput(){
+ const category=el('itemCategoryInput')?.value||'';
+ const slot=el('itemSlotInput');
+ if(!slot)return;
+ const required=['weapon','armor','accessory'].includes(category);
+ slot.disabled=!required;
+ if(!required)slot.value='';
+}
+el('itemCategoryInput')?.addEventListener('change',syncItemSlotInput);
+syncItemSlotInput();
+el('itemStackableInput')?.addEventListener('change',()=>{
+ const stack=el('itemStackableInput').checked;
+ if(!stack)el('itemMaxStackInput').value='1';
+});
+el('saveItemBtn')?.addEventListener('click',async()=>{
+ const button=el('saveItemBtn'),status=el('itemSaveStatus');
+ if(currentRole!=='admin'&&currentRole!=='super_admin'){if(status)status.textContent='沒有管理員權限。';return;}
+ const id=(el('itemIdInput')?.value||'').trim(),name=(el('itemNameInput')?.value||'').trim();
+ const category=el('itemCategoryInput')?.value||'',slot=el('itemSlotInput')?.value||null;
+ const stackable=!!el('itemStackableInput')?.checked,maxStack=Number(el('itemMaxStackInput')?.value||1);
+ if(!id||!name){if(status)status.textContent='物品 ID 與名稱不可空白。';return;}
+ if(['weapon','armor','accessory'].includes(category)&&!slot){if(status)status.textContent='裝備類物品必須指定裝備欄位。';return;}
+ if(!Number.isInteger(maxStack)||maxStack<1||maxStack>9999||(!stackable&&maxStack!==1)){if(status)status.textContent='最大堆疊數設定不正確。';return;}
+ const item={
+  id,name,category,equipment_slot:slot,weapon_category:(el('itemWeaponCategoryInput')?.value||'').trim()||null,
+  rank:el('itemRankInput')?.value||null,rarity:el('itemRarityInput')?.value||'common',
+  weight:Number(el('itemWeightInput')?.value||0),stackable,max_stack:stackable?maxStack:1,
+  attack_bonus:Number(el('itemAttackInput')?.value||0),defense_bonus:Number(el('itemDefenseInput')?.value||0),
+  damage_dice:(el('itemDamageDiceInput')?.value||'—').trim()||'—',
+  description:(el('itemDescriptionInput')?.value||'').trim(),
+  status:el('itemStatusInput')?.value||'draft',created_by:currentUser.id
+ };
+ button.disabled=true;button.textContent='儲存中…';
+ const {error}=await db.from('items').insert(item);
+ if(error){if(status)status.textContent='新增失敗：'+error.message;button.disabled=false;button.textContent='新增物品';return;}
+ if(status)status.textContent='物品「'+name+'」已新增。';
+ el('itemIdInput').value='';el('itemNameInput').value='';el('itemDescriptionInput').value='';
+ await loadAdminItemManager();
+ button.disabled=false;button.textContent='新增物品';
+});
+async function loadAdminItemManager(){
+ const catalog=el('adminItemCatalog'),inventoryTarget=el('adminInventoryManager');
+ if(!catalog||!inventoryTarget||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
+ catalog.textContent='正在載入物品目錄…';inventoryTarget.textContent='正在載入角色背包…';
+ const [{data:items,error:itemError},{data:profiles,error:profileError},{data:characters,error:characterError},{data:inventory,error:inventoryError},{data:equipment,error:equipmentError}]=await Promise.all([
+  db.from('items').select('id,name,category,equipment_slot,weapon_category,rank,rarity,weight,stackable,max_stack,attack_bonus,defense_bonus,damage_dice,description,status').order('created_at',{ascending:false}),
+  db.from('profiles').select('id,display_name'),
+  db.from('characters').select('id,owner_id,status,character_data').order('created_at',{ascending:false}),
+  db.from('character_inventory').select('id,character_id,item_id,quantity,durability_current,durability_max,status,items(name,category,equipment_slot,weapon_category,rank,attack_bonus,defense_bonus,damage_dice)').order('acquired_at',{ascending:false}),
+  db.from('character_equipment').select('character_id,slot,inventory_item_id')
+ ]);
+ const failure=itemError||profileError||characterError||inventoryError||equipmentError;
+ if(failure){catalog.textContent='物品資料載入失敗：'+failure.message;inventoryTarget.textContent='背包資料載入失敗。';return;}
+ const itemRows=items||[],profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+ catalog.innerHTML=itemRows.length?'<p class="muted">共 '+itemRows.length+' 項物品。</p>'+itemRows.map(i=>'<article class="card"><div class="row" style="justify-content:space-between"><b>'+safe(i.name)+'</b><span class="tag">'+safe(i.status)+'</span></div><p class="muted">'+safe(i.id)+'｜'+safe(i.category)+'｜'+safe(i.rank||'未定級')+'｜'+safe(i.rarity)+'</p><p>裝備欄位：'+safe(irEquipmentSlots[i.equipment_slot]||'不適用')+'｜攻擊 +'+safe(i.attack_bonus)+'｜防禦 +'+safe(i.defense_bonus)+'｜傷害 '+safe(i.damage_dice||'—')+'</p><p>'+safe(i.description||'')+'</p></article>').join(''):'<p class="muted">目前尚無物品。請先使用上方表單新增物品。</p>';
+ const invRows=inventory||[],equipmentRows=equipment||[],charactersRows=characters||[];
+ const byCharacter=new Map();invRows.forEach(x=>{const a=byCharacter.get(x.character_id)||[];a.push(x);byCharacter.set(x.character_id,a);});
+ const equippedByItem=new Map(equipmentRows.map(x=>[x.inventory_item_id,x]));
+ const renderInventory=()=>{
+  const q=(el('adminInventorySearch')?.value||'').trim().toLocaleLowerCase('zh-TW');
+  const filtered=charactersRows.filter(c=>{
+   const p=profileMap.get(c.owner_id)||{},name=c.character_data?.cname||c.character_data?.name||'未命名角色';
+   return !q||[p.display_name,p.id,name,c.id,c.status].join(' ').toLocaleLowerCase('zh-TW').includes(q);
+  });
+  if(!filtered.length){inventoryTarget.innerHTML='<p class="muted">沒有符合條件的角色。</p>';return;}
+  const published=itemRows.filter(x=>x.status==='published');
+  const itemOptions=published.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name)+'｜'+safe(x.category)+'｜'+safe(x.id)+'</option>').join('');
+  inventoryTarget.innerHTML=filtered.map(c=>{
+   const p=profileMap.get(c.owner_id)||{},name=c.character_data?.cname||c.character_data?.name||'未命名角色';
+   const owned=(byCharacter.get(c.id)||[]).filter(x=>x.status==='active');
+   const list=owned.length?owned.map(x=>{
+    const item=x.items||{},equipped=equippedByItem.get(x.id);
+    const canEquip=!!item.equipment_slot;
+    return '<div class="stat"><span><b>'+safe(item.name||x.item_id)+'</b><small class="muted"> × '+safe(x.quantity)+'｜'+safe(item.category||'')+(equipped?'｜已裝備：'+safe(irEquipmentSlots[equipped.slot]||equipped.slot):'')+'</small></span><span class="actions">'+(canEquip?(equipped?'<button type="button" data-unequip-item="'+safe(x.id)+'" data-item-character="'+safe(c.id)+'">卸下</button>':'<button type="button" data-equip-item="'+safe(x.id)+'" data-item-character="'+safe(c.id)+'" data-item-slot="'+safe(item.equipment_slot)+'">裝備</button>'):'')+'</span></div>';
+   }).join(''):'<p class="muted">背包目前沒有物品。</p>';
+   return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><div><h4>'+safe(name)+'</h4><p class="muted">'+safe(p.display_name||'未設定暱稱')+'｜'+safe(c.status)+'｜'+safe(c.id)+'</p></div><span class="tag">'+owned.length+' 種物品</span></div><h5>目前背包</h5>'+list+'<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="fields"><div class="field"><label>發放物品</label><select data-inventory-item="'+safe(c.id)+'"><option value="">選擇已發布物品</option>'+itemOptions+'</select></div><div class="field"><label>數量</label><input type="number" min="1" max="9999" value="1" data-inventory-quantity="'+safe(c.id)+'"></div></div><button type="button" data-grant-item="'+safe(c.id)+'" '+(c.status==='active'&&published.length?'':'disabled')+'>發放物品</button>'+(c.status!=='active'?'<p class="muted">僅正式角色可以領取物品。</p>':'')+'</article>';
+  }).join('');
+  inventoryTarget.querySelectorAll('[data-grant-item]').forEach(button=>button.onclick=async()=>{
+   const characterId=button.dataset.grantItem,select=inventoryTarget.querySelector('[data-inventory-item="'+characterId+'"]'),qtyInput=inventoryTarget.querySelector('[data-inventory-quantity="'+characterId+'"]');
+   const itemId=select?.value,quantity=Number(qtyInput?.value||1);
+   if(!itemId){alert('請選擇要發放的物品。');return;}
+   if(!Number.isInteger(quantity)||quantity<1||quantity>9999){alert('物品數量必須是 1 至 9999 的整數。');return;}
+   if(!confirm('確定發放此物品給角色？'))return;
+   button.disabled=true;
+   const {error}=await db.from('character_inventory').insert({character_id:characterId,item_id:itemId,quantity,acquisition_method:'admin_grant',granted_by:currentUser.id});
+   if(error){alert('發放失敗：'+error.message);button.disabled=false;return;}
+   await loadAdminItemManager();
+  });
+  inventoryTarget.querySelectorAll('[data-equip-item]').forEach(button=>button.onclick=async()=>{
+   const {error}=await db.from('character_equipment').upsert({character_id:button.dataset.itemCharacter,slot:button.dataset.itemSlot,inventory_item_id:button.dataset.equipItem,equipped_by:currentUser.id},{onConflict:'character_id,slot'});
+   if(error){alert('裝備失敗：'+error.message);return;}
+   await loadAdminItemManager();
+  });
+  inventoryTarget.querySelectorAll('[data-unequip-item]').forEach(button=>button.onclick=async()=>{
+   const {error}=await db.from('character_equipment').delete().eq('character_id',button.dataset.itemCharacter).eq('inventory_item_id',button.dataset.unequipItem);
+   if(error){alert('卸下失敗：'+error.message);return;}
+   await loadAdminItemManager();
+  });
+ };
+ renderInventory();
+ if(el('adminInventorySearch'))el('adminInventorySearch').oninput=renderInventory;
 }
 async function loadAdminAuditLogs(){
  const target=el('adminAuditLogs');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
