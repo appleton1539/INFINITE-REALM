@@ -312,9 +312,9 @@ returns jsonb
 language sql
 security definer
 set search_path = ''
-as $
+as $body$
   select private.ir_set_instance_contribution(p_instance_id,p_user_id,p_score,p_note);
-$$;
+$body$;
 
 create or replace function public.settle_instance(
   p_instance_id uuid,
@@ -325,9 +325,9 @@ returns jsonb
 language sql
 security definer
 set search_path = ''
-as $
+as $body$
   select private.ir_settle_instance(p_instance_id,p_difficulty,p_completion_percent);
-$$;
+$body$;
 
 revoke all on function private.ir_set_instance_contribution(uuid,uuid,integer,text) from public,anon,authenticated;
 revoke all on function private.ir_settle_instance(uuid,smallint,smallint) from public,anon,authenticated;
