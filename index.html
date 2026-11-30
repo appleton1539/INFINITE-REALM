@@ -245,7 +245,7 @@ footer .wrap{line-height:1.9}
 <p class="muted">計算公式：D = B + floor(A × M) + 傷害骰結果。若選擇戰技，B、M、骰池與屬性欄位會自動帶入資料庫值，也可以手動修改作測試。</p>
 <div class="actions"><button type="button" id="damageRollBtn">擲傷害骰</button><button type="button" class="secondary" id="damageResetBtn">重載戰技資料</button></div>
 <div id="damageRollResult" class="notice" aria-live="polite">選擇戰技並設定主要屬性後，即可試算傷害。</div>
-<p class="muted">目前只計算原始傷害。護甲減傷、傷害類型抗性、破甲效果、HP 扣除與戰鬥紀錄尚未套用；不會把裝備防禦加值直接當成傷害減免。</p>
+<p class="muted">每回合固定為 6 秒；持續效果與狀態以回合計算。行動點數制用於正式戰鬥，每回合 AP 由 GM 設定（預設 3 AP）。目前只計算原始傷害。護甲減傷、傷害類型抗性、破甲效果、HP 扣除與戰鬥紀錄尚未套用；不會把裝備防禦加值直接當成傷害減免。</p>
 <div class="notice">武器目錄目前沒有已建立的物品紀錄，因此此版本先支援戰技傷害試算；待管理員建立武器與護甲資料後，再接入武器與護甲的實際結算。</div>
 </div>
 <div class="card" id="combatEncounterManager">
@@ -847,7 +847,7 @@ async function loadMyCharacter(){
    button.disabled=true;button.textContent='正在確認並扣除 MP…';
    const {data:castResult,error:castError}=await db.rpc('cast_character_spell',{p_character_id:window.irMyCharacter.id,p_spell_id:spellId});
    if(castError){irSpellCastFeedback='施放失敗：'+castError.message;}
-   else{irSpellCastFeedback='施放紀錄已建立：'+(castResult.spell_name||spellId)+'，消耗 '+castResult.mp_cost+' MP；目前 MP '+castResult.mp_after+' / '+castResult.max_mp+'。';}
+   else{irSpellCastFeedback='施放紀錄已建立：'+(castResult.spell_name||spellId)+'，消耗 '+castResult.mp_cost+' MP'+(castResult.encounter_id?'、消耗 '+castResult.action_point_cost+' AP（剩餘 '+castResult.action_points_remaining+' AP）':'')+'；目前 MP '+castResult.mp_after+' / '+castResult.max_mp+'。';}
    await loadMyCharacter();
   };
  if(data){
@@ -1780,7 +1780,7 @@ async function loadCombatEncounters(){
  const actionRows=logResult.data||[];
  if(list)list.innerHTML=rows.length?rows.map(e=>{
   const ps=(e.combat_participants||[]).sort((a,b)=>a.turn_order-b.turn_order),active=ps.find(p=>p.is_active&&p.turn_order===e.active_turn_index),activeName=active?.characters?.character_data?.cname||active?.characters?.character_data?.name||active?.character_id;
-  const apSummary=ps.map(p=>{const n=p.characters?.character_data?.cname||p.characters?.character_data?.name||p.character_id;return '<li>'+safe(n)+'：'+safe(p.current_action_points)+'／'+safe(p.max_action_points)+' AP</li>';}).join('');const actionHtml=actionRows.filter(a=>a.encounter_id===e.id).slice(0,8).map(a=>{const actor=ps.find(p=>p.character_id===a.actor_character_id),target=ps.find(p=>p.character_id===a.target_character_id),an=actor?.characters?.character_data?.cname||actor?.characters?.character_data?.name||a.actor_character_id,tn=target?.characters?.character_data?.cname||target?.characters?.character_data?.name||a.target_character_id;return '<li>第 '+safe(a.round_number)+' 回合：'+safe(an)+' → '+safe(tn)+'｜'+({hit:'命中',miss:'未命中',defended:'防禦成功',counter_opportunity:'反擊機會'}[a.result]||a.result)+'｜D20 '+safe(a.roll_data?.d20)+'，總值 '+safe(a.roll_data?.total)+'／防禦 '+safe(a.roll_data?.target_defense)+'</li>';}).join('');
+  const apSummary=ps.map(p=>{const n=p.characters?.character_data?.cname||p.characters?.character_data?.name||p.character_id;return '<li>'+safe(n)+'：'+safe(p.current_action_points)+'／'+safe(p.max_action_points)+' AP</li>';}).join('');const actionHtml=actionRows.filter(a=>a.encounter_id===e.id).slice(0,8).map(a=>{const actor=ps.find(p=>p.character_id===a.actor_character_id),target=ps.find(p=>p.character_id===a.target_character_id),an=actor?.characters?.character_data?.cname||actor?.characters?.character_data?.name||a.actor_character_id,tn=target?.characters?.character_data?.cname||target?.characters?.character_data?.name||a.target_character_id;return '<li>第 '+safe(a.round_number)+' 回合：'+safe(an)+' → '+safe(tn)+'｜'+({hit:'命中',miss:'未命中',defended:'防禦成功',counter_opportunity:'反擊機會'}[a.result]||a.result)+'｜D20 '+safe(a.roll_data?.d20)+'，總值 '+safe(a.roll_data?.total)+'／防禦 '+safe(a.roll_data?.target_defense)+'｜AP -'+safe(a.action_point_cost)+(a.reaction_action_point_cost? '（反應 -'+safe(a.reaction_action_point_cost)+'）':'')+'</li>';}).join('');
 
   const statusLabel={draft:'準備中',active:'進行中',ended:'已結束'}[e.status]||e.status;
   const targetOptions=active?ps.filter(p=>p.is_active&&p.side!==active.side).map(p=>'<option value="'+safe(p.character_id)+'">'+safe(p.characters?.character_data?.cname||p.characters?.character_data?.name||p.character_id)+'</option>').join(''):'';
@@ -1792,7 +1792,7 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  if(!currentUser||!['gm','admin','super_admin'].includes(currentRole)){alert('只有 GM 或管理員可以建立戰鬥。');return;}
  const title=el('combatEncounterTitle').value.trim(),instanceId=el('combatInstanceId').value.trim()||null,selected=Array.from(document.querySelectorAll('[data-combat-character]:checked')),ids=selected.map(x=>x.value),allyIds=selected.filter(x=>document.querySelector('[data-combat-side="'+x.value+'"]')?.value==='ally').map(x=>x.value);
  if(!title||ids.length<2||ids.length>30){alert('請輸入戰鬥名稱並選擇 2 至 30 名角色。');return;}
- const {data,error}=await db.rpc('create_combat_encounter',{p_title:title,p_character_ids:ids,p_ally_character_ids:allyIds,p_instance_id:instanceId,p_notes:''});
+ const {data,error}=await db.rpc('create_combat_encounter',{p_title:title,p_character_ids:ids,p_ally_character_ids:allyIds,p_instance_id:instanceId,p_notes:'',p_action_points_per_turn:Number(el('combatApPerTurn')?.value||3)});
  if(error){el('combatEncounterStatus').textContent='建立失敗：'+error.message;return;}
  el('combatEncounterStatus').textContent='戰鬥建立成功。參戰順序依照角色選取順序排列，請確認後開始。';el('combatEncounterTitle').value='';document.querySelectorAll('[data-combat-character]:checked').forEach(x=>x.checked=false);await loadCombatEncounters();
 });
