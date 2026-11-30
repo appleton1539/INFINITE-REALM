@@ -372,11 +372,11 @@ function setCharacterFormLocked(locked,message){
  const status=el('characterFormLockNotice');
  if(status)status.textContent=message||'';
 }
-function renderMyCharacter(row){
+function renderMyCharacter(row,returnReason=''){
  const target=el('myCharacterContent');if(!target)return;
  if(!row){target.innerHTML='<div class="card muted">目前帳號尚未建立角色。請前往「角色創建」提交角色與立繪。</div>';return;}
  const d=row.character_data||{};
- const statusLabel=({pending:'等待管理員審核',active:'正式角色',returned:'已退回，等待後續修正功能',suspended:'暫停使用'})[row.status]||row.status;
+ const statusLabel=({pending:'等待管理員審核',active:'正式角色',returned:'已退回，請修正後重新提交',suspended:'暫停使用'})[row.status]||row.status;
  const portraitPath=row.portrait_path||d.portrait?.path;
  let portrait='<div class="card muted" style="min-height:220px;display:flex;align-items:center;justify-content:center">尚無角色立繪</div>';
  if(portraitPath)portrait='<div class="card muted" id="myCharacterPortrait">正在載入角色立繪…</div>';
@@ -403,7 +403,46 @@ function renderMyCharacter(row){
   '<section><h3>已知狀態效果</h3>'+list(d.known_effects)+'</section>',
   '<section><h3>角色歷史</h3>'+list(d.character_history)+'</section>'
  ];
- target.innerHTML='<article class="card"><div class="grid" style="grid-template-columns:minmax(160px,260px) minmax(0,1fr);align-items:start"><div id="myCharacterPortraitWrap">'+portrait+'</div><div><span class="tag">'+safe(statusLabel)+'</span><h3>'+safe(d.cname||d.name||'未命名角色')+'</h3><p class="muted">角色資料唯讀；需要修改時依管理流程處理。</p></div></div>'+sections.join('<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">')+'</article>';
+ const returnedEditor=row.status==='returned'
+  ?'<hr><section><h3>退回原因與重新投稿</h3><div class="notice">'+safe(returnReason||'管理員尚未提供文字退回原因，請查看審核紀錄。')+'</div><p class="muted">修改下方角色 JSON 即可調整資料。請保留合法 JSON 格式；立繪可沿用原圖，也可選擇新圖。</p><div class="field"><label for="returnedCharacterTitle">角色姓名</label><input id="returnedCharacterTitle" maxlength="120" value="'+safe(d.cname||d.name||'')+'"></div><div class="field"><label for="returnedCharacterJson">角色資料（JSON）</label><textarea id="returnedCharacterJson" rows="16" style="font-family:monospace">'+safe(JSON.stringify(d,null,2))+'</textarea></div><div class="field"><label for="returnedCharacterPortrait">替換立繪（選填，JPG／PNG／WebP／GIF，最大 5 MB）</label><input id="returnedCharacterPortrait" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="actions"><button type="button" id="resubmitReturnedCharacter">重新提交審核</button></div><p id="returnedCharacterMessage" class="muted" aria-live="polite"></p></section>'
+  :'';
+ target.innerHTML='<article class="card"><div class="grid" style="grid-template-columns:minmax(160px,260px) minmax(0,1fr);align-items:start"><div id="myCharacterPortraitWrap">'+portrait+'</div><div><span class="tag">'+safe(statusLabel)+'</span><h3>'+safe(d.cname||d.name||'未命名角色')+'</h3><p class="muted">'+(row.status==='returned'?'此角色已退回，可在下方修改並重新提交。':'角色資料唯讀；正式角色需依管理流程修改。')+'</p></div></div>'+sections.join('<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">')+returnedEditor+'</article>';
+ if(row.status==='returned'){
+  el('resubmitReturnedCharacter')?.addEventListener('click',async()=>{
+   const button=el('resubmitReturnedCharacter'),message=el('returnedCharacterMessage');
+   const title=el('returnedCharacterTitle').value.trim(),jsonText=el('returnedCharacterJson').value,file=el('returnedCharacterPortrait').files?.[0];
+   if(!title){message.textContent='請填寫角色姓名。';return;}
+   let parsed;
+   try{parsed=JSON.parse(jsonText);if(!parsed||Array.isArray(parsed)||typeof parsed!=='object')throw new Error('角色資料必須是 JSON 物件。');}
+   catch(error){message.textContent='角色 JSON 格式錯誤：'+error.message;return;}
+   if(file&&(!({'image/jpeg':1,'image/png':1,'image/webp':1,'image/gif':1})[file.type]||file.size>5*1024*1024)){message.textContent='立繪格式不支援或超過 5 MB。';return;}
+   button.disabled=true;button.textContent='提交中…';message.textContent='正在驗證資料並提交新版本…';
+   let uploadedPath=null;
+   try{
+    let portraitPath=row.portrait_path||d.portrait?.path;
+    if(file){
+     const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type];
+     uploadedPath=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+     const {error:uploadError}=await db.storage.from('character-images').upload(uploadedPath,file,{contentType:file.type,upsert:false});
+     if(uploadError)throw uploadError;
+     portraitPath=uploadedPath;
+     parsed.portrait={bucket:'character-images',path:uploadedPath,filename:file.name,mimeType:file.type,size:file.size};
+    }
+    if(!portraitPath)throw new Error('角色立繪不存在，請選擇並上傳立繪。');
+    const {error}=await db.rpc('resubmit_returned_character',{
+     p_character_id:row.id,p_title:title,p_summary:[parsed.crace,parsed.cclass].filter(Boolean).join('／'),
+     p_content_md:JSON.stringify(parsed,null,2),p_character_data:parsed,p_portrait_path:portraitPath
+    });
+    if(error)throw error;
+    message.textContent='重新投稿成功！已建立新版本並送交管理員審核。';
+    await loadMyCharacter();await loadMySubmissions();renderHubIdentity();
+   }catch(error){
+    if(uploadedPath)await db.storage.from('character-images').remove([uploadedPath]);
+    message.textContent='重新投稿失敗：'+(error?.message||String(error));
+    button.disabled=false;button.textContent='重新提交審核';
+   }
+  });
+ }
  if(portraitPath){
   db.storage.from('character-images').createSignedUrl(portraitPath,3600).then(({data,error})=>{
    const wrap=el('myCharacterPortraitWrap');
@@ -427,9 +466,15 @@ async function loadMyCharacter(){
  const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
  if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
  window.irMyCharacter=data||null;
- renderMyCharacter(data||null);renderHubIdentity();
+ let returnReason='';
+ if(data?.status==='returned'){
+  const {data:versions}=await db.from('entry_versions').select('change_summary,source_note,created_at').eq('entry_id',data.source_entry_id).order('created_at',{ascending:false}).limit(10);
+  const returned=(versions||[]).find(v=>v.change_summary?.startsWith('管理員退回：'));
+  returnReason=returned?.change_summary?.replace(/^管理員退回：/,'')||'管理員尚未提供文字退回原因。';
+ }
+ renderMyCharacter(data||null,returnReason);renderHubIdentity();
  if(data){
-  const msg=data.status==='returned'?'你的角色投稿已退回；目前先保留原角色資料，請等待修正功能開放。':'此帳號已經有角色紀錄（一個帳號只能持有一名角色），角色創建表單已鎖定。';
+  const msg=data.status==='returned'?'你的角色投稿已退回；請前往「我的角色」修改資料並重新提交。':'此帳號已經有角色紀錄（一個帳號只能持有一名角色），角色創建表單已鎖定。';
   setCharacterFormLocked(true,msg);
  }else setCharacterFormLocked(false,'一個帳號只能持有一名角色；提交後即鎖定角色創建表單。');
 }
