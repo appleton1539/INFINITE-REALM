@@ -260,6 +260,8 @@ footer .wrap{line-height:1.9}
 <div class="actions"><button type="button" id="createCombatEncounterBtn">建立戰鬥</button><button type="button" class="secondary" id="reloadCombatEncountersBtn">重新載入</button></div>
 <div id="combatEncounterStatus" class="notice" aria-live="polite">GM 可在此建立及管理正式戰鬥。</div>
 <div id="combatEncounterList"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<section><h4>死亡角色管理與復活紀錄</h4><p class="muted">只列出正式死亡事件。GM 可在此選擇復活後 HP，並記錄劇情代價；已復活的死亡紀錄不可重複使用。</p><div id="combatDeathManagement"><p class="muted">載入死亡紀錄中…</p></div></section>
 </div>
 <p id="combatGmHint" class="muted">此功能僅供 GM、管理員與最高管理員使用。</p>
 </div>
@@ -1805,6 +1807,18 @@ async function loadCombatEncounters(){
   const utilityActionForm=e.status==='active'&&active?'<div class="card"><h5>其他行動（移動／戰技／道具）</h5><div class="fields"><div class="field"><label>行動類型</label><select data-combat-other-type="'+safe(e.id)+'"><option value="movement">移動</option><option value="technique">戰技</option><option value="item">使用道具</option><option value="other">其他</option></select></div><div class="field"><label>消耗 AP</label><input type="number" min="0" data-combat-other-cost="'+safe(e.id)+'" value="1"></div><div class="field"><label>行動說明</label><input type="text" maxlength="180" data-combat-other-note="'+safe(e.id)+'" placeholder="例如：向掩體移動 3 公尺"></div></div><button type="button" data-combat-spend="'+safe(e.id)+'" data-combat-actor="'+safe(active.character_id)+'">執行並扣除 AP</button></div>':'';
   return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><h4>'+safe(e.title)+'</h4><span class="tag">'+statusLabel+'</span></div>'+(e.status==='ended'?'<p><b>戰鬥結局：</b>'+safe(outcomeLabel)+(winnerLabel?'｜'+safe(winnerLabel):'')+'</p>'+(e.end_note?'<p class="muted">結束說明：'+safe(e.end_note)+'</p>':''):'')+'<p class="muted">戰鬥 ID：'+safe(e.id)+'</p><p>回合：'+safe(e.round_number)+'｜遊戲時間：'+safe(e.elapsed_game_seconds||0)+' 秒（每回合 6 秒）｜目前行動：'+safe(e.status==='active'?(activeName||'未指定'):'尚未開始')+'</p><p>行動點數：'+safe(e.action_points_per_turn)+' AP／回合</p><ol>'+ps.map(p=>'<li>'+safe(p.characters?.character_data?.cname||p.characters?.character_data?.name||p.character_id)+' <small class="muted">（'+(p.side==='ally'?'我方':p.side==='enemy'?'敵方':'中立')+'）</small></li>').join('')+'</ol><details><summary>參戰角色 AP 狀態</summary><ul>'+apSummary+'</ul></details>'+pendingCounterHtml+pendingDamageHtml+attackForm+utilityActionForm+'<div class="actions">'+(e.status==='draft'?'<button type="button" data-combat-start="'+safe(e.id)+'">開始戰鬥</button>':'')+(e.status==='active'?'<button type="button" data-combat-next="'+safe(e.id)+'">下一位／下一回合</button><div class="field wide" style="margin-top:10px"><label>戰鬥結局</label><select data-combat-outcome="'+safe(e.id)+'"><option value="victory">勝利／一方獲勝</option><option value="retreat">撤退</option><option value="surrender">投降</option><option value="draw">平手</option><option value="other">其他／GM裁定</option></select><label>勝方（僅勝利結局需要）</label><select data-combat-winner="'+safe(e.id)+'"><option value="ally">我方</option><option value="enemy">敵方</option></select><label>結束說明</label><textarea data-combat-end-note="'+safe(e.id)+'" maxlength="2000" placeholder="記錄勝負原因、撤退情況或其他結局細節"></textarea><button type="button" class="secondary" data-combat-end-v2="'+safe(e.id)+'">確認結束並保存結果</button></div>':'')+'</div>'+(actionHtml?'<h5>最近戰鬥紀錄</h5><ol>'+actionHtml+'</ol>':'')+'</article>';
  }).join(''):'<p class="muted">尚未建立戰鬥。</p>';
+ const deathPanel=el('combatDeathManagement');
+ if(deathPanel){
+  const {data:lifeRows,error:lifeError}=await db.from('character_life_events').select('id,event_type,character_id,hp_value,con_value,death_threshold,description,related_event_id,created_at,characters(id,owner_id,character_data)').order('created_at',{ascending:false}).limit(100);
+  if(lifeError)deathPanel.innerHTML='<p class="warning-text">死亡紀錄載入失敗：'+safe(lifeError.message)+'</p>';
+  else{
+   const events=lifeRows||[],deaths=events.filter(x=>x.event_type==='death');
+   deathPanel.innerHTML=deaths.length?deaths.map(death=>{
+    const revived=events.find(x=>x.event_type==='revival'&&x.related_event_id===death.id),cd=death.characters?.character_data||{},name=cd.cname||cd.name||death.character_id,maxHp=cd.derived_stats?.max_hp??cd.derived_stats?.HP?.value??'—';
+    return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><b>'+safe(name)+'</b><span class="tag">'+(revived?'已復活':'正式死亡')+'</span></div><p class="muted">死亡時 HP：'+safe(death.hp_value)+'｜CON：'+safe(death.con_value)+'｜死亡門檻：'+safe(death.death_threshold)+'｜'+safe(new Date(death.created_at).toLocaleString('zh-TW'))+'</p><p>'+safe(death.description)+'</p>'+(revived?'<div class="notice">復活紀錄：HP '+safe(revived.hp_value)+'｜代價／GM 理由：'+safe(revived.description)+'｜'+safe(new Date(revived.created_at).toLocaleString('zh-TW'))+'</div>':'<div class="fields"><div class="field"><label>復活後 HP（1–'+safe(maxHp)+'）</label><input type="number" min="1" max="'+safe(maxHp)+'" step="1" value="1" data-gm-revive-hp="'+safe(death.id)+'"></div><div class="field"><label>復活代價／GM 核准理由（必填）</label><textarea rows="2" maxlength="1000" data-gm-revive-cost="'+safe(death.id)+'" placeholder="記錄消耗道具、永久代價或特殊劇情理由"></textarea></div></div><button type="button" data-gm-revive-death="'+safe(death.id)+'">確認復活並保存紀錄</button>':'')+'</article>';
+   }).join(''):'<p class="muted">目前沒有正式死亡紀錄。</p>';
+  }
+ }
 }
 el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  if(!currentUser||!['gm','admin','super_admin'].includes(currentRole)){alert('只有 GM 或管理員可以建立戰鬥。');return;}
@@ -1815,6 +1829,19 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  el('combatEncounterStatus').textContent='戰鬥建立成功。參戰順序依照角色選取順序排列，請確認後開始。';el('combatEncounterTitle').value='';document.querySelectorAll('[data-combat-character]:checked').forEach(x=>x.checked=false);await loadCombatEncounters();
 });
 el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
+el('combatDeathManagement')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-gm-revive-death]');if(!button)return;
+ const deathId=button.dataset.gmReviveDeath,hpInput=document.querySelector('[data-gm-revive-hp="'+deathId+'"]'),costInput=document.querySelector('[data-gm-revive-cost="'+deathId+'"]'),hp=Number(hpInput?.value),cost=(costInput?.value||'').trim();
+ if(!Number.isInteger(hp)||hp<=0){alert('復活後 HP 必須是大於 0 的整數。');return;}
+ if(!cost){alert('請填寫復活代價或 GM 核准理由。');return;}
+ if(!confirm('確認復活此角色？系統會解除死亡狀態，並將此死亡紀錄標記為已復活。'))return;
+ button.disabled=true;button.textContent='正在執行復活…';
+ const {data,error}=await db.rpc('revive_character_from_death',{p_death_event_id:deathId,p_hp_after:hp,p_cost_description:cost});
+ if(error){alert('復活失敗：'+error.message);button.disabled=false;button.textContent='確認復活並保存紀錄';return;}
+ alert('復活完成。HP：'+data.hp_after+' / '+data.max_hp+'。復活代價已寫入生命歷程。');
+ await loadCombatEncounters();
+});
+
 el('combatEncounterList')?.addEventListener('change',event=>{const reaction=event.target.closest('[data-combat-reaction]');if(!reaction)return;const id=reaction.dataset.combatReaction,attribute=document.querySelector('[data-combat-def-attribute="'+id+'"]');if(attribute&&reaction.value==='dodge')attribute.value='DEX';if(attribute&&reaction.value==='block')attribute.value='STR';});
 el('combatEncounterList')?.addEventListener('click',async event=>{
  const counter=event.target.closest('[data-combat-counter]'),damage=event.target.closest('[data-combat-settle-damage]'),spend=event.target.closest('[data-combat-spend]'),attack=event.target.closest('[data-combat-attack]'),start=event.target.closest('[data-combat-start]'),next=event.target.closest('[data-combat-next]'),endV2=event.target.closest('[data-combat-end-v2]');
