@@ -3345,3 +3345,15 @@ When a character enters an instance through soul transfer, the use of the charac
 - Abilities with both soul/mind/will and bodily requirements must have their requirements evaluated separately; retaining the non-physical component does not automatically grant the bodily component.
 - Equipment effects and other externally sourced abilities are not automatically inherited merely because the character's soul transfers; they follow their own possession, transfer, and instance rules.
 - The rules engine determines availability from the recorded ability requirements and the host body's actual properties. The AI GM must not arbitrarily grant or remove abilities.
+
+
+## 96. Equipment handling during soul transfer
+
+When a character enters an instance through soul transfer:
+
+- The character's original physical equipment remains in the original world and does not accompany the transferred soul.
+- This applies to weapons, armor, clothing, accessories, jewelry, artifacts, and other tangible equipment, including items that were equipped or carried before transfer.
+- The transferred character may use equipment genuinely available to the host body or obtained within the instance, subject to that instance's ownership, access, and equipment rules.
+- Equipment does not become transferable merely because it is soul-bound, mentally linked, magical, or otherwise associated with the character; such properties do not override this rule unless a separately authorized instance rule explicitly defines an exception.
+- The original equipment remains associated with the original character and its recorded location/state; it is not duplicated, destroyed, or silently reassigned by the transfer.
+- The AI GM must not create, duplicate, or grant substitute equipment as compensation for the transfer.
