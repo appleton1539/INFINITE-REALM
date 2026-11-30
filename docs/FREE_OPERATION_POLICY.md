@@ -3439,3 +3439,15 @@ When a character enters an instance through soul transfer, resource pools are cl
 - A resource that is generated or held by the character's soul, mind, spirit, or divinity retains the original character's corresponding capacity and current state.
 - The original character's and host body's resource records remain distinct. Transfer must not overwrite, duplicate, or silently merge either record.
 - Resource consumption, recovery, regeneration, conversion, and derived limits continue to be governed by the rules engine and applicable instance rules. The AI GM must not arbitrarily change resource values or classifications.
+
+
+## 104. Resistance inheritance during soul transfer
+
+When a character enters an instance through soul transfer, resistances are classified by their actual source and mechanism:
+
+- Soul-, mind-, spirit-, and will-based resistances remain those of the original character. This includes relevant defenses against mental intrusion, fear, charm, possession, soul damage, and spiritual corruption when those defenses are genuinely based on the original character's soul, mind, spirit, or will.
+- Bodily, physiological, biological, and organ-dependent resistances use the host body's actual properties. This includes relevant resistance to toxins, disease, pathogens, physical environmental hazards, and other effects resisted through bodily functions.
+- Resistances against curses, holy effects, elemental forces, magic, or other supernatural effects must be classified by the actual mechanism of the resistance, not by the name of the incoming effect. A curse resisted by soul protection uses the original character's soul-based resistance; a toxin resisted by bodily metabolism uses the host body's biological resistance.
+- Hybrid resistances must be evaluated by their separate components and requirements. The system must not automatically apply the full original resistance or host-body resistance when only part of its prerequisites are present.
+- Original-character and host-body resistance records remain distinct and must not overwrite or merge with one another during transfer.
+- The rules engine determines resistance values and checks. The AI GM must not arbitrarily grant, remove, or reclassify resistances.
