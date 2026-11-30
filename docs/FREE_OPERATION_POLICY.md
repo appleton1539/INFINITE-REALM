@@ -2190,3 +2190,68 @@ The world supports persistent diplomatic relations among states, civilizations, 
 - Diplomatic simulation uses the established world clock and simulation tiers. Important negotiations and crises may receive detailed updates; background relations use bounded updates without inventing completed events.
 - All consequential diplomatic actions, agreements, ratifications, violations, sanctions, and conflict transitions are validated and committed through the event pipeline with provenance, authority, rule version, and audit history.
 - Cross-instance or cross-world diplomatic effects require explicit authorization under the established world and instance boundary rules.
+
+
+## 43. Full natural environment and ecosystem simulation
+
+The world supports a causally grounded natural environment simulation covering climate, weather, geology, hydrology, soil, vegetation, wildlife, ecological relationships, natural hazards, pollution, resource regeneration, and long-term biological adaptation. Environmental change affects settlements, NPC life, agriculture, economy, travel, health, conflict, and civilization, but must follow world rules, available data, time, and plausible causal processes.
+
+### 43.1 Climate, weather, and seasons
+- Regions may define climate zones, seasonal cycles, temperature ranges, precipitation, humidity, wind patterns, and other relevant atmospheric properties.
+- Weather changes over time according to regional climate rules, season, geography, and authorized world events.
+- Local weather may differ from regional forecasts and must be scoped by location and time.
+- Extreme weather and long-term climate shifts require appropriate environmental conditions and causal history; AI cannot introduce arbitrary weather solely to force a scene.
+- Forecasts represent estimates based on available knowledge, not guaranteed future facts.
+
+### 43.2 Geology, terrain, and hydrology
+- The world may model geological structures and processes such as mountains, plains, caves, erosion, sedimentation, earthquakes, volcanic activity, and terrain formation.
+- Water systems may include rivers, lakes, wetlands, groundwater, watersheds, currents, seasonal flow, floods, and droughts.
+- Changes to terrain and water systems require appropriate causes, scale, and time. Large geological changes cannot occur instantly without a defined exceptional mechanism.
+- Water availability, quality, and access affect settlements, agriculture, health, travel, and industry according to the relevant rules.
+
+### 43.3 Soil, vegetation, and plant life
+- Soil may track properties such as fertility, moisture, composition, erosion, contamination, and regeneration where relevant to gameplay.
+- Plant communities may include forests, grasslands, wetlands, deserts, crops, and setting-specific flora with habitat, growth, reproduction, and resource requirements.
+- Vegetation changes depend on climate, soil, water, species, disturbance, harvesting, disease, and time.
+- Farming and harvesting use the established resource and economy systems. Crops and wild resources cannot be generated without valid growth conditions and elapsed time.
+
+### 43.4 Wildlife and ecological relationships
+- Animal populations may have species, habitats, population estimates, reproduction, mortality, migration, food requirements, predators, prey, competition, and disease.
+- Ecological relationships may include producers, herbivores, predators, scavengers, decomposers, parasites, and other setting-appropriate roles.
+- Population changes depend on habitat capacity, food availability, climate, predation, disease, hunting, migration, and other defined pressures.
+- Wildlife behavior and distribution must respect actual habitat, movement, and knowledge constraints. NPCs do not automatically know hidden animal locations or population changes.
+- Species introduction, extinction, or major population collapse requires traceable causes and appropriate time scales.
+
+### 43.5 Natural hazards and environmental events
+- Natural hazards may include storms, floods, droughts, wildfires, landslides, earthquakes, volcanic eruptions, epidemics affecting wildlife, and other setting-defined events.
+- Hazard occurrence, severity, affected area, warning signs, and consequences depend on environmental conditions and established rules.
+- Preparedness, warning, evacuation, shelter, infrastructure, and response capacity affect outcomes.
+- A hazard does not automatically damage every location or entity in its nominal region; exposure and protection must be evaluated.
+- Supernatural or engineered disasters must be represented as distinct authorized causes rather than mislabeled natural processes.
+
+### 43.6 Pollution, degradation, and restoration
+- Environmental pressures may include air, water, and soil pollution, overhunting, deforestation, overfishing, mining damage, habitat fragmentation, and waste.
+- Pollution and degradation have sources, affected locations, persistence, transport paths, exposure, and measurable or rule-defined effects.
+- Restoration may include reforestation, cleanup, habitat recovery, soil repair, and species reintroduction, requiring labor, materials, knowledge, time, and suitable conditions.
+- Environmental damage and recovery must interact consistently with NPC health, settlement systems, agriculture, trade, and resource ledgers.
+
+### 43.7 Resource regeneration and conservation
+- Renewable resources regenerate only under defined ecological conditions and time scales; extraction rates may exceed regeneration and cause depletion.
+- Non-renewable resources such as mineral deposits do not replenish on ordinary human time scales unless a world-specific rule explicitly defines otherwise.
+- Resource availability, ownership, harvesting, transport, storage, and consumption remain governed by the established economy and ownership systems.
+- AI cannot create resources or refill inventories merely because an ecosystem is described as abundant.
+
+### 43.8 Long-term adaptation and evolution
+- Long-term biological adaptation may occur through heritable variation, selection pressures, reproduction, isolation, migration, and sufficient generations or setting-defined time.
+- Evolutionary changes require plausible mechanisms and time scales; individual organisms do not instantly evolve new traits in response to a single event.
+- New species or major biological changes are proposals until validated against world canon and approved through the relevant content process.
+- Magical, engineered, or supernatural alteration must be distinguished from ordinary ecological and evolutionary processes and follow its own authorized rules.
+
+### 43.9 Simulation scale, causality, and integrity
+- Environmental simulation uses spatial and temporal scales appropriate to the phenomenon. Local weather, seasonal population changes, and geological processes must not be updated as if they operate at identical rates.
+- Important locations and active hazards may receive detailed simulation; distant or inactive regions may use bounded, deterministic or aggregated updates consistent with the established simulation tiers.
+- Catch-up processing must be bounded, idempotent, and causally ordered so that offline time does not duplicate growth, migration, disasters, or resource production.
+- Environmental state changes record location, time, cause, affected entities, source data or rule, confidence where estimates are used, and resulting events.
+- Environmental simulation must integrate with world time, maps, NPC daily life, travel, agriculture, health, economy, factions, and civilization systems.
+- AI may describe or propose environmental developments but cannot bypass validators, invent authoritative resources, or commit consequential state changes outside the event pipeline.
+- Cross-instance environmental changes remain isolated unless an explicit authorized world-level rule or event permits propagation.
