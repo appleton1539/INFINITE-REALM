@@ -2997,3 +2997,15 @@ The world maintains a persistent, causally structured history extending from its
 - Once execution has begun, completed portions and committed events remain in the immutable event history. Any authorized correction is represented by a separate correction or compensation event, never by deleting or rewriting the original event.
 - The interface must clearly distinguish an editable draft from a formally submitted, locked action and display the exact target, destination, parameters, and known costs before submission, consistent with Section 62.
 - This section defines the no-voluntary-cancellation policy; it does not claim that action locking has been implemented.
+
+
+## 64. Full action duration is consumed when an initiated action fails
+
+- Once an action has formally begun execution, its full rules-defined duration is consumed regardless of whether the outcome is success, ordinary failure, or critical failure.
+- The action's duration is determined before resolution by the authoritative rules engine from the applicable action definition, character state, modifiers, tools, environment, and other permitted factors. The AI cannot shorten or extend it arbitrarily after seeing the outcome.
+- A failed search, unsuccessful lockpicking attempt, missed attack, failed crafting attempt, or other unsuccessful action still consumes its full assigned duration once execution has begun.
+- Critical failure may produce additional consequences only when explicitly defined by the applicable rules. Such consequences do not replace or retroactively alter the action's time cost.
+- If an action becomes invalid or is prevented before execution begins, no action duration is consumed unless an explicit rule defines a separate cost.
+- If an action is interrupted after execution has begun, the full assigned duration is still consumed under this policy; any additional interruption effects are resolved separately by the rules. Explicit abilities or rules may override this only when they clearly state a different time-cost behavior.
+- Resource costs and time costs remain separate: each is applied according to its own authoritative rule, and neither may be invented by the AI.
+- This section defines the failed-action time-cost policy; it does not claim that action timing has been implemented.
