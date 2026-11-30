@@ -2985,3 +2985,15 @@ The world maintains a persistent, causally structured history extending from its
 - The rules engine remains authoritative for legality, action costs, random resolution, success, failure, damage, and consequences. A preview never commits an action or guarantees its result.
 - The system must prevent duplicate submissions and stale confirmations through action identifiers, state-version checks, idempotency, and server-side validation.
 - This section defines the player feedback and confirmation policy; it does not claim that the confirmation interface or risk classifier has been implemented.
+
+
+## 63. Submitted player actions cannot be voluntarily cancelled
+
+- A player may freely edit or discard an action while it remains a draft. Formal submission is the player's explicit commitment to perform that action.
+- Once formally submitted, a player action cannot be voluntarily cancelled, withdrawn, or revoked merely because the player changes their mind. The action remains subject to the authoritative scheduler and its established ordering rules.
+- A submitted action may still fail, become invalid, be interrupted, or be prevented from resolving by an external event or an explicit game rule. These are world/rules outcomes, not player-initiated cancellation.
+- If an external event changes the prerequisites or legality of a submitted action, the server revalidates it. The system must not force an illegal action to execute, silently substitute a different intent, or treat the player's earlier submission as consent to a materially different action. Resolve the situation using the applicable rules, including an invalidated/failed outcome or a request for clarification where the rules permit.
+- Costs, timing, and consequences for failed, interrupted, or invalidated actions are determined by the authoritative rules. They must not be invented by the AI or applied as an arbitrary penalty.
+- Once execution has begun, completed portions and committed events remain in the immutable event history. Any authorized correction is represented by a separate correction or compensation event, never by deleting or rewriting the original event.
+- The interface must clearly distinguish an editable draft from a formally submitted, locked action and display the exact target, destination, parameters, and known costs before submission, consistent with Section 62.
+- This section defines the no-voluntary-cancellation policy; it does not claim that action locking has been implemented.
