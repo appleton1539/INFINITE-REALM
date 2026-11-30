@@ -45,3 +45,12 @@
 Supabase 初始資料庫 migration：[0001_initial_schema.sql](supabase/migrations/0001_initial_schema.sql)
 
 本階段建立完整分類的知識項目／版本資料模型、管理員權限、投稿狀態、批次匯入紀錄、RAG 文件切片與稽核紀錄。SQL 已在 Supabase 專案執行；網站使用 Supabase publishable key 與 RLS，未將 service_role key 放入前端。網站需部署至 HTTPS 網域並在 Supabase Auth 設定允許的 Redirect URLs。
+
+
+## 第二階段：角色資料與隱私
+
+- 每個帳號限一名角色，投稿必須附角色立繪。
+- 已建立專用角色資料表、角色投稿 RPC、審核狀態同步與安全公開資料投影。
+- 新增「我的角色資料」頁面；角色本人可查閱完整資料，其他玩家只可取得公開立繪及允許公開的副本經歷欄位。
+- 公開角色圖鑑不再傳送角色姓名、屬性、技能、裝備、背景等完整資料。
+- 資料庫遷移與驗證細節見 [資料庫架構](docs/DATABASE_ARCHITECTURE.md)。
