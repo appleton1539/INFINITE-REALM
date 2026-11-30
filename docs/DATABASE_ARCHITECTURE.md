@@ -65,7 +65,7 @@
 
 - `characters`：每個帳號最多一筆正式角色紀錄，以 `owner_id UNIQUE` 強制一人一角；完整角色 JSON、立繪路徑及審核狀態存放於此表。
 - `character_public_profiles`：只保存允許公開的立繪路徑、副本名稱清單及參與次數，不保存姓名、屬性、技能、背包或背景。
-- `characters` 啟用 RLS；本人及最高管理員可讀取，只有最高管理員可直接更新。一般玩家透過受限 RPC 投稿，不可直接寫入角色表。
+- `characters` 啟用 RLS；本人及最高管理員可讀取，只有最高管理員可直接更新。一般玩家透過受限 RPC 投稿，不可直接寫入角色表；投稿 RPC 會檢查立繪物件確實存在於本人資料夾。
 - `submit_character_with_version`：公開 Data API wrapper，僅 authenticated 可執行；內部呼叫 private schema 的安全提交程序，檢查登入身份、立繪路徑所有權及一人一角限制。
 - 角色審核狀態由 `entry_versions` 同步至 `characters`；核准後由資料庫 trigger 更新安全公開資料投影。
 - 一般公開查詢不得讀取 `entries`／`entry_versions` 中的角色完整內容；角色本人與管理員仍可依 RLS 讀取。公開角色圖鑑改查 `character_public_profiles`。
@@ -78,6 +78,7 @@
 - `0003_character_submission_rpc.sql`
 - `0004_fix_entry_rls_recursion.sql`
 - `0005_character_policy_tuning.sql`
+- `0006_validate_character_portrait.sql`
 
 ### 已完成驗證
 
