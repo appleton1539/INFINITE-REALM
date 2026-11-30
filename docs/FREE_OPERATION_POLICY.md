@@ -3168,3 +3168,12 @@ The world maintains a persistent, causally structured history extending from its
 - Disposition remains subject to applicable law, item-specific restrictions, valid contracts, liens, claims, and other established ownership rules.
 - The primary owner's authority cannot extinguish pre-existing third-party ownership, contractual rights, or restrictions attached to the output.
 - Every transfer or other ownership-changing operation must be validated and recorded through the authoritative event pipeline. The AI GM must not invent restrictions or waive existing ones.
+
+
+## 80. Cooperative actions keep a basic participant record
+
+- Each completed cooperative action records the designated primary contributor, the participants who actually contributed, each participant's assigned or completed task/phase, and the resulting output and its owner.
+- The record is a concise participation summary for reviewing cooperative history; it does not require a full audit trail of every operation, exact time invested, ability-bonus calculation, or resource transaction.
+- Inclusion in the participant record does not by itself grant ownership, compensation, rewards, or other rights. Those are determined only by applicable rules and valid agreements.
+- The record must distinguish actual contributors from observers or participants who did not perform a qualifying task.
+- Authoritative ownership and resource changes continue to be recorded through the existing event and ledger systems; this summary does not replace those records.
