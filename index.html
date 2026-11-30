@@ -174,6 +174,29 @@ footer .wrap{line-height:1.9}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* INFINITE REALM dice ritual animation */
+#instanceDicePanel{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#263b61 0%,#111b30 55%,#0c1425 100%);border-color:#806b49;box-shadow:inset 0 1px 0 #edc77f22,0 18px 50px #02061155}
+#instanceDicePanel:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background-image:radial-gradient(#edc77f 1px,transparent 1px);background-size:29px 29px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+#instanceDicePanel>*{position:relative}
+.dice-stage{min-height:174px;margin:16px 0;padding:18px;border:1px solid #455b7b;border-radius:15px;background:radial-gradient(ellipse at 50% 60%,#273b5c 0%,#101a2d 70%);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px;overflow:hidden;perspective:900px}
+.dice-stage:after{content:"";position:absolute;width:70%;height:1px;bottom:28px;background:linear-gradient(90deg,transparent,#edc77f99,transparent);box-shadow:0 0 24px #edc77f55}
+.dice-stage.is-rolling{background:radial-gradient(ellipse at 50% 60%,#344b70 0%,#101a2d 72%)}
+.ir-die-wrap{width:82px;height:82px;display:grid;place-items:center;position:relative;z-index:1;filter:drop-shadow(0 10px 9px #020611aa)}
+.ir-die{width:66px;height:66px;position:relative;display:grid;place-items:center;color:#fff2d4;font-weight:900;font-size:1.45rem;text-shadow:0 2px 7px #000;clip-path:polygon(50% 0%,91% 17%,100% 59%,72% 100%,24% 94%,0% 51%,12% 15%);background:linear-gradient(145deg,#edcf91 0%,#9b7947 18%,#293d5d 20%,#101a2d 82%,#b58f55 84%,#edcf91 100%);border:0;box-shadow:0 0 24px #edc77f44}
+.ir-die:before{content:"";position:absolute;inset:5px;clip-path:inherit;border:1px solid #f2d79c;background:linear-gradient(135deg,#526b8c,#17243a 65%,#0b1221);z-index:-1}
+.ir-die:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff22,transparent 42%,#edc77f22);pointer-events:none}
+.ir-die-value{position:relative;z-index:2}
+.ir-die-wrap.rolling{animation:ir-dice-tumble .92s cubic-bezier(.2,.72,.25,1) both}
+.ir-die-wrap:nth-child(2n).rolling{animation-delay:.06s}.ir-die-wrap:nth-child(3n).rolling{animation-delay:.12s}.ir-die-wrap:nth-child(4n).rolling{animation-delay:.18s}
+@keyframes ir-dice-tumble{0%{transform:translate3d(0,-105px,0) rotateX(0) rotateY(0) rotateZ(0) scale(.55);opacity:0}35%{opacity:1;transform:translate3d(0,15px,0) rotateX(280deg) rotateY(190deg) rotateZ(130deg) scale(1.13)}65%{transform:translate3d(0,-12px,0) rotateX(520deg) rotateY(390deg) rotateZ(235deg) scale(.96)}82%{transform:translate3d(0,5px,0) rotateX(680deg) rotateY(520deg) rotateZ(330deg) scale(1.03)}100%{transform:translate3d(0,0,0) rotateX(720deg) rotateY(540deg) rotateZ(360deg) scale(1);opacity:1}}
+.dice-stage.is-rolling .ir-die{animation:ir-die-glow .55s ease-in-out infinite alternate}
+@keyframes ir-die-glow{from{filter:brightness(.9);box-shadow:0 0 10px #edc77f22}to{filter:brightness(1.35);box-shadow:0 0 30px #edc77f99}}
+.dice-stage.is-result .ir-die-wrap{animation:ir-die-settle .35s ease-out both}
+@keyframes ir-die-settle{0%{transform:translateY(-7px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+.dice-stage-caption{width:100%;text-align:center;color:#d6c49f;font-size:.82rem;letter-spacing:.14em;z-index:2}
+.dice-result-total{font-size:1.12rem;color:var(--gold);font-weight:800;text-align:center;margin:8px 0}
+@media(prefers-reduced-motion:reduce){.ir-die-wrap.rolling,.dice-stage.is-result .ir-die-wrap,.dice-stage.is-rolling .ir-die{animation:none!important}}
 </style></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -299,6 +322,7 @@ footer .wrap{line-height:1.9}
   <div class="field"><label for="instanceDiceExpression">骰子需求</label><input id="instanceDiceExpression" maxlength="120" value="1d20" placeholder="例如：1d20+2d6-3"></div>
  </div>
  <div class="actions"><button type="button" id="rollInstanceDiceBtn" disabled>擲骰</button><button type="button" id="reloadInstanceDiceHistory" class="secondary">重新載入紀錄</button></div>
+ <div id="instanceDiceStage" class="dice-stage" aria-label="骰子投擲動畫"><div class="dice-stage-caption">THE FATE IS WAITING</div></div>
  <div id="instanceDiceResult" class="notice" aria-live="polite">選擇進行中的副本並輸入骰子需求。</div>
  <h4>最近擲骰紀錄</h4><div id="instanceDiceHistory" class="muted">選擇副本後載入。</div>
  <p class="muted" style="font-size:.85rem">亂數來源：PostgreSQL pgcrypto 密碼學安全亂數（CSPRNG），搭配 rejection sampling 消除取模偏差。這是密碼學安全的軟體亂數，不宣稱為物理真隨機。</p>
@@ -1088,6 +1112,17 @@ function formatInstanceDiceBreakdown(rows){
   return (x.sign<0?'-':'+')+x.value+' = '+x.subtotal;
  }).join('；').replace(/^\+/, '');
 }
+function renderInstanceDiceVisual(breakdown,rolling){
+ const stage=el('instanceDiceStage');if(!stage)return;
+ const dice=[];
+ (breakdown||[]).forEach(term=>{
+  if(term.type==='dice')(term.rolls||[]).forEach((value,index)=>dice.push({value,sides:term.sides,index}));
+ });
+ const shown=dice.slice(0,36);
+ stage.className='dice-stage'+(rolling?' is-rolling':' is-result');
+ stage.innerHTML=shown.map((d,i)=>'<div class="ir-die-wrap '+(rolling?'rolling':'')+'" style="--die-index:'+i+'"><div class="ir-die"><span class="ir-die-value">'+(rolling?'✦':safe(d.value))+'</span></div></div>').join('')+'<div class="dice-stage-caption">'+(rolling?'ROLLING THE FATE':'FATE HAS BEEN CAST')+(dice.length>36?' · 顯示前 36 顆':'')+'</div>';
+}
+
 async function loadInstanceDiceHistory(instanceId){
  const target=el('instanceDiceHistory');if(!target)return;
  if(!instanceId){target.textContent='請先選擇副本。';return;}
@@ -1101,16 +1136,22 @@ async function loadInstanceDiceHistory(instanceId){
  target.innerHTML=data.map(x=>'<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b>'+safe(names.get(x.user_id)||'副本參與者')+'</b><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><code>'+safe(x.expression)+'</code>　<strong class="gold">總計：'+safe(x.total)+'</strong></div><small class="muted">'+safe(formatInstanceDiceBreakdown(x.breakdown))+'</small></article>').join('');
 }
 async function rollInstanceDice(){
- const instanceId=el('instanceDiceInstance')?.value,expression=(el('instanceDiceExpression')?.value||'').trim(),button=el('rollInstanceDiceBtn'),result=el('instanceDiceResult');
+ const instanceId=el('instanceDiceInstance')?.value,expression=(el('instanceDiceExpression')?.value||'').trim(),button=el('rollInstanceDiceBtn'),result=el('instanceDiceResult'),stage=el('instanceDiceStage');
  if(!instanceId||!expression){if(result)result.textContent='請選擇副本並輸入骰子需求。';return;}
- if(button){button.disabled=true;button.textContent='擲骰中…';}
+ if(button){button.disabled=true;button.textContent='命運擲動中…';}
+ if(stage){stage.className='dice-stage is-rolling';stage.innerHTML=Array.from({length:5},(_,i)=>'<div class="ir-die-wrap rolling" style="--die-index:'+i+'"><div class="ir-die"><span class="ir-die-value">✦</span></div></div>').join('')+'<div class="dice-stage-caption">ROLLING THE FATE</div>';}
+ if(result)result.textContent='骰子正在擲出，等待伺服器安全亂數結果…';
  try{
   const {data,error}=await db.rpc('roll_instance_dice',{p_instance_id:instanceId,p_expression:expression,p_character_id:null});
   if(error)throw error;
-  const payload=data||{},breakdown=formatInstanceDiceBreakdown(payload.breakdown);
-  if(result)result.innerHTML='<b>'+safe(payload.normalized_expression||expression)+' → <span class="gold">總計 '+safe(payload.total)+'</span></b><p>'+safe(breakdown)+'</p><small class="muted">伺服器亂數已產生並保存紀錄｜紀錄 ID：'+safe(payload.id)+'</small>';
+  const payload=data||{};
+  await new Promise(resolve=>setTimeout(resolve,850));
+  renderInstanceDiceVisual(payload.breakdown,false);
+  const breakdown=formatInstanceDiceBreakdown(payload.breakdown);
+  const diceCount=(payload.breakdown||[]).filter(x=>x.type==='dice').reduce((n,x)=>n+Number(x.count||0),0);
+  if(result)result.innerHTML='<div class="dice-result-total">'+safe(payload.normalized_expression||expression)+'　→　總計 '+safe(payload.total)+'</div><p>'+safe(breakdown)+'</p><small class="muted">伺服器亂數已產生並保存紀錄｜'+diceCount+' 顆骰子｜紀錄 ID：'+safe(payload.id)+'</small>';
   await loadInstanceDiceHistory(instanceId);
- }catch(e){if(result)result.textContent='擲骰失敗：'+(e?.message||String(e));}
+ }catch(e){if(result)result.textContent='擲骰失敗：'+(e?.message||String(e));if(stage){stage.className='dice-stage';stage.innerHTML='<div class="dice-stage-caption">THE ROLL WAS INTERRUPTED</div>';}}
  finally{if(button){button.disabled=!el('instanceDiceInstance')?.value;button.textContent='擲骰';}}
 }
 async function createInstance(){
