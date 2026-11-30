@@ -3426,3 +3426,16 @@ When a character enters an instance through soul transfer:
 - All existing Luck rules continue to apply to the retained value, including its influence on eligible dice, applicable consumption multipliers, the possibility of Luck falling below zero and representing misfortune, and any events triggered when Luck reaches zero.
 - The Luck system remains governed by the authoritative rules engine. The AI GM must not arbitrarily alter the character's Luck value or bypass its established costs and effects.
 - The host body's Luck record remains separate and is not overwritten by the transferred character's Luck.
+
+
+## 103. Resource inheritance during soul transfer
+
+When a character enters an instance through soul transfer, resource pools are classified by their actual source and mechanical nature:
+
+- Soul-, mind-, spirit-, and divinity-based resources retain the original character's current values and maximum capacities, subject to the instance's applicable rules.
+- Bodily, physiological, and physical-endurance resources use the host body's current values and maximum capacities.
+- Hybrid resources must be separated or calculated from their constituent sources and requirements. The system must not classify a hybrid resource solely by its display name.
+- A resource that depends on a bodily organ, biological process, physical attribute, or host-body structure uses the host body's corresponding capacity and current state.
+- A resource that is generated or held by the character's soul, mind, spirit, or divinity retains the original character's corresponding capacity and current state.
+- The original character's and host body's resource records remain distinct. Transfer must not overwrite, duplicate, or silently merge either record.
+- Resource consumption, recovery, regeneration, conversion, and derived limits continue to be governed by the rules engine and applicable instance rules. The AI GM must not arbitrarily change resource values or classifications.
