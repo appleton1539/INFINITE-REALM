@@ -180,6 +180,7 @@ footer .wrap{line-height:1.9}
   <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="random">隨機抽取</button></div>
   <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
   <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
+  <div class="nav-group" aria-label="副本"><span class="nav-label">副本</span><button data-page="instances">副本大廳</button></div>
   <div class="nav-group" aria-label="經濟系統"><span class="nav-label">經濟</span><button data-page="economy">貨幣與結算</button></div>
   <a class="btn spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 ↗</a>
  </nav>
@@ -223,6 +224,24 @@ footer .wrap{line-height:1.9}
 </section>
 <section id="characters" class="section"><h2>角色圖鑑</h2><p class="muted">只展示已經由管理員正式發布的角色。</p><div id="publicCharacters" class="grid"><div class="card muted">正在載入正式角色資料…</div></div></section>
 <section id="scripts" class="section"><h2>劇本資料庫</h2><p class="muted">顯示資料庫中已正式發布的劇本；本機草稿只會顯示在目前瀏覽器。</p><div id="scriptlist" class="grid"><div class="card muted">正在載入資料庫劇本…</div></div></section>
+<section id="instances" class="section">
+<h2>副本大廳</h2><p class="muted">尋找正在招募的副本、使用已核准角色報名，或由 GM 管理自己的副本。</p>
+<div class="actions"><button type="button" id="reloadInstanceLobby">重新整理副本列表</button></div>
+<div id="instanceLobbyList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:16px 0">登入後載入副本列表。</div>
+<div id="instancePlayerNotice" class="notice" style="display:none"></div>
+<div id="instanceGmTools" style="display:none;margin-top:22px">
+ <div class="card"><h3>建立新副本</h3><p class="muted">建立後會直接開放公開招募。每場最多 10 名玩家，副本時長可設定 1–336 小時。</p>
+  <div class="fields">
+   <div class="field"><label for="newInstanceTitle">副本名稱</label><input id="newInstanceTitle" maxlength="80" minlength="2" placeholder="輸入副本名稱"></div>
+   <div class="field"><label for="newInstanceDescription">副本簡介</label><textarea id="newInstanceDescription" rows="3" maxlength="5000" placeholder="介紹世界背景、目標與注意事項"></textarea></div>
+   <div class="field"><label for="newInstanceMaxPlayers">玩家名額（1–10）</label><input id="newInstanceMaxPlayers" type="number" min="1" max="10" value="10"></div>
+   <div class="field"><label for="newInstanceDuration">副本時長（小時，1–336）</label><input id="newInstanceDuration" type="number" min="1" max="336" value="72"></div>
+  </div>
+  <div class="actions"><button type="button" id="createInstanceBtn">建立並開放招募</button></div><div id="createInstanceStatus" class="muted" aria-live="polite"></div>
+ </div>
+ <div class="card" style="margin-top:16px"><h3>我的副本／報名審核</h3><div id="gmInstanceManagement">正在載入管理清單…</div></div>
+</div>
+</section>
 <section id="economy" class="section">
 <h2>世界貨幣與副本結算</h2><p class="muted">世界迴響用於一般交易；世界之心是稀有貨幣，將用於高階物品、特殊法術與戰技。</p>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">
@@ -303,9 +322,17 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
+el('createInstanceBtn')?.addEventListener('click',createInstance);
+el('reloadInstanceLobby')?.addEventListener('click',loadInstanceLobby);
+document.addEventListener('click',e=>{
+ const t=e.target;
+ if(t?.classList?.contains('apply-instance-btn'))applyToInstance(t.dataset.instanceId);
+ if(t?.classList?.contains('review-instance-btn'))reviewInstanceMember(t.dataset.memberId,t.dataset.decision);
+ if(t?.classList?.contains('start-instance-btn'))startInstance(t.dataset.instanceId);
+});
 document.addEventListener('click',e=>{
  if(e.target?.id==='saveContributionScores')saveContributionScores();
  if(e.target?.id==='settleInstanceBtn')executeInstanceSettlement();
@@ -658,6 +685,101 @@ async function loadMyWallet(){
  if(error){console.warn('貨幣餘額載入失敗：',error.message);return;}
  if(echoEl)echoEl.textContent=Number(data?.world_echoes||0).toLocaleString('zh-TW');
  if(heartEl)heartEl.textContent=Number(data?.world_hearts||0).toLocaleString('zh-TW');
+}
+let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[];
+async function loadInstanceLobby(){
+ const list=el('instanceLobbyList'),tools=el('instanceGmTools'),notice=el('instancePlayerNotice');
+ if(!currentUser){if(list)list.innerHTML='<div class="card muted">請先登入以查看與報名副本。</div>';if(tools)tools.style.display='none';return;}
+ if(list)list.innerHTML='<div class="card muted">正在載入副本列表…</div>';
+ const [instances,members,characters]=await Promise.all([
+  db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,duration_hours,created_at,started_at').in('status',['recruiting','active']).order('created_at',{ascending:false}).limit(100),
+  db.from('instance_members').select('instance_id,status,character_id').eq('user_id',currentUser.id),
+  db.from('characters').select('id,character_data').eq('owner_id',currentUser.id).eq('status','active')
+ ]);
+ if(instances.error){if(list)list.innerHTML='<div class="card">副本列表載入失敗：'+safe(instances.error.message)+'</div>';return;}
+ if(members.error){if(list)list.innerHTML='<div class="card">報名狀態載入失敗：'+safe(members.error.message)+'</div>';return;}
+ irLobbyInstances=instances.data||[];irMyMemberships=members.data||[];irMyCharacters=characters.data||[];
+ const membershipMap=new Map(irMyMemberships.map(m=>[m.instance_id,m]));
+ const canApply=currentRole!=='super_admin';
+ if(notice){notice.style.display=canApply?'none':'block';notice.textContent='最高管理員僅能以觀察員身分查看副本，不可申請玩家席位。';}
+ if(!irLobbyInstances.length){if(list)list.innerHTML='<div class="card muted">目前沒有公開招募或進行中的副本。</div>';}
+ else if(list)list.innerHTML=irLobbyInstances.map(i=>{
+  const membership=membershipMap.get(i.id),isOwner=i.gm_id===currentUser.id,isManager=isOwner||currentRole==='admin';
+  const status=i.status==='recruiting'?'招募中':'進行中';
+  const apply=canApply&&!isManager&&i.status==='recruiting'&&!membership&&irMyCharacters.length;
+  const applyMarkup=apply?'<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">使用此角色報名</button></div>':
+   membership?'<p class="muted">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>':
+   isManager?'<p class="muted">你負責管理此副本。</p>':
+   i.status==='active'?'<p class="muted">副本已開始，不再接受報名。</p>':
+   !canApply?'<p class="muted">觀察員不可申請玩家席位。</p>':
+   !irMyCharacters.length?'<p class="muted">你尚無已核准角色，請先建立正式角色。</p>':'';
+  return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted">'+(i.visibility==='public'?'公開副本':'私人副本')+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+applyMarkup+'</article>';
+ }).join('');
+ if(tools)tools.style.display=(currentRole==='gm'||currentRole==='admin')?'block':'none';
+ if(tools&&tools.style.display!=='none')await loadGmInstanceManagement();
+}
+async function createInstance(){
+ const title=(el('newInstanceTitle')?.value||'').trim(),description=(el('newInstanceDescription')?.value||'').trim(),maxPlayers=Number(el('newInstanceMaxPlayers')?.value),duration=Number(el('newInstanceDuration')?.value),status=el('createInstanceStatus'),button=el('createInstanceBtn');
+ if(!currentUser||!['gm','admin'].includes(currentRole)){if(status)status.textContent='只有 GM 或一般管理員可以建立副本。';return;}
+ if(title.length<2||title.length>80){if(status)status.textContent='副本名稱須為 2 至 80 個字元。';return;}
+ if(!Number.isInteger(maxPlayers)||maxPlayers<1||maxPlayers>10||!Number.isInteger(duration)||duration<1||duration>336){if(status)status.textContent='玩家名額或副本時長超出範圍。';return;}
+ if(button){button.disabled=true;button.textContent='建立中…';}
+ try{
+  const {data,error}=await db.from('instances').insert({title,description,created_by:currentUser.id,gm_id:currentUser.id,status:'draft',visibility:'public',max_players:maxPlayers,duration_hours:duration}).select('id').single();
+  if(error)throw error;
+  const {error:publishError}=await db.from('instances').update({status:'recruiting'}).eq('id',data.id);
+  if(publishError)throw new Error('副本已建立為草稿，但開放招募失敗：'+publishError.message);
+  if(status)status.textContent='副本建立成功，已開放公開招募。';
+  el('newInstanceTitle').value='';el('newInstanceDescription').value='';
+  await loadInstanceLobby();
+ }catch(e){if(status)status.textContent='建立失敗：'+(e?.message||String(e));}
+ finally{if(button){button.disabled=false;button.textContent='建立並開放招募';}}
+}
+async function applyToInstance(instanceId){
+ const select=[...document.querySelectorAll('.instance-character-choice')].find(x=>x.dataset.instanceId===instanceId);
+ const characterId=select?.value;
+ if(!currentUser||currentRole==='super_admin'){alert('目前帳號不可申請玩家席位。');return;}
+ if(!characterId){alert('請先選擇正式角色。');return;}
+ const {error}=await db.from('instance_members').insert({instance_id:instanceId,user_id:currentUser.id,character_id:characterId,member_role:'player',status:'pending'});
+ if(error){alert('報名失敗：'+error.message);return;}
+ await loadInstanceLobby();
+}
+async function loadGmInstanceManagement(){
+ const target=el('gmInstanceManagement');if(!target||!currentUser)return;
+ target.innerHTML='<p class="muted">正在載入副本與報名…</p>';
+ let q=db.from('instances').select('id,title,gm_id,status,max_players').in('status',['draft','recruiting','active']).order('created_at',{ascending:false});
+ if(currentRole==='gm')q=q.eq('gm_id',currentUser.id);
+ const {data:instances,error}=await q;
+ if(error){target.textContent='管理清單載入失敗：'+error.message;return;}
+ const managed=(instances||[]).filter(i=>i.gm_id===currentUser.id||currentRole==='admin');
+ if(!managed.length){target.innerHTML='<p class="muted">目前沒有由你管理的副本。</p>';return;}
+ const ids=managed.map(i=>i.id);
+ const [members,profiles]=await Promise.all([
+  db.from('instance_members').select('id,instance_id,user_id,status,joined_at').in('instance_id',ids).order('joined_at',{ascending:true}),
+  db.from('profiles').select('id,display_name')
+ ]);
+ if(members.error||profiles.error){target.textContent='報名清單載入失敗：'+(members.error||profiles.error).message;return;}
+ const pm=new Map((profiles.data||[]).map(p=>[p.id,p]));
+ target.innerHTML=managed.map(i=>{
+  const rows=(members.data||[]).filter(m=>m.instance_id===i.id),pending=rows.filter(m=>m.status==='pending'),approved=rows.filter(m=>m.status==='approved');
+  const actions=i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'" '+(approved.length?'':'disabled')+'>開始副本</button>':'';
+  const review=pending.length?pending.map(m=>'<div class="row" style="justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0"><span>'+safe(pm.get(m.user_id)?.display_name||'未設定暱稱')+'</span><span><button type="button" class="review-instance-btn" data-member-id="'+safe(m.id)+'" data-decision="approve">核准</button> <button type="button" class="review-instance-btn secondary" data-member-id="'+safe(m.id)+'" data-decision="reject">拒絕</button></span></div>').join(''):'<p class="muted">目前沒有待審核報名。</p>';
+  return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>'+safe(i.title)+'</b><span class="badge">'+({draft:'草稿',recruiting:'招募中',active:'進行中'})[i.status]+'</span></div><p class="muted">已核准 '+approved.length+'／'+Number(i.max_players)+' 人｜待審核 '+pending.length+' 人</p>'+actions+'<h4>待審核報名</h4>'+review+'</article>';
+ }).join('');
+}
+async function reviewInstanceMember(memberId,decision){
+ const {error}=await db.rpc('review_instance_member',{p_member_id:memberId,p_decision:decision});
+ if(error){alert('審核失敗：'+error.message);return;}
+ await loadInstanceLobby();
+}
+async function startInstance(instanceId){
+ const {data:members,error}=await db.from('instance_members').select('id').eq('instance_id',instanceId).eq('status','approved');
+ if(error){alert('無法確認正式參與者：'+error.message);return;}
+ if(!members?.length){alert('至少需要一名已核准玩家才能開始副本。');return;}
+ if(!confirm('確定開始此副本？開始後玩家將無法再報名。'))return;
+ const {error:updateError}=await db.from('instances').update({status:'active',started_at:new Date().toISOString()}).eq('id',instanceId);
+ if(updateError){alert('開始副本失敗：'+updateError.message);return;}
+ await loadInstanceLobby();
 }
 async function loadCurrencyHistory(){
  const target=el('currencyHistory');if(!target)return;
