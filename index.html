@@ -660,7 +660,7 @@ function setCharacterFormLocked(locked,message){
  const status=el('characterFormLockNotice');
  if(status)status.textContent=message||'';
 }
-function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[]){
+function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[],spellCastLogs=[]){
  const target=el('myCharacterContent');if(!target)return;
  if(!row){target.innerHTML='<div class="card muted">目前帳號尚未建立角色。請前往「角色創建」提交角色與立繪。</div>';return;}
  const d=row.character_data||{};
@@ -725,6 +725,7 @@ function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryIte
   combatHtml,
   '<section><h3>已學會的技能</h3>'+skillsHtml+'</section>',
   '<section><h3>已學會的法術</h3>'+spellsHtml+(irSpellCastFeedback?'<div class="notice" aria-live="polite">'+safe(irSpellCastFeedback)+'</div>':'')+(learnedSpells.length?'<h4>法術目錄授予</h4><div class="grid">'+learnedSpells.map(link=>{const sp=link.spells||{},fixedCost=sp.mp_cost!==null&&sp.mp_cost!==undefined;return '<article class="card"><h4>'+safe(sp.name||link.spell_id)+'</h4><span class="tag">'+safe(sp.rank||'未定級')+'</span> <span class="tag">'+safe(sp.attribute||'未分類')+'</span><p class="muted">MP 消耗：'+safe(sp.mp_cost_text||'未指定')+'｜類型：'+safe(sp.spell_type||'未分類')+'</p>'+(sp.incantation?'<p><b>咒語：</b>'+safe(sp.incantation)+'</p>':'')+(sp.effect_description?'<p>'+safe(sp.effect_description)+'</p>':'')+(fixedCost?'<button type="button" data-cast-spell="'+safe(link.spell_id)+'">施放法術（消耗 '+safe(sp.mp_cost)+' MP）</button>':'<p class="muted">此法術消耗非固定數值，請由 GM 結算。</p>')+'</article>';}).join('')+'</div>':'<p class="muted">尚無由法術目錄授予的法術。</p>')+'<p class="muted">目前施放功能只驗證學習狀態並扣除固定 MP；成功判定、傷害、抗性與持續效果仍由 GM 依正式規則結算。</p></section>',
+  '<section><h3>近期施法紀錄</h3>'+(spellCastLogs.length?'<div class="table-wrap"><table><thead><tr><th>法術</th><th>消耗 MP</th><th>MP 變化</th><th>施放時間</th></tr></thead><tbody>'+spellCastLogs.map(log=>'<tr><td>'+safe(log.spells?.name||log.spell_id)+'</td><td>'+safe(log.mp_cost)+'</td><td>'+safe(log.mp_before)+' → '+safe(log.mp_after)+'</td><td>'+safe(new Date(log.cast_at).toLocaleString('zh-TW'))+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">尚無施法紀錄。</p>')+'</section>',
   '<section><h3>被動能力與特性</h3>'+passivesHtml+'</section>',
   '<section><h3>已學會的戰技</h3>'+(learnedTechniques.length?'<div class="grid">'+learnedTechniques.map(link=>{const t=link.techniques||{};return '<article class="card"><h4>'+safe(t.name||link.technique_id)+'</h4><span class="tag">'+safe(t.rank||'未定級')+'</span> <span class="tag">'+safe(t.weapon_category||'未分類')+'</span><p class="muted">MP 消耗：'+safe(t.mp_cost??0)+'｜熟練度：'+safe(link.proficiency??0)+'</p>'+(t.damage_dice&&t.damage_dice!=='—'?'<p>傷害骰池：'+safe(t.damage_dice)+'</p>':'')+(t.effect_description?'<p>'+safe(t.effect_description)+'</p>':'')+'</article>';}).join('')+'</div>':'<p class="muted">目前尚未取得已學會的戰技。戰技將由管理員依照角色進度授予。</p>')+'</section>',
   '<section><h3>角色背包</h3>'+inventoryHtml+(equipment?' <details><summary>舊版裝備備註</summary>'+equipmentHtml+'</details>':'')+'</section>',
@@ -799,18 +800,20 @@ async function loadMyCharacter(){
  const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
  if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
  window.irMyCharacter=data||null;
- let learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[];
+ let learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[],spellCastLogs=[];
  if(data){
-  const [techniquesResult,inventoryResult,equipmentResult,spellsResult]=await Promise.all([
+  const [techniquesResult,inventoryResult,equipmentResult,spellsResult,castLogsResult]=await Promise.all([
    db.from('character_techniques').select('technique_id,proficiency,status,techniques(name,weapon_category,rank,mp_cost,damage_dice,effect_description)').eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true}),
    db.from('character_inventory').select('id,item_id,quantity,durability_current,durability_max,status,items(name,category,weapon_category,rank,weight,attack_bonus,defense_bonus,damage_dice,description,equipment_slot)').eq('character_id',data.id).eq('status','active').order('acquired_at',{ascending:true}),
    db.from('character_equipment').select('slot,inventory_item_id').eq('character_id',data.id),
    db.from('character_spells').select('spell_id,status,acquisition_method,spells(name,attribute,rank,mp_cost,mp_cost_text,damage_dice,spell_type,incantation,effect_description)').eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true})
+    db.from('spell_cast_logs').select('id,spell_id,mp_cost,mp_before,mp_after,cast_at,spells(name)').eq('character_id',data.id).order('cast_at',{ascending:false}).limit(10)
   ]);
   if(techniquesResult.error)console.warn('角色戰技清單載入失敗：',techniquesResult.error.message);else learnedTechniques=techniquesResult.data||[];
   if(inventoryResult.error)console.warn('角色背包載入失敗：',inventoryResult.error.message);else inventoryItems=inventoryResult.data||[];
   if(equipmentResult.error)console.warn('角色裝備載入失敗：',equipmentResult.error.message);else equippedItems=equipmentResult.data||[];
   if(spellsResult.error)console.warn('角色法術清單載入失敗：',spellsResult.error.message);else learnedSpells=spellsResult.data||[];
+   if(castLogsResult.error)console.warn('施法紀錄載入失敗：',castLogsResult.error.message);else spellCastLogs=castLogsResult.data||[];
  }
  let returnReason='';
  if(data?.status==='returned'){
@@ -818,7 +821,7 @@ async function loadMyCharacter(){
   const returned=(versions||[]).find(v=>v.change_summary?.startsWith('管理員退回：'));
   returnReason=returned?.change_summary?.replace(/^管理員退回：/,'')||'管理員尚未提供文字退回原因。';
  }
- renderMyCharacter(data||null,returnReason,learnedTechniques,inventoryItems,equippedItems,learnedSpells);renderHubIdentity();
+ renderMyCharacter(data||null,returnReason,learnedTechniques,inventoryItems,equippedItems,learnedSpells,spellCastLogs);renderHubIdentity();
   target.onclick=async function(event){
    const button=event.target.closest('[data-cast-spell]');if(!button)return;
    const spellId=button.getAttribute('data-cast-spell');if(!spellId||!window.irMyCharacter?.id)return;
