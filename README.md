@@ -34,6 +34,10 @@
 
 在 Repository 的 **Settings → Pages** 中，將 Build and deployment 設為 **Deploy from a branch**，Branch 選 `main`，資料夾選 `/(root)`，再按 Save。
 
+## 免費營運政策
+
+本專案採用免費額度優先與混合式降級策略，不自動升級付費方案。詳見[免費營運與額度不足降級政策](docs/FREE_OPERATION_POLICY.md)。
+
 ## 中央資料庫（第一階段）
 
 資料庫架構與設定說明：[docs/DATABASE_ARCHITECTURE.md](docs/DATABASE_ARCHITECTURE.md)
