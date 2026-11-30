@@ -3159,3 +3159,12 @@ The world maintains a persistent, causally structured history extending from its
 - Pre-existing ownership of materials, tools, premises, and other inputs is preserved. The primary contributor's default ownership of the resulting output does not automatically extinguish another party's property rights or contractual claims.
 - Before execution, any applicable ownership constraints or agreements must be validated and recorded. The rules engine determines the resulting ownership and ledger changes.
 - The AI GM must not invent agreements, compensation, ownership transfers, or exceptions. Any transfer after creation must be a separately authorized and recorded event.
+
+
+## 79. The primary owner may freely dispose of a cooperative output
+
+- Once the primary contributor has validly acquired ownership of a cooperative output under the default ownership rule, they may retain, use, equip, gift, sell, trade, exchange, dismantle, consume, destroy, or transfer it.
+- Supporting participants do not receive an automatic veto right and their consent is not required for the owner's subsequent disposition of the output.
+- Disposition remains subject to applicable law, item-specific restrictions, valid contracts, liens, claims, and other established ownership rules.
+- The primary owner's authority cannot extinguish pre-existing third-party ownership, contractual rights, or restrictions attached to the output.
+- Every transfer or other ownership-changing operation must be validated and recorded through the authoritative event pipeline. The AI GM must not invent restrictions or waive existing ones.
