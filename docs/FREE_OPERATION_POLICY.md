@@ -2319,3 +2319,50 @@ The world maintains a persistent, causally structured history extending from its
 - AI context assembly must filter historical information by the current actor's authorized knowledge before generation. The existence of a fact in the database does not make it available to every NPC or player.
 - AI cannot invent historical evidence, silently retcon canon, reveal hidden history, or commit consequential timeline changes outside the authorized workflow.
 - All authoritative historical changes record the responsible actor or process, authorization, source evidence, rule or canon version, timestamp, and audit history.
+
+
+## 45. Per-instance universe, planes, and supernatural laws generation
+
+**Decision:** D — hybrid generation per scenario instance. Each playable scenario receives a universe and supernatural-law configuration generated from that scenario's requirements. There is no requirement that all scenarios share one universal cosmology. The generated configuration becomes authoritative only after validation and the required approval process; AI cannot invent or alter binding laws during play.
+
+### 45.1 Scenario-specific generation
+- Before an instance begins, analyze its source scenario, author-provided canon, genre, setting, character capabilities, expected conflicts, and gameplay requirements.
+- Generate only the cosmological and supernatural structures needed by that scenario. A mundane setting may have no magic, gods, afterlife, or alternate planes; a fantasy, horror, science-fiction, or hybrid setting may define any of these where justified.
+- Possible domains include universe structure, planes and dimensions, cosmological origins, physical constants or exceptions, time and space behavior, souls, death and afterlife, reincarnation, causality, deities, supernatural entities, magic systems, planar travel, and world-scale anomalies.
+- Templates and reusable rule modules may be used as starting points, but they must not force unrelated scenarios to share assumptions or canon.
+- The generation result belongs to the specific instance or explicitly shared world scope selected by the scenario. It must not leak into unrelated instances.
+
+### 45.2 Hybrid generation and approval
+- AI first produces a structured draft describing each law, its scope, prerequisites, limits, costs, exceptions, interactions, and evidence or canon basis.
+- Run consistency checks for contradictions, undefined terms, circular dependencies, impossible prerequisites, unintended unlimited powers, conflicts with character abilities, and conflicts with existing scenario canon.
+- Core cosmological facts, metaphysical truth, fundamental laws, resurrection/death rules, and other high-impact settings require author or authorized GM approval before becoming canon.
+- Ordinary low-impact details may be completed automatically only within an explicitly granted permission policy and validated templates.
+- If required information is missing or contradictory, mark it unresolved and request clarification or approval; do not silently choose a consequential interpretation.
+- Record the generator/model provenance, source scenario version, generated draft version, validation results, approver, approval time, and final canon version.
+
+### 45.3 Authoritative law registry
+- Store approved laws as structured, versioned records with stable identifiers, scope, priority, conditions, effects, limitations, exceptions, and effective time.
+- Distinguish objective world laws from myths, religious doctrines, NPC beliefs, hypotheses, rumors, and false claims. A character's belief in a deity or afterlife does not establish its objective existence.
+- Every mechanical supernatural effect must reference an approved law, ability, spell, entity capability, or other authorized rule definition.
+- The rules engine, not free-form AI narration, resolves mechanical consequences such as resurrection, soul transfer, time dilation, planar travel, supernatural damage, and ability interactions.
+- When laws conflict, use the established rule-priority and adjudication process. Unresolved conflicts block the affected mechanical operation and are escalated to an authorized GM rather than improvised by AI.
+
+### 45.4 Runtime immutability and controlled changes
+- Once an instance starts, its approved foundational laws are immutable during ordinary play.
+- New discoveries may reveal an existing hidden law, but must not retroactively create that law merely to justify an event. The underlying law must already exist in the approved canon or be introduced through an authorized world-changing process.
+- Any authorized change creates a new versioned rule event with scope, reason, effective time, approval, affected entities, and audit history. It must not silently rewrite prior outcomes.
+- Emergency or temporary rulings follow the existing temporary-adjudication policy and cannot be used to bypass core law approval or alter player resources and mechanical outcomes without authorization.
+- If a scenario explicitly includes evolving or unstable laws, their change conditions, triggers, limits, and consequences must be defined and approved before play.
+
+### 45.5 Cross-instance isolation and compatibility
+- Different instances may have incompatible physical, metaphysical, temporal, or supernatural laws. No cross-instance compatibility is assumed.
+- A deity, plane, soul, magic system, resurrection mechanism, or supernatural entity in one instance does not automatically exist or function in another.
+- Cross-instance travel, transfer, or interaction requires explicit authorization and a compatibility assessment covering identity, persistence, time, abilities, resources, and applicable laws.
+- Any permitted transfer must define which instance's laws govern the traveler and the interaction, including conflicts and conversion rules. AI cannot assume the most permissive interpretation.
+- Instance-specific discoveries and changes remain local unless an authorized publication or transfer event promotes them to a shared scope.
+
+### 45.6 Failure handling and audit
+- If generation or validation fails, the instance remains in draft/setup state for the affected configuration; it must not start with silently guessed foundational laws.
+- Keep the source scenario version, draft and approved configurations, validation report, approval records, and later authorized amendments.
+- All consequential law creation, approval, amendment, and runtime application must be auditable and use the established event and permission controls.
+- This system must integrate with character abilities, spells, death and resurrection, NPC knowledge, world history, maps, travel, and the event pipeline without allowing AI to bypass authoritative validation.
