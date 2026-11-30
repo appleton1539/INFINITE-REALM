@@ -186,6 +186,7 @@ async function loadPublicCharacters(){
  const target=el('publicCharacters');if(!target)return;
  const {data,error}=await db.from('character_public_profiles')
   .select('character_id,portrait_path,participated_instance_names,participation_count')
+  .not('portrait_path','is',null)
   .order('participation_count',{ascending:false}).limit(100);
  if(error){target.textContent='角色圖鑑載入失敗：'+error.message;return;}
  if(!data?.length){target.innerHTML='<div class="card muted">目前尚無正式公開的角色立繪。</div>';return;}
