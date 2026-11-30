@@ -1142,8 +1142,8 @@ function renderInstanceDiceVisual(breakdown,rolling){
  const shown=dice.slice(0,36);
  stage.className='dice-stage'+(rolling?' is-rolling':' is-result');
  stage.innerHTML=shown.map((d,i)=>{
-  const sides=[4,6,8,10,12,20,100].includes(d.sides)?d.sides:20;
-  const shape='side-'+sides;
+  const sides=Number(d.sides)||20;
+  const shape=[4,6,8,10,12,20,100].includes(sides)?'side-'+sides:'side-custom';
   return '<div class="ir-die-wrap '+(rolling?'rolling':'')+'" style="--die-index:'+i+'" title="D'+sides+'：'+(rolling?'擲骰中':safe(d.value))+'"><div class="ir-die '+shape+'" data-sides="'+sides+'"><span class="ir-die-value">'+(rolling?'✦':safe(d.value))+'</span><span class="ir-die-kind">D'+sides+'</span></div></div>';
  }).join('')+'<div class="dice-stage-caption">'+(rolling?'ROLLING THE FATE':'FATE HAS BEEN CAST')+(dice.length>36?' · 顯示前 36 顆':'')+'</div>';
 }
