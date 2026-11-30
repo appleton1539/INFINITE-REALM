@@ -617,7 +617,7 @@ async function refreshAccount(){
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
  el('adminPanel').style.display=currentRole==='admin'?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin'){await loadReviewQueue();await loadAdminCharacters();}
+ if(currentRole==='admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();}
 }
 async function submitEntry({category,title,summary,content,structured}){
  if(!currentUser){throw new Error('請先登入，再提交資料。');}
@@ -649,13 +649,61 @@ async function loadMySubmissions(){
  if(error){el('mySubmissions').textContent='載入失敗：'+error.message;return;}
  el('mySubmissions').innerHTML=data.length?data.map(v=>'<div class="stat"><span><b>'+safe(v.entries?.title||'未命名')+'</b> · '+safe(v.entries?.category||'')+' · '+safe(statusText(v.status))+'</span><small class="muted">'+new Date(v.created_at).toLocaleString()+'</small></div>').join(''):'目前沒有提交紀錄。';
 }
+async function loadAdminOverview(){
+ const ids=['adminPendingCount','adminCharacterCount','adminPublishedCount'];
+ if(currentRole!=='admin'||!el(ids[0]))return;
+ const specs=[
+  ['entry_versions','status','review'],
+  ['characters',null,null],
+  ['published_knowledge',null,null]
+ ];
+ const results=await Promise.all(specs.map(async([table,column,value])=>{
+  let query=db.from(table).select('id',{count:'exact',head:true});
+  if(column)query=query.eq(column,value);
+  return await query;
+ }));
+ results.forEach((result,index)=>{
+  const target=el(ids[index]);
+  if(target)target.textContent=result.error?'—':String(result.count??0);
+ });
+}
+el('refreshAdminOverview')?.addEventListener('click',async()=>{
+ const button=el('refreshAdminOverview');button.disabled=true;button.textContent='更新中…';
+ try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();}
+ finally{button.disabled=false;button.textContent='重新整理統計';}
+});
 async function loadReviewQueue(){
+ const target=el('reviewQueue');if(!target)return;
+ target.textContent='正在讀取待審核投稿…';
  const {data,error}=await db.from('entry_versions').select('id,entry_id,status,content_md,structured_data,created_at,entries(title,category,summary)').eq('status','review').order('created_at',{ascending:true}).limit(100);
- if(error){el('reviewQueue').textContent='讀取審核清單失敗：'+error.message;return;}
- if(!data.length){el('reviewQueue').textContent='目前沒有待審核項目。';return;}
- el('reviewQueue').innerHTML=await Promise.all(data.map(async v=>{const path=v.structured_data?.portrait?.path;let photo='';if(v.entries?.category==='characters'&&path){const {data:signed}=await db.storage.from('character-images').createSignedUrl(path,3600);if(signed?.signedUrl)photo='<p><img class="photo-preview" alt="角色照片：'+safe(v.entries?.title)+'" src="'+safe(signed.signedUrl)+'"></p>';}return '<article class="card"><span class="tag">'+safe(v.entries?.category)+'</span><span class="tag">待審核</span><h3>'+safe(v.entries?.title)+'</h3><p>'+safe(v.entries?.summary)+'</p>'+photo+'<details><summary>查看提交內容</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(v.content_md)+'</pre></details><div class="actions"><button data-approve="'+v.id+'">核准並發布</button><button data-return="'+v.id+'">退回草稿</button></div></article>';})).then(x=>x.join(''));
- el('reviewQueue').querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.approve,'published'));
- el('reviewQueue').querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.return,'draft'));
+ if(error){target.textContent='讀取審核清單失敗：'+error.message;return;}
+ const items=data||[];
+ const search=el('reviewSearch'),category=el('reviewCategory');
+ const render=async()=>{
+  const q=(search?.value||'').trim().toLocaleLowerCase('zh-TW');
+  const cat=category?.value||'';
+  const filtered=items.filter(v=>{
+   const text=[v.entries?.title,v.entries?.summary,v.content_md].join(' ').toLocaleLowerCase('zh-TW');
+   return (!q||text.includes(q))&&(!cat||v.entries?.category===cat);
+  });
+  if(!filtered.length){target.innerHTML=items.length?'沒有符合搜尋條件的投稿。':'目前沒有待審核項目。';return;}
+  const cards=await Promise.all(filtered.map(async v=>{
+   const d=v.structured_data||{};let image='';
+   const path=d.portrait?.path;
+   if(v.entries?.category==='characters'){
+    if(d.portrait?.data_url)image='<p><img class="photo-preview" alt="角色立繪" src="'+safe(d.portrait.data_url)+'"></p>';
+    else if(path){const {data:signed}=await db.storage.from('character-images').createSignedUrl(path,3600);if(signed?.signedUrl)image='<p><img class="photo-preview" alt="角色立繪" src="'+safe(signed.signedUrl)+'"></p>';}
+   }
+   const categoryLabel=({characters:'角色',scripts:'劇本',world:'世界觀',rules:'規則'})[v.entries?.category]||v.entries?.category||'未分類';
+   return '<article class="card"><span class="tag">'+safe(categoryLabel)+'</span><span class="tag">待審核</span><h3>'+safe(v.entries?.title||'未命名投稿')+'</h3><p>'+safe(v.entries?.summary||'')+'</p><small class="muted">提交時間：'+safe(new Date(v.created_at).toLocaleString('zh-TW'))+'</small>'+image+'<details><summary>查看提交內容</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(v.content_md||JSON.stringify(d,null,2))+'</pre></details><div class="actions"><button data-approve="'+safe(v.id)+'">核准並發布</button><button data-return="'+safe(v.id)+'">退回草稿</button></div></article>';
+  }));
+  target.innerHTML='<p class="muted">顯示 '+filtered.length+'／'+items.length+' 件待審核投稿</p>'+cards.join('');
+  target.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.approve,'published'));
+  target.querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.return,'draft'));
+ };
+ if(search)search.oninput=render;
+ if(category)category.onchange=render;
+ await render();
 }
 async function loadAdminCharacters(){
  const target=el('adminCharacters');if(!target||currentRole!=='admin')return;
