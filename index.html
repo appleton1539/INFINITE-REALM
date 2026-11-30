@@ -179,7 +179,7 @@ footer .wrap{line-height:1.9}
 <header class="site-header"><div class="wrap header-inner">
  <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
  <nav class="nav" aria-label="主要導覽">
-  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="random">隨機抽取</button></div>
+  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="techniques">戰技資料庫</button><button data-page="random">隨機抽取</button></div>
   <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
   <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
   <div class="nav-group" aria-label="副本"><span class="nav-label">副本</span><button data-page="instances">副本大廳</button></div>
@@ -264,6 +264,19 @@ footer .wrap{line-height:1.9}
 <div class="actions"><button type="button" id="settleInstanceBtn" disabled>確認結算並發放獎勵</button><button type="button" id="reloadSettlementInstances" class="secondary">重新載入副本</button></div>
 <div id="settlementStatus" class="muted" aria-live="polite"></div></div></section>
 <section id="submit" class="section"><h2>劇本投稿</h2><p class="muted">登入後提交會同時建立劇本與版本紀錄，並送交管理員審核；核准後才會出現在公開資料庫。</p><div class="card"><div class="fields"><div class="field"><label>劇本主標題</label><input id="stitle"></div><div class="field"><label>副標題</label><input id="ssub"></div><div class="field"><label>難度</label><select id="sdiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>類型</label><select id="stype"><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿者</label><input id="sauthor"></div><div class="field wide"><label>世界背景與劇本簡介</label><textarea id="sintro"></textarea></div><div class="field wide"><label>明線任務</label><textarea id="smain"></textarea></div><div class="field wide"><label>暗線任務／隱藏線索</label><textarea id="shidden"></textarea></div><div class="field wide"><label>特殊規則與備註</label><textarea id="srules"></textarea></div></div><div class="actions"><button id="submitscript">送交管理員審核</button></div><div id="submsg" class="muted"></div></div></section>
+<section id="techniques" class="section">
+<h2>戰技資料庫</h2>
+<p class="muted">正式戰技資料由雲端資料庫提供。戰技依武器類別、等級、MP 消耗與效果查閱；角色是否能使用，仍須符合武器、學習及戰鬥條件。</p>
+<div class="card">
+ <div class="fields">
+  <div class="field"><label for="techniqueSearch">搜尋戰技</label><input id="techniqueSearch" type="search" placeholder="輸入戰技名稱、效果或 ID"></div>
+  <div class="field"><label for="techniqueWeaponFilter">武器／類別</label><select id="techniqueWeaponFilter"><option value="">全部類別</option></select></div>
+  <div class="field"><label for="techniqueRankFilter">等級</label><select id="techniqueRankFilter"><option value="">全部等級</option><option>E</option><option>D</option><option>C</option><option>B</option><option>A</option><option>EX</option></select></div>
+ </div>
+ <p id="techniqueCatalogStatus" class="muted" aria-live="polite">正在載入戰技資料…</p>
+ <div id="techniqueCatalog" class="grid"></div>
+</div>
+</section>
 <section id="random" class="section"><h2>劇本隨機抽取</h2><p class="muted">設定難度區間與類型，從資料庫抽取一個劇本。</p><div class="card"><div class="fields"><div class="field"><label>最低難度</label><select id="minDiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>最高難度</label><select id="maxDiff"><option>E</option><option>D</option><option>C</option><option>B</option><option selected>A</option><option>EX</option></select></div><div class="field"><label>劇本類型</label><select id="filterType"><option value="全部">全部類型</option><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿草稿</label><select id="includeDraft"><option value="yes">包含本機投稿</option><option value="no">只抽預設劇本</option></select></div></div><div class="actions"><button id="draw">抽取劇本</button></div><div id="drawresult"></div></div></section>
 
 <section id="account" class="section"><h2>帳號與資料審核</h2>
@@ -325,7 +338,7 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
 el('createInstanceBtn')?.addEventListener('click',createInstance);
@@ -684,6 +697,41 @@ async function loadMyCharacter(){
  }else setCharacterFormLocked(false,'一個帳號只能持有一名角色；提交後即鎖定角色創建表單。');
 }
 window.loadMyCharacter=loadMyCharacter;
+let irTechniqueRows=[];
+function renderTechniqueCatalog(){
+ const target=el('techniqueCatalog'),status=el('techniqueCatalogStatus');
+ if(!target)return;
+ const query=(el('techniqueSearch')?.value||'').trim().toLocaleLowerCase('zh-TW');
+ const weapon=el('techniqueWeaponFilter')?.value||'';
+ const rank=el('techniqueRankFilter')?.value||'';
+ const rows=irTechniqueRows.filter(t=>{
+  const text=[t.id,t.name,t.weapon_category,t.effect_description,t.action_condition,t.technique_type].join(' ').toLocaleLowerCase('zh-TW');
+  return (!query||text.includes(query))&&(!weapon||t.weapon_category===weapon)&&(!rank||t.rank===rank);
+ });
+ if(status)status.textContent='顯示 '+rows.length+'／'+irTechniqueRows.length+' 項已發布戰技。';
+ if(!rows.length){target.innerHTML='<p class="muted">沒有符合條件的戰技。</p>';return;}
+ target.innerHTML=rows.map(t=>'<article class="card"><div class="row" style="justify-content:space-between;align-items:start"><h3>'+safe(t.name)+'</h3><span class="tag">'+safe(t.rank)+'</span></div><p class="muted">'+safe(t.id)+'｜'+safe(t.weapon_category)+'｜'+safe(t.technique_type||'未分類')+'</p><p>MP 消耗：<b>'+safe(t.mp_cost)+'</b>｜傷害骰池：<b>'+safe(t.damage_dice||'—')+'</b></p><p>傷害公式：B '+safe(t.base_damage_bonus)+' + floor(主要屬性 × '+safe(t.attribute_coefficient)+')'+(t.damage_dice&&t.damage_dice!=='—'?' + '+safe(t.damage_dice):'')+'</p><p><b>發動條件：</b>'+safe(t.action_condition||'未指定')+'</p><p>'+safe(t.effect_description||'尚無效果描述')+'</p></article>').join('');
+}
+async function loadTechniqueCatalog(){
+ const target=el('techniqueCatalog'),status=el('techniqueCatalogStatus');
+ if(!target)return;
+ if(status)status.textContent='正在讀取雲端戰技目錄…';
+ target.innerHTML='';
+ const {data,error}=await db.from('techniques').select('id,name,weapon_category,rank,mp_cost,base_damage_bonus,primary_attribute,attribute_coefficient,damage_dice,action_condition,effect_description,technique_type').eq('status','published').order('rank').order('id');
+ if(error){if(status)status.textContent='戰技目錄載入失敗：'+error.message;return;}
+ irTechniqueRows=data||[];
+ const select=el('techniqueWeaponFilter');
+ if(select){
+  const current=select.value;
+  select.innerHTML='<option value="">全部類別</option>'+[...new Set(irTechniqueRows.map(t=>t.weapon_category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW')).map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');
+  if([...select.options].some(o=>o.value===current))select.value=current;
+ }
+ renderTechniqueCatalog();
+}
+window.loadTechniqueCatalog=loadTechniqueCatalog;
+el('techniqueSearch')?.addEventListener('input',renderTechniqueCatalog);
+el('techniqueWeaponFilter')?.addEventListener('change',renderTechniqueCatalog);
+el('techniqueRankFilter')?.addEventListener('change',renderTechniqueCatalog);
 async function loadPublicScripts(){
  const target=el('scriptlist');
  const {data,error}=await db.from('published_knowledge').select('entry_id,title,summary,structured_data,category').eq('category','scripts').order('published_at',{ascending:false}).limit(200);
