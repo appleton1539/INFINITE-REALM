@@ -168,3 +168,47 @@ Prefer direct browser-to-provider requests only where the provider explicitly su
 - Automated tests must verify that keys do not appear in browser storage, database writes, application logs, URLs, or exported data.
 
 This records the selected policy and implementation requirements; no API-key entry UI or provider integration has been implemented yet.
+## 11. AI GM autonomy
+
+**Decision:** D — fully autonomous AI GM. A session may run with AI as the sole GM without a human GM continuously supervising it. Human GM oversight and takeover remain available as optional controls.
+
+### Autonomous responsibilities
+
+- Run scene framing, narration, descriptions, dialogue, pacing, clues, encounters, and scenario progression.
+- Create and operate NPCs, enemies, factions, and other non-player entities within the campaign's configured permissions.
+- Start and manage encounters; propose and resolve NPC/enemy actions through the rules engine.
+- Request and apply legal world-state operations through validated game tools, including movement, environmental changes, map objects, effects, loot, and quest/event state.
+- Maintain session continuity using structured campaign/session state and event history rather than relying only on free-form chat memory.
+- Handle routine GM decisions without waiting for a human approval, while clearly surfacing uncertainty, rule conflicts, and unavailable capabilities.
+
+### Non-negotiable boundaries
+
+- Full autonomy means autonomous GM operation, not unrestricted authority over player characters. The AI must not invent a player's decisions, dialogue, consent, or voluntary actions. It may describe externally imposed effects and request player choices when agency is involved.
+- The rules engine remains authoritative for dice, checks, initiative, movement legality, line of sight, range, HP/MP, damage, statuses, inventory, resources, spell duration, and other mechanical outcomes. The AI may request operations but cannot fabricate their results or directly write around validation.
+- The AI cannot silently rewrite campaign rules, character sheets, permissions, or persistent player-owned data. Changes to these require the defined owner/GM authorization workflow.
+- AI tool calls must use typed schemas, validate permissions and preconditions, be idempotent where applicable, and produce auditable events. Invalid or ambiguous actions must fail safely.
+- Safety limits, content settings, session boundaries, and platform-level restrictions cannot be overridden by the AI GM.
+- Human GM/admin can pause AI, inspect its actions, correct state, or take over. This is a supervisory option, not a prerequisite for ordinary AI-led play.
+
+### Failure and recovery
+
+- If the model times out, reaches a provider quota, returns invalid output, or loses its API connection, preserve the last committed game state and show a clear interruption.
+- Allow retry, switch to another configured provider, or continue in manual GM mode. Never silently claim an action succeeded when the rules engine did not commit it.
+- Use event IDs, operation IDs, and state-version checks to prevent duplicate actions after retries or reconnects.
+- Keep a concise structured session summary and recoverable event log so a replacement model or human GM can resume.
+
+### Operational and cost safeguards
+
+- AI GM is opt-in per room/session and requires an explicitly configured provider path; human GM mode remains available without AI.
+- BYOK requests are charged by the selected provider to the key owner. The platform must not substitute a platform-paid key without explicit consent.
+- Add configurable per-session request/token budgets, rate limits, context-window limits, and a stop condition when limits are reached. Show the user when AI GM pauses because of a budget or quota.
+- Do not promise that third-party models or free endpoints are always available. Provider outages and pricing changes must not block manual play.
+
+### Implementation stages
+
+- Stage 1: define the AI GM tool contract, permissions, event schema, and deterministic rule-engine boundary.
+- Stage 2: implement autonomous narration, NPC control, encounter orchestration, and validated world-state actions.
+- Stage 3: add durable session summaries, replay/recovery, monitoring, and human takeover controls.
+- Stage 4: test adversarial prompts, malformed tool calls, duplicate requests, provider outages, quota exhaustion, and player-agency protections.
+
+This decision specifies the target behavior. Full autonomous AI GM functionality is not yet implemented and must pass the above validation and recovery tests before release.
