@@ -838,3 +838,133 @@ Each ability definition must specify its geometry, range metric, origin, height 
 - Direct action remains functional with AI disabled.
 
 This defines the interaction contract. The tactical map renderer, pathfinding implementation, geometry engine, responsive controls, and realtime synchronization remain implementation work.
+
+
+## 21. Autonomous NPC intelligence system
+
+**Decision:** D — full autonomous NPC system. NPCs combine authored scenario roles, goals, personality, memory, emotions, relationships, knowledge, resources, and autonomous actions. Their behavior may continue while player characters are absent, subject to the scenario's time simulation and resource limits.
+
+### NPC profile and state
+
+Each NPC should have a stable ID and structured fields as applicable:
+- identity, scenario role, faction, occupation, affiliations, and narrative importance;
+- personality traits, values, fears, desires, temperament, and behavioral boundaries;
+- short-term and long-term goals, priorities, plans, and conflicting motivations;
+- emotional state and its causes, with explicit rules for change and decay;
+- relationships with characters, other NPCs, factions, and organizations, including trust, affinity, fear, hostility, obligations, and history;
+- knowledge, beliefs, secrets, rumors, and witnessed/received information, each with provenance and confidence/status;
+- abilities, inventory, equipment, currency, position, health, conditions, and other resources when mechanically relevant;
+- schedule, current activity, location, availability, and permitted autonomous-action scope;
+- authored dialogue, scenario flags, and scripted constraints where the scenario requires them.
+
+Not every background NPC needs a full expensive simulation. Support complexity tiers (for example, background, supporting, and major NPCs) with different update frequency and memory depth, without changing their authoritative mechanical rules.
+
+### Decision and action loop
+
+1. Load only the NPC's authorized profile, current state, memories, perceptions, relationships, goals, and relevant world state.
+2. Determine what the NPC can perceive or know; do not grant omniscient knowledge.
+3. Evaluate needs, goals, priorities, emotions, relationships, threats, and available resources.
+4. Select or propose an action consistent with personality, knowledge, capabilities, scenario constraints, and current rules.
+5. Validate mechanical actions through the authoritative rules engine and permission layer.
+6. Commit successful changes through the normal transactional event pipeline; rejected or failed actions must not be narrated as completed.
+7. Update NPC memory only from events the NPC witnessed, was told, or could validly infer; preserve provenance and distinguish belief from fact.
+
+NPCs may negotiate, travel, trade, investigate, cooperate, deceive, fight, flee, change allegiance, or pursue goals only when the relevant abilities, resources, permissions, and rules support those actions.
+
+### Autonomy, scenario control, and player agency
+
+- Scenario authors may define mandatory roles, protected facts, fixed events, forbidden actions, schedules, goals, and boundaries.
+- AI may improvise dialogue and choose among legal behaviors, but cannot silently rewrite authored canon or scenario rules.
+- NPC autonomy never grants authority to decide a player character's voluntary actions, dialogue, consent, or choices.
+- Important irreversible NPC decisions and major world consequences follow the scenario/room authorization policy and the existing approval tiers.
+- NPCs cannot create their own items, abilities, spells, currency, experience, or mechanical bonuses. Any acquisition or transfer must be supported by valid rules and committed events.
+- NPC knowledge is isolated per NPC. Information cannot spread between NPCs or into shared-world memory without a valid in-world communication or publication event.
+
+### Off-screen simulation and cost controls
+
+- Define whether off-screen time advances, which NPC tiers are simulated, and the permitted simulation interval for each scenario.
+- Use event-driven updates and scheduled summaries rather than continuously invoking an AI model for every NPC.
+- Background NPCs may use deterministic rules or simplified state transitions; reserve model calls for meaningful decisions and dialogue.
+- Apply per-instance NPC count limits, update budgets, AI request/token budgets, and rate limits. When limits are reached, pause or simplify nonessential simulation rather than inventing outcomes.
+- Record autonomous actions as auditable events. On reconnect, reconstruct state from committed events and authoritative snapshots.
+
+### Required validation tests
+
+- NPC acts consistently with personality, goals, and scenario constraints.
+- NPC cannot use information it did not perceive or receive.
+- NPC memory distinguishes confirmed facts, rumors, beliefs, and false information.
+- Relationship and emotional changes have traceable causes.
+- Off-screen simulation respects time, resource, and request budgets.
+- NPC cannot create or transfer unsupported items, abilities, currency, or rewards.
+- Major actions follow the required approval tier.
+- Player agency, hidden information, and instance isolation remain protected.
+- Model failure or quota exhaustion preserves state and falls back to deterministic/manual handling.
+
+This defines the target NPC system; autonomous NPC simulation, schedules, memory updates, and decision logic are not yet implemented.
+
+## 22. Lazy creation of isolated scenario-instance data spaces
+
+**Decision:** Create a separate logical data space for each actual play instance of a scenario, but do not create that instance space when a scenario is merely submitted, reviewed, approved, or listed in the scenario catalog. Initialize it only when a user actually starts/creates a playable session.
+
+### Scenario template versus play instance
+
+- The submitted scenario is an immutable/versioned template containing authored content and configuration. It is not itself a live play instance.
+- Each actual run receives a unique instance ID and an isolated logical data space. Two groups playing the same scenario must never share mutable progress.
+- A scenario submission or publication stores only the scenario's canonical content, metadata, version, and review state. It must not eagerly generate a complete runtime folder or duplicate all runtime assets.
+- When play is initiated, create the instance record and initialize the required runtime data from the exact published scenario version selected for that run.
+
+### Logical folder structure
+
+The folder is a logical namespace/data boundary, not necessarily a physical GitHub directory. The initial storage design should support a structure equivalent to:
+
+```text
+/scenarios/{scenario_id}/versions/{version_id}/
+    canonical scenario template (read-only)
+
+/instances/{instance_id}/
+    manifest and scenario-version reference
+    players and character bindings
+    runtime world state and map state
+    NPC profiles, state, goals, and memories
+    generated locations, clues, and approved content
+    inventory, resources, quests, and objectives
+    combat, turns, effects, and event history
+    AI GM working context and instance summaries
+    asset references and access metadata
+```
+
+Use PostgreSQL tables/JSONB for structured authoritative state and event history, and Storage only for suitable files such as map images or uploaded assets. Every runtime record must be scoped by instance ID and protected by server-side authorization/RLS. The logical folder must not be implemented by allowing the browser to write arbitrary paths or bypass database permissions.
+
+### Lazy initialization workflow
+
+1. A player selects a published scenario and requests to start a new run.
+2. The server checks scenario availability, version, user permissions, room/session settings, and instance-creation limits.
+3. In one idempotent, concurrency-safe initialization workflow, create the instance manifest and its required initial records, referencing the selected immutable scenario version.
+4. Initialize only required runtime data. Large assets and optional generated content should be referenced or loaded on demand where practical.
+5. Bind the participating players/characters and establish instance access policies.
+6. Mark the instance ready only after required initialization succeeds. If initialization fails, roll back or leave a clearly recoverable failed/pending state; never present a partial instance as playable.
+7. During play, all mutable scenario progress is written only to that instance's data scope through the authoritative event pipeline.
+8. Preserve the original scenario template and other instances unchanged.
+
+### Isolation, versioning, and lifecycle
+
+- Every instance record and event carries an instance ID; cross-instance access is denied by default.
+- Runtime state records the exact scenario version from which it was initialized. Later edits to the published scenario must not silently rewrite an ongoing run.
+- Scenario authors may publish a new version for future runs. Applying an update to an existing instance requires an explicit migration/GM-authorized workflow with validation and audit history.
+- Shared-world effects, if supported, must be explicit publication/transfer events into a separately authorized shared-world scope; they must not happen merely because an instance changed.
+- Instance creation and initialization must be idempotent, protected against duplicate clicks/retries, and safe under concurrent requests.
+- Define retention, export, archival, deletion, and recovery policies separately. Do not automatically delete a run merely because it is inactive.
+
+### Required validation tests
+
+- Scenario submission/review/publication creates no play-instance data space.
+- Starting a run creates exactly one isolated instance for the request.
+- Duplicate requests and concurrent starts do not create unintended duplicate instances.
+- Two runs of the same scenario have independent NPCs, maps, inventories, events, and progress.
+- Runtime writes cannot modify the canonical scenario template or another instance.
+- RLS/server authorization blocks cross-instance reads and writes.
+- A scenario version update does not mutate existing runs.
+- Initialization failure is recoverable and never exposes a partially initialized playable instance.
+- Shared-world publication requires an explicit authorized event.
+
+This defines the storage and lifecycle contract. Physical storage layout, instance initialization, RLS policies, lifecycle tooling, and automated isolation tests remain implementation work.
