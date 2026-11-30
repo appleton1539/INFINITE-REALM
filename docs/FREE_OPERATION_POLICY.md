@@ -3052,3 +3052,14 @@ The world maintains a persistent, causally structured history extending from its
 - Examples include observation and mechanism analysis for lockpicking, material preparation and assembly for crafting, diagnosis and procedure support for treatment, collection and verification for research, and strength or equipment contributions for hauling. These examples do not establish numerical bonuses by themselves.
 - The authoritative rules engine selects and applies the applicable action-specific formula. The AI GM must not invent missing formulas, participant limits, or bonuses; if a rule is undefined, it must request an authorized ruling or use the established unresolved-rule procedure.
 - This policy does not change the rule that cooperation alone does not reduce base action duration.
+
+
+## 69. Cooperative participant synchronization is action-specific
+
+- Whether cooperative participants must begin simultaneously is defined by the relevant action or work rule; there is no universal synchronization requirement.
+- Actions requiring coordinated simultaneous execution must define their synchronization window, required roles, readiness conditions, and what happens if a participant is late or unable to act.
+- Actions that support staged work may allow participants to join after execution has begun. A late participant contributes only from the validated join time onward; their contribution is never backdated.
+- A participant who leaves or becomes unable to contribute stops providing further assistance from the effective departure time. Previously completed work is retained only to the extent allowed by the action's progress and dependency rules.
+- Each action rule must define join and leave conditions, progress accounting, dependencies, interruption behavior, and whether completed subtasks remain valid.
+- Shared resources, workspaces, tools, and mutually exclusive tasks must be scheduled and validated. A participant cannot contribute to incompatible tasks simultaneously.
+- The rules engine is authoritative for timing, eligibility, progress, and contribution recalculation. The AI GM cannot invent synchronization windows or retroactively alter participation.
