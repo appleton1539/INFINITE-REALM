@@ -2894,3 +2894,16 @@ The world maintains a persistent, causally structured history extending from its
 - Each instance maintains its own online presence and pause/resume state. A player leaving one instance does not pause another instance in which players remain online.
 - Presence transitions and pause/resume operations must be handled authoritatively and idempotently by the server to avoid duplicate or missed transitions during reconnects, network interruptions, or concurrent login/logout events.
 - This section defines the offline-time policy; it does not claim that presence tracking or automatic pause/resume has been implemented.
+
+
+## 56. Hybrid handling of disconnected player characters
+
+- When a player disconnects while other players remain online in the same instance, the disconnected player's character remains at its last authoritative position by default. The character does not autonomously move, fight, speak, use items, accept offers, make commitments, or take other discretionary actions.
+- A player may configure explicit offline instructions in advance. Such instructions are limited to clearly defined, rules-valid, bounded behaviors (for example, remain at a location, follow a specified party member under defined safe conditions, or continue a previously authorized routine task). They must not grant open-ended decision-making authority.
+- Offline instructions must define their scope, preconditions, allowed actions, stopping conditions, resource limits, and expiration. The server validates and executes them through the normal rules and event pipeline; the AI cannot expand their scope.
+- If danger, combat, an unexpected event, an irreversible choice, or another situation outside the instruction's explicit scope occurs, the character does not improvise a discretionary response. The system follows only a previously defined, rules-valid safety behavior if one exists; otherwise the character remains under the applicable world rules without unauthorized player-character decisions.
+- A GM may control or protect a disconnected character only when explicitly authorized by the instance's permission policy or by the player's prior consent, and only within the granted scope. GM control must be logged and must not silently imply consent to major choices.
+- On reconnection, control returns to the player. The interface presents relevant state changes and events that occurred while disconnected, with their authoritative event history.
+- This rule does not pause the instance while other players remain online. The instance continues under its normal clock and scheduling policy. When the last online player leaves, the full-instance pause policy in Section 55 applies.
+- Disconnects, reconnects, offline instruction activation, and GM takeover must be server-authoritative, permission-checked, idempotent, and auditable. A network interruption must not be mistaken for consent to autonomous control.
+- This section defines the offline-character policy; it does not claim that disconnect handling or offline instructions have been implemented.
