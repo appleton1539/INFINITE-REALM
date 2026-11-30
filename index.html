@@ -3,6 +3,23 @@
 <style>
 :root{--bg:#0b1020;--panel:#17233a;--line:#344866;--ink:#edf2ff;--muted:#aab8d1;--gold:#e8bd72}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1d2b4b,transparent 45%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Noto Sans TC",sans-serif}a{color:#9dc4ff}button,.btn{background:#29456e;color:white;border:1px solid #61799f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{background:#3b5e8d}.wrap{max-width:1100px;margin:auto;padding:0 20px}header{position:sticky;top:0;background:#0b1020ed;padding:13px 0;border-bottom:1px solid var(--line);z-index:3}.nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.brand{color:var(--gold);font-weight:900;letter-spacing:.12em;margin-right:auto}.section{display:none;padding:35px 0 65px}.section.active{display:block}.hero{padding:65px 0 35px}.hero h1{font-size:clamp(42px,8vw,80px);line-height:1.05;margin:8px 0}.gold,h2,h3{color:var(--gold)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#101827);border:1px solid var(--line);border-radius:13px;padding:18px;margin:12px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:#c5d2e8;font-size:.9rem}.field input,.field select,.field textarea{background:#0c1425;color:white;border:1px solid #405574;border-radius:7px;padding:9px;font:inherit}.field textarea{min-height:85px}.wide{grid-column:1/-1}.stat{display:flex;gap:10px;align-items:center;padding:7px;border-bottom:1px solid var(--line)}.stat input{width:75px;background:#0c1425;color:white;border:1px solid #405574;padding:6px}.tag{border:1px solid #536888;border-radius:20px;padding:2px 9px;font-size:.8rem;margin-right:4px}.notice{background:#252439;border-left:3px solid var(--gold);padding:12px 15px;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.photo-preview{max-width:100%;max-height:280px;object-fit:contain;border-radius:8px}.rulebook-content{line-height:1.8;overflow-wrap:anywhere}.rulebook-content h1,.rulebook-content h2,.rulebook-content h3,.rulebook-content h4{color:var(--gold);margin:1.5em 0 .55em}.rulebook-content h1{font-size:1.8rem}.rulebook-content h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.35em}.rulebook-content h3{font-size:1.18rem}.rulebook-content p{margin:.65em 0}.rulebook-content ul,.rulebook-content ol{padding-left:1.5rem}.rulebook-content li{margin:.25em 0}.rulebook-content table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;margin:1em 0}.rulebook-content th,.rulebook-content td{border:1px solid var(--line);padding:8px 10px;text-align:left;min-width:90px}.rulebook-content th{background:#263957;color:var(--gold)}.rulebook-content blockquote{border-left:3px solid var(--gold);margin:1em 0;padding:.3em 1em;color:var(--muted);background:#101827}.rulebook-content code{background:#0c1425;border:1px solid var(--line);border-radius:4px;padding:1px 5px}.rulebook-content hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}.result{background:#242235;border:1px solid #8b754e;border-radius:10px;padding:18px;margin-top:15px}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted)}@media(max-width:600px){.wrap{padding:0 14px}.hero{padding:35px 0}.nav button{font-size:.8rem;padding:7px}.character-card{grid-template-columns:1fr!important}}
 
+.account-session{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:15px 16px;margin:12px 0;border:1px solid #42634f;border-radius:13px;background:linear-gradient(135deg,#142b2a,#122039)}
+.account-session>div:first-child{display:flex;align-items:center;gap:9px;color:#a9e0c0}
+.session-indicator{width:9px;height:9px;border-radius:50%;background:#79d6a0;box-shadow:0 0 0 4px #79d6a022}
+.session-identity{flex:1 1 220px;color:var(--ink);overflow-wrap:anywhere}
+#authCredentialsPanel[hidden],#authSessionPanel[hidden]{display:none!important}
+@media(max-width:600px){.account-session{align-items:stretch;flex-direction:column}.account-session button{width:100%}}
+.admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin:16px 0}
+.admin-metric{display:flex;flex-direction:column;gap:3px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#0c1729}
+.admin-metric small{color:var(--muted)}.admin-metric b{font-size:1.55rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.admin-filterbar{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:16px 0}
+.admin-player-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;margin:10px 0;border:1px solid var(--line);border-radius:13px;background:#101c30}
+.admin-player-main{min-width:0}.admin-player-main b{display:block;color:var(--ink);overflow-wrap:anywhere}.admin-player-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.admin-player-meta span{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}.admin-player-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-player-details{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:600px){.admin-player-card{grid-template-columns:1fr}.admin-player-actions button{flex:1}}
+.admin-filterbar .field{min-width:0}
+@media(max-width:680px){.admin-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-overview button{grid-column:1/-1}.admin-filterbar{grid-template-columns:1fr}}
 /* ===== INFINITE REALM visual refresh ===== */
 :root{
  --bg:#080d1b;--panel:#111b30;--panel-raised:#172541;--line:#293d5d;
@@ -99,6 +116,18 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,sele
 .hub-facility.unavailable{opacity:.58;cursor:not-allowed;filter:saturate(.55)}
 @media(max-width:850px){.hub-layout{grid-template-columns:1fr}.hub-core{min-height:300px}}
 @media(max-width:560px){.hub-facilities{grid-template-columns:1fr}.hub-stats{gap:5px}.hub-stats>div{padding:9px 3px}.hub-stats b{font-size:.78rem}}
+
+.rulebook-tools{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.rulebook-tools .field{min-width:0}
+.rulebook-toc{display:flex;flex-wrap:wrap;gap:7px;max-height:190px;overflow:auto;padding:2px}
+.rulebook-toc a,.rulebook-results a{display:inline-flex;align-items:center;text-decoration:none;background:#172640;border:1px solid #3b5274;border-radius:9px;padding:6px 10px;color:#dce8fa;font-size:.86rem}
+.rulebook-toc a:hover,.rulebook-results a:hover{border-color:var(--gold);color:var(--gold)}
+.rulebook-results{display:grid;gap:8px;margin-top:12px}
+.rulebook-result{padding:10px 12px;border:1px solid #304665;border-radius:10px;background:#0d182a}
+.rulebook-result p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
+.rulebook-content h1[id],.rulebook-content h2[id],.rulebook-content h3[id]{scroll-margin-top:150px}
+@media(max-width:680px){.rulebook-tools{grid-template-columns:1fr}.rulebook-toc{max-height:150px}.rulebook-content h1[id],.rulebook-content h2[id],.rulebook-content h3[id]{scroll-margin-top:170px}}
+
 .rulebook-content{max-width:100%;line-height:1.9}
 .rulebook-content table{border-radius:10px;overflow:hidden}
 #account .card{max-width:100%}
@@ -182,6 +211,11 @@ footer .wrap{line-height:1.9}
 <h2>角色創建規則書</h2>
 <p class="muted">《INFINITE REALM｜規則書：角色創建 V1.2》 · 從資料庫讀取已發布版本。角色建立前請先閱讀本規則書。</p>
 <div class="card" id="characterRulebookMeta">正在載入規則書…</div>
+<div class="card rulebook-tools">
+ <div class="field"><label for="rulebookSearch">搜尋規則內容</label><input id="rulebookSearch" type="search" placeholder="輸入屬性、技能、運氣、死亡…"><small class="muted">搜尋章節標題與章節內文</small></div>
+ <div><b>章節快速導覽</b><nav id="rulebookToc" class="rulebook-toc" aria-label="規則書章節"><span class="muted">載入規則後產生章節索引。</span></nav></div>
+ <div id="rulebookSearchResults" class="rulebook-results wide" aria-live="polite"></div>
+</div>
 <div class="card rulebook-content" id="characterRulebookContent"><p class="muted">正在載入完整規則內容…</p></div>
 <div class="actions"><button data-page="character">前往角色創建</button><button id="reloadCharacterRules">重新載入規則書</button></div>
 </section>
@@ -192,10 +226,44 @@ footer .wrap{line-height:1.9}
 
 <section id="account" class="section"><h2>帳號與資料審核</h2>
 <div class="card"><h3>登入／註冊</h3><p class="muted">登入後才能將角色與投稿儲存到雲端資料庫。新帳號預設為一般玩家。</p>
-<div class="fields"><div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label>密碼（至少 8 個字元）</label><input id="authPassword" type="password" autocomplete="current-password"></div></div>
-<div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="resetPasswordBtn" type="button">忘記密碼</button><button id="logoutBtn" style="display:none">登出</button></div><div id="passwordRecoveryPanel" class="card" style="display:none;margin-top:14px"><h3>設定新密碼</h3><p class="muted">請輸入新密碼，至少 8 個字元。</p><div class="field"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="actions"><button id="saveNewPasswordBtn" type="button">更新密碼</button></div></div><div id="authStatus" class="muted" aria-live="polite">尚未登入。</div><div id="userStatus" class="muted"></div></div>
+<div id="authCredentialsPanel">
+<div class="fields"><div class="field"><label for="authEmail">電子郵件</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label for="authPassword">密碼（至少 8 個字元）</label><input id="authPassword" type="password" autocomplete="current-password"></div></div>
+<div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="resetPasswordBtn" type="button">忘記密碼</button></div>
+</div>
+<div id="authSessionPanel" class="account-session" style="display:none">
+ <div><span class="session-indicator"></span><b>已登入帳號</b></div>
+ <div id="userStatus" class="session-identity"></div>
+ <button id="logoutBtn" type="button">登出帳號</button>
+</div><div id="passwordRecoveryPanel" class="card" style="display:none;margin-top:14px"><h3>設定新密碼</h3><p class="muted">請輸入新密碼，至少 8 個字元。</p><div class="field"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="actions"><button id="saveNewPasswordBtn" type="button">更新密碼</button></div></div><div id="authStatus" class="muted" aria-live="polite">尚未登入。</div></div>
 <div class="card"><h3>我的提交</h3><p class="muted">只有你與管理員能看到尚未發布的提交。</p><div id="mySubmissions" class="muted">登入後載入。</div></div>
-<div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div></div>
+<div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div class="admin-overview">
+ <div class="admin-metric"><small>待審核投稿</small><b id="adminPendingCount">—</b></div>
+ <div class="admin-metric"><small>正式角色</small><b id="adminCharacterCount">—</b></div>
+ <div class="admin-metric"><small>已發布知識</small><b id="adminPublishedCount">—</b></div>
+ <button type="button" id="refreshAdminOverview">重新整理統計</button>
+</div>
+<div class="admin-filterbar">
+ <div class="field"><label for="reviewSearch">搜尋待審核項目</label><input id="reviewSearch" type="search" placeholder="標題、摘要或內容關鍵字"></div>
+ <div class="field"><label for="reviewCategory">投稿類型</label><select id="reviewCategory"><option value="">全部類型</option><option value="characters">角色</option><option value="scripts">劇本</option></select></div>
+</div>
+<div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>玩家與角色管理</h3>
+<p class="muted">唯讀管理清單：查看玩家帳號身分、角色歸屬與角色狀態，不會在此直接修改玩家資料。</p>
+<div class="admin-filterbar">
+ <div class="field"><label for="playerSearch">搜尋玩家或角色</label><input id="playerSearch" type="search" placeholder="暱稱、帳號 ID、角色名稱"></div>
+ <div class="field"><label for="playerRoleFilter">帳號身分</label><select id="playerRoleFilter"><option value="">全部身分</option><option value="admin">最高管理員</option><option value="gm">GM</option><option value="player">一般玩家</option></select></div>
+</div>
+<div id="adminPlayerDirectory" aria-live="polite">登入管理員帳號後載入。</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>管理員操作稽核紀錄</h3>
+<p class="muted">僅最高管理員可查閱。顯示操作者、操作類型、資料表、紀錄 ID 與時間；不直接展開可能包含個資的前後資料快照。</p>
+<div class="admin-filterbar">
+ <div class="field"><label for="auditSearch">搜尋稽核紀錄</label><input id="auditSearch" type="search" placeholder="操作者、操作類型、資料表或紀錄 ID"></div>
+ <div class="field"><label for="auditTableFilter">資料表</label><select id="auditTableFilter"><option value="">全部資料表</option><option value="characters">角色</option><option value="entries">知識／投稿</option><option value="entry_versions">版本</option><option value="profiles">玩家帳號</option></select></div>
+</div>
+<div id="adminAuditLogs" aria-live="polite">登入管理員帳號後載入。</div>
+</div>
 </section>
 </main><footer><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>雲端整合版本 0.2 · Supabase Auth、角色／劇本投稿與管理員審核。</div></footer>
 <script>
@@ -328,6 +396,32 @@ function renderRulebookMarkdown(markdown){
  }
  flushParagraph();flushList();flushTable();return html;
 }
+function buildRulebookNavigation(){
+ const content=el('characterRulebookContent'),toc=el('rulebookToc'),search=el('rulebookSearch'),results=el('rulebookSearchResults');
+ if(!content||!toc||!search||!results)return;
+ const headings=Array.from(content.querySelectorAll('h1,h2,h3'));
+ headings.forEach((heading,index)=>{
+  const slug=String(heading.textContent||'章節').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';
+  heading.id='rulebook-'+slug+'-'+index;
+ });
+ toc.innerHTML=headings.length?headings.map(h=>'<a href="#'+h.id+'">'+safe(h.textContent)+'</a>').join(''):'<span class="muted">這份規則書沒有可導覽的標題。</span>';
+ const getSectionText=heading=>{
+  const parts=[heading.textContent||''];let node=heading.nextElementSibling;
+  while(node&&!/^H[1-3]$/.test(node.tagName)){parts.push(node.textContent||'');node=node.nextElementSibling;}
+  return parts.join(' ').replace(/\s+/g,' ').trim();
+ };
+ const renderSearch=()=>{
+  const query=search.value.trim().toLocaleLowerCase('zh-TW');
+  if(!query){results.innerHTML='';return;}
+  const matches=headings.map(h=>({heading:h,text:getSectionText(h)})).filter(x=>(x.heading.textContent+' '+x.text).toLocaleLowerCase('zh-TW').includes(query));
+  results.innerHTML=matches.length?'<b>搜尋結果：'+matches.length+' 個章節</b>'+matches.map(x=>{
+   const text=x.text,at=text.toLocaleLowerCase('zh-TW').indexOf(query),excerpt=at>=0?text.slice(Math.max(0,at-55),Math.min(text.length,at+125)):'';
+   return '<div class="rulebook-result"><a href="#'+x.heading.id+'">'+safe(x.heading.textContent)+'</a>'+(excerpt?'<p>'+safe(excerpt)+(text.length>excerpt.length?'…':'')+'</p>':'')+'</div>';
+  }).join(''):'<p class="muted">沒有找到符合的章節，請嘗試其他關鍵字。</p>';
+ };
+ search.oninput=renderSearch;
+ results.onclick=event=>{const link=event.target.closest('a[href^="#rulebook-"]');if(!link)return;const target=document.getElementById(link.getAttribute('href').slice(1));if(target){event.preventDefault();target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});history.replaceState(null,'','#'+target.id);}};
+}
 async function loadCharacterRulebook(){
  const meta=el('characterRulebookMeta'),content=el('characterRulebookContent');
  if(!meta||!content)return;
@@ -340,6 +434,7 @@ async function loadCharacterRulebook(){
   if(!version)throw new Error('目前找不到已發布的角色創建規則版本。');
   meta.innerHTML='<b>'+safe(entry.title)+'</b>　<span class="tag">'+safe(version.version_label)+'</span><p class="muted">狀態：正式發布 · 更新時間：'+safe(new Date(version.published_at||version.created_at).toLocaleString('zh-TW'))+'</p><p>'+safe(entry.summary||'')+'</p>';
   content.innerHTML=renderRulebookMarkdown(version.content_md);
+  buildRulebookNavigation();
  }catch(error){
   meta.textContent='規則書載入失敗：'+(error?.message||String(error));
   content.innerHTML='<p class="muted">請確認網路連線，或稍後重新載入。若你已登入，也可以重新整理網站後再試一次。</p>';
@@ -524,18 +619,27 @@ async function refreshAccount(){
   throw error;
  }
  currentUser = session?.user ?? null; currentRole='player';
- el('logoutBtn').style.display=currentUser?'inline-block':'none';
- el('loginBtn').style.display=currentUser?'none':'inline-block';
- el('signupBtn').style.display=currentUser?'none':'inline-block';
- if(!currentUser){el('userStatus').textContent='';el('mySubmissions').textContent='請先登入。';el('adminPanel').style.display='none';await loadMyCharacter();return;}
+ el('authCredentialsPanel').hidden=Boolean(currentUser);
+ el('authSessionPanel').hidden=!currentUser;
+ el('authCredentialsPanel').style.display=currentUser?'none':'block';
+ el('authSessionPanel').style.display=currentUser?'flex':'none';
+ if(!currentUser){
+  authMessage('尚未登入，請輸入電子郵件與密碼。');
+  el('userStatus').textContent='';
+  el('mySubmissions').textContent='請先登入。';
+  el('adminPanel').style.display='none';
+  await loadMyCharacter();return;
+ }
+ el('userStatus').textContent=currentUser.email+'｜正在確認帳號權限…';
  const {data:profile,error} = await db.from('profiles').select('display_name,role').eq('id',currentUser.id).single();
- if(error){authMessage('已登入，但讀取個人資料失敗：'+error.message,true);return;}
+ if(error){authMessage('帳號已登入，但讀取個人資料失敗：'+error.message,true);return;}
  currentRole=profile.role;
  await loadMyCharacter();renderHubIdentity();
- el('userStatus').textContent='目前登入：'+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
+ authMessage('登入狀態正常。');
+ el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':currentRole==='gm'?'GM':'一般玩家');
  el('adminPanel').style.display=currentRole==='admin'?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin'){await loadReviewQueue();await loadAdminCharacters();}
+ if(currentRole==='admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
 }
 async function submitEntry({category,title,summary,content,structured}){
  if(!currentUser){throw new Error('請先登入，再提交資料。');}
@@ -567,13 +671,145 @@ async function loadMySubmissions(){
  if(error){el('mySubmissions').textContent='載入失敗：'+error.message;return;}
  el('mySubmissions').innerHTML=data.length?data.map(v=>'<div class="stat"><span><b>'+safe(v.entries?.title||'未命名')+'</b> · '+safe(v.entries?.category||'')+' · '+safe(statusText(v.status))+'</span><small class="muted">'+new Date(v.created_at).toLocaleString()+'</small></div>').join(''):'目前沒有提交紀錄。';
 }
+async function loadAdminOverview(){
+ const ids=['adminPendingCount','adminCharacterCount','adminPublishedCount'];
+ if(currentRole!=='admin'||!el(ids[0]))return;
+ const specs=[
+  ['entry_versions','status','review'],
+  ['characters',null,null],
+  ['published_knowledge',null,null]
+ ];
+ const results=await Promise.all(specs.map(async([table,column,value])=>{
+  let query=db.from(table).select(table==='published_knowledge'?'entry_id':'id',{count:'exact',head:true});
+  if(column)query=query.eq(column,value);
+  return await query;
+ }));
+ results.forEach((result,index)=>{
+  const target=el(ids[index]);
+  if(target)target.textContent=result.error?'—':String(result.count??0);
+ });
+}
+el('refreshAdminOverview')?.addEventListener('click',async()=>{
+ const button=el('refreshAdminOverview');button.disabled=true;button.textContent='更新中…';
+ try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
+ finally{button.disabled=false;button.textContent='重新整理統計';}
+});
 async function loadReviewQueue(){
+ const target=el('reviewQueue');if(!target)return;
+ target.textContent='正在讀取待審核投稿…';
  const {data,error}=await db.from('entry_versions').select('id,entry_id,status,content_md,structured_data,created_at,entries(title,category,summary)').eq('status','review').order('created_at',{ascending:true}).limit(100);
- if(error){el('reviewQueue').textContent='讀取審核清單失敗：'+error.message;return;}
- if(!data.length){el('reviewQueue').textContent='目前沒有待審核項目。';return;}
- el('reviewQueue').innerHTML=await Promise.all(data.map(async v=>{const path=v.structured_data?.portrait?.path;let photo='';if(v.entries?.category==='characters'&&path){const {data:signed}=await db.storage.from('character-images').createSignedUrl(path,3600);if(signed?.signedUrl)photo='<p><img class="photo-preview" alt="角色照片：'+safe(v.entries?.title)+'" src="'+safe(signed.signedUrl)+'"></p>';}return '<article class="card"><span class="tag">'+safe(v.entries?.category)+'</span><span class="tag">待審核</span><h3>'+safe(v.entries?.title)+'</h3><p>'+safe(v.entries?.summary)+'</p>'+photo+'<details><summary>查看提交內容</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(v.content_md)+'</pre></details><div class="actions"><button data-approve="'+v.id+'">核准並發布</button><button data-return="'+v.id+'">退回草稿</button></div></article>';})).then(x=>x.join(''));
- el('reviewQueue').querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.approve,'published'));
- el('reviewQueue').querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.return,'draft'));
+ if(error){target.textContent='讀取審核清單失敗：'+error.message;return;}
+ const items=data||[];
+ const search=el('reviewSearch'),category=el('reviewCategory');
+ const render=async()=>{
+  const q=(search?.value||'').trim().toLocaleLowerCase('zh-TW');
+  const cat=category?.value||'';
+  const filtered=items.filter(v=>{
+   const text=[v.entries?.title,v.entries?.summary,v.content_md].join(' ').toLocaleLowerCase('zh-TW');
+   return (!q||text.includes(q))&&(!cat||v.entries?.category===cat);
+  });
+  if(!filtered.length){target.innerHTML=items.length?'沒有符合搜尋條件的投稿。':'目前沒有待審核項目。';return;}
+  const cards=await Promise.all(filtered.map(async v=>{
+   const d=v.structured_data||{};let image='';
+   const path=d.portrait?.path;
+   if(v.entries?.category==='characters'){
+    if(d.portrait?.data_url)image='<p><img class="photo-preview" alt="角色立繪" src="'+safe(d.portrait.data_url)+'"></p>';
+    else if(path){const {data:signed}=await db.storage.from('character-images').createSignedUrl(path,3600);if(signed?.signedUrl)image='<p><img class="photo-preview" alt="角色立繪" src="'+safe(signed.signedUrl)+'"></p>';}
+   }
+   const categoryLabel=({characters:'角色',scripts:'劇本',world:'世界觀',rules:'規則'})[v.entries?.category]||v.entries?.category||'未分類';
+   return '<article class="card"><span class="tag">'+safe(categoryLabel)+'</span><span class="tag">待審核</span><h3>'+safe(v.entries?.title||'未命名投稿')+'</h3><p>'+safe(v.entries?.summary||'')+'</p><small class="muted">提交時間：'+safe(new Date(v.created_at).toLocaleString('zh-TW'))+'</small>'+image+'<details><summary>查看提交內容</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(v.content_md||JSON.stringify(d,null,2))+'</pre></details><div class="actions"><button data-approve="'+safe(v.id)+'">核准並發布</button><button data-return="'+safe(v.id)+'">退回草稿</button></div></article>';
+  }));
+  target.innerHTML='<p class="muted">顯示 '+filtered.length+'／'+items.length+' 件待審核投稿</p>'+cards.join('');
+  target.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.approve,'published'));
+  target.querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.return,'draft'));
+ };
+ if(search)search.oninput=render;
+ if(category)category.onchange=render;
+ await render();
+}
+async function loadAdminAuditLogs(){
+ const target=el('adminAuditLogs');if(!target||currentRole!=='admin')return;
+ target.textContent='正在讀取稽核紀錄…';
+ const [{data:logs,error},{data:profiles,error:profileError}]=await Promise.all([
+  db.from('audit_logs').select('id,actor_id,action,table_name,record_id,created_at').order('created_at',{ascending:false}).limit(200),
+  db.from('profiles').select('id,display_name')
+ ]);
+ if(error){target.textContent='稽核紀錄載入失敗：'+error.message;return;}
+ if(profileError){target.textContent='操作者資料載入失敗：'+profileError.message;return;}
+ const actorNames=new Map((profiles||[]).map(p=>[p.id,p.display_name||'未設定暱稱']));
+ const search=el('auditSearch'),tableFilter=el('auditTableFilter');
+ const render=()=>{
+  const q=(search?.value||'').trim().toLocaleLowerCase('zh-TW'),table=tableFilter?.value||'';
+  const rows=(logs||[]).filter(row=>{
+   const actor=actorNames.get(row.actor_id)||row.actor_id||'系統';
+   return (!table||row.table_name===table)&&(!q||[actor,row.actor_id,row.action,row.table_name,row.record_id].join(' ').toLocaleLowerCase('zh-TW').includes(q));
+  });
+  if(!rows.length){target.innerHTML='<p class="muted">目前沒有符合條件的稽核紀錄。</p>';return;}
+  target.innerHTML='<p class="muted">顯示 '+rows.length+' 筆紀錄（最多載入最新 200 筆）</p><div style="overflow-x:auto"><table><thead><tr><th>時間</th><th>操作者</th><th>操作</th><th>資料表</th><th>紀錄 ID</th></tr></thead><tbody>'+
+   rows.map(row=>'<tr><td>'+safe(new Date(row.created_at).toLocaleString('zh-TW'))+'</td><td>'+safe(actorNames.get(row.actor_id)||row.actor_id||'系統')+'</td><td>'+safe(row.action)+'</td><td>'+safe(row.table_name)+'</td><td style="overflow-wrap:anywhere">'+safe(row.record_id||'—')+'</td></tr>').join('')+
+   '</tbody></table></div>';
+ };
+ if(search)search.oninput=render;if(tableFilter)tableFilter.onchange=render;render();
+}
+async function loadAdminPlayerDirectory(){
+ const target=el('adminPlayerDirectory');if(!target||currentRole!=='admin')return;
+ target.textContent='正在讀取玩家與角色資料…';
+ const [{data:profiles,error:profileError},{data:characters,error:characterError}]=await Promise.all([
+  db.from('profiles').select('id,display_name,role').order('display_name',{ascending:true}),
+  db.from('characters').select('id,owner_id,status,character_data,portrait_path').order('created_at',{ascending:false})
+ ]);
+ if(profileError){target.textContent='玩家清單載入失敗：'+profileError.message;return;}
+ if(characterError){target.textContent='角色資料載入失敗：'+characterError.message;return;}
+ const playerRows=profiles||[],characterRows=characters||[];
+ const byOwner=new Map();
+ characterRows.forEach(row=>{const list=byOwner.get(row.owner_id)||[];list.push(row);byOwner.set(row.owner_id,list);});
+ const search=el('playerSearch'),roleFilter=el('playerRoleFilter');
+ const render=()=>{
+  const q=(search?.value||'').trim().toLocaleLowerCase('zh-TW'),role=roleFilter?.value||'';
+  const rows=playerRows.filter(profile=>{
+   const owned=byOwner.get(profile.id)||[];
+   const searchable=[profile.display_name,profile.id,...owned.flatMap(c=>[c.character_data?.cname,c.character_data?.name,c.id,c.status])].join(' ').toLocaleLowerCase('zh-TW');
+   return (!role||profile.role===role)&&(!q||searchable.includes(q));
+  });
+  if(!rows.length){target.innerHTML=playerRows.length?'沒有符合條件的玩家。':'目前沒有可顯示的玩家資料。';return;}
+  target.innerHTML='<p class="muted">顯示 '+rows.length+'／'+playerRows.length+' 位玩家</p>'+rows.map(profile=>{
+   const owned=byOwner.get(profile.id)||[],roleLabel=profile.role==='admin'?'最高管理員':profile.role==='gm'?'GM':'一般玩家';
+   const chars=owned.length?owned.map(c=>'<div class="admin-player-details"><b>'+safe(c.character_data?.cname||c.character_data?.name||'未命名角色')+'</b><div class="admin-player-meta"><span>角色 ID：'+safe(c.id)+'</span><span>狀態：'+safe(c.status||'未標示')+'</span></div><button type="button" data-admin-view-character="${safe(c.id)}">查看完整角色資料</button><div class="admin-character-inspect" data-admin-character-panel="${safe(c.id)}" hidden></div></div>').join(''):'<div class="admin-player-details muted">尚無正式角色</div>';
+   return '<article class="admin-player-card"><div class="admin-player-main"><b>'+safe(profile.display_name||'未設定暱稱')+'</b><div class="admin-player-meta"><span>'+safe(roleLabel)+'</span><span>帳號 ID：'+safe(profile.id)+'</span><span>正式角色：'+owned.length+'</span></div>'+chars+'</div><div class="admin-player-actions"><button type="button" data-copy-player="'+safe(profile.id)+'">複製帳號 ID</button></div></article>';
+  }).join('');
+  target.querySelectorAll('[data-copy-player]').forEach(button=>button.onclick=async()=>{
+   try{await navigator.clipboard.writeText(button.dataset.copyPlayer);button.textContent='已複製';}
+   catch(error){button.textContent='無法複製';}
+  });
+  target.querySelectorAll('[data-admin-view-character]').forEach(button=>button.onclick=async()=>{
+   const id=button.dataset.adminViewCharacter,panel=target.querySelector('[data-admin-character-panel="'+id+'"]');
+   const character=characterRows.find(row=>row.id===id);if(!panel||!character)return;
+   if(!panel.hidden){panel.hidden=true;button.textContent='查看完整角色資料';return;}
+   button.disabled=true;button.textContent='載入中…';
+   try{
+    const d=character.character_data||{};
+    const list=(items)=>Array.isArray(items)&&items.length?'<ul>'+items.map(item=>'<li>'+safe(typeof item==='string'?item:[item.name||item.title||item.skill_name||'未命名',item.rank?'階級：'+item.rank:'',item.category||'',item.description||item.note||item.lore||'',item.effects||'',item.abilities||''].filter(Boolean).join('｜'))+'</li>').join('')+'</ul>':'<p class="muted">無資料</p>';
+    const stats=d.attributes||d.stats||{};
+    const statHtml=Object.keys(stats).length?'<div class="admin-player-meta">'+Object.entries(stats).map(([key,value])=>'<span>'+safe(key)+'：'+safe(value&&typeof value==='object'?(value.value??'—')+(value.role?'（'+value.role+'）':''):value)+'</span>').join('')+'</div>':'<p class="muted">無屬性資料</p>';
+    let portrait=d.portrait?.data_url||'';
+    if(!portrait&&character.portrait_path){const {data:stored}=await db.storage.from('character-images').createSignedUrl(character.portrait_path,1800);portrait=stored?.signedUrl||'';}
+    const skills=d.known_skills??d.cskills??[];
+    const equipment=d.identified_items??d.cgear??d.equipment??[];
+    const skillHtml=Array.isArray(skills)?list(skills):'<pre>'+safe(skills)+'</pre>';
+    const gearHtml=Array.isArray(equipment)?list(equipment):'<pre>'+safe(equipment)+'</pre>';
+    panel.innerHTML=(portrait?'<img class="photo-preview" style="max-width:190px;max-height:240px" src="'+safe(portrait)+'" alt="角色立繪">':'<p class="muted">尚無可顯示立繪</p>')+
+     '<h4>基本資料</h4><p>'+safe(d.cname||d.name||'未命名角色')+'｜'+safe(d.crace||d.race||'種族未設定')+'｜'+safe(d.cclass||d.class||'職業未設定')+'</p>'+
+     '<h4>屬性</h4>'+statHtml+
+     '<h4>技能／法術</h4>'+skillHtml+(Array.isArray(d.spells)&&d.spells.length?'<h5>法術</h5>'+list(d.spells):'')+(Array.isArray(d.passives)&&d.passives.length?'<h5>被動能力</h5>'+list(d.passives):'')+
+     '<h4>裝備</h4>'+gearHtml+
+     (d.derived_stats?'<h4>衍生屬性</h4><pre>'+safe(JSON.stringify(d.derived_stats,null,2))+'</pre>':'')+
+     (d.background||d.description?'<h4>背景／描述</h4><p>'+safe(d.background||d.description)+'</p>':'');
+    panel.hidden=false;button.textContent='收起角色資料';
+   }catch(error){panel.innerHTML='<p class="muted">讀取角色資料失敗：'+safe(error?.message||String(error))+'</p>';panel.hidden=false;button.textContent='收起角色資料';}
+   finally{button.disabled=false;}
+  });
+ };
+ if(search)search.oninput=render;if(roleFilter)roleFilter.onchange=render;render();
 }
 async function loadAdminCharacters(){
  const target=el('adminCharacters');if(!target||currentRole!=='admin')return;
@@ -582,7 +818,9 @@ async function loadAdminCharacters(){
  if(!data?.length){target.textContent='目前沒有角色資料。';return;}
  target.innerHTML=await Promise.all(data.map(async row=>{
   let image='<div class="muted">尚無立繪</div>';
-  if(row.portrait_path){
+  if(row.character_data?.portrait?.data_url){
+   image='<img class="photo-preview" style="max-width:180px;max-height:220px" alt="正式角色立繪" src="'+safe(row.character_data.portrait.data_url)+'">';
+  }else if(row.portrait_path){
    const {data:signed}=await db.storage.from('character-images').createSignedUrl(row.portrait_path,3600);
    if(signed?.signedUrl)image='<img class="photo-preview" style="max-width:180px;max-height:220px" alt="正式角色立繪" src="'+safe(signed.signedUrl)+'">';
   }
