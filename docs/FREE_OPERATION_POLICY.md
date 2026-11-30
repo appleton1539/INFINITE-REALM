@@ -3392,3 +3392,15 @@ When a character enters an instance through soul transfer, original talents and 
 - Hybrid talents or lineage abilities must be separated into their constituent requirements. The soul-based component may remain, while the physical component is limited by the host body.
 - Retaining a soul-based talent does not automatically grant a matching physical bloodline, species, organ, or body transformation.
 - The system must record each talent's prerequisites and classify it according to its actual mechanical function. The rules engine determines availability; the AI GM must not arbitrarily grant, remove, or reclassify talents or lineage traits.
+
+
+## 100. Class and class-progression inheritance during soul transfer
+
+When a character enters an instance through soul transfer:
+
+- The character retains their original class identity, class level, class progression, advancement history, subclass or specialization, and earned class features.
+- Soul transfer does not reset, replace, or erase the character's class or class progression merely because the host body has a different background or class.
+- Each class feature remains subject to its own actual prerequisites and the applicable instance rules. Features requiring specific anatomy, physical attributes, organs, bloodline traits, equipment, or other bodily conditions are limited by the host body's actual capabilities.
+- Features based on the character's soul, mind, spirit, will, or learned class knowledge remain available when their own requirements are met.
+- Hybrid class features must be evaluated by their constituent requirements; retaining class identity does not automatically grant missing bodily prerequisites.
+- The rules engine determines feature availability and calculations. The AI GM must not arbitrarily change class identity, levels, progression, or feature eligibility.
