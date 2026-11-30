@@ -1906,3 +1906,43 @@ Each NPC has an individual psychological and emotional model. The model represen
 - NPC memories of emotional events remain subject to the established knowledge-provenance rules; an NPC cannot emotionally react to private events they neither experienced nor validly learned about.
 - Psychological memory and relationship state follow the established instance and persistent-world boundaries. Cross-instance transfer requires explicit authorization.
 - AI may propose interpretations or state updates, but any mechanical consequence must pass through the rules engine and event pipeline. Authorized GM review and correction remain available with audit history.
+
+
+## 37. Full NPC daily life and routine simulation
+
+NPCs have persistent daily lives and schedules rather than existing only when a player is nearby. Their routines are simulated according to the authoritative instance or world clock, their individual circumstances, available resources, and configured simulation tier. Daily-life simulation must remain consistent with NPC autonomy, knowledge provenance, personality, psychological state, progression, economy, faction membership, and world events.
+
+### 37.1 Individual life profiles
+- Each NPC may have a residence, household, family responsibilities, possessions, living conditions, occupation, workplace, duties, income, work schedule, rest days, and personal commitments.
+- Daily needs may include food, water, sleep, rest, hygiene, health care, safety, and other setting-appropriate requirements.
+- Personal activities may include hobbies, entertainment, exercise, reading, study, religious or cultural practices, and other interests supported by the NPC's identity and circumstances.
+- Social routines may include visiting family or friends, attending gatherings, maintaining relationships, making appointments, and participating in community activities.
+- Schedules and priorities are individual. NPCs with the same occupation or household role do not automatically share identical routines.
+
+### 37.2 Dynamic schedules and autonomous choices
+- Routines are plans, not immutable scripts. NPCs may change, delay, cancel, or abandon activities in response to needs, opportunities, emergencies, obligations, weather, local conditions, economic changes, and events they legitimately know about.
+- NPCs evaluate competing needs and commitments according to their personality, goals, duties, relationships, health, resources, and current circumstances.
+- NPCs may make mistakes, be late, forget, refuse, improvise, or choose conflicting priorities where consistent with their capabilities and psychological model.
+- Travel and attendance require feasible routes, time, permissions, transport, and resources. A scheduled destination does not mean the NPC has arrived.
+- NPCs cannot react to private or hidden events without direct experience or a valid information acquisition path.
+
+### 37.3 Needs and consequences
+- Needs such as hunger, thirst, sleep, health, safety, and social contact may change over time according to explicit setting rules and individual physiology.
+- Unmet needs may affect behavior and, only where defined, mechanical condition or performance. The AI cannot invent hidden penalties or bonuses.
+- Food, lodging, medical care, transport, leisure, and other activities consume resources or require access according to the established economy and world rules.
+- Work attendance, wages, employment changes, household expenses, and personal property must reconcile with the authoritative economic ledger.
+- Illness, injury, unemployment, crime, disaster, conflict, and other disruptions produce consequences only through valid events and applicable rules.
+
+### 37.4 World time and simulation tiers
+- Daily-life simulation uses the established instance clock and offline time policy. Real-world elapsed time does not automatically advance a paused game world.
+- Important NPCs may receive detailed schedule and decision simulation; ordinary NPCs use event-triggered or bounded periodic updates; background populations use lower-cost aggregate or deterministic simulation where individual detail is unnecessary.
+- Catch-up processing must be bounded, resumable, and idempotent. Reprocessing the same time interval must not duplicate meals, wages, travel, purchases, appointments, or other effects.
+- When simulation budgets are constrained, preserve authoritative state and essential consequences while reducing background detail or update frequency. Do not fabricate unprocessed events.
+- Player proximity may trigger richer presentation or decision evaluation, but must not retroactively create arbitrary daily events that contradict the recorded timeline.
+
+### 37.5 Event, knowledge, and persistence integrity
+- Significant daily-life actions and consequences are committed through the established command validation, rules engine, atomic event pipeline, and audit system.
+- Each consequential activity records its actor, time, location, cause, relevant resources, outcome, and applicable rule. Purely cosmetic routine details may be summarized without creating unnecessary mechanical events.
+- NPC whereabouts, schedules, conversations, and activities are not automatically public knowledge. Other NPCs learn them only through valid observation, communication, records, or investigation paths.
+- Daily routines and personal-life state follow instance isolation and persistent-world lineage rules. Cross-instance transfer requires explicit authorization.
+- The system must distinguish planned, in-progress, completed, interrupted, failed, and cancelled activities; a plan is never treated as proof that an action occurred.
