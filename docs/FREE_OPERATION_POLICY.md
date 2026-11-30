@@ -679,3 +679,68 @@ The UI should show a concise, human-readable summary of consequential multi-step
 - Confirmation requirements for irreversible choices and partial execution.
 
 This defines the interpretation contract. The parser, typed plan schema, state-grounding queries, UI confirmation flow, and automated tests remain implementation work.
+
+
+## 19. Direct player action controls (AI-optional combat)
+
+**Decision:** Combat and other supported actions must be available through both natural-language declarations and direct structured controls. Players can select an available skill, spell, item, movement command, or other legal action from the UI and submit it without asking AI GM to interpret or approve the action. AI is optional for direct execution.
+
+### Two equivalent input paths
+
+- **Natural-language path:** player describes intent → AI parses into a typed action plan → server validates → rules engine resolves → event pipeline commits.
+- **Direct-control path:** player selects an action and required targets/options in the UI → client submits a typed command → server validates → rules engine resolves → event pipeline commits.
+
+Both paths converge on the same authoritative server-side validation, deterministic rules engine, and transactional event pipeline. Direct controls bypass AI interpretation, not game rules, permissions, or server validation.
+
+### Combat action interface
+
+The combat UI should expose context-sensitive controls for:
+- known and currently usable skills and spells;
+- equipped/available item use;
+- movement and permitted tactical actions;
+- target selection from entities the character is allowed to perceive or target;
+- required parameters such as target, location, direction, area, mode, or resource allocation;
+- action cost, range, resource cost, cooldown, duration, and current usability where those values are known.
+
+The interface should clearly distinguish usable, unavailable, out-of-range, insufficient-resource, cooldown, and currently invalid actions. Do not hide a valid action merely because AI GM is unavailable.
+
+### Direct execution contract
+
+1. Load the character's authoritative learned abilities, equipped items, current resources, status effects, turn state, and applicable rule versions.
+2. Display only actions the player is permitted to know or access, while allowing clear disabled-state explanations when useful.
+3. Let the player choose the action and required target/parameters.
+4. Submit a typed command with actor ID, action/ability ID, target and parameters, expected state version, and idempotency key.
+5. Server rechecks ownership, permission, action economy, prerequisites, costs, range, LOS, target validity, cooldown, and all other relevant rules. Client-side UI checks are convenience only and never authoritative.
+6. The rules engine resolves the effect and the event pipeline commits all state changes atomically.
+7. Return the authoritative outcome and update the UI. AI GM may optionally narrate or summarize after the result is committed, but narration is not required for execution.
+
+### Important constraints
+
+- The client cannot submit arbitrary effect values, damage, healing, resource costs, success flags, or rule overrides. It submits identifiers and player-selected parameters; the server derives mechanical outcomes.
+- Direct controls do not allow a player to use unlearned, unavailable, hidden, unauthorized, or invalid abilities.
+- If a target or parameter is ambiguous, ask the player to select it explicitly rather than asking AI to guess.
+- If validation fails, do not consume resources or partially apply effects unless an explicit rule defines a cost for failed attempts.
+- AI GM cannot block a valid direct action merely because it would prefer a different narrative outcome.
+- If AI services are unavailable or the player has no AI API key, direct combat controls and deterministic game resolution must continue to work.
+- A direct action still produces the same auditable events as an AI-interpreted action.
+
+### UI and accessibility
+
+- Provide a clear action bar/panel during combat, with categories such as skills, spells, items, movement, and other actions.
+- Support both mouse/touch selection and keyboard navigation where practical.
+- Show relevant costs and restrictions before submission; preserve a clear distinction between selecting an action and committing it.
+- On mobile, use a compact expandable action panel without removing access to essential combat information.
+- Support a configurable favorites/quick-access area, but never let favorites bypass availability checks.
+
+### Required validation tests
+
+- Valid spell/skill used directly with AI disabled.
+- Invalid or unlearned ability rejected server-side.
+- Insufficient resource, cooldown, range, LOS, action limit, and invalid target rejection.
+- Forged client payload attempting to set damage/cost/success is ignored or rejected.
+- Double-click/retry does not duplicate effects.
+- Direct action and equivalent AI-parsed action produce the same rules-engine result for identical inputs and state.
+- Realtime disconnect after commit recovers the correct result.
+- Mobile and keyboard-accessible action selection.
+
+Direct controls are a first-class gameplay path, not a fallback or shortcut. AI assists with interpretation and narration but is never a mandatory intermediary for actions that can be represented by structured controls.
