@@ -105,6 +105,27 @@ create index entry_versions_published_by_idx on public.entry_versions(published_
 create index entries_category_idx on public.entries(category);
 create index entries_created_by_idx on public.entries(created_by);
 
+-- Ownership helper used by the version-submission RLS policy.
+-- SECURITY DEFINER is limited to this private helper; row_security is disabled
+-- only so the function can test ownership without recursive RLS evaluation.
+create or replace function private.ir_user_owns_entry(p_entry_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+set row_security = 'off'
+as $ir_owns$
+  select exists (
+    select 1
+    from public.entries e
+    where e.id = p_entry_id
+      and e.created_by = (select auth.uid())
+  );
+$ir_owns$;
+revoke all on function private.ir_user_owns_entry(uuid) from public;
+grant execute on function private.ir_user_owns_entry(uuid) to authenticated;
+
 create table public.import_jobs (
   id uuid primary key default gen_random_uuid(),
   filename text not null,
@@ -150,6 +171,59 @@ create table public.audit_logs (
 
 create index audit_logs_actor_id_idx on public.audit_logs(actor_id);
 
+-- Atomic submission RPC: create the entry and its first review version together.
+create or replace function public.submit_entry_with_version(
+  p_category public.ir_category,
+  p_slug text,
+  p_title text,
+  p_summary text,
+  p_tags text[],
+  p_version_label text,
+  p_content_md text,
+  p_structured_data jsonb,
+  p_change_summary text
+)
+returns uuid
+language plpgsql
+set search_path = public, pg_temp
+as $ir_submit$
+declare
+  v_entry_id uuid;
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required';
+  end if;
+  if nullif(trim(p_title), '') is null then
+    raise exception 'Title is required';
+  end if;
+  if nullif(trim(p_slug), '') is null then
+    raise exception 'Slug is required';
+  end if;
+
+  insert into public.entries (category, slug, title, summary, tags, created_by)
+  values (p_category, p_slug, trim(p_title), coalesce(p_summary, ''),
+          coalesce(p_tags, array[]::text[]), v_user_id)
+  returning id into v_entry_id;
+
+  insert into public.entry_versions
+    (entry_id, version_label, status, content_md, structured_data, created_by, change_summary)
+  values
+    (v_entry_id, coalesce(nullif(trim(p_version_label), ''), 'v1'),
+     'review'::public.ir_status, coalesce(p_content_md, ''),
+     coalesce(p_structured_data, '{}'::jsonb), v_user_id,
+     coalesce(p_change_summary, '網站投稿'));
+
+  return v_entry_id;
+end;
+$ir_submit$;
+revoke all on function public.submit_entry_with_version(
+  public.ir_category, text, text, text, text[], text, text, jsonb, text
+) from public, anon;
+grant execute on function public.submit_entry_with_version(
+  public.ir_category, text, text, text, text[], text, text, jsonb, text
+) to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.entries enable row level security;
 alter table public.entry_versions enable row level security;
@@ -192,10 +266,7 @@ create policy "users create own draft or review submission" on public.entry_vers
 for insert to authenticated with check (
   created_by = (select auth.uid())
   and status in ('draft','review')
-  and exists (
-    select 1 from public.entries e
-    where e.id = entry_id and e.created_by = (select auth.uid())
-  )
+  and (select private.ir_user_owns_entry(entry_id))
 );
 create policy "admins update versions" on public.entry_versions
 for update to authenticated using ((select private.ir_is_admin())) with check ((select private.ir_is_admin()));
