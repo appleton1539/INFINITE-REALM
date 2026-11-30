@@ -310,8 +310,9 @@ create or replace function public.set_instance_contribution(
 )
 returns jsonb
 language sql
+security definer
 set search_path = ''
-as $$
+as $
   select private.ir_set_instance_contribution(p_instance_id,p_user_id,p_score,p_note);
 $$;
 
@@ -322,8 +323,9 @@ create or replace function public.settle_instance(
 )
 returns jsonb
 language sql
+security definer
 set search_path = ''
-as $$
+as $
   select private.ir_settle_instance(p_instance_id,p_difficulty,p_completion_percent);
 $$;
 
