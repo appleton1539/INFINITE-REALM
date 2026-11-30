@@ -3,6 +3,12 @@
 <style>
 :root{--bg:#0b1020;--panel:#17233a;--line:#344866;--ink:#edf2ff;--muted:#aab8d1;--gold:#e8bd72}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1d2b4b,transparent 45%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Noto Sans TC",sans-serif}a{color:#9dc4ff}button,.btn{background:#29456e;color:white;border:1px solid #61799f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{background:#3b5e8d}.wrap{max-width:1100px;margin:auto;padding:0 20px}header{position:sticky;top:0;background:#0b1020ed;padding:13px 0;border-bottom:1px solid var(--line);z-index:3}.nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.brand{color:var(--gold);font-weight:900;letter-spacing:.12em;margin-right:auto}.section{display:none;padding:35px 0 65px}.section.active{display:block}.hero{padding:65px 0 35px}.hero h1{font-size:clamp(42px,8vw,80px);line-height:1.05;margin:8px 0}.gold,h2,h3{color:var(--gold)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#101827);border:1px solid var(--line);border-radius:13px;padding:18px;margin:12px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:#c5d2e8;font-size:.9rem}.field input,.field select,.field textarea{background:#0c1425;color:white;border:1px solid #405574;border-radius:7px;padding:9px;font:inherit}.field textarea{min-height:85px}.wide{grid-column:1/-1}.stat{display:flex;gap:10px;align-items:center;padding:7px;border-bottom:1px solid var(--line)}.stat input{width:75px;background:#0c1425;color:white;border:1px solid #405574;padding:6px}.tag{border:1px solid #536888;border-radius:20px;padding:2px 9px;font-size:.8rem;margin-right:4px}.notice{background:#252439;border-left:3px solid var(--gold);padding:12px 15px;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.photo-preview{max-width:100%;max-height:280px;object-fit:contain;border-radius:8px}.rulebook-content{line-height:1.8;overflow-wrap:anywhere}.rulebook-content h1,.rulebook-content h2,.rulebook-content h3,.rulebook-content h4{color:var(--gold);margin:1.5em 0 .55em}.rulebook-content h1{font-size:1.8rem}.rulebook-content h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.35em}.rulebook-content h3{font-size:1.18rem}.rulebook-content p{margin:.65em 0}.rulebook-content ul,.rulebook-content ol{padding-left:1.5rem}.rulebook-content li{margin:.25em 0}.rulebook-content table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;margin:1em 0}.rulebook-content th,.rulebook-content td{border:1px solid var(--line);padding:8px 10px;text-align:left;min-width:90px}.rulebook-content th{background:#263957;color:var(--gold)}.rulebook-content blockquote{border-left:3px solid var(--gold);margin:1em 0;padding:.3em 1em;color:var(--muted);background:#101827}.rulebook-content code{background:#0c1425;border:1px solid var(--line);border-radius:4px;padding:1px 5px}.rulebook-content hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}.result{background:#242235;border:1px solid #8b754e;border-radius:10px;padding:18px;margin-top:15px}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted)}@media(max-width:600px){.wrap{padding:0 14px}.hero{padding:35px 0}.nav button{font-size:.8rem;padding:7px}.character-card{grid-template-columns:1fr!important}}
 
+.account-session{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:15px 16px;margin:12px 0;border:1px solid #42634f;border-radius:13px;background:linear-gradient(135deg,#142b2a,#122039)}
+.account-session>div:first-child{display:flex;align-items:center;gap:9px;color:#a9e0c0}
+.session-indicator{width:9px;height:9px;border-radius:50%;background:#79d6a0;box-shadow:0 0 0 4px #79d6a022}
+.session-identity{flex:1 1 220px;color:var(--ink);overflow-wrap:anywhere}
+#authCredentialsPanel[hidden],#authSessionPanel[hidden]{display:none!important}
+@media(max-width:600px){.account-session{align-items:stretch;flex-direction:column}.account-session button{width:100%}}
 /* ===== INFINITE REALM visual refresh ===== */
 :root{
  --bg:#080d1b;--panel:#111b30;--panel-raised:#172541;--line:#293d5d;
@@ -209,8 +215,15 @@ footer .wrap{line-height:1.9}
 
 <section id="account" class="section"><h2>帳號與資料審核</h2>
 <div class="card"><h3>登入／註冊</h3><p class="muted">登入後才能將角色與投稿儲存到雲端資料庫。新帳號預設為一般玩家。</p>
-<div class="fields"><div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label>密碼（至少 8 個字元）</label><input id="authPassword" type="password" autocomplete="current-password"></div></div>
-<div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="resetPasswordBtn" type="button">忘記密碼</button><button id="logoutBtn" style="display:none">登出</button></div><div id="passwordRecoveryPanel" class="card" style="display:none;margin-top:14px"><h3>設定新密碼</h3><p class="muted">請輸入新密碼，至少 8 個字元。</p><div class="field"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="actions"><button id="saveNewPasswordBtn" type="button">更新密碼</button></div></div><div id="authStatus" class="muted" aria-live="polite">尚未登入。</div><div id="userStatus" class="muted"></div></div>
+<div id="authCredentialsPanel">
+<div class="fields"><div class="field"><label for="authEmail">電子郵件</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label for="authPassword">密碼（至少 8 個字元）</label><input id="authPassword" type="password" autocomplete="current-password"></div></div>
+<div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="resetPasswordBtn" type="button">忘記密碼</button></div>
+</div>
+<div id="authSessionPanel" class="account-session" style="display:none">
+ <div><span class="session-indicator"></span><b>已登入帳號</b></div>
+ <div id="userStatus" class="session-identity"></div>
+ <button id="logoutBtn" type="button">登出帳號</button>
+</div><div id="passwordRecoveryPanel" class="card" style="display:none;margin-top:14px"><h3>設定新密碼</h3><p class="muted">請輸入新密碼，至少 8 個字元。</p><div class="field"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="actions"><button id="saveNewPasswordBtn" type="button">更新密碼</button></div></div><div id="authStatus" class="muted" aria-live="polite">尚未登入。</div></div>
 <div class="card"><h3>我的提交</h3><p class="muted">只有你與管理員能看到尚未發布的提交。</p><div id="mySubmissions" class="muted">登入後載入。</div></div>
 <div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div></div>
 </section>
@@ -568,9 +581,10 @@ async function refreshAccount(){
   throw error;
  }
  currentUser = session?.user ?? null; currentRole='player';
- el('logoutBtn').style.display=currentUser?'inline-block':'none';
- el('loginBtn').style.display=currentUser?'none':'inline-block';
- el('signupBtn').style.display=currentUser?'none':'inline-block';
+ el('authCredentialsPanel').hidden=Boolean(currentUser);
+ el('authSessionPanel').hidden=!currentUser;
+ el('authCredentialsPanel').style.display=currentUser?'none':'block';
+ el('authSessionPanel').style.display=currentUser?'flex':'none';
  if(!currentUser){
   authMessage('尚未登入，請輸入電子郵件與密碼。');
   el('userStatus').textContent='';
@@ -583,7 +597,7 @@ async function refreshAccount(){
  currentRole=profile.role;
  await loadMyCharacter();renderHubIdentity();
  authMessage('登入狀態正常。');
- el('userStatus').textContent='目前登入：'+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
+ el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
  el('adminPanel').style.display=currentRole==='admin'?'block':'none';
  await loadMySubmissions();
  if(currentRole==='admin'){await loadReviewQueue();await loadAdminCharacters();}
