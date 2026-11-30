@@ -93,3 +93,48 @@ Before opening the platform to more than a small test group:
 ## 8. Scope and status
 
 This document records the product decision and implementation requirements. It does not mean quota monitoring, degradation automation, backup automation, or AI key handling has already been implemented.
+
+
+## 9. Hybrid AI GM operating model
+
+**Decision:** C — hybrid mode. The platform supports human GM play by default, player-provided model credentials as an optional path, and compatible free/self-hosted models when available. The platform does not pay for unlimited inference and never silently falls back to a paid provider.
+
+### Modes
+
+1. **Human GM (baseline):** all core game functions remain usable without an AI provider.
+2. **Bring your own API key (BYOK):** a player explicitly configures a supported provider and accepts that provider's billing and terms. The key belongs to that player and is not a platform credential.
+3. **Free or self-hosted model:** optional provider adapters may connect to a model endpoint that the player can access at no cost or operates themselves. Availability, rate limits, privacy, and quality depend on that provider; do not promise permanent free access.
+
+### Shared AI interface
+
+Use a provider-neutral adapter contract so model vendors can be changed without changing game rules:
+- provider/model identifier and capability metadata;
+- request/response normalization;
+- timeout, cancellation, retry and rate-limit handling;
+- token/usage estimate when the provider exposes it;
+- explicit error states and user-visible provider attribution;
+- per-user opt-in and per-session AI enable/disable controls.
+
+### Trust and game-state boundaries
+
+- AI proposes narration, NPC dialogue, scene descriptions, and candidate actions; it does not directly commit authoritative HP, MP, inventory, position, dice outcomes, status effects, or turn state.
+- The rules engine validates and executes every mechanical change.
+- AI-generated tool/action requests must be schema-validated, permission-checked, and logged with provenance.
+- Human GM can approve, reject, edit, or take over AI proposals.
+- AI failure or quota exhaustion returns control to the human GM/manual flow without losing the current session state.
+
+### API key security
+
+- Never commit API keys to GitHub, expose platform provider secrets in frontend code, or place keys in shared game tables, chat logs, analytics, or exported character sheets.
+- Do not claim that a key stored in browser local storage or browser memory is fully secure. A browser-based BYOK implementation is exposed to the user's device, browser extensions, and any successful XSS.
+- Prefer direct-to-provider BYOK only as an explicitly documented convenience with clear risk disclosure, or a carefully designed server-side relay that does not persist keys and whose operator trust implications are clearly explained. A relay consumes platform compute/network quota and must have strict per-user limits.
+- Never route a user to a paid model or charge a platform-owned key without explicit consent.
+- Provide a way to clear a configured key and disable AI use.
+
+### Initial release scope
+
+- Release 1: human GM plus deterministic rules engine; AI GM integration remains optional and can be disabled globally.
+- Later: provider adapter, user consent and key management, usage limits, model capability checks, and safe AI proposal workflow.
+- Free/self-hosted model support is an extension point, not a launch dependency.
+
+This decision defines the architecture and security requirements; it does not mean AI providers, key storage, a relay, or local-model integration have already been implemented.
