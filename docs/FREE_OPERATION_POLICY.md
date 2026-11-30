@@ -3475,3 +3475,14 @@ When a character enters an instance through soul transfer:
 - The character does not automatically understand or speak languages they have never learned, including languages unique to the instance, unless a separately applicable ability, translation effect, or instance rule provides that capability.
 - Language comprehension and communication must respect the character's actual proficiency level and the medium involved; knowing a spoken language does not automatically grant literacy, and literacy does not automatically grant fluent speech unless the recorded proficiency includes both.
 - The rules engine and recorded character knowledge determine language capabilities. The AI GM must not invent language proficiency or grant universal translation without an applicable rule.
+
+
+## 107. Memory inheritance during soul transfer
+
+Memory inheritance during soul transfer is determined by the individual instance's explicitly defined soul-transfer rules:
+
+- Each instance must define its memory-transfer policy before the relevant character begins the instance. The policy must specify whether original memories are fully accessible, partially sealed or restricted, merged with host-body memories, or handled through another explicitly defined mechanism.
+- The policy must distinguish the original character's memories from any memories belonging to the host body. The system must preserve their provenance and must not silently attribute one person's memories or experiences to the other.
+- Any sealing, restriction, merging, alteration, or restoration of memories must follow the instance's defined rules and be recorded as an auditable state change.
+- The AI GM must not arbitrarily reveal, erase, fabricate, merge, or restrict memories beyond the authorized instance policy and applicable mechanics.
+- If an instance's memory-transfer policy has not been defined, the system must not assume a default outcome or silently choose one. The missing rule must be resolved through the authorized instance setup process before it affects play.
