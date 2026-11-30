@@ -3333,3 +3333,15 @@ The world maintains a persistent, causally structured history extending from its
 - Soul-level, mental, curse, and other persistent effects acquired by the character remain governed by their respective cross-instance persistence policies. Protecting the original body does not erase or prevent those effects from being carried by the character.
 - The system must record the original body's protected state and the start/end of the protection as authoritative instance-linked state. The AI GM cannot suspend or bypass this protection for narrative convenience.
 - This policy records the required behavior; it does not mean original-body protection or soul-transmigration state handling has already been implemented.
+
+
+## 95. Soul-transfer ability inheritance
+
+When a character enters an instance through soul transfer, the use of the character's original abilities is determined by the nature of each ability:
+
+- Soul-, mind-, and will-based abilities remain available to the transferred character, subject to the instance's applicable rules and any legitimate restrictions.
+- Body-dependent abilities are limited by the host body's actual anatomy, physical attributes, organs, and capabilities.
+- Bloodline, species, racial, genetic, organ-dependent, and other abilities that require a specific physical body are unavailable unless the host body genuinely possesses the required traits or a valid instance rule explicitly provides an equivalent.
+- Abilities with both soul/mind/will and bodily requirements must have their requirements evaluated separately; retaining the non-physical component does not automatically grant the bodily component.
+- Equipment effects and other externally sourced abilities are not automatically inherited merely because the character's soul transfers; they follow their own possession, transfer, and instance rules.
+- The rules engine determines availability from the recorded ability requirements and the host body's actual properties. The AI GM must not arbitrarily grant or remove abilities.
