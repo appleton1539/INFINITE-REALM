@@ -3063,3 +3063,15 @@ The world maintains a persistent, causally structured history extending from its
 - Each action rule must define join and leave conditions, progress accounting, dependencies, interruption behavior, and whether completed subtasks remain valid.
 - Shared resources, workspaces, tools, and mutually exclusive tasks must be scheduled and validated. A participant cannot contribute to incompatible tasks simultaneously.
 - The rules engine is authoritative for timing, eligibility, progress, and contribution recalculation. The AI GM cannot invent synchronization windows or retroactively alter participation.
+
+
+## 70. Progress retention after a cooperative participant leaves is action-specific
+
+- Each action or work category must define how progress and outputs are handled when a participant leaves, becomes unavailable, or stops contributing.
+- Independently completed and verifiable subtasks may be retained when the action's rules permit it.
+- Work that depends on continuous participation, synchronized roles, or a required specialist may be interrupted, invalidated, or require replacement personnel when that dependency is lost.
+- Some outputs may require inspection, testing, or revalidation after a participant leaves. Their validity must not be assumed solely because time was spent on them.
+- Irreversible consequences remain in effect unless an explicit rule provides a valid recovery procedure; the system must not silently roll back completed events.
+- The action definition must specify progress units, dependency links, output validity, quality checks, interruption consequences, recovery procedures, and any additional time or resource costs.
+- Progress, completed outputs, quality, remaining workload, and remediation requirements must be tracked separately.
+- The authoritative rules engine determines what remains valid and what must be repeated or repaired. The AI GM must not invent retention or recovery rules.
