@@ -396,7 +396,7 @@ footer .wrap{line-height:1.9}
 <div id="adminTechniqueManager" aria-live="polite">登入管理員帳號後載入。</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-<h3>角色法術管理</h3>
+<h3>施法判定管理（GM）</h3><p class="muted">玩家施法時已先扣除 MP。GM 請在此確認施法成功或失敗；失敗不會退還 MP，也不會執行法術效果。</p><div id="adminSpellResolution" aria-live="polite">登入 GM 或管理員帳號後載入。</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>角色法術管理</h3>
 <p class="muted">管理員可依角色進度授予或收回法術。收回會保留學習紀錄；只有正式角色可授予法術。</p>
 <div class="field"><label for="adminSpellSearch">搜尋角色／玩家</label><input id="adminSpellSearch" type="search" placeholder="輸入玩家暱稱、角色名稱或角色 ID"></div>
 <div id="adminSpellManager" aria-live="polite">登入管理員帳號後載入。</div>
@@ -725,7 +725,7 @@ function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryIte
   combatHtml,
   '<section><h3>已學會的技能</h3>'+skillsHtml+'</section>',
   '<section><h3>已學會的法術</h3>'+spellsHtml+(irSpellCastFeedback?'<div class="notice" aria-live="polite">'+safe(irSpellCastFeedback)+'</div>':'')+(learnedSpells.length?'<h4>法術目錄授予</h4><div class="grid">'+learnedSpells.map(link=>{const sp=link.spells||{},fixedCost=sp.mp_cost!==null&&sp.mp_cost!==undefined&&!sp.mp_cost_review_required;return '<article class="card"><h4>'+safe(sp.name||link.spell_id)+'</h4><span class="tag">'+safe(sp.rank||'未定級')+'</span> <span class="tag">'+safe(sp.attribute||'未分類')+'</span><p class="muted">MP 消耗：'+safe(sp.mp_cost_text||'未指定')+'｜類型：'+safe(sp.spell_type||'未分類')+'</p>'+(sp.incantation?'<p><b>咒語：</b>'+safe(sp.incantation)+'</p>':'')+(sp.effect_description?'<p>'+safe(sp.effect_description)+'</p>':'')+(fixedCost?'<button type="button" data-cast-spell="'+safe(link.spell_id)+'">施放法術（消耗 '+safe(sp.mp_cost)+' MP）</button>':sp.mp_cost_review_required?'<p class="warning-text">MP 消耗待核對：'+safe(sp.mp_cost_review_note||'請交由 GM 確認')+' 暫停自動施放。</p>':'<p class="muted">此法術消耗非固定數值，請由 GM 結算。</p>')+'</article>';}).join('')+'</div>':'<p class="muted">尚無由法術目錄授予的法術。</p>')+'<p class="muted">目前施放功能只驗證學習狀態並扣除固定 MP；成功判定、傷害、抗性與持續效果仍由 GM 依正式規則結算。</p></section>',
-  '<section><h3>近期施法紀錄</h3>'+(spellCastLogs.length?'<div class="table-wrap"><table><thead><tr><th>法術</th><th>消耗 MP</th><th>MP 變化</th><th>施放時間</th></tr></thead><tbody>'+spellCastLogs.map(log=>'<tr><td>'+safe(log.spells?.name||log.spell_id)+'</td><td>'+safe(log.mp_cost)+'</td><td>'+safe(log.mp_before)+' → '+safe(log.mp_after)+'</td><td>'+safe(new Date(log.cast_at).toLocaleString('zh-TW'))+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">尚無施法紀錄。</p>')+'</section>',
+  '<section><h3>近期施法紀錄</h3>'+(spellCastLogs.length?'<div class="table-wrap"><table><thead><tr><th>法術</th><th>消耗 MP</th><th>MP 變化</th><th>判定</th><th>施放時間</th></tr></thead><tbody>'+spellCastLogs.map(log=>'<tr><td>'+safe(log.spells?.name||log.spell_id)+'</td><td>'+safe(log.mp_cost)+'</td><td>'+safe(log.mp_before)+' → '+safe(log.mp_after)+'</td><td>'+safe(({pending:'待 GM 判定',success:'成功',failure:'失敗',legacy:'舊紀錄'}[log.resolution_status]||'待判定'))+'</td><td>'+safe(new Date(log.cast_at).toLocaleString('zh-TW'))+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">尚無施法紀錄。</p>')+'</section>',
   '<section><h3>被動能力與特性</h3>'+passivesHtml+'</section>',
   '<section><h3>已學會的戰技</h3>'+(learnedTechniques.length?'<div class="grid">'+learnedTechniques.map(link=>{const t=link.techniques||{};return '<article class="card"><h4>'+safe(t.name||link.technique_id)+'</h4><span class="tag">'+safe(t.rank||'未定級')+'</span> <span class="tag">'+safe(t.weapon_category||'未分類')+'</span><p class="muted">MP 消耗：'+safe(t.mp_cost??0)+'｜熟練度：'+safe(link.proficiency??0)+'</p>'+(t.damage_dice&&t.damage_dice!=='—'?'<p>傷害骰池：'+safe(t.damage_dice)+'</p>':'')+(t.effect_description?'<p>'+safe(t.effect_description)+'</p>':'')+'</article>';}).join('')+'</div>':'<p class="muted">目前尚未取得已學會的戰技。戰技將由管理員依照角色進度授予。</p>')+'</section>',
   '<section><h3>角色背包</h3>'+inventoryHtml+(equipment?' <details><summary>舊版裝備備註</summary>'+equipmentHtml+'</details>':'')+'</section>',
@@ -807,7 +807,7 @@ async function loadMyCharacter(){
    db.from('character_inventory').select('id,item_id,quantity,durability_current,durability_max,status,items(name,category,weapon_category,rank,weight,attack_bonus,defense_bonus,damage_dice,description,equipment_slot)').eq('character_id',data.id).eq('status','active').order('acquired_at',{ascending:true}),
    db.from('character_equipment').select('slot,inventory_item_id').eq('character_id',data.id),
    db.from('character_spells').select('spell_id,status,acquisition_method,spells(name,attribute,rank,mp_cost,mp_cost_text,mp_cost_review_required,mp_cost_review_note,damage_dice,spell_type,incantation,effect_description)').eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true}),
-    db.from('spell_cast_logs').select('id,spell_id,mp_cost,mp_before,mp_after,cast_at,spells(name)').eq('character_id',data.id).order('cast_at',{ascending:false}).limit(10)
+    db.from('spell_cast_logs').select('id,spell_id,mp_cost,mp_before,mp_after,cast_at,resolution_status,resolution_note,spells(name)').eq('character_id',data.id).order('cast_at',{ascending:false}).limit(10)
   ]);
   if(techniquesResult.error)console.warn('角色戰技清單載入失敗：',techniquesResult.error.message);else learnedTechniques=techniquesResult.data||[];
   if(inventoryResult.error)console.warn('角色背包載入失敗：',inventoryResult.error.message);else inventoryItems=inventoryResult.data||[];
@@ -1196,9 +1196,9 @@ async function refreshAccount(){
  await loadMyCharacter();renderHubIdentity();
  authMessage('登入狀態正常。');
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家');
- el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin')?'block':'none';
+ el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin'||currentRole==='gm')?'block':'none';\n if(currentRole==='gm') { const p=el('adminPanel'); if(p) p.querySelectorAll(':scope > *').forEach(node=>{ if(node.id!=='adminSpellResolution' && !node.contains(el('adminSpellResolution'))) node.style.display='none'; }); }
  await loadMySubmissions();
- if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminSpellManager();await loadAdminItemManager();await loadAdminAuditLogs();}
+ if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminSpellManager();await loadAdminItemManager();await loadAdminAuditLogs();}\n if(['gm','admin','super_admin'].includes(currentRole)) await loadAdminSpellResolution();
 }
 el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
  const input=el('profileDisplayName'),status=el('displayNameStatus'),button=el('saveDisplayNameBtn');
@@ -1304,6 +1304,16 @@ async function loadReviewQueue(){
  if(search)search.oninput=render;
  if(category)category.onchange=render;
  await render();
+}
+async function loadAdminSpellResolution(){
+ const target=el('adminSpellResolution');if(!target)return;
+ if(!['gm','admin','super_admin'].includes(currentRole)){target.textContent='沒有 GM 判定權限。';return;}
+ target.textContent='正在載入待判定施法…';
+ const {data,error}=await db.from('spell_cast_logs').select('id,spell_id,character_id,caster_id,mp_cost,mp_before,mp_after,cast_at,spells(name),characters(character_data)').eq('resolution_status','pending').order('cast_at',{ascending:true});
+ if(error){target.textContent='載入失敗：'+error.message;return;}
+ if(!data?.length){target.innerHTML='<p class="muted">目前沒有待判定的施法紀錄。</p>';return;}
+ target.innerHTML=data.map(log=>{const cd=log.characters?.character_data||{};return '<article class="card"><h4>'+safe(log.spells?.name||log.spell_id)+'</h4><p>角色：'+safe(cd.cname||cd.name||log.character_id)+'｜MP：'+safe(log.mp_before)+' → '+safe(log.mp_after)+'（消耗 '+safe(log.mp_cost)+'）</p><p class="muted">施法時間：'+safe(new Date(log.cast_at).toLocaleString('zh-TW'))+'</p><div class="field"><label>GM 備註（選填）</label><input type="text" maxlength="500" data-resolution-note="'+safe(log.id)+'" placeholder="判定理由或效果處理備註"></div><div class="actions"><button type="button" data-resolve-spell="'+safe(log.id)+'" data-result="success">判定成功</button><button type="button" class="secondary" data-resolve-spell="'+safe(log.id)+'" data-result="failure">判定失敗</button></div></article>';}).join('');
+ target.querySelectorAll('[data-resolve-spell]').forEach(button=>button.onclick=async()=>{const id=button.dataset.resolveSpell,result=button.dataset.result,note=target.querySelector('[data-resolution-note="'+id+'"]')?.value||'';const label=result==='success'?'成功':'失敗';if(!confirm('確定將此法術判定為「'+label+'」？MP 已經扣除，不會因失敗退還。'))return;button.disabled=true;const {error}=await db.rpc('resolve_spell_cast',{p_log_id:id,p_result:result,p_note:note});if(error){alert('判定失敗：'+error.message);button.disabled=false;return;}await loadAdminSpellResolution();});
 }
 async function loadAdminSpellManager(){
  const target=el('adminSpellManager');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
