@@ -3107,3 +3107,12 @@ The world maintains a persistent, causally structured history extending from its
 - Parallel phases must not bypass prerequisite work, duplicate exclusive resource use, or create impossible simultaneous assignments for the same participant.
 - Examples include parallel material preparation and design before a dependent enchanting phase; parallel collection of independent research sources before synthesis; medical preparation alongside permitted parallel tasks while critical procedural steps remain ordered; and concurrent construction in independent areas while structural dependencies remain sequential.
 - The authoritative rules engine schedules phases, validates dependencies and resource availability, and advances the instance clock. The AI GM must not invent dependencies, bypass prerequisites, or alter durations.
+
+
+## 74. Participants without required expertise may perform non-specialist support tasks
+
+- A participant who lacks the qualifications for a specialist phase may still assist with permitted non-specialist tasks, such as carrying materials, preparing tools, organizing supplies, or maintaining the work area.
+- Non-specialist support does not qualify the participant to perform, replace, or receive the ability contribution for a specialist task that requires expertise they do not possess.
+- Only actions that materially support the work and are permitted by its definition count as contributions. Mere presence or unrelated activity does not qualify.
+- Each action definition may restrict support roles, participant counts, tools, workspace access, and resource use.
+- The rules engine validates task eligibility and contribution effects. The AI GM must not infer or grant specialist qualifications merely because a player participates.
