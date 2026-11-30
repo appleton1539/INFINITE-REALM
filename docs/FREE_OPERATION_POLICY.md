@@ -2255,3 +2255,67 @@ The world supports a causally grounded natural environment simulation covering c
 - Environmental simulation must integrate with world time, maps, NPC daily life, travel, agriculture, health, economy, factions, and civilization systems.
 - AI may describe or propose environmental developments but cannot bypass validators, invent authoritative resources, or commit consequential state changes outside the event pipeline.
 - Cross-instance environmental changes remain isolated unless an explicit authorized world-level rule or event permits propagation.
+
+
+## 44. Full world history and timeline system
+
+The world maintains a persistent, causally structured history extending from its defined origins or earliest known records through the current era. Historical events arise from actual world processes, including NPC actions, political and diplomatic changes, wars, cultural and religious developments, technological and educational progress, environmental events, and other validated causes. The history system must distinguish what objectively occurred in canon from what different actors remember, record, believe, claim, or deliberately misrepresent.
+
+### 44.1 Historical eras and chronology
+- A world may define creation accounts, prehistory, ancient eras, dynasties, kingdoms, civilizations, major transitions, and the current age according to its setting.
+- The canonical timeline uses a defined calendar, date format, time zone or world-time convention, and rules for uncertain or disputed dates.
+- Events may have exact dates, bounded date ranges, approximate periods, or unknown dates. The system must preserve uncertainty rather than invent false precision.
+- Historical periods and era boundaries are versioned canon elements. Changes require authorized corrections or additions with provenance, not silent rewriting.
+- Different calendars and dating systems may coexist. Conversions require documented rules and may remain approximate where historical evidence is incomplete.
+
+### 44.2 Historical events and causality
+- Each consequential event records a stable ID, time or time range, location or geographic scope, participants, actions, causes, consequences, affected entities, source events, evidence, canon status, and visibility.
+- Events may include settlement, migration, discoveries, inventions, births, deaths, successions, revolutions, wars, treaties, disasters, religious reforms, cultural changes, and other setting-defined developments.
+- A historical event must be grounded in prior state, actor capability, resources, knowledge, authority, elapsed time, and valid causal processes.
+- AI may propose an event or narrative interpretation, but consequential events must pass the established validators, approval rules, and event pipeline before becoming authoritative history.
+- Causal links must distinguish direct causes, contributing conditions, consequences, coincidence, and disputed interpretations. Temporal sequence alone does not prove causation.
+- Corrections do not erase the audit trail. They create versioned correction, retraction, or superseding records with reasons and authorization.
+
+### 44.3 Historical actors and biographies
+- Important historical figures may have biographies, affiliations, offices, relationships, goals, achievements, failures, and documented life events.
+- A biography must be assembled from events and evidence available within its scope; it must not grant an actor knowledge or achievements they did not possess.
+- Historical figures may be legendary, disputed, anonymous, or partially documented. Their certainty and identity status must be explicit.
+- NPCs who become historically significant do so through recorded actions and consequences, not because the AI retroactively labels them important.
+- Birth, death, succession, inheritance, reputation, and transfer of office follow the existing NPC life, legal, political, and economy systems.
+
+### 44.4 Records, sources, and competing accounts
+- Historical sources may include archives, chronicles, inscriptions, letters, oral histories, artifacts, official records, archaeological evidence, and other setting-defined materials.
+- Every source records its creator or origin where known, creation time, intended audience, custody or transmission path, provenance, reliability assessment, and access conditions.
+- Sources may be incomplete, biased, forged, damaged, censored, mistranslated, or contradictory. These properties affect what historians and NPCs can reasonably infer.
+- Objective canonical events, surviving evidence, official accounts, popular memory, propaganda, rumors, legends, and scholarly hypotheses are stored as distinct epistemic categories.
+- Conflicting national or cultural histories may describe the same event differently. The system preserves each perspective without automatically treating every account as equally accurate or allowing a viewpoint to overwrite canon.
+- Discovery and interpretation require actual access, language ability, expertise, tools, time, and a valid knowledge path. NPCs cannot cite records they have never encountered.
+
+### 44.5 Historical memory and social consequences
+- Communities may commemorate, suppress, reinterpret, dispute, or forget historical events through education, ritual, monuments, media, religion, politics, and family transmission.
+- Collective memory is not a shared omniscient database. Each institution or population group has a defined exposure and transmission path for the historical narratives it knows.
+- Historical grievances, treaties, borders, identities, reputations, institutions, and inherited obligations may influence current politics and relationships where the setting's rules support them.
+- A past treaty or law remains relevant only according to its terms, jurisdiction, continuity, succession, and later valid events; the timeline alone does not make every historical agreement currently enforceable.
+- Historical narratives may change while the underlying canonical event remains unchanged. Reinterpretation must retain the prior account and its provenance.
+
+### 44.6 Research, archaeology, and historiography
+- Historical research requires a question, researchers, relevant sources, language and disciplinary knowledge, access, methods, tools, time, and funding where applicable.
+- Archaeological discoveries require a plausible location, surviving evidence, excavation or survey capability, and the time and resources needed to investigate.
+- New interpretations are hypotheses until supported by evidence and the applicable validation or scholarly process.
+- Research may revise confidence, chronology, attribution, or interpretation, but cannot casually create new historical facts or alter mechanical world state.
+- Deliberate forgery, destruction, concealment, or falsification of records must be represented as actions with actors, motives, capabilities, and discoverable evidence.
+
+### 44.7 Timeline integration and world simulation
+- The canonical timeline integrates with world time, NPC life histories, population changes, cultures, religions, education, technology, diplomacy, politics, warfare, economy, law, and natural environment.
+- Simulated developments must be chronologically possible. The system must check prerequisites, travel and communication delays, generation times, resource availability, and causal ordering.
+- Parallel events may overlap. The system must not force unrelated events into a false single sequence when their ordering is unknown.
+- Inactive regions may use bounded historical simulation consistent with the established simulation tiers. Catch-up must be deterministic or reproducible where practical, bounded, idempotent, and causally ordered.
+- Instance-specific events remain isolated from shared-world history unless an authorized publication or transfer event promotes them to the relevant world scope.
+- Alternate histories, timelines, or scenario branches must be explicitly identified and isolated; they cannot silently overwrite the canonical timeline.
+
+### 44.8 Canon, permissions, and audit integrity
+- Historical data is versioned and scoped by world, region, civilization, organization, and instance as appropriate.
+- Access to hidden history, sealed archives, private records, and unrevealed causes follows explicit permissions and knowledge-provenance rules.
+- AI context assembly must filter historical information by the current actor's authorized knowledge before generation. The existence of a fact in the database does not make it available to every NPC or player.
+- AI cannot invent historical evidence, silently retcon canon, reveal hidden history, or commit consequential timeline changes outside the authorized workflow.
+- All authoritative historical changes record the responsible actor or process, authorization, source evidence, rule or canon version, timestamp, and audit history.
