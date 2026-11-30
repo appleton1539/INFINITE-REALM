@@ -1318,3 +1318,74 @@ Not every NPC requires every field or a detailed biological simulation. Scenario
 - AI cannot bypass approval tiers or directly mutate authoritative NPC/world state.
 
 This defines the NPC life-cycle and causal-world contract. Life-event schemas, time-based transitions, death/succession rules, simulation jobs, and automated causality tests remain implementation work.
+
+
+## 28. Hybrid NPC creation and generation system
+
+**Decision:** D — hybrid NPC creation. Scenario authors may hand-author important NPCs, instantiate and customize structured templates, or authorize AI to propose/generate NPCs appropriate to the scenario. Every generated NPC must pass schema, canon, capability, resource, knowledge, identity, and permission validation before becoming authoritative scenario or instance data.
+
+### Creation modes
+
+1. **Author-authored NPCs:** Authors manually define critical characters such as major antagonists, central allies, faction leaders, key witnesses, and plot-critical information holders. Authored facts and protected traits are preserved according to scenario permissions.
+2. **Template-based NPCs:** Authors select a structured template for role, occupation, faction, species/culture, social status, or narrative function, then customize the individual. Templates provide starting structure, not permission to assume every individual shares identical personality, knowledge, resources, or behavior.
+3. **AI-proposed NPCs:** When authorized, AI may propose or generate suitable NPCs based on scenario geography, population, culture, factions, events, player needs, and established canon. Generation must be bounded by scenario-defined population, role, and content constraints.
+
+### Generation and approval tiers
+
+- Ordinary supporting NPCs and background residents may be generated automatically only where the scenario/room policy explicitly permits it and the generated data passes validation.
+- Important NPCs, recurring named characters, faction leaders, key witnesses, and characters capable of changing major plot outcomes require the applicable author/GM approval before becoming authoritative.
+- NPCs that would change public-world canon or create cross-instance consequences require the existing world GM/admin authorization and publication workflow.
+- AI-generated proposals are not canon and cannot act, speak as established fact, or alter world state until the required validation and approval steps are complete.
+- Existing scenario approval tiers remain authoritative; NPC generation cannot be used to bypass them.
+
+### Required NPC data and validation
+
+Each NPC record must use a stable unique ID and an explicit scope/owner. Store applicable fields such as:
+- scenario/template version, instance ID when instantiated, identity, role, occupation, affiliation, social status, and location;
+- background, life stage, goals, needs, values, beliefs, fears, motives, personality, hard/conditional boundaries, and identity-consistent behavior constraints;
+- capabilities, skills, authority, possessions, resources, and permitted actions;
+- relationships, memories, knowledge claims, information provenance, and confidence/status;
+- health, conditions, life status, schedule, and life-event history;
+- generation source, author/editor, creation time, validation results, approval status, and revision history.
+
+Validation must verify:
+- compatibility with scenario canon, timeline, geography, culture, factions, population limits, and established events;
+- no duplicate identity or conflicting stable IDs;
+- capabilities, equipment, property, currency, and resources are supported by explicit creation rules or authorized allocations;
+- knowledge is consistent with the NPC information-provenance network;
+- personality and boundaries are internally coherent and not merely copied as occupational stereotypes;
+- skills, attributes, powers, and mechanical effects refer to existing authorized rule data; generated NPCs cannot invent new abilities or mechanics;
+- generated relationships have plausible causes and do not grant automatic knowledge;
+- life stage, age, location, schedule, and timeline are mutually consistent.
+
+### Templates, population, and instance isolation
+
+- Templates are versioned reusable definitions; creating an NPC from a template creates an individual record with its own identity, history, relationships, knowledge, and mutable state.
+- Editing a template does not silently rewrite existing NPCs or running instances. Changes require explicit version migration or authorized update events.
+- Scenario-level NPC definitions remain part of the published scenario version. Runtime-generated NPCs belong to the specific game instance unless explicitly authorized for another scope.
+- Separate instances of the same scenario must not share generated NPC identities or mutable outcomes by default.
+- Population generation must respect configured limits and avoid uncontrolled NPC proliferation. Background populations may use aggregate representations until individual detail is needed; named/player-relevant NPCs require individual records.
+- AI generation must not create NPCs solely to manufacture convenient clues, rewards, witnesses, allies, or plot resolutions.
+
+### Runtime behavior and audit
+
+- NPC creation follows proposal → schema/canon validation → permission/approval check → authoritative commit → event log.
+- The AI cannot directly write authoritative NPC tables or bypass the event pipeline.
+- Failed validation returns a specific reason and leaves authoritative data unchanged.
+- Every generated or edited NPC records provenance, model/provider where applicable, prompt/task context reference as permitted by privacy policy, validation outcome, approver, and committed event ID. Do not log secrets such as user API keys.
+- NPC generation must respect cost limits. If AI generation is unavailable or over budget, use approved templates/manual creation or defer creation; never fabricate a successful generation result.
+
+### Required validation tests
+
+- Hand-authored critical NPCs preserve protected facts and permissions.
+- Template-derived NPCs have independent identities, memories, knowledge, and mutable state.
+- AI-generated NPCs cannot become canon before required validation and approval.
+- Ordinary NPC auto-generation is disabled unless explicitly allowed by scenario policy.
+- Important NPC and cross-instance/public-world generation follows the existing approval tiers.
+- No generated NPC receives unsupported abilities, equipment, wealth, authority, or knowledge.
+- NPCs do not gain knowledge merely through shared faction, relationship, or template membership.
+- Template updates do not silently mutate existing NPCs or running instances.
+- Population limits and generation budgets prevent uncontrolled growth.
+- Every committed NPC creation has traceable provenance and an authoritative event record.
+
+This defines the NPC creation contract. NPC schemas, template management, generation prompts, validation services, approval UI, and runtime generation workflows remain implementation work.
