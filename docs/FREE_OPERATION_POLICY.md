@@ -1987,3 +1987,54 @@ NPCs may independently travel, explore, migrate, conduct expeditions, and establ
 - NPC location and travel history are not automatically known to other NPCs. Tracking, reporting, sightings, and communication require valid information paths.
 - Instance travel boundaries and cross-world transitions must follow explicit scenario and world permissions. A transition between isolated instances or worlds requires an authorized transfer event; it cannot be inferred from ordinary travel.
 - Every consequential travel action, discovery, encounter, settlement, and transfer is recorded through the established event pipeline with provenance and audit history.
+
+
+## 39. Full legal, judicial, and criminal ecosystem
+
+Each setting may operate a complete legal and criminal ecosystem. Laws, enforcement, courts, punishment, criminal networks, corruption, and underground economies are part of the simulated world and affect NPCs, factions, players, and political entities. Legal systems are jurisdiction-specific and must be defined by scenario or world data; AI must not invent binding laws or legal outcomes.
+
+### 39.1 Jurisdictions and legal authority
+- A jurisdiction may define laws, regulations, customs, religious or institutional rules, prohibited conduct, procedures, penalties, rights, and exceptions.
+- Jurisdictions may include settlements, cities, territories, states, empires, organizations, religious authorities, military zones, or other setting-defined entities.
+- The system records which authority has legitimate jurisdiction, enforcement powers, arrest authority, investigative authority, judicial authority, and appeal or pardon powers.
+- Different legal treatment based on status, class, citizenship, faction, species, or office is permitted only when explicitly established by setting rules; it must not be improvised by AI.
+- Conflicts between overlapping jurisdictions follow explicit priority, treaty, extradition, or dispute-resolution rules. If no applicable rule exists, the AI requests authorized GM adjudication.
+
+### 39.2 Law enforcement and criminal procedure
+- Law enforcement may include guards, police, investigators, military authorities, inspectors, courts, prisons, and other setting-specific institutions.
+- Procedures may cover complaints, incident reports, investigation, evidence collection, witness interviews, suspect identification, search, seizure, arrest, detention, charging, trial, sentencing, appeal, parole, pardon, and release.
+- Each action requires an authorized actor, legal basis, jurisdiction, procedural conditions, and any required evidence or approval.
+- Arrest, detention, search, seizure, and use of force must follow the applicable jurisdiction's rules. The AI cannot grant authorities unlimited powers.
+- Case records distinguish allegation, lead, suspicion, corroborated evidence, admissible evidence, finding, verdict, sentence, and final disposition.
+- Defendants may have counsel, defense procedures, hearings, appeals, or other protections where the setting's law provides them.
+
+### 39.3 Evidence, information, and due process
+- Criminal events do not automatically become known to authorities, witnesses, victims, relatives, factions, or the public.
+- Every discovery, witness account, report, physical trace, document, communication, and forensic conclusion requires a valid acquisition path and provenance.
+- Evidence records identify source, collector, time, location, chain of custody, integrity, reliability, relevance, and whether it is disputed or compromised.
+- The system distinguishes an actual event from what a witness believes, what an investigator suspects, what a report alleges, and what a court has established.
+- Discovering a body establishes only facts supported by the discovery and examination; it does not automatically reveal the killer, motive, or circumstances.
+- A lack of evidence is not proof that an event did not occur. A rumor, accusation, wanted notice, or repeated claim is not automatically true.
+- NPC knowledge of crimes, investigations, identities, and case progress follows the established per-NPC information acquisition and propagation rules.
+
+### 39.4 Criminal activity and underground networks
+- NPCs may commit crimes, organize criminal groups, operate black markets, traffic goods, smuggle, steal, defraud, extort, kidnap, assassinate, fence stolen property, sell information, or participate in other setting-appropriate illegal activity.
+- Criminal organizations may have leadership, membership, territory, resources, internal rules, rivalries, alliances, recruitment, discipline, corruption, and succession.
+- Criminal operations require actual participants, capabilities, resources, logistics, locations, time, and valid knowledge. The AI cannot create illicit goods, money, evidence, or personnel without authorized mechanics.
+- Criminal networks may compete, cooperate, betray one another, conceal identities, destroy or fabricate evidence, bribe officials, evade capture, or negotiate protection, subject to feasibility and rules.
+- Black markets and illegal transactions use the same authoritative ownership, inventory, currency, pricing, and transaction ledger as the rest of the economy. Illegality does not bypass resource conservation.
+
+### 39.5 Corruption, political interference, and injustice
+- Corruption, bribery, abuse of office, selective enforcement, political pressure, wrongful accusation, wrongful arrest, biased proceedings, and unjust outcomes may exist when supported by setting data, actors, motives, resources, and events.
+- Such behavior must not be assumed merely because an NPC holds a particular office or belongs to a faction.
+- Bribes, coercion, influence, and political intervention require actual offers, participants, communication paths, resources, authority, and plausible consequences.
+- Officials and institutions retain individual and organizational motives, limits, oversight, rivalries, and risks. Not every official is corrupt, and corruption does not guarantee success.
+- Wrongful convictions, miscarriages of justice, and abuse may be challenged or corrected only through valid procedures, evidence, events, or authorized intervention.
+
+### 39.6 Consequences and persistence
+- Legal and criminal consequences may include fines, confiscation, imprisonment, forced labor, exile, loss of status, restrictions, restitution, retaliation, reputation changes, or other explicitly defined outcomes.
+- Consequences must be calculated and applied by authoritative rules and committed through the event pipeline; AI cannot invent punishments or alter character resources directly.
+- Wanted status, warrants, charges, convictions, sentences, and criminal records have explicit scope, issuing authority, validity, publication path, and expiration or cancellation conditions.
+- Cross-jurisdiction pursuit, extradition, and information sharing require applicable law, agreements, actual communications, or other valid transfer paths.
+- Legal status and criminal knowledge are not universally shared. An NPC or faction learns of a case only through a valid information path.
+- All consequential legal, investigative, and criminal actions are auditable. Corrections to committed records require authorized compensating events rather than silent history edits.
