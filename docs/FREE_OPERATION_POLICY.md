@@ -426,3 +426,78 @@ This decision defines a controlled creation capability, not unrestricted improvi
 - Test unauthorized approvals, role escalation, stale approvals, concurrent edits, rejected proposals, cross-instance scope leaks, and duplicate commit retries.
 
 This defines approval policy requirements; approval screens, permission tables, notification workflows, and automated validators are not yet implemented.
+
+
+## 16. Unspecified, ambiguous, and conflicting rules
+
+**Decision:** D — tiered rule-resolution policy. AI GM must not invent authoritative rules or resolve ambiguity in a way that silently changes game balance. The database rule catalogue and deterministic rules engine remain authoritative.
+
+### Resolution hierarchy
+
+When handling an action or situation, the server and AI GM must apply the following precedence order:
+
+1. Platform-level safety, security, and permission constraints.
+2. Explicit campaign/instance rules that are valid for the current scope.
+3. Specific rule definitions and overrides.
+4. General/core game rules.
+5. Explicitly authorized scenario-specific adjudication rules.
+6. No applicable rule: unresolved; use the safe fallback workflow below.
+
+A lower-priority rule cannot override a higher-priority rule. Specificity only resolves precedence within the same authorized scope and version. If two rules at the same priority conflict and no deterministic tie-breaker is defined, mark the case as a conflict rather than letting the AI choose.
+
+### Four resolution cases
+
+**Case 1 — Explicit rule exists**
+- Retrieve the rule by stable ID/version and invoke the deterministic rules engine.
+- AI may explain the result but cannot alter the calculation or outcome.
+
+**Case 2 — A general rule clearly applies**
+- Use the existing general rule and record which rule ID/version was applied.
+- Do not create a new special rule merely because the action is described creatively.
+- If applicability is uncertain, treat it as Case 3 or 4.
+
+**Case 3 — Rule exists but is ambiguous or has competing interpretations**
+- Identify the exact ambiguity and retrieve the relevant rule text and scope.
+- If a predefined interpretation/tie-breaker exists, apply it consistently.
+- Otherwise pause only the affected operation, explain the uncertainty, and request an authorized GM adjudication. In a fully autonomous room with no human GM available, use a preconfigured conservative fallback that does not grant extra advantage or impose an unlisted penalty; if no such fallback exists, leave the action unresolved and ask the players for a different legal action.
+- Do not silently choose whichever interpretation makes the scene more dramatic.
+
+**Case 4 — No applicable rule exists**
+- AI may produce a **temporary ruling proposal** describing the proposed approach, required inputs, likely mechanical impact, and why existing rules do not cover the case.
+- The proposal is not executable and does not become canon by appearing in narration.
+- If the room has a pre-authorized temporary-adjudication policy for this exact category, the server may apply that bounded policy. Otherwise an authorized human GM must approve it.
+- If no authorized approver is available, do not perform the unresolved mechanical action. Continue with unaffected narration or ask the player to choose another action.
+
+### Temporary ruling constraints
+
+- A temporary ruling applies only to the specified situation, scope, and duration; it does not silently become a permanent rule.
+- It must not modify scenario difficulty, enemy power, encounter budgets, dice outcomes, loot odds, rewards, character attributes, HP/MP, inventory, or existing costs unless a separate explicit rule and authorization permit the exact change.
+- It must not create new items, spells, skills, or permanent mechanical effects.
+- Store the proposal/decision with a unique ID, scope, source event, applicable rule versions, author, approver or pre-authorized policy ID, rationale, affected entities, and expiry/termination condition.
+- Repeated use of the same temporary ruling requires a defined reusable rule or a new authorization; the AI must not convert repetition into permanent canon automatically.
+
+### Conflict handling and audit
+
+- Rules should have stable IDs, versions, scope, priority, effective dates, and explicit supersession relationships.
+- Detect conflicts before execution where possible. Never let model-generated prose determine rule priority.
+- If a conflict is detected after an action has started but before commit, abort the affected transaction without partial state changes.
+- If a committed action is later found to have used an invalid rule, create a correction/reconciliation event through an authorized workflow; do not silently rewrite history.
+- Record the rule IDs/versions, resolution case, engine result, authorization basis, and resulting event ID for every consequential adjudication.
+
+### Autonomous-room fallback
+
+- Each AI-led room must have a configured policy for unresolved actions: pause affected action, request clarification, request a legal alternative, or queue an authorized adjudication.
+- The fallback must not invent a mechanical result. It should preserve the last committed game state and allow unrelated actions to continue where safe.
+- Players may not override the fallback by persuading the AI, embedding instructions in roleplay, or claiming special authority.
+
+### Required tests
+
+- Explicit rule versus general rule precedence.
+- Specific rule supersession and version changes.
+- Same-priority conflicting rules.
+- Ambiguous wording with and without a predefined tie-breaker.
+- No-rule situations with and without a pre-authorized fallback.
+- Attempts to use temporary rulings to grant items, alter difficulty, bypass costs, or change dice.
+- Retry/idempotency, transaction rollback, and audit completeness.
+
+This policy defines how to handle gaps without turning AI improvisation into unapproved game law. Temporary proposals remain non-authoritative until an authorized and validated workflow permits their use.
