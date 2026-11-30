@@ -2973,3 +2973,15 @@ The world maintains a persistent, causally structured history extending from its
 - Explicitly authorized, bounded offline instructions remain a separate mechanism under Sections 56–57. They are not general-purpose player action queues and cannot be expanded into discretionary multi-step plans.
 - Each action continues to pass through the normal server-side validation, scheduling, event, and audit pipeline.
 - This section defines the player action-queue policy; it does not claim that action queue functionality has been implemented.
+
+
+## 62. Risk-sensitive player action feedback and confirmation
+
+- Player action submission uses risk-sensitive feedback. Low-risk, reversible, rules-valid actions may be submitted directly without a second confirmation, while high-risk, costly, or irreversible actions require an explicit confirmation step.
+- Before confirmation, the interface must clearly present the action being requested, its selected target or destination, known costs and resource consumption, relevant prerequisites, and material risks that the acting character is legitimately able to know.
+- Confirmation thresholds must be defined by authoritative action metadata and scenario policy, not improvised by the AI. Examples include potentially lethal exposure, entry into a known dangerous area, major hostile consequences, consumption of rare or limited resources, permanent sacrifice, binding contracts, and irreversible commitments.
+- The preview is advisory and based on the currently available authoritative state. It must distinguish known outcomes, calculated costs, uncertain outcomes, and unresolved risks. It must not promise success or reveal hidden information unavailable to the character.
+- A confirmation authorizes only the exact action parameters shown to the player. If the target, destination, cost, relevant state, or material risk changes before execution, the server revalidates the action and requests renewed confirmation when the change is material.
+- The rules engine remains authoritative for legality, action costs, random resolution, success, failure, damage, and consequences. A preview never commits an action or guarantees its result.
+- The system must prevent duplicate submissions and stale confirmations through action identifiers, state-version checks, idempotency, and server-side validation.
+- This section defines the player feedback and confirmation policy; it does not claim that the confirmation interface or risk classifier has been implemented.
