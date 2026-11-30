@@ -455,6 +455,7 @@ async function refreshAccount(){
  const {data:profile,error} = await db.from('profiles').select('display_name,role').eq('id',currentUser.id).single();
  if(error){authMessage('已登入，但讀取個人資料失敗：'+error.message,true);return;}
  currentRole=profile.role;
+ await loadMyCharacter();renderHubIdentity();
  el('userStatus').textContent='目前登入：'+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
  el('adminPanel').style.display=currentRole==='admin'?'block':'none';
  await loadMySubmissions();
