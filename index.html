@@ -1797,6 +1797,7 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  el('combatEncounterStatus').textContent='戰鬥建立成功。參戰順序依照角色選取順序排列，請確認後開始。';el('combatEncounterTitle').value='';document.querySelectorAll('[data-combat-character]:checked').forEach(x=>x.checked=false);await loadCombatEncounters();
 });
 el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
+el('combatEncounterList')?.addEventListener('change',event=>{const reaction=event.target.closest('[data-combat-reaction]');if(!reaction)return;const id=reaction.dataset.combatReaction,attribute=document.querySelector('[data-combat-def-attribute="'+id+'"]');if(attribute&&reaction.value==='dodge')attribute.value='DEX';if(attribute&&reaction.value==='block')attribute.value='STR';});
 el('combatEncounterList')?.addEventListener('click',async event=>{
  const attack=event.target.closest('[data-combat-attack]'),start=event.target.closest('[data-combat-start]'),next=event.target.closest('[data-combat-next]'),end=event.target.closest('[data-combat-end]');
  let result;
