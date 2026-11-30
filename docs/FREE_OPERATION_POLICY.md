@@ -1174,3 +1174,78 @@ A player cannot bypass a boundary merely by repeating a request, using persuasiv
 - Missing personality data does not cause the NPC to become universally agreeable or obedient.
 
 This defines the NPC characterization and boundary contract. Profile authoring tools, decision scoring/policy, social mechanics integration, and automated characterization tests remain implementation work.
+
+
+## 26. Integrated NPC social interaction and influence system
+
+**Decision:** D — full social interaction system. Player influence on NPCs combines dialogue intent and evidence, character abilities, NPC personality and boundaries, relationship history, prior events, interests, risks, and current circumstances. A successful social interaction changes only the NPC's plausible attitude or willingness; it does not grant control over the NPC or guarantee compliance.
+
+### Social interaction types
+
+Support data-driven interaction intents, including:
+- persuasion and reasoning;
+- deception, concealment, and bluffing;
+- intimidation, threats, and coercive pressure;
+- negotiation, bargaining, and compromise;
+- requests, appeals, apologies, and promises;
+- bribery, gifts, favors, and exchanges;
+- recruitment, alliance-building, reconciliation, and trust-building;
+- interrogation, information gathering, and detecting inconsistencies;
+- command or authority-based requests where the player has valid recognized authority.
+
+Each interaction type must define applicable skills/attributes, possible defenses, permitted target responses, and any special rules. Do not assume every interaction is a skill check; some requests may be accepted or refused directly when the outcome is clear from established facts and characterization.
+
+### Factors affecting NPC response
+
+Evaluate relevant factors rather than applying a universal friendliness score:
+- player skill, attributes, traits, equipment, reputation, and relevant established abilities;
+- actual dialogue content, clarity, evidence, credibility, leverage, and proposed terms;
+- NPC personality, values, beliefs, hard/conditional boundaries, goals, fears, loyalties, and current emotional state;
+- relationship history, trust, respect, affection, resentment, fear, debts, promises, and prior betrayals;
+- NPC knowledge and beliefs, including whether the NPC can verify the player's claims;
+- situational pressure, urgency, witnesses, privacy, physical danger, social/legal consequences, resources, and available alternatives;
+- NPC authority, capabilities, duties, and practical ability to fulfill the request.
+
+Only use information the NPC is authorized to know. A player's unsupported assertion must not become an NPC-confirmed fact merely because a social check succeeds.
+
+### Resolution and outcome semantics
+
+- The rules engine owns applicable dice, modifiers, difficulty, opposed checks, critical outcomes, and mechanical consequences. AI may interpret dialogue intent and propose context-grounded outcomes but cannot invent or secretly adjust the roll, difficulty, modifiers, or result.
+- The result describes the degree and nature of influence, not an unconditional obedience level.
+- Possible responses include acceptance, partial cooperation, refusal, counteroffer, clarification, delay, conditional agreement, evasion, deception, disengagement, seeking help, or proportionate resistance.
+- A successful check may make an NPC listen, consider evidence, reveal limited information, negotiate, or accept a low-risk request; it does not automatically make the NPC betray a faction, endanger loved ones, violate an oath, or cross a hard boundary.
+- Critical success cannot override immutable characterization or impossible requests. It may produce the best plausible outcome within the NPC's boundaries.
+- Failure consequences must be proportional and contextually justified. Failure does not automatically cause hostility, and critical failure does not authorize arbitrary punishment.
+- If no roll is needed because the NPC's response is already determined by established facts, do not roll merely to create uncertainty.
+
+### Relationship and memory updates
+
+- Store relationship dimensions separately where useful (for example trust, respect, fear, affection, resentment, obligation, and suspicion); do not collapse all relationships into one score.
+- Relationship changes require a traceable interaction or event and should reflect its significance, context, and the NPC's personality.
+- The NPC remembers promises, bargains, favors, insults, betrayals, and consequential conversations only if personally experienced or validly communicated under the information-provenance rules.
+- A promise or agreement records its parties, terms, scope, time, and status. A promise does not create resources or capabilities the NPC does not possess.
+- Relationship changes do not silently erase hard boundaries. Significant changes to values or boundaries require the separate personality-change process and credible causes.
+
+### Anti-manipulation and player-agency safeguards
+
+- Repeating the same request, rephrasing it, or making multiple checks cannot stack influence without a meaningful change in approach, evidence, circumstances, or stakes.
+- The system must prevent social-check spam and exploit loops through interaction state, cooldown/scene constraints where appropriate, and idempotent event handling.
+- Players cannot claim unearned authority, fabricated shared history, nonexistent evidence, or uncommitted gifts/resources as leverage.
+- Coercion and intimidation may produce outward compliance while increasing fear, resentment, concealment, resistance, or later consequences; they do not imply genuine trust or loyalty.
+- Deception affects an NPC only if the lie is plausible to that NPC given its knowledge and available verification. A successful deception check does not rewrite objective canon.
+- AI must not optimize NPC responses for player satisfaction. Preserve the NPC's independent agency, identity, and established boundaries.
+
+### Required validation tests
+
+- Identical requests can produce different outcomes for NPCs with different personalities, roles, histories, and circumstances.
+- Social success never guarantees an outcome beyond the NPC's capabilities or hard boundaries.
+- Persuasion, deception, intimidation, negotiation, and bribery use their appropriate mechanics and defenses.
+- Unsupported player claims do not become confirmed NPC knowledge through a successful check.
+- Relationship changes have traceable causes and update only the relevant NPCs' memories.
+- Repeated identical attempts cannot farm cumulative bonuses or force eventual compliance.
+- Coercion can create compliance without automatically creating trust or loyalty.
+- Critical outcomes remain bounded by canon, rules, and NPC characterization.
+- No-roll outcomes are used when established facts already determine a reasonable response.
+- AI cannot alter dice, difficulty, modifiers, character skills, or authoritative mechanical results.
+
+This defines the social interaction contract. Social skill data, resolution integration, relationship state transitions, dialogue intent parsing, and anti-spam enforcement remain implementation work.
