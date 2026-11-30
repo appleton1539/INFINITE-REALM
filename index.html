@@ -99,6 +99,18 @@ button:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,sele
 .hub-facility.unavailable{opacity:.58;cursor:not-allowed;filter:saturate(.55)}
 @media(max-width:850px){.hub-layout{grid-template-columns:1fr}.hub-core{min-height:300px}}
 @media(max-width:560px){.hub-facilities{grid-template-columns:1fr}.hub-stats{gap:5px}.hub-stats>div{padding:9px 3px}.hub-stats b{font-size:.78rem}}
+
+.rulebook-tools{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.rulebook-tools .field{min-width:0}
+.rulebook-toc{display:flex;flex-wrap:wrap;gap:7px;max-height:190px;overflow:auto;padding:2px}
+.rulebook-toc a,.rulebook-results a{display:inline-flex;align-items:center;text-decoration:none;background:#172640;border:1px solid #3b5274;border-radius:9px;padding:6px 10px;color:#dce8fa;font-size:.86rem}
+.rulebook-toc a:hover,.rulebook-results a:hover{border-color:var(--gold);color:var(--gold)}
+.rulebook-results{display:grid;gap:8px;margin-top:12px}
+.rulebook-result{padding:10px 12px;border:1px solid #304665;border-radius:10px;background:#0d182a}
+.rulebook-result p{margin:5px 0 0;color:var(--muted);font-size:.88rem}
+.rulebook-content h1[id],.rulebook-content h2[id],.rulebook-content h3[id]{scroll-margin-top:150px}
+@media(max-width:680px){.rulebook-tools{grid-template-columns:1fr}.rulebook-toc{max-height:150px}.rulebook-content h1[id],.rulebook-content h2[id],.rulebook-content h3[id]{scroll-margin-top:170px}}
+
 .rulebook-content{max-width:100%;line-height:1.9}
 .rulebook-content table{border-radius:10px;overflow:hidden}
 #account .card{max-width:100%}
@@ -182,6 +194,11 @@ footer .wrap{line-height:1.9}
 <h2>角色創建規則書</h2>
 <p class="muted">《INFINITE REALM｜規則書：角色創建 V1.2》 · 從資料庫讀取已發布版本。角色建立前請先閱讀本規則書。</p>
 <div class="card" id="characterRulebookMeta">正在載入規則書…</div>
+<div class="card rulebook-tools">
+ <div class="field"><label for="rulebookSearch">搜尋規則內容</label><input id="rulebookSearch" type="search" placeholder="輸入屬性、技能、運氣、死亡…"><small class="muted">搜尋章節標題與章節內文</small></div>
+ <div><b>章節快速導覽</b><nav id="rulebookToc" class="rulebook-toc" aria-label="規則書章節"><span class="muted">載入規則後產生章節索引。</span></nav></div>
+ <div id="rulebookSearchResults" class="rulebook-results wide" aria-live="polite"></div>
+</div>
 <div class="card rulebook-content" id="characterRulebookContent"><p class="muted">正在載入完整規則內容…</p></div>
 <div class="actions"><button data-page="character">前往角色創建</button><button id="reloadCharacterRules">重新載入規則書</button></div>
 </section>
@@ -328,6 +345,32 @@ function renderRulebookMarkdown(markdown){
  }
  flushParagraph();flushList();flushTable();return html;
 }
+function buildRulebookNavigation(){
+ const content=el('characterRulebookContent'),toc=el('rulebookToc'),search=el('rulebookSearch'),results=el('rulebookSearchResults');
+ if(!content||!toc||!search||!results)return;
+ const headings=Array.from(content.querySelectorAll('h1,h2,h3'));
+ headings.forEach((heading,index)=>{
+  const slug=String(heading.textContent||'章節').trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';
+  heading.id='rulebook-'+slug+'-'+index;
+ });
+ toc.innerHTML=headings.length?headings.map(h=>'<a href="#'+h.id+'">'+safe(h.textContent)+'</a>').join(''):'<span class="muted">這份規則書沒有可導覽的標題。</span>';
+ const getSectionText=heading=>{
+  const parts=[heading.textContent||''];let node=heading.nextElementSibling;
+  while(node&&!/^H[1-3]$/.test(node.tagName)){parts.push(node.textContent||'');node=node.nextElementSibling;}
+  return parts.join(' ').replace(/\\s+/g,' ').trim();
+ };
+ const renderSearch=()=>{
+  const query=search.value.trim().toLocaleLowerCase('zh-TW');
+  if(!query){results.innerHTML='';return;}
+  const matches=headings.map(h=>({heading:h,text:getSectionText(h)})).filter(x=>(x.heading.textContent+' '+x.text).toLocaleLowerCase('zh-TW').includes(query));
+  results.innerHTML=matches.length?'<b>搜尋結果：'+matches.length+' 個章節</b>'+matches.map(x=>{
+   const text=x.text,at=text.toLocaleLowerCase('zh-TW').indexOf(query),excerpt=at>=0?text.slice(Math.max(0,at-55),Math.min(text.length,at+125)):'';
+   return '<div class="rulebook-result"><a href="#'+x.heading.id+'">'+safe(x.heading.textContent)+'</a>'+(excerpt?'<p>'+safe(excerpt)+(text.length>excerpt.length?'…':'')+'</p>':'')+'</div>';
+  }).join(''):'<p class="muted">沒有找到符合的章節，請嘗試其他關鍵字。</p>';
+ };
+ search.oninput=renderSearch;
+ results.onclick=event=>{const link=event.target.closest('a[href^="#rulebook-"]');if(!link)return;const target=document.getElementById(link.getAttribute('href').slice(1));if(target){event.preventDefault();target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});history.replaceState(null,'','#'+target.id);}};
+}
 async function loadCharacterRulebook(){
  const meta=el('characterRulebookMeta'),content=el('characterRulebookContent');
  if(!meta||!content)return;
@@ -340,6 +383,7 @@ async function loadCharacterRulebook(){
   if(!version)throw new Error('目前找不到已發布的角色創建規則版本。');
   meta.innerHTML='<b>'+safe(entry.title)+'</b>　<span class="tag">'+safe(version.version_label)+'</span><p class="muted">狀態：正式發布 · 更新時間：'+safe(new Date(version.published_at||version.created_at).toLocaleString('zh-TW'))+'</p><p>'+safe(entry.summary||'')+'</p>';
   content.innerHTML=renderRulebookMarkdown(version.content_md);
+  buildRulebookNavigation();
  }catch(error){
   meta.textContent='規則書載入失敗：'+(error?.message||String(error));
   content.innerHTML='<p class="muted">請確認網路連線，或稍後重新載入。若你已登入，也可以重新整理網站後再試一次。</p>';
