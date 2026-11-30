@@ -80,6 +80,7 @@
 - `0005_character_policy_tuning.sql`
 - `0006_validate_character_portrait.sql`
 - `0007_admin_character_portrait.sql`
+- `0008_returned_character_resubmission.sql`
 
 ### 已完成驗證
 
@@ -88,3 +89,13 @@
 - 一般玩家可讀自己的角色：1 筆；不可讀另一帳號角色：0 筆。
 - 匿名無法執行角色投稿 RPC；authenticated 可執行。
 - 角色與公開資料表均已啟用 RLS。
+
+
+## 角色退回後重新投稿（第三階段，已部署）
+
+- 玩家角色被退回時保留原角色列與原始投稿版本，不釋放一人一角名額。
+- 玩家重新投稿透過 `public.resubmit_returned_character` RPC；只能操作本人且狀態為 `returned` 的角色。
+- RPC 驗證立繪必須存在於本人 `character-images` Storage 資料夾，並確認同一角色沒有另一個待審核版本。
+- 每次重投稿建立新的 `entry_versions` 版本（v2、v3…），不覆寫舊版；角色狀態回到 `pending`，正式公開投影仍不會提前開放。
+- 重投稿寫入 `audit_logs`，保留前後狀態與版本識別。
+- 公開 RPC 僅授權 authenticated；private 實作拒絕匿名、非本人、非退回狀態及不合法立繪。
