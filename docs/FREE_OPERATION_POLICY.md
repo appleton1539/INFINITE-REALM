@@ -1598,3 +1598,87 @@ If any essential precondition is unknown or unmet, the NPC must choose a feasibl
 - All consequential NPC actions are validated, committed, and auditable; AI cannot directly write world state.
 
 This defines the NPC-initiated interaction contract. Trigger scheduling, player contact UI, delivery channels, intent persistence, and autonomous action execution remain implementation work.
+
+
+## 32. Autonomous NPC and faction economy system
+
+**Decision:** D — full autonomous economy. NPCs and organizations may own and manage economic resources, earn income, incur expenses, trade, produce, consume, save, invest, borrow, repay debts, acquire and transfer property, and experience economic growth or decline. All economic activity must be grounded in explicit rules, authorized ownership, available resources, time, and committed transactions. No AI-generated money, goods, or value may enter the authoritative economy without a valid economic event.
+
+### Individual NPC economy
+
+NPCs with relevant economic roles may have:
+- income sources such as wages, business revenue, service fees, contracts, rents, authorized rewards, and investment returns;
+- expenses such as food, housing, transport, healthcare, taxes, equipment, services, dependents, and business operating costs;
+- assets such as currency, inventory, tools, property, land, businesses, claims, and other explicitly defined holdings;
+- liabilities such as loans, unpaid bills, contractual obligations, interest, and other rule-defined debts;
+- economic goals such as subsistence, saving, purchasing property, expanding a business, repaying debt, investing, supporting dependents, or accumulating wealth;
+- an economic condition derived from actual holdings, liabilities, income, expenses, and applicable setting rules.
+
+NPC economic profiles must reflect established occupation, status, background, capabilities, opportunities, and life history. Not every NPC needs a detailed ledger: use simulation tiers and aggregate background-population economics where individual detail is unnecessary. Named and player-relevant NPC assets and transactions must be individually traceable.
+
+### Organization and faction economy
+
+Organizations such as merchant houses, states, armies, churches, guilds, companies, and other factions may maintain separate ledgers for:
+- income, taxation, dues, donations, fees, contracts, and trade revenue;
+- payroll, maintenance, logistics, construction, services, and operating expenses;
+- treasury, inventory, warehouses, production capacity, property, and other assets;
+- debt, credit, obligations, investments, and contractual liabilities;
+- supply, demand, trade routes, shortages, surpluses, disruptions, and economic risks.
+
+An NPC's membership, employment, rank, or leadership role does not automatically confer ownership of organizational assets. Access and spending authority must be explicitly represented and validated. Organization transactions require authorized actors and permitted purposes.
+
+### Ownership, trade, production, and valuation
+
+- Every asset or item must have an authoritative identity, type, quantity, owner/custodian, location or storage scope, and transfer history as applicable.
+- Buying, selling, gifting, looting, inheritance, wages, taxes, production, consumption, and destruction are explicit event types with validated sources and destinations.
+- A transaction must validate ownership or transfer authority, available quantity, currency, price, capacity, restrictions, and both parties' relevant permissions before commit.
+- Production requires defined recipes/processes, inputs, facilities, labor, time, and outputs. It cannot create resources from nothing.
+- Consumption and maintenance require defined rates, schedules, and available stock. If stock is insufficient, the system must record the actual shortage or alternative outcome rather than silently providing supplies.
+- Prices may respond to configured supply, demand, scarcity, location, risk, taxes, market rules, and negotiated terms. AI may explain or propose a price only within the authoritative pricing and negotiation rules; it cannot invent a transaction price after the fact.
+- Currency types, exchange rates, weights, units, taxes, interest, and accounting rules are setting-specific data, not hard-coded assumptions.
+- Barter and non-currency exchanges must still record the value/quantity and ownership changes of each side under the applicable rules.
+
+### Time, autonomy, and economic behavior
+
+- Wages, rent, interest, recurring expenses, production, spoilage, travel costs, and other time-based economic changes follow the authoritative in-world clock and explicit schedules.
+- NPCs may choose among feasible economic actions according to goals, needs, knowledge, personality, risk tolerance, authority, and market conditions.
+- Economic decisions must respect NPC knowledge: an NPC cannot react to a shortage, price, opportunity, or competitor action they have not learned about through a valid information path.
+- Economic behavior must not assume every NPC maximizes profit. Values, duties, generosity, fear, loyalty, survival, and personal boundaries may affect decisions.
+- Insolvency, debt default, bankruptcy, business closure, asset seizure, or similar consequences occur only under explicit setting rules, contracts, and validated procedures.
+- Inheritance and succession require explicit legal/customary rules, valid ownership, eligible heirs, and committed transfer events. Death does not automatically duplicate or transfer all possessions.
+
+### Player interaction and economy integrity
+
+- NPCs may initiate purchases, sales, contracts, employment, loans, debt collection, investment proposals, or other economic contact only when they have a valid motive, knowledge, authority, and resources.
+- NPCs cannot offer goods they do not own or control, spend funds they do not possess or administer, or promise services beyond their capabilities.
+- Player negotiation can affect terms only through the established social interaction rules and valid market/contract constraints.
+- A verbal offer or proposed deal is not a completed transaction. Acceptance, required consent, resource reservation, validation, and authoritative commit must occur before ownership or balances change.
+- AI must not create quest rewards, gifts, currency, inventory, or economic compensation outside authorized reward and transaction definitions.
+- All player-facing shop, trade, and contract interfaces must display authoritative available stock, prices/terms, and validation outcomes. Client-submitted totals and balances are never trusted.
+
+### Accounting, instance isolation, and audit
+
+- Use an authoritative ledger or equivalent immutable transaction history for all consequential currency, asset, debt, and ownership changes.
+- Transactions must be atomic, idempotent, state-version validated, and auditable through the existing event pipeline.
+- Corrections use authorized compensating events; committed economic history is not silently deleted or rewritten.
+- Individual NPC and faction economy state belongs to its scenario instance by default. Separate runs must not share mutable balances, stock, debt, or transactions.
+- Cross-instance or shared-world economic transfers require explicit authorized publication/transfer events and a defined destination ledger.
+- The canonical scenario template remains separate from mutable instance economy state.
+- If storage or processing limits are reached, degrade nonessential background simulation; never fabricate balances or silently discard committed transactions.
+
+### Required validation tests
+
+- NPC and faction balances reconcile with committed ledger entries.
+- No transaction creates currency, goods, property, or services without a valid source and rule.
+- An NPC cannot spend another person's or organization's assets without authority.
+- Trade validates both parties, stock, currency, price, capacity, and transfer permissions atomically.
+- Production and consumption respect recipes, inputs, facilities, time, and available stock.
+- Recurring income and expenses occur only under configured schedules and do not duplicate during catch-up.
+- Prices and offers remain within the setting's configured economic rules.
+- Debt, interest, default, bankruptcy, and inheritance follow explicit rules rather than AI improvisation.
+- NPC economic decisions use only knowledge actually acquired.
+- Separate game instances do not share economic state without an authorized transfer.
+- AI cannot directly change balances, inventory, ownership, or transaction history.
+- Economic simulation remains bounded under free-tier resource limits without fabricating completed activity.
+
+This defines the NPC and faction economy contract. Economic schemas, ledger implementation, market/pricing engine, production and consumption rules, transaction UI, and autonomous economic scheduling remain implementation work.
