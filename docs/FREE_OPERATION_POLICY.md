@@ -3030,3 +3030,14 @@ The world maintains a persistent, causally structured history extending from its
 - The exact formulas, stacking rules, caps, and diminishing returns must be defined in the relevant game rules. They must not be improvised by the AI or inferred from narrative descriptions.
 - The cooperative action's base duration remains unchanged under Section 65 unless a specific written ability, tool, or rule explicitly modifies it. Ability-based cooperation benefits do not automatically reduce elapsed time.
 - This section defines the ability-based cooperation policy; it does not claim that cooperative success calculations have been implemented.
+
+
+## 67. Cooperative action bonuses use a primary contributor and supporting contributors
+
+- Every cooperative action must designate exactly one primary contributor. The primary contributor provides the full ability-based contribution under the applicable action rule.
+- Other eligible participants may provide supporting contributions at a lower value or rate defined by the applicable rule.
+- A supporting participant must possess relevant attributes, skills, or proficiency and must make a meaningful contribution to the task. Mere presence does not qualify.
+- A participant cannot be counted as both the primary contributor and a supporting contributor for the same action.
+- The applicable rule must define the calculation formula, supporting contribution values, stacking behavior, and maximum bonus. The AI GM must not invent numerical bonuses or exceed those limits.
+- Cooperative participation does not reduce the action's base duration. Any time reduction must come from an independently defined skill, tool, trait, or special rule.
+- The authoritative rules engine validates participant eligibility and calculates the final bonus. The AI GM may propose roles and explain the outcome but cannot directly modify the calculation.
