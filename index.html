@@ -843,7 +843,7 @@ async function loadMyCharacter(){
   target.onclick=async function(event){
    const button=event.target.closest('[data-cast-spell]');if(!button)return;
    const spellId=button.getAttribute('data-cast-spell');if(!spellId||!window.irMyCharacter?.id)return;
-   if(!confirm('確定施放此法術並扣除固定 MP？此操作會寫入正式角色資料。'))return;
+   if(!confirm('確定施放此法術並扣除固定 MP？若角色正在戰鬥中，系統還會自動消耗 2 AP。此操作會寫入正式角色資料。'))return;
    button.disabled=true;button.textContent='正在確認並扣除 MP…';
    const {data:castResult,error:castError}=await db.rpc('cast_character_spell',{p_character_id:window.irMyCharacter.id,p_spell_id:spellId});
    if(castError){irSpellCastFeedback='施放失敗：'+castError.message;}
