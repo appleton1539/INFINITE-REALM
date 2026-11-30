@@ -218,6 +218,22 @@ footer .wrap{line-height:1.9}
 .ir-die.side-100:before{clip-path:inherit}
 .ir-die.side-100 .ir-die-value{font-size:1.18rem}
 @media(prefers-reduced-motion:reduce){.ir-die{transition:none!important}}
+
+/* 骰子落地、翻面與桌面陰影 */
+.ir-die-wrap:after{content:"";position:absolute;width:48px;height:11px;left:50%;bottom:4px;transform:translateX(-50%);border-radius:50%;background:#02061199;filter:blur(7px);opacity:.62;z-index:-1;transition:transform .3s ease,opacity .3s ease}
+.ir-die-wrap.rolling:after{animation:ir-die-shadow .92s ease-out both}
+@keyframes ir-die-shadow{0%{transform:translateX(-50%) scale(.35);opacity:0}35%{transform:translateX(-50%) scale(1.25);opacity:.75}70%{transform:translateX(-50%) scale(.8);opacity:.45}100%{transform:translateX(-50%) scale(1);opacity:.62}}
+.dice-stage.is-result .ir-die-wrap{animation:ir-die-land .62s cubic-bezier(.16,.78,.24,1.12) both}
+.dice-stage.is-result .ir-die-wrap:nth-child(2n){animation-delay:.045s}
+.dice-stage.is-result .ir-die-wrap:nth-child(3n){animation-delay:.09s}
+.dice-stage.is-result .ir-die-wrap:nth-child(4n){animation-delay:.135s}
+@keyframes ir-die-land{0%{transform:translate3d(0,-68px,0) rotateX(440deg) rotateY(280deg) rotateZ(170deg) scale(.7);opacity:0}48%{transform:translate3d(0,9px,0) rotateX(18deg) rotateY(-22deg) rotateZ(8deg) scale(1.08);opacity:1}68%{transform:translate3d(0,-5px,0) rotateX(-8deg) rotateY(10deg) rotateZ(-4deg) scale(.97)}84%{transform:translate3d(0,2px,0) rotateX(3deg) rotateY(-4deg) rotateZ(2deg) scale(1.01)}100%{transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0) scale(1);opacity:1}}
+.dice-stage.is-result .ir-die.side-20{filter:drop-shadow(0 0 12px #edc77f66)}
+.dice-stage.is-result .ir-die.side-20 .ir-die-value{text-shadow:0 0 12px #edc77f,0 2px 7px #000}
+.dice-stage.is-result .ir-die.side-100{filter:drop-shadow(0 0 10px #91b7df66)}
+.dice-stage.is-rolling .ir-die-wrap{transform-style:preserve-3d}
+.dice-stage.is-rolling .ir-die{transform:translateZ(12px)}
+@media(prefers-reduced-motion:reduce){.dice-stage.is-result .ir-die-wrap,.ir-die-wrap:after{animation:none!important}.ir-die-wrap:after{opacity:.35}}
 </style></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header"><div class="wrap header-inner">
