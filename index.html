@@ -30,7 +30,7 @@
 <div class="fields"><div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label>密碼（至少 8 個字元）</label><input id="authPassword" type="password" autocomplete="current-password"></div></div>
 <div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="logoutBtn" style="display:none">登出</button></div><div id="authStatus" class="muted">尚未登入。</div><div id="userStatus" class="muted"></div></div>
 <div class="card"><h3>我的提交</h3><p class="muted">只有你與管理員能看到尚未發布的提交。</p><div id="mySubmissions" class="muted">登入後載入。</div></div>
-<div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div id="reviewQueue">載入中…</div></div>
+<div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div></div>
 </section>
 </main><footer><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>雲端整合版本 0.2 · Supabase Auth、角色／劇本投稿與管理員審核。</div></footer>
 <script>
@@ -282,7 +282,7 @@ async function refreshAccount(){
  el('userStatus').textContent='目前登入：'+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
  el('adminPanel').style.display=currentRole==='admin'?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin') await loadReviewQueue();
+ if(currentRole==='admin'){await loadReviewQueue();await loadAdminCharacters();}
 }
 async function submitEntry({category,title,summary,content,structured}){
  if(!currentUser){throw new Error('請先登入，再提交資料。');}
@@ -321,6 +321,47 @@ async function loadReviewQueue(){
  el('reviewQueue').innerHTML=await Promise.all(data.map(async v=>{const path=v.structured_data?.portrait?.path;let photo='';if(v.entries?.category==='characters'&&path){const {data:signed}=await db.storage.from('character-images').createSignedUrl(path,3600);if(signed?.signedUrl)photo='<p><img class="photo-preview" alt="角色照片：'+safe(v.entries?.title)+'" src="'+safe(signed.signedUrl)+'"></p>';}return '<article class="card"><span class="tag">'+safe(v.entries?.category)+'</span><span class="tag">待審核</span><h3>'+safe(v.entries?.title)+'</h3><p>'+safe(v.entries?.summary)+'</p>'+photo+'<details><summary>查看提交內容</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(v.content_md)+'</pre></details><div class="actions"><button data-approve="'+v.id+'">核准並發布</button><button data-return="'+v.id+'">退回草稿</button></div></article>';})).then(x=>x.join(''));
  el('reviewQueue').querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.approve,'published'));
  el('reviewQueue').querySelectorAll('[data-return]').forEach(b=>b.onclick=()=>reviewVersion(b.dataset.return,'draft'));
+}
+async function loadAdminCharacters(){
+ const target=el('adminCharacters');if(!target||currentRole!=='admin')return;
+ const {data,error}=await db.from('characters').select('id,owner_id,status,character_data,portrait_path').order('created_at',{ascending:true});
+ if(error){target.textContent='正式角色清單載入失敗：'+error.message;return;}
+ if(!data?.length){target.textContent='目前沒有角色資料。';return;}
+ target.innerHTML=await Promise.all(data.map(async row=>{
+  let image='<div class="muted">尚無立繪</div>';
+  if(row.portrait_path){
+   const {data:signed}=await db.storage.from('character-images').createSignedUrl(row.portrait_path,3600);
+   if(signed?.signedUrl)image='<img class="photo-preview" style="max-width:180px;max-height:220px" alt="正式角色立繪" src="'+safe(signed.signedUrl)+'">';
+  }
+  const name=row.character_data?.cname||row.character_data?.name||'未命名角色';
+  return '<article class="card"><div class="grid" style="grid-template-columns:180px minmax(0,1fr);align-items:start"><div>'+image+'</div><div><b>'+safe(name)+'</b><p class="muted">角色 ID：'+safe(row.id)+'<br>帳號 ID：'+safe(row.owner_id)+'<br>狀態：'+safe(row.status)+'</p><div class="field"><label>替換立繪（JPG／PNG／WebP／GIF，最大 5 MB）</label><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-admin-portrait-file="'+safe(row.id)+'"></div><div class="field"><label>更換原因（必填）</label><input type="text" maxlength="300" data-admin-portrait-reason="'+safe(row.id)+'" placeholder="請填寫更換原因"></div><div class="actions"><button type="button" data-admin-save-portrait="'+safe(row.id)+'">更新正式立繪</button></div><p class="muted" aria-live="polite" data-admin-portrait-status="'+safe(row.id)+'"></p></div></div></article>';
+ })).then(cards=>cards.join(''));
+ target.querySelectorAll('[data-admin-save-portrait]').forEach(button=>button.onclick=async()=>{
+  const id=button.dataset.adminSavePortrait;
+  const file=target.querySelector('[data-admin-portrait-file="'+id+'"]')?.files?.[0];
+  const reason=target.querySelector('[data-admin-portrait-reason="'+id+'"]')?.value.trim();
+  const status=target.querySelector('[data-admin-portrait-status="'+id+'"]');
+  if(!file){if(status)status.textContent='請先選擇新立繪。';return;}
+  const allowed={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
+  if(!allowed[file.type]){if(status)status.textContent='圖片格式不支援。';return;}
+  if(file.size>5*1024*1024){if(status)status.textContent='圖片超過 5 MB。';return;}
+  if(!reason){if(status)status.textContent='請填寫更換原因。';return;}
+  button.disabled=true;button.textContent='更新中…';
+  let path=null;
+  try{
+   path=currentUser.id+'/'+crypto.randomUUID()+'.'+allowed[file.type];
+   const {error:uploadError}=await db.storage.from('character-images').upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {error}=await db.rpc('admin_update_character_portrait',{p_character_id:id,p_portrait_path:path,p_reason:reason});
+   if(error)throw error;
+   if(status)status.textContent='正式立繪已更新，稽核紀錄已建立。';
+   await loadAdminCharacters();await loadPublicCharacters();
+   if(window.irMyCharacter?.id===id)await loadMyCharacter();
+  }catch(error){
+   if(path)await db.storage.from('character-images').remove([path]);
+   if(status)status.textContent='更新失敗：'+(error?.message||String(error));
+  }finally{button.disabled=false;button.textContent='更新正式立繪';}
+ });
 }
 async function reviewVersion(id,nextStatus){
  const note=nextStatus==='draft'?prompt('請輸入退回原因（會記錄在審核摘要）：','請補充或修正內容。'):null;
