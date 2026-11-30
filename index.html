@@ -322,6 +322,11 @@ footer .wrap{line-height:1.9}
 </div>
 <div id="adminPlayerDirectory" aria-live="polite">登入管理員帳號後載入。</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>角色戰技管理</h3>
+<p class="muted">管理員可依角色進度授予或收回戰技。收回會保留紀錄，不會刪除歷史資料；只有正式角色可授予戰技。</p>
+<div class="field"><label for="adminTechniqueSearch">搜尋角色／玩家</label><input id="adminTechniqueSearch" type="search" placeholder="輸入玩家暱稱、角色名稱或角色 ID"></div>
+<div id="adminTechniqueManager" aria-live="polite">登入管理員帳號後載入。</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>管理員操作稽核紀錄</h3>
 <p class="muted">僅最高管理員可查閱。顯示操作者、操作類型、資料表、紀錄 ID 與時間；不直接展開可能包含個資的前後資料快照。</p>
 <div class="admin-filterbar">
@@ -962,7 +967,7 @@ async function refreshAccount(){
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家');
  el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin')?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
+ if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminAuditLogs();}
 }
 el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
  const input=el('profileDisplayName'),status=el('displayNameStatus'),button=el('saveDisplayNameBtn');
@@ -1033,7 +1038,7 @@ async function loadAdminOverview(){
 }
 el('refreshAdminOverview')?.addEventListener('click',async()=>{
  const button=el('refreshAdminOverview');button.disabled=true;button.textContent='更新中…';
- try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
+ try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminAuditLogs();}
  finally{button.disabled=false;button.textContent='重新整理統計';}
 });
 async function loadReviewQueue(){
@@ -1068,6 +1073,70 @@ async function loadReviewQueue(){
  if(search)search.oninput=render;
  if(category)category.onchange=render;
  await render();
+}
+async function loadAdminTechniqueManager(){
+ const target=el('adminTechniqueManager');
+ if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
+ target.textContent='正在載入角色與戰技資料…';
+ const [{data:profiles,error:profileError},{data:characters,error:characterError},{data:techniques,error:techniqueError},{data:links,error:linkError}]=await Promise.all([
+  db.from('profiles').select('id,display_name,role').order('display_name',{ascending:true}),
+  db.from('characters').select('id,owner_id,status,character_data').order('created_at',{ascending:false}),
+  db.from('techniques').select('id,name,weapon_category,rank,mp_cost').eq('status','published').order('rank').order('id'),
+  db.from('character_techniques').select('character_id,technique_id,proficiency,status,techniques(name,rank,weapon_category)').order('learned_at',{ascending:false})
+ ]);
+ const failure=profileError||characterError||techniqueError||linkError;
+ if(failure){target.textContent='角色戰技管理載入失敗：'+failure.message;return;}
+ const profileRows=profiles||[],characterRows=characters||[],techniqueRows=techniques||[],linkRows=links||[];
+ const profileMap=new Map(profileRows.map(p=>[p.id,p]));
+ const linksByCharacter=new Map();
+ linkRows.forEach(link=>{const list=linksByCharacter.get(link.character_id)||[];list.push(link);linksByCharacter.set(link.character_id,list);});
+ const render=()=>{
+  const q=(el('adminTechniqueSearch')?.value||'').trim().toLocaleLowerCase('zh-TW');
+  const rows=characterRows.filter(c=>{
+   const p=profileMap.get(c.owner_id)||{};
+   const name=c.character_data?.cname||c.character_data?.name||'未命名角色';
+   return !q||[p.display_name,p.id,name,c.id,c.status].join(' ').toLocaleLowerCase('zh-TW').includes(q);
+  });
+  if(!rows.length){target.innerHTML='<p class="muted">沒有符合條件的角色。</p>';return;}
+  const options=techniqueRows.map(t=>'<option value="'+safe(t.id)+'">'+safe(t.name)+'｜'+safe(t.rank)+'｜'+safe(t.weapon_category)+'｜MP '+safe(t.mp_cost)+'</option>').join('');
+  target.innerHTML='<p class="muted">顯示 '+rows.length+'／'+characterRows.length+' 名角色；戰技目錄 '+techniqueRows.length+' 項。</p>'+rows.map(c=>{
+   const p=profileMap.get(c.owner_id)||{},name=c.character_data?.cname||c.character_data?.name||'未命名角色';
+   const active=(linksByCharacter.get(c.id)||[]).filter(x=>x.status==='active');
+   const history=(linksByCharacter.get(c.id)||[]).filter(x=>x.status!=='active');
+   const list=active.length?active.map(x=>'<div class="stat"><span><b>'+safe(x.techniques?.name||x.technique_id)+'</b> <small class="muted">'+safe(x.techniques?.rank||'')+'｜'+safe(x.techniques?.weapon_category||'')+'｜熟練度 '+safe(x.proficiency??0)+'</small></span><button type="button" data-forget-technique="'+safe(x.technique_id)+'" data-technique-character="'+safe(c.id)+'">收回</button></div>').join(''):'<p class="muted">尚未取得戰技。</p>';
+   const historyHtml=history.length?'<details><summary>已收回戰技紀錄（'+history.length+'）</summary>'+history.map(x=>'<p class="muted">'+safe(x.techniques?.name||x.technique_id)+'｜熟練度 '+safe(x.proficiency??0)+'</p>').join('')+'</details>':'';
+   const canGrant=c.status==='active'&&techniqueRows.length>0;
+   return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between;align-items:start"><div><h4>'+safe(name)+'</h4><p class="muted">'+safe(p.display_name||'未設定暱稱')+'｜角色狀態：'+safe(c.status)+'｜ID：'+safe(c.id)+'</p></div><span class="tag">'+active.length+' 項戰技</span></div><h5>目前已學會</h5>'+list+historyHtml+'<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="fields"><div class="field"><label>授予戰技</label><select data-grant-select="'+safe(c.id)+'" '+(!canGrant?'disabled':'')+'><option value="">選擇戰技</option>'+options+'</select></div><div class="field"><label>初始熟練度</label><input type="number" min="0" max="100" step="1" value="0" data-grant-proficiency="'+safe(c.id)+'" '+(!canGrant?'disabled':'')+'></div></div><button type="button" data-grant-technique="'+safe(c.id)+'" '+(!canGrant?'disabled':'')+'>授予戰技</button>'+(c.status!=='active'?'<p class="muted">此角色尚非正式角色，暫不可授予戰技。</p>':'')+'</article>';
+  }).join('');
+  target.querySelectorAll('[data-grant-technique]').forEach(button=>button.onclick=async()=>{
+   const characterId=button.dataset.grantTechnique;
+   const select=target.querySelector('[data-grant-select="'+characterId+'"]');
+   const proficiencyInput=target.querySelector('[data-grant-proficiency="'+characterId+'"]');
+   const techniqueId=select?.value;
+   const proficiency=Number(proficiencyInput?.value||0);
+   if(!techniqueId){alert('請先選擇要授予的戰技。');return;}
+   if(!Number.isInteger(proficiency)||proficiency<0||proficiency>100){alert('熟練度必須是 0 至 100 的整數。');return;}
+   const technique=techniqueRows.find(x=>x.id===techniqueId);
+   if(!confirm('確定授予「'+(technique?.name||techniqueId)+'」給此角色？'))return;
+   button.disabled=true;button.textContent='授予中…';
+   const {error}=await db.from('character_techniques').upsert({
+    character_id:characterId,technique_id:techniqueId,proficiency,
+    acquisition_method:'admin_grant',status:'active',granted_by:currentUser.id
+   },{onConflict:'character_id,technique_id'});
+   if(error){alert('授予失敗：'+error.message);button.disabled=false;button.textContent='授予戰技';return;}
+   await loadAdminTechniqueManager();
+  });
+  target.querySelectorAll('[data-forget-technique]').forEach(button=>button.onclick=async()=>{
+   const characterId=button.dataset.techniqueCharacter,techniqueId=button.dataset.forgetTechnique;
+   if(!confirm('確定收回此角色的戰技？紀錄會保留在歷史中。'))return;
+   button.disabled=true;
+   const {error}=await db.from('character_techniques').update({status:'forgotten'}).eq('character_id',characterId).eq('technique_id',techniqueId);
+   if(error){alert('收回失敗：'+error.message);button.disabled=false;return;}
+   await loadAdminTechniqueManager();
+  });
+ };
+ render();
+ el('adminTechniqueSearch')?.addEventListener('input',render,{once:true});
 }
 async function loadAdminAuditLogs(){
  const target=el('adminAuditLogs');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
@@ -1124,7 +1193,7 @@ async function loadAdminPlayerDirectory(){
    if(!profile||!['player','gm','admin','super_admin'].includes(nextRole))return;
    if(!confirm('確定將「'+(profile.display_name||'未設定暱稱')+'」的身分由「'+profile.role+'」變更為「'+nextRole+'」？')){select.value=profile.role;return;}
    select.disabled=true;
-   const {error}=await db.from('profiles').update({role:nextRole}).eq('id',profile.id);
+   const {error}=await db.rpc('admin_set_profile_role',{p_user_id:profile.id,p_role:nextRole});
    if(error){alert('身分更新失敗：'+error.message);select.value=profile.role;select.disabled=false;return;}
    profile.role=nextRole;
    await loadAdminPlayerDirectory();
