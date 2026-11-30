@@ -956,9 +956,9 @@ function rollDamageTest(){
   const bytes=new Uint32Array(dice.count);
   if(dice.count)crypto.getRandomValues(bytes);
   for(let i=0;i<dice.count;i++)rolls.push((bytes[i]%dice.sides)+1);
-  const attributePart=Math.floor(attr*coef),diceTotal=rolls.reduce((sum,n)=>sum+n,0),total=base+attributePart+diceTotal;
+  const attributePart=attr*coef,diceTotal=rolls.reduce((sum,n)=>sum+n,0),total=base+attributePart+diceTotal;
   const diceText=dice.count?dice.label+'：['+rolls.join('、')+'] = '+diceTotal:'無傷害骰（0）';
-  el('damageRollResult').innerHTML='<b>原始傷害：'+total+'</b><br>固定加值 B：'+base+'<br>屬性項：floor('+attr+' × '+coef+') = '+attributePart+'<br>傷害骰：'+safe(diceText)+'<br><small>此為尚未套用護甲、抗性、減傷與特殊效果的原始傷害值。</small>';
+  el('damageRollResult').innerHTML='<b>原始傷害：'+total+'</b><br>固定加值 B：'+base+'<br>屬性項：'+attr+' × '+coef+' = '+attributePart+'<br>傷害骰：'+safe(diceText)+'<br><small>此為尚未套用護甲、抗性、減傷與特殊效果的原始傷害值。</small>';
  }catch(error){el('damageRollResult').textContent=error.message;}
 }
 el('damageTechniqueSelect')?.addEventListener('change',applySelectedDamageTechnique);
