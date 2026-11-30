@@ -69,7 +69,7 @@
 - `submit_character_with_version`：公開 Data API wrapper，僅 authenticated 可執行；內部呼叫 private schema 的安全提交程序，檢查登入身份、立繪路徑所有權及一人一角限制。
 - 角色審核狀態由 `entry_versions` 同步至 `characters`；核准後由資料庫 trigger 更新安全公開資料投影。
 - 一般公開查詢不得讀取 `entries`／`entry_versions` 中的角色完整內容；角色本人與管理員仍可依 RLS 讀取。公開角色圖鑑改查 `character_public_profiles`。
-- 立繪 Storage 公開讀取政策只依安全公開資料投影判斷；上傳仍限制在本人 UUID 資料夾。
+- 立繪 Storage 公開讀取政策只依安全公開資料投影判斷；一般玩家上傳仍限制在本人 UUID 資料夾。最高管理員可透過管理介面更換正式立繪，資料庫會驗證管理員身份、上傳物件所有權、必填原因，並寫入 audit_logs。
 - 舊資料回填規則：每個帳號優先保留最新的已發布角色；若沒有已發布角色才採用待審核版本。其他草稿仍留在原投稿歷史，不刪除。
 
 ### 已部署 migration
@@ -79,6 +79,7 @@
 - `0004_fix_entry_rls_recursion.sql`
 - `0005_character_policy_tuning.sql`
 - `0006_validate_character_portrait.sql`
+- `0007_admin_character_portrait.sql`
 
 ### 已完成驗證
 
