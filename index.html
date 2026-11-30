@@ -1136,7 +1136,7 @@ async function loadAdminTechniqueManager(){
   });
  };
  render();
- el('adminTechniqueSearch')?.addEventListener('input',render,{once:true});
+ if(el('adminTechniqueSearch'))el('adminTechniqueSearch').oninput=render;
 }
 async function loadAdminAuditLogs(){
  const target=el('adminAuditLogs');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
