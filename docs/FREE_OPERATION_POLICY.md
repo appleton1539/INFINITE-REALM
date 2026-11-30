@@ -3197,3 +3197,13 @@ The world maintains a persistent, causally structured history extending from its
 - Reaching an instance's cap prevents further growth in that skill from being awarded within that instance, even if the character continues performing relevant work. It does not prevent the character from continuing the activity or gaining other independently eligible benefits.
 - The cap is a ceiling, not an entitlement: each growth award must still satisfy the authoritative progression and learning rules.
 - The instance configuration must define the cap and its scope. The AI GM must not invent, raise, reset, or bypass caps. Any authorized change must be explicit, versioned, and auditable.
+
+
+## 84. All valid skill growth earned in an instance is retained after it ends
+
+- All skill growth validly earned and committed during an instance is retained on the character's persistent progression record when the instance ends.
+- Growth from successful work, partial success, and failures that satisfy the learning-value requirements is retained equally according to the authoritative progression rules.
+- Instance-specific growth caps limit how much growth may be earned within that instance; they do not cause earned growth to expire or be discarded when the instance ends.
+- Instance completion, failure, character death, or failure to complete the primary objective does not by itself erase growth that was validly earned and committed.
+- At instance closure, the system reconciles and commits any eligible pending progression through the authoritative event pipeline. Unvalidated proposals or uncommitted claims are not treated as earned growth.
+- The AI GM cannot award, remove, or alter persistent progression outside the rules engine. Any correction must use an authorized, auditable correction event.
