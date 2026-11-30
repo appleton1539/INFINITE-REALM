@@ -2135,3 +2135,58 @@ The world supports evolving cultures, communities, languages, belief systems, re
 - Education, economy, politics, law, daily life, travel, faction development, and world-time simulation must use consistent cultural and religious data where relevant.
 - AI may generate ordinary local expressions or propose cultural developments within authorized templates, but cannot silently establish major world canon or mechanical supernatural effects.
 - All consequential institutional, political, economic, or mechanical changes are validated and committed through the established event pipeline with provenance and audit history.
+
+
+## 42. Full diplomacy and international relations system
+
+The world supports persistent diplomatic relations among states, civilizations, factions, religious institutions, and other eligible organizations. International relations evolve through authorized representatives, political interests, history, resources, information, negotiations, agreements, conflicts, and verifiable events. AI cannot arbitrarily change diplomatic status or bind an organization without valid authority.
+
+### 42.1 Diplomatic actors and authority
+- Diplomatic actors may include heads of state, ministers, ambassadors, envoys, negotiators, military representatives, trade delegates, and authorized institutional officials.
+- Every representative has an explicit identity, appointing authority, mandate, scope of authority, term, permitted commitments, and reporting obligations.
+- Authority to discuss, negotiate, sign, ratify, execute, amend, or terminate an agreement may be separated. A representative cannot exercise powers not granted by the relevant organization's constitution, laws, or rules.
+- Unauthorized statements or signatures do not automatically bind the represented organization. Their validity and consequences follow the organization's established procedures.
+- Diplomatic communications require a real sender, recipient, channel, time, content, and feasible delivery path. Sending a message does not prove it was received, read, or accepted.
+
+### 42.2 Negotiation and agreements
+- Diplomatic processes may include negotiation, treaties, alliances, non-aggression pacts, ceasefires, peace settlements, trade agreements, border arrangements, extradition agreements, mutual defense, aid, reparations, and other setting-defined instruments.
+- Proposals, counterproposals, provisional understandings, signed agreements, ratified treaties, active obligations, violations, suspensions, withdrawals, and terminations are distinct states.
+- Each agreement records parties, representatives, authority, clauses, obligations, duration, territorial or jurisdictional scope, conditions, ratification requirements, enforcement mechanisms, and current status.
+- Agreements may require approval by a ruler, cabinet, parliament, council, religious authority, faction leadership, or other institution as defined by the relevant political system.
+- A treaty does not create resources, territory, troops, or infrastructure. Implementation requires actual authority, capacity, time, and resources.
+- Breach, dispute, renegotiation, withdrawal, and enforcement follow the agreement's terms and applicable world rules.
+
+### 42.3 International organizations and diplomatic institutions
+- States and organizations may create or join alliances, councils, leagues, unions, trade bodies, arbitration institutions, and other international organizations.
+- Each institution defines membership, representation, voting, decision thresholds, jurisdiction, funding, enforcement powers, and withdrawal procedures.
+- Membership does not imply automatic agreement on every issue or unrestricted access to members' private information.
+- Institutions may hold conferences, issue resolutions, mediate disputes, coordinate aid, impose authorized measures, or fail to reach consensus.
+- Institutional decisions are valid only when adopted through the defined procedure and within the institution's actual authority.
+
+### 42.4 Economic diplomacy and international pressure
+- International relations may involve tariffs, quotas, trade privileges, embargoes, sanctions, asset restrictions, aid, loans, investment, resource agreements, and economic competition.
+- Such measures must use the established economy, ownership, trade, and resource ledgers; they cannot create or destroy resources without an authorized transaction or defined rule.
+- Economic pressure has consequences based on exposure, dependencies, alternatives, geography, enforcement capacity, and affected populations.
+- Trade agreements and restrictions require feasible routes, counterparties, enforcement, and actual implementation. Declaring an embargo does not guarantee complete compliance.
+
+### 42.5 Intelligence, espionage, and covert diplomacy
+- Diplomatic actors may exchange intelligence, conduct authorized or covert missions, recruit sources, negotiate secretly, spread influence, or gather information where the setting permits.
+- Covert activity requires actual agents, capabilities, resources, orders, access, time, and plausible operational paths.
+- Intelligence remains subject to the strict per-NPC and per-organization knowledge provenance rules. A government, embassy, or alliance does not automatically know every member's discoveries or secret actions.
+- Secret negotiations and covert operations are not automatically public. Discovery, exposure, attribution, and public disclosure require valid evidence and transmission paths.
+- AI cannot reveal hidden player or GM information to diplomatic actors merely because that information exists in broader context.
+
+### 42.6 Disputes, crises, and armed conflict
+- International disputes may concern borders, resources, trade, ideology, religion, security, succession, treaties, migration, or historical grievances.
+- Responses may include protests, mediation, arbitration, negotiations, sanctions, mobilization, deterrence, covert support, proxy conflicts, limited war, or full-scale war where supported by authority and rules.
+- Declarations of war, mobilization, troop movement, logistics, occupation, ceasefires, and peace agreements are separate events with their own prerequisites and consequences.
+- Military action requires command authority, personnel, equipment, supplies, routes, time, and valid operational capacity. Diplomatic hostility does not create an instantly deployed army.
+- Third-party intervention, mediation, neutrality, or support requires actual actors, motives, resources, and feasible channels.
+
+### 42.7 Dynamic relations, simulation, and audit
+- Diplomatic relations may track trust, hostility, cooperation, dependency, disputes, obligations, public posture, and confidential channels as distinct dimensions rather than a single universal score.
+- Relations evolve through recorded actions, historical events, leadership changes, domestic politics, economic conditions, public opinion, and verified information.
+- A change of ruler or government does not automatically erase treaties or obligations; continuity, succession, repudiation, and recognition follow the relevant constitutional and international rules.
+- Diplomatic simulation uses the established world clock and simulation tiers. Important negotiations and crises may receive detailed updates; background relations use bounded updates without inventing completed events.
+- All consequential diplomatic actions, agreements, ratifications, violations, sanctions, and conflict transitions are validated and committed through the event pipeline with provenance, authority, rule version, and audit history.
+- Cross-instance or cross-world diplomatic effects require explicit authorization under the established world and instance boundary rules.
