@@ -3,11 +3,16 @@
 <style>
 :root{--bg:#0b1020;--panel:#17233a;--line:#344866;--ink:#edf2ff;--muted:#aab8d1;--gold:#e8bd72}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1d2b4b,transparent 45%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Noto Sans TC",sans-serif}a{color:#9dc4ff}button,.btn{background:#29456e;color:white;border:1px solid #61799f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{background:#3b5e8d}.wrap{max-width:1100px;margin:auto;padding:0 20px}header{position:sticky;top:0;background:#0b1020ed;padding:13px 0;border-bottom:1px solid var(--line);z-index:3}.nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.brand{color:var(--gold);font-weight:900;letter-spacing:.12em;margin-right:auto}.section{display:none;padding:35px 0 65px}.section.active{display:block}.hero{padding:65px 0 35px}.hero h1{font-size:clamp(42px,8vw,80px);line-height:1.05;margin:8px 0}.gold,h2,h3{color:var(--gold)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#101827);border:1px solid var(--line);border-radius:13px;padding:18px;margin:12px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:#c5d2e8;font-size:.9rem}.field input,.field select,.field textarea{background:#0c1425;color:white;border:1px solid #405574;border-radius:7px;padding:9px;font:inherit}.field textarea{min-height:85px}.wide{grid-column:1/-1}.stat{display:flex;gap:10px;align-items:center;padding:7px;border-bottom:1px solid var(--line)}.stat input{width:75px;background:#0c1425;color:white;border:1px solid #405574;padding:6px}.tag{border:1px solid #536888;border-radius:20px;padding:2px 9px;font-size:.8rem;margin-right:4px}.notice{background:#252439;border-left:3px solid var(--gold);padding:12px 15px;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.photo-preview{max-width:100%;max-height:280px;object-fit:contain;border-radius:8px}.rulebook-content{line-height:1.8;overflow-wrap:anywhere}.rulebook-content h1,.rulebook-content h2,.rulebook-content h3,.rulebook-content h4{color:var(--gold);margin:1.5em 0 .55em}.rulebook-content h1{font-size:1.8rem}.rulebook-content h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.35em}.rulebook-content h3{font-size:1.18rem}.rulebook-content p{margin:.65em 0}.rulebook-content ul,.rulebook-content ol{padding-left:1.5rem}.rulebook-content li{margin:.25em 0}.rulebook-content table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;margin:1em 0}.rulebook-content th,.rulebook-content td{border:1px solid var(--line);padding:8px 10px;text-align:left;min-width:90px}.rulebook-content th{background:#263957;color:var(--gold)}.rulebook-content blockquote{border-left:3px solid var(--gold);margin:1em 0;padding:.3em 1em;color:var(--muted);background:#101827}.rulebook-content code{background:#0c1425;border:1px solid var(--line);border-radius:4px;padding:1px 5px}.rulebook-content hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}.result{background:#242235;border:1px solid #8b754e;border-radius:10px;padding:18px;margin-top:15px}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted)}@media(max-width:600px){.wrap{padding:0 14px}.hero{padding:35px 0}.nav button{font-size:.8rem;padding:7px}.character-card{grid-template-columns:1fr!important}}
 </style></head><body>
-<header><div class="wrap nav"><div class="brand">INFINITE REALM</div><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="character">角色創建</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button><button data-page="scripts">劇本資料庫</button><button data-page="submit">劇本投稿</button><button data-page="random">隨機抽取</button><button data-page="account">帳號／審核</button><a class="btn" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 Excel ↗</a></div></header>
+<header><div class="wrap nav"><div class="brand">INFINITE REALM</div><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色資料</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button><button data-page="scripts">劇本資料庫</button><button data-page="submit">劇本投稿</button><button data-page="random">隨機抽取</button><button data-page="account">帳號／審核</button><a class="btn" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 Excel ↗</a></div></header>
 <main class="wrap">
 <section id="home" class="section active"><div class="hero"><div class="gold">MULTIVERSE · INFINITE JOURNEY</div><h1>INFINITE<br><span class="gold">REALM</span></h1><h2>無限輪迴</h2><p class="muted">世界之外，仍有世界。每一次選擇都可能改變命運，每一次輪迴都將你帶往未知的界域。加入無限管理局，探索無盡的可能。</p><div class="actions"><button data-page="character">建立角色</button><button data-page="random">抽取劇本</button><button data-page="world">認識世界</button></div></div><div class="grid"><div class="card"><h3>多元界域</h3><p>探索彼此獨立、規則各異的世界，從奇幻大陸到異常收容設施。</p></div><div class="card"><h3>輪迴者</h3><p>以自己的選擇與能力面對任務。死亡並非必然終點，但復活總有代價。</p></div><div class="card"><h3>劇本探索</h3><p>從資料庫選擇劇本，或投稿你的原創世界與冒險。</p></div></div><div class="notice">網站已連接 Supabase：登入後提交角色與劇本會儲存至雲端；一般玩家的提交須經管理員審核才會公開。</div></section>
 <section id="world" class="section"><h2>世界背景</h2><p class="muted">在無限多元宇宙之中，無數界域以不同方式存在。</p><div class="card"><h3>無限管理局</h3><p>管理局負責觀測、探索與連結不同界域，處理跨界異常並招募具備潛力的輪迴者。管理局並非全知全能：權力受到界域規則、高階存在與內部制衡限制。</p><p>輪迴者與管理局以合作為核心。管理局提供情報、設施與委託，輪迴者可依自身意願承接任務。</p></div><div class="grid"><div class="card"><h3>加入方式</h3><p>隨機徵召、定向招募，或由個人自主申請。</p></div><div class="card"><h3>管理局設施</h3><p>任務大廳、交易市場、訓練中心、個人空間、醫療中心與研究中心。</p></div><div class="card"><h3>三層世界</h3><p>主世界：全體共享的社交與補給空間。<br>共享界域：多支隊伍共同探索，世界狀態持續演變。<br>獨立劇本：獨立進度、NPC、事件與結局。</p></div><div class="card"><h3>死亡與復活</h3><p>死亡後可能透過支付輪迴點或素材復活；靈魂摧毀、存在抹除或因果封鎖仍可能造成永久死亡。</p></div></div><div class="notice">本頁為世界觀摘要；未列出的設定以正式規則書與 GM 公告為準。</div></section>
-<section id="character" class="section"><h2>角色創建</h2><p class="muted">依目前可確認的 27 點購點草案建立角色；正式規則更新時請以最新規則書為準。</p><div class="card"><h3>基本資料</h3><div class="fields"><div class="field"><label>角色姓名</label><input id="cname"></div><div class="field"><label>稱號</label><input id="ctitle"></div><div class="field"><label>種族／血統</label><input id="crace"></div><div class="field"><label>職業</label><input id="cclass"></div><div class="field"><label>性別／年齡</label><input id="cage"></div><div class="field"><label>出身／所屬勢力</label><input id="corigin"></div><div class="field wide"><label>外貌與性格</label><textarea id="cappearance"></textarea></div><div class="field wide"><label>角色背景</label><textarea id="cbackground"></textarea></div><div class="field wide"><label>技能、能力與特性</label><textarea id="cskills" placeholder="填寫名稱、等級與效果"></textarea></div><div class="field wide"><label>裝備</label><textarea id="cgear"></textarea></div></div></div><div class="card"><h3>角色照片</h3><p class="muted">可上傳角色立繪或頭像。支援 JPG、PNG、WebP、GIF，單張最大 5 MB。照片會隨角色資料一起送交審核。</p><div class="fields"><div class="field"><label for="characterPhoto">選擇角色照片</label><input id="characterPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="field"><label>照片預覽</label><div id="characterPhotoPreview" style="min-height:150px;display:flex;align-items:center;justify-content:center;border:1px dashed #536888;border-radius:10px;padding:10px;color:#aab8d1">尚未選擇照片</div></div></div><div class="actions"><button type="button" id="clearCharacterPhoto">移除照片</button></div><div id="characterPhotoStatus" class="muted" aria-live="polite"></div></div><div class="card"><h3>八項基本屬性</h3><p class="muted">初始值 8；可分配 27 點。一般屬性上限 15，LUK 上限 13。成本：8=0、9=1、10=2、11=3、12=4、13=5、14=7、15=9。</p><div id="stats"></div><p>剩餘點數：<b id="points" class="gold">27</b></p><p class="muted">屬性修正值參考：⌊(屬性值−10)/2⌋。LUK 的實際干涉與消耗另依運氣系統規則判定。</p><div class="actions"><button id="savechar">提交角色審核</button><button id="exportchar">匯出角色 JSON</button><button id="resetchar">重設表單</button></div><div id="charsaved" class="muted"></div></div><div class="notice">尚未整合 V1.4 完整戰鬥、HP／MP 與傷害公式；本原型的購點結果不等同最終角色審核。</div></section>
+<section id="character" class="section"><h2>角色創建</h2><p class="muted">依目前可確認的 27 點購點草案建立角色；正式規則更新時請以最新規則書為準。</p><div id="characterFormLockNotice" class="notice">請登入後提交角色；每個帳號僅能建立一名角色。</div><div class="card"><h3>基本資料</h3><div class="fields"><div class="field"><label>角色姓名</label><input id="cname"></div><div class="field"><label>稱號</label><input id="ctitle"></div><div class="field"><label>種族／血統</label><input id="crace"></div><div class="field"><label>職業</label><input id="cclass"></div><div class="field"><label>性別／年齡</label><input id="cage"></div><div class="field"><label>出身／所屬勢力</label><input id="corigin"></div><div class="field wide"><label>外貌與性格</label><textarea id="cappearance"></textarea></div><div class="field wide"><label>角色背景</label><textarea id="cbackground"></textarea></div><div class="field wide"><label>技能、能力與特性</label><textarea id="cskills" placeholder="填寫名稱、等級與效果"></textarea></div><div class="field wide"><label>裝備</label><textarea id="cgear"></textarea></div></div></div><div class="card"><h3>角色照片</h3><p class="muted">可上傳角色立繪或頭像。支援 JPG、PNG、WebP、GIF，單張最大 5 MB。照片會隨角色資料一起送交審核。</p><div class="fields"><div class="field"><label for="characterPhoto">選擇角色照片</label><input id="characterPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="field"><label>照片預覽</label><div id="characterPhotoPreview" style="min-height:150px;display:flex;align-items:center;justify-content:center;border:1px dashed #536888;border-radius:10px;padding:10px;color:#aab8d1">尚未選擇照片</div></div></div><div class="actions"><button type="button" id="clearCharacterPhoto">移除照片</button></div><div id="characterPhotoStatus" class="muted" aria-live="polite"></div></div><div class="card"><h3>八項基本屬性</h3><p class="muted">初始值 8；可分配 27 點。一般屬性上限 15，LUK 上限 13。成本：8=0、9=1、10=2、11=3、12=4、13=5、14=7、15=9。</p><div id="stats"></div><p>剩餘點數：<b id="points" class="gold">27</b></p><p class="muted">屬性修正值參考：⌊(屬性值−10)/2⌋。LUK 的實際干涉與消耗另依運氣系統規則判定。</p><div class="actions"><button id="savechar">提交角色審核</button><button id="exportchar">匯出角色 JSON</button><button id="resetchar">重設表單</button></div><div id="charsaved" class="muted"></div></div><div class="notice">尚未整合 V1.4 完整戰鬥、HP／MP 與傷害公式；本原型的購點結果不等同最終角色審核。</div></section>
+<section id="myCharacter" class="section">
+<h2>我的角色資料</h2>
+<p class="muted">只有你與最高管理員可以查閱完整角色資料。正式角色在副本結束並完成結算後更新。</p>
+<div id="myCharacterContent"><div class="card muted">登入後載入角色資料。</div></div>
+</section>
 <section id="characterRules" class="section">
 <h2>角色創建規則書</h2>
 <p class="muted">《INFINITE REALM｜規則書：角色創建 V1.2》 · 從資料庫讀取已發布版本。角色建立前請先閱讀本規則書。</p>
@@ -34,7 +39,7 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});window.scrollTo(0,0);if(id==='scripts')renderScripts();if(id==='characterRules')loadCharacterRulebook()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});window.scrollTo(0,0);if(id==='scripts')renderScripts();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 function updatePoints(){var spent=0;names.forEach(function(n){var e=$('stat_'+n),max=n==='LUK'?13:15,v=Math.max(8,Math.min(max,Number(e.value)||8));e.value=v;spent+=costs[v]||0;$('cost_'+n).textContent='成本 '+(costs[v]||0)});$('points').textContent=27-spent;$('points').style.color=spent>27?'#f08e8e':'#e8bd72'}
 $('stats').innerHTML=names.map(function(n){return '<div class="stat"><b>'+n+'</b><input type="number" min="8" max="'+(n==='LUK'?13:15)+'" value="8" id="stat_'+n+'"><small id="cost_'+n+'">成本 0</small></div>'}).join('');
@@ -179,49 +184,75 @@ window.loadCharacterRulebook=loadCharacterRulebook;
 
 async function loadPublicCharacters(){
  const target=el('publicCharacters');if(!target)return;
- const {data,error}=await db.from('published_knowledge').select('entry_id,title,summary,structured_data,published_at').eq('category','characters').order('published_at',{ascending:false}).limit(100);
+ const {data,error}=await db.from('character_public_profiles')
+  .select('character_id,portrait_path,participated_instance_names,participation_count')
+  .order('participation_count',{ascending:false}).limit(100);
  if(error){target.textContent='角色圖鑑載入失敗：'+error.message;return;}
- if(!data?.length){target.innerHTML='<div class="card muted">目前尚無正式發布的角色。</div>';return;}
- const statOrder=['STR','DEX','CON','INT','WIS','CHA','LUK','WIL'];
- const block=value=>safe(value||'尚未填寫').replace(/\r?\n/g,'<br>');
- const list=(items,empty='尚未填寫')=>Array.isArray(items)&&items.length?'<ul>'+items.map(x=>'<li>'+safe(typeof x==='string'?x:(x.name||'未命名'))+(typeof x==='object'&&x.rank?' <span class="tag">'+safe(x.rank)+'</span>':'')+(typeof x==='object'&&x.note?'<p>'+block(x.note)+'</p>':'')+'</li>').join('')+'</ul>':'<p class="muted">'+empty+'</p>';
- const abilityList=items=>Array.isArray(items)&&items.length?items.map(x=>'<div class="stat" style="display:block"><b>'+safe(x.name||'未命名能力')+'</b> '+(x.rank?'<span class="tag">'+safe(x.rank)+'</span>':'')+(x.effects?'<ul>'+((Array.isArray(x.effects)?x.effects:[x.effects]).map(y=>'<li>'+safe(y)+'</li>').join(''))+'</ul>':'')+(x.description?'<p>'+block(x.description)+'</p>':'')+(x.lore?'<p class="muted">'+block(x.lore)+'</p>':'')+'</div>').join(''):'<p class="muted">尚未填寫</p>';
- const legacyAbilities=raw=>{
-  if(!raw)return {passives:[],actives:[]};
-  const parts=String(raw).split(/(?=^\s*(?:被動|主動|技能)\s*[：:])/m).map(x=>x.trim()).filter(Boolean);
-  if(parts.length<2)return {passives:[],actives:[{name:'技能與能力',description:String(raw)}]};
-  const passives=[],actives=[];
-  parts.forEach(part=>{const isPassive=/^被動/.test(part);const name=(part.match(/^(?:被動|主動|技能)\s*[：:]\s*([^\r\n]+)/)||[])[1]||'未命名能力';(isPassive?passives:actives).push({name,description:part});});
-  return {passives,actives};
- };
+ if(!data?.length){target.innerHTML='<div class="card muted">目前尚無正式公開的角色立繪。</div>';return;}
  target.innerHTML=await Promise.all(data.map(async row=>{
-  const d=row.structured_data||{},blood=d.bloodline||{};
-  const name=d.cname||d.name||row.title||'未命名角色';
-  const title=d.ctitle||d.title||'';
-  const cls=d.cclass||d.class||'未設定職業';
-  const age=d.cage??d.age??'未設定';
-  const gender=d.gender||'未設定';
-  const race=d.crace||d.race||'未設定';
-  const origin=d.corigin||d.origin||'未設定';
-  const lineage=typeof blood==='object'?(Object.keys(blood).length?Object.entries(blood).map(([k,v])=>safe(k)+' '+safe(v)+'%').join('／'):'未設定'):safe(blood||'未設定');
-  let portrait='<div class="card muted" style="min-height:190px;display:flex;align-items:center;justify-content:center">尚未提供角色立繪</div>';
-  if(d.portrait?.data_url){portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(name)+' 角色立繪" src="'+safe(d.portrait.data_url)+'">';}
-  else if(d.portrait?.path){const {data:signed}=await db.storage.from('character-images').createSignedUrl(d.portrait.path,3600);if(signed?.signedUrl)portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="'+safe(name)+' 角色立繪" src="'+safe(signed.signedUrl)+'">';}
-  const old=legacyAbilities(d.cskills);
-  const passives=Array.isArray(d.passives)?d.passives:old.passives;
-  const actives=Array.isArray(d.active_abilities)?d.active_abilities:old.actives;
-  const attrs=d.attributes&&typeof d.attributes==='object'?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>最終值</th></tr></thead><tbody>'+statOrder.map(k=>{const x=d.attributes[k];const finalValue=x&&typeof x==='object'&&x.value!==undefined?(Number(x.value)+(Number(x.modifier)||0)):x;return '<tr><td>'+k+'</td><td>'+safe(finalValue??'—')+'</td></tr>';}).join('')+'</tbody></table></div>':'<p class="muted">尚未設定</p>';
-  const spells=list(d.spells);
-  let equipment='<p class="muted">尚未填寫</p>';
-  if(Array.isArray(d.equipment)&&d.equipment.length){equipment='<ul>'+d.equipment.map(x=>'<li><b>'+safe(x.name||'未命名裝備')+'</b> '+(x.rank?'<span class="tag">'+safe(x.rank)+'</span>':'')+'<p>'+block(x.description||'')+'</p>'+((x.abilities||[]).length?'<ul>'+x.abilities.map(a=>'<li><b>'+safe(a.name||'裝備能力')+'</b>：'+block(a.description||'')+'</li>').join('')+'</ul>':'')+'</li>').join('')+'</ul>';}
-  else if(d.cgear)equipment='<p>'+block(d.cgear)+'</p>';
-  const appearance=d.appearance||d.cappearance||'尚未填寫';
-  const background=d.background||d.cbackground||'尚未填寫';
-  return '<article class="card character-card" style="display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr);gap:18px;align-items:start">'+
-   '<div>'+portrait+'</div><div><div><span class="tag">'+safe(cls)+'</span><span class="tag">'+safe(age)+' 歲</span><span class="tag">正式角色</span></div><h3>'+safe(name)+'</h3><p class="gold">'+safe(title)+'</p><p>'+safe(row.summary||'')+'</p>'+
-   '<div class="fields"><div><b>性別</b><p>'+safe(gender)+'</p></div><div><b>種族</b><p>'+safe(race)+'</p></div><div><b>血統</b><p>'+lineage+'</p></div><div><b>出身／所屬</b><p>'+safe(origin)+'</p></div></div>'+
-   '<details style="margin-top:14px"><summary>查看完整角色資料</summary><h4>八項基本屬性</h4>'+attrs+'<h4>被動能力</h4>'+abilityList(passives)+'<h4>主動技能</h4>'+abilityList(actives)+'<h4>法術</h4>'+spells+'<h4>裝備與裝備能力</h4>'+equipment+'<h4>外貌與性格</h4><p>'+block(appearance)+'</p><h4>角色背景</h4><p>'+block(background)+'</p></details></div></article>';
+  let portrait='<div class="card muted" style="min-height:220px;display:flex;align-items:center;justify-content:center">尚未提供可公開立繪</div>';
+  if(row.portrait_path){
+   const {data:signed,error:signedError}=await db.storage.from('character-images').createSignedUrl(row.portrait_path,3600);
+   if(!signedError&&signed?.signedUrl)portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="輪迴者角色立繪" src="'+safe(signed.signedUrl)+'">';
+  }
+  const names=Array.isArray(row.participated_instance_names)?row.participated_instance_names:[];
+  const history=names.length?'<ul>'+names.map(name=>'<li>'+safe(name)+'</li>').join('')+'</ul>':'<p class="muted">尚無公開副本經歷。</p>';
+  return '<article class="card" style="max-width:360px"><div>'+portrait+'</div><p><b>正式參與副本：</b>'+Number(row.participation_count||0)+' 次</p><details><summary>副本經歷</summary>'+history+'</details></article>';
  })).then(cards=>cards.join(''));
+}
+function setCharacterFormLocked(locked,message){
+ const ids=['cname','ctitle','crace','cclass','cage','corigin','cappearance','cbackground','cskills','cgear','characterPhoto','clearCharacterPhoto','savechar','resetchar'];
+ ids.forEach(id=>{const node=el(id);if(node)node.disabled=locked;});
+ const status=el('characterFormLockNotice');
+ if(status)status.textContent=message||'';
+}
+function renderMyCharacter(row){
+ const target=el('myCharacterContent');if(!target)return;
+ if(!row){target.innerHTML='<div class="card muted">目前帳號尚未建立角色。請前往「角色創建」提交角色與立繪。</div>';return;}
+ const d=row.character_data||{};
+ const statusLabel=({pending:'等待管理員審核',active:'正式角色',returned:'已退回，等待後續修正功能',suspended:'暫停使用'})[row.status]||row.status;
+ const portraitPath=row.portrait_path||d.portrait?.path;
+ let portrait='<div class="card muted" style="min-height:220px;display:flex;align-items:center;justify-content:center">尚無角色立繪</div>';
+ if(portraitPath)portrait='<div class="card muted" id="myCharacterPortrait">正在載入角色立繪…</div>';
+ const field=(label,value)=>'<div><b>'+label+'</b><p>'+safe(value||'尚未填寫').replace(/\r?\n/g,'<br>')+'</p></div>';
+ const statNames=['STR','DEX','CON','INT','WIS','CHA','LUK','WIL'];
+ const attrs=d.attributes&&typeof d.attributes==='object'
+  ?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th></tr></thead><tbody>'+statNames.map(key=>'<tr><td>'+key+'</td><td>'+safe(d.attributes[key]??'—')+'</td></tr>').join('')+'</tbody></table></div>'
+  :'<p class="muted">尚無已知屬性資料。</p>';
+ const list=(value)=>Array.isArray(value)&&value.length?'<ul>'+value.map(item=>'<li>'+safe(typeof item==='string'?item:JSON.stringify(item))+'</li>').join('')+'</ul>':'<p class="muted">尚無已知資料。</p>';
+ const skills=d.skills||d.passives||d.active_abilities||d.cskills;
+ const equipment=d.items||d.inventory||d.equipment||d.cgear;
+ const sections=[
+  '<section><h3>基本資料</h3><div class="fields">'+field('角色姓名',d.cname||d.name)+field('稱號',d.ctitle||d.title)+field('種族／血統',d.crace||d.race)+field('職業',d.cclass||d.class)+field('性別／年齡',d.cage||d.age)+field('出身／所屬',d.corigin||d.origin)+field('外貌與性格',d.cappearance||d.appearance)+field('角色背景',d.cbackground||d.background)+'</div></section>',
+  '<section><h3>屬性</h3>'+attrs+'</section>',
+  '<section><h3>技能與能力</h3>'+ (Array.isArray(skills)?list(skills):'<p>'+safe(skills||'尚無已知資料')+'</p>')+'</section>',
+  '<section><h3>物品與裝備</h3>'+ (Array.isArray(equipment)?list(equipment):'<p>'+safe(equipment||'尚無已知資料')+'</p>')+'</section>',
+  '<section><h3>貨幣與資產</h3>'+list(d.assets)+'</section>',
+  '<section><h3>人際關係</h3>'+list(d.relationships)+'</section>',
+  '<section><h3>任務紀錄</h3>'+list(d.known_tasks||d.tasks)+'</section>',
+  '<section><h3>重大里程碑</h3>'+list(d.milestones)+'</section>',
+  '<section><h3>已知狀態效果</h3>'+list(d.known_effects||d.status_effects)+'</section>',
+  '<section><h3>角色歷史</h3>'+list(d.character_history)+'</section>'
+ ];
+ target.innerHTML='<article class="card"><div class="grid" style="grid-template-columns:minmax(160px,260px) minmax(0,1fr);align-items:start"><div id="myCharacterPortraitWrap">'+portrait+'</div><div><span class="tag">'+safe(statusLabel)+'</span><h3>'+safe(d.cname||d.name||'未命名角色')+'</h3><p class="muted">角色資料唯讀；需要修改時依管理流程處理。</p></div></div>'+sections.join('<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">')+'</article>';
+ if(portraitPath){
+  db.storage.from('character-images').createSignedUrl(portraitPath,3600).then(({data,error})=>{
+   const wrap=el('myCharacterPortraitWrap');
+   if(wrap)wrap.innerHTML=!error&&data?.signedUrl?'<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="我的角色立繪" src="'+safe(data.signedUrl)+'">':'<div class="card muted">角色立繪暫時無法顯示。</div>';
+  });
+ }
+}
+async function loadMyCharacter(){
+ const target=el('myCharacterContent');if(!target)return;
+ if(!currentUser){target.innerHTML='<div class="card muted">請先登入以查看自己的角色資料。</div>';setCharacterFormLocked(false,'請登入後提交角色。');return;}
+ const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
+ if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
+ window.irMyCharacter=data||null;
+ renderMyCharacter(data||null);
+ if(data){
+  const msg=data.status==='returned'?'你的角色投稿已退回；目前先保留原角色資料，請等待修正功能開放。':'此帳號已經有角色紀錄（一個帳號只能持有一名角色），角色創建表單已鎖定。';
+  setCharacterFormLocked(true,msg);
+ }else setCharacterFormLocked(false,'一個帳號只能持有一名角色；提交後即鎖定角色創建表單。');
 }
 async function loadPublicScripts(){
  const target=el('scriptlist');
@@ -300,7 +331,7 @@ async function reviewVersion(id,nextStatus){
   :{status:'draft',reviewed_by:currentUser.id,reviewed_at:now,change_summary:'管理員退回：'+note};
  const {error}=await db.from('entry_versions').update(patch).eq('id',id);
  if(error){alert('審核操作失敗：'+error.message);return;}
- await loadReviewQueue();await loadMySubmissions();
+ await loadReviewQueue();await loadMySubmissions();await loadMyCharacter();await loadPublicCharacters();
 }
 el('reloadCharacterRules')?.addEventListener('click',loadCharacterRulebook);
 window.addEventListener('ir-auth-login-success',async()=>{
@@ -319,17 +350,35 @@ el('logoutBtn').onclick=async()=>{await db.auth.signOut();authMessage('已登出
 db.auth.onAuthStateChange(()=>{setTimeout(refreshAccount,0);});
 window.addEventListener('ir-submit-character',async()=>{
  let uploadedPath=null;
+ const button=el('savechar');
+ if(button.disabled)return;
+ button.disabled=true;button.textContent='正在提交…';
  try{
+  if(!currentUser)throw new Error('請先登入後再提交角色。');
+  if(window.irMyCharacter)throw new Error('此帳號已經有角色；每個帳號只能建立一名角色。');
+  if(!selectedCharacterPhoto)throw new Error('角色立繪為必填，請先上傳角色立繪。');
   const d=window.charData();
-  el('charsaved').textContent='正在上傳角色照片並儲存角色資料…';
+  el('charsaved').textContent='正在上傳立繪並建立角色資料…';
   d.portrait=await uploadCharacterPhoto();
   uploadedPath=d.portrait?.path||null;
-  const msg=await submitEntry({category:'characters',title:d.cname||'未命名角色',summary:[d.crace,d.cclass].filter(Boolean).join('／'),content:JSON.stringify(d,null,2),structured:d});
+  if(!uploadedPath)throw new Error('角色立繪上傳失敗。');
+  const {data:characterId,error}=await db.rpc('submit_character_with_version',{
+   p_title:d.cname||'未命名角色',
+   p_summary:[d.crace,d.cclass].filter(Boolean).join('／'),
+   p_content_md:JSON.stringify(d,null,2),
+   p_character_data:d,
+   p_portrait_path:uploadedPath
+  });
+  if(error)throw error;
   clearCharacterPhoto();
-  el('charsaved').textContent=msg+' 角色與照片已存入雲端資料庫。';
+  await refreshAccount();
+  el('charsaved').textContent='角色已成功送交審核。角色資料已建立並鎖定，審核完成後會成為正式角色。';
  }catch(e){
   if(uploadedPath)await db.storage.from('character-images').remove([uploadedPath]);
-  el('charsaved').textContent='雲端儲存失敗：'+e.message;
+  el('charsaved').textContent='角色提交失敗：'+(e?.message||String(e));
+ }finally{
+  button.disabled=Boolean(window.irMyCharacter);
+  button.textContent='提交角色審核';
  }
 });
 window.addEventListener('ir-submit-script',async event=>{
