@@ -2486,3 +2486,59 @@ The world maintains a persistent, causally structured history extending from its
 - Estimated route safety, distance, travel time, and accessibility must be distinguished from confirmed facts and calculated under the instance's movement, weather, transport, and hazard rules.
 - Different instances retain separate map knowledge and cartographic histories. Cross-instance transfer or publication requires explicit authorization and provenance-preserving events.
 - All map discoveries, updates, sharing, corrections, and invalidations must be versioned and auditable. AI may propose a map interpretation but cannot directly grant knowledge or bypass authoritative validation.
+
+
+## 48. Hybrid world pre-generation and on-demand detail generation
+
+**Decision:** D — complete hybrid generation. Each scenario instance establishes an authoritative world foundation and causal structure at setup, while ordinary local detail may be generated on demand. Exploration reveals content; it does not imply that the world only begins to exist when a player arrives.
+
+### 48.1 World generation layers
+- At instance setup, generate and validate the world foundation required by the scenario: approved cosmological laws, macro geography, historical timeline, major climate and ecological structure, major political and economic structures, and other foundational constraints.
+- Pre-generate core regions and consequential entities, including plot-critical locations, major settlements, important factions, key NPCs, strategic routes, and events that must already exist for the scenario's causal structure.
+- For ordinary regions, establish at least a stable regional identity, geographic constraints, connectivity, resource and settlement context, ownership or jurisdiction where relevant, and generation rules. Detailed local content may be deferred.
+- Hidden locations and content may be fully instantiated at setup or deferred under a pre-approved procedural generation policy. The policy must define eligibility, placement constraints, dependencies, uniqueness, scarcity, and whether the content is canonically pre-existing or comes into existence through a defined world-generation event.
+- Generate building interiors, room layouts, minor objects, local encounters, and other high-detail content only when needed, where doing so is permitted by the scenario's rules.
+- Do not require every world object or room to be physically materialized at setup. Use stable logical records, deterministic generation seeds, templates, and bounded generation as appropriate.
+
+### 48.2 Pre-existing content versus on-demand creation
+- Distinguish content that objectively existed before discovery from content that is legitimately created by an authorized procedural-generation event at discovery time.
+- Pre-existing hidden content must have a stable identity, placement constraints, dependencies, and relevant history or state before it is revealed. Its secrecy is a knowledge/visibility issue, not an absence of world truth.
+- On-demand creation is allowed only for categories explicitly covered by the instance's approved generation policy. It must satisfy the same canon, geography, timeline, resource, population, faction, and law constraints as pre-generated content.
+- Player requests, curiosity, or search behavior do not authorize the AI to place a desired treasure, ruin, NPC, resource deposit, or quest objective without a valid generation rule and validation.
+- A discovery action can trigger a generation rule, but the resulting content must be consistent with the region's established identity, world history, ecology, economy, and scenario constraints.
+- If a requested feature is not permitted by the generation policy or its prerequisites are not met, it must not be generated merely to satisfy the player.
+
+### 48.3 Determinism, identity, and continuity
+- Use stable IDs and deterministic seeds or persisted generation results so revisiting an area does not silently produce a different location, layout, item placement, or encounter.
+- Persist generated results and consequential state changes. Repeated requests, retries, reconnects, or concurrent exploration must not create duplicate locations, NPCs, loot, or events.
+- Use idempotent generation jobs and concurrency controls so two players discovering the same area resolve to the same authoritative result.
+- Preserve prior visits, exploration records, map knowledge, NPC knowledge, resource depletion, construction, destruction, and other state when generating additional detail.
+- If a generated result fails validation, keep it uncommitted and retry only through a bounded, auditable process or request GM review.
+
+### 48.4 Causal and temporal consistency
+- Generated content must fit the instance timeline. NPCs, settlements, structures, conflicts, ownership, resources, and events must have plausible creation dates and histories.
+- A location discovered later may have existed for centuries, but its history must not contradict established events or known chronology.
+- NPCs and factions must not gain knowledge of newly generated or discovered content without a valid information-acquisition path.
+- World simulation and off-screen events must follow the instance clock and established simulation tiers. Deferred detail generation must not grant arbitrary extra time, resources, or actions to entities.
+- When an event changes the world, update the authoritative state through the established event pipeline; do not regenerate the area in a way that erases or contradicts that event.
+
+### 48.5 Resources, encounters, and rewards
+- Resource deposits, populations, creatures, encounters, treasure, and rewards must follow approved distribution rules, scarcity, ownership, ecology, economy, and scenario balance.
+- AI cannot create rewards, equipment, currency, experience, abilities, or other mechanical benefits simply because an area is generated or explored.
+- Loot and encounter generation must use approved tables, templates, prerequisites, and rule-engine validation. The generation process cannot secretly adjust difficulty or drop rates.
+- Generated content must not duplicate unique entities, unique artifacts, scarce resources, or one-time events unless an explicit rule permits it.
+- Resource extraction, consumption, destruction, and transfer must update authoritative ledgers or world state through authorized events.
+
+### 48.6 Player knowledge and fog-of-war integration
+- Generated world truth remains separate from each player's, party's, NPC's, and faction's cartographic and factual knowledge.
+- Generating a region does not reveal it. Only valid observation, exploration, investigation, communication, or other approved information paths update an actor's knowledge.
+- The system must not leak hidden generated content through map payloads, client state, search results, AI prompts, logs, or unauthorized APIs.
+- A player may encounter a pre-existing hidden feature without having known it beforehand; conversely, a generated feature does not automatically become known to every actor.
+- If a deferred feature is created by an on-demand generation event, record the event and its effective time. Do not falsely attribute a pre-existing history to it unless that history was part of the approved generation result.
+
+### 48.7 Performance, isolation, and audit
+- Use layered generation, lazy materialization, deterministic seeds, caching, simulation tiers, and bounded work queues to balance world continuity and resource usage.
+- Prioritize core world data and active regions; distant or inactive regions may use lower-detail representations while preserving required authoritative constraints and scheduled events.
+- All generated content must be scoped to its instance or explicitly authorized shared-world lineage. No cross-instance content or state is inherited by default.
+- Record generation policy version, source scenario version, seed or reproducibility metadata, generator provenance, validation result, creation event, approvals, and later changes.
+- AI may propose or request generation, but authoritative creation must pass permissions, schema and canon validation, resource checks, concurrency controls, and the established event pipeline.
