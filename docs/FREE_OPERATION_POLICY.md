@@ -1682,3 +1682,102 @@ An NPC's membership, employment, rank, or leadership role does not automatically
 - Economic simulation remains bounded under free-tier resource limits without fabricating completed activity.
 
 This defines the NPC and faction economy contract. Economic schemas, ledger implementation, market/pricing engine, production and consumption rules, transaction UI, and autonomous economic scheduling remain implementation work.
+
+
+## 33. Autonomous factions, organizations, and political development
+
+**Decision:** D — full autonomous political and organizational system. NPCs and groups may establish, govern, expand, merge, split, ally, compete, fight, reform, or dissolve organizations, including institutions and states, when supported by population, leadership, resources, legitimacy, authority, economy, military capacity, information, and scenario rules. Organizational and political changes are causal world events, not narrative conveniences.
+
+### Organization types and scale
+
+Support data-driven organization categories and scales, including:
+- small groups: adventuring parties, mercenary bands, caravans, gangs, crews, and local associations;
+- medium organizations: merchant houses, guilds, religious communities, criminal networks, unions, companies, and local governing bodies;
+- large powers: states, kingdoms, empires, military alliances, multinational commercial organizations, and religious polities;
+- specialized organizations: secret societies, magical schools, research institutions, intelligence networks, and other setting-defined bodies.
+
+Organization type is descriptive and does not automatically grant capabilities. Every organization must have explicit scope, membership rules, leadership, resources, authority, and permitted actions.
+
+### Organization identity and governance data
+
+Each organization may maintain:
+- stable identity, type, founding event, history, purpose, values, doctrine, and public/private status;
+- membership roster, roles, ranks, recruitment rules, obligations, rights, loyalty, and departure/expulsion rules;
+- leadership structure, succession rules, decision procedures, internal factions, checks, and delegated authority;
+- assets, treasury, inventory, property, facilities, territory, supply lines, debts, and economic activity;
+- military/security capacity, personnel, equipment, command structure, readiness, and logistical constraints;
+- laws, policies, contracts, customs, jurisdiction, enforcement capacity, and legitimacy where applicable;
+- relationships with other organizations, treaties, rivalries, conflicts, dependencies, and diplomatic channels;
+- goals, plans, threats, opportunities, current projects, and internal/external constraints.
+
+### Founding, growth, and dissolution
+
+- Creating an organization requires a valid founding actor or coalition, a plausible purpose, sufficient prerequisites, and an authorized founding event.
+- Recruitment requires eligible candidates, actual contact or access, consent or valid coercive rules, available positions/resources, and a recorded membership event.
+- Growth requires time, members, leadership capacity, infrastructure, funding, supplies, territory/access, and other setting-specific prerequisites.
+- Expansion or territorial control requires a valid mechanism such as settlement, agreement, purchase, conquest, recognition, or another explicit world rule. Merely declaring ownership does not establish control.
+- Mergers, splits, defections, schisms, coups, leadership changes, reforms, and dissolution require explicit actors, motives, authority or force, prerequisites, affected members/assets, and committed causal events.
+- An organization cannot grow without limit. Population, administration, communication, logistics, legitimacy, and resource constraints must be modeled.
+- AI may propose organization creation or change, but it cannot commit major organization or public-world changes without the existing approval tier.
+
+### Political and inter-organizational behavior
+
+Organizations may pursue diplomacy, trade, recruitment, intelligence gathering, territorial expansion, legal reform, sanctions, sabotage, rebellion, warfare, or other setting-supported actions. Each action must be evaluated against:
+- leadership goals, internal decision rules, member support, factional opposition, and legitimacy;
+- available finances, personnel, equipment, supply, infrastructure, and logistical reach;
+- information actually acquired by relevant decision-makers;
+- diplomatic relationships, treaties, obligations, laws, and recognized authority;
+- geography, travel time, communication delay, terrain, and other operational constraints;
+- expected risks, opportunity costs, and the organization's established values and strategy.
+
+A leader's personal wishes do not automatically represent an organization's decision. Validate who has authority to propose, approve, order, execute, or veto each action. Internal dissent and factional conflict may affect outcomes when supported by member interests, information, and governance rules.
+
+### Conflict, military action, and territorial control
+
+- Military mobilization, deployment, combat, occupation, and conquest use the same authoritative time, resource, movement, detection, combat, and event systems as other world actions.
+- War consumes actual personnel, supplies, equipment, money, time, and political capital. Losses, desertion, damage, casualties, and territorial changes require committed events.
+- A declaration of war does not itself mean an army has mobilized, arrived, won, or occupied territory.
+- Control, sovereignty, occupation, influence, and claimed territory are distinct state concepts and must not be conflated.
+- Nonmilitary conflict such as sanctions, strikes, embargoes, legal challenges, propaganda, or espionage requires appropriate capabilities, authority, resources, and information paths.
+- Organizations cannot automatically know an opponent's plans, hidden assets, or private communications.
+
+### NPC membership, identity, and agency
+
+- NPC membership and loyalty are explicit individual relationships with roles, obligations, benefits, and history.
+- Membership does not erase an NPC's personality, personal goals, relationships, boundaries, or ability to disagree, defect, resign, or resist under applicable rules.
+- Recruitment and coercion follow the established social interaction, consent, authority, and information rules.
+- NPCs do not automatically obey leaders if the order exceeds their knowledge, capability, authority, values, or hard boundaries. Organization policy and disciplinary mechanisms must be explicit.
+- Organization membership does not grant members access to all organizational information or assets; permissions are role- and need-specific.
+
+### Information, instance scope, and public-world authorization
+
+- Organization knowledge is not globally shared. Each member and decision-maker receives information only through actual meetings, reports, communications, records, or other validated acquisition paths.
+- Faction-level knowledge must be represented through explicit reports or authorized shared records with provenance; membership alone does not grant omniscience.
+- Organization state and political outcomes belong to the scenario instance by default. Parallel runs do not share mutable leadership, membership, territory, assets, wars, or treaties.
+- Cross-instance publication or shared-world changes require explicit world GM/admin approval under the existing approval tiers.
+- Authored immutable scenario facts, protected characters, fixed events, and world boundaries remain authoritative. AI cannot silently rewrite them through autonomous political simulation.
+
+### Simulation cost, event integrity, and safeguards
+
+- Use deterministic rules and event-driven evaluation for routine membership, resource, and governance transitions. Reserve AI reasoning for strategic choices, negotiation, and complex NPC motivations.
+- Simulate organizations by importance tier and bound active plans, population, action frequency, and offline catch-up.
+- If resource limits are reached, defer or simplify nonessential background politics; do not fabricate a completed coup, battle, treaty, election, or territorial change.
+- Every consequential organizational action follows proposal → authority and prerequisite validation → resource reservation/consumption → atomic event commit → audit/projection.
+- AI cannot directly modify membership, assets, leadership, law, territory, war status, or public-world canon.
+- Committed history is corrected only through authorized compensating events, never silent rewriting.
+
+### Required validation tests
+
+- Organizations cannot be founded, expanded, or dissolved without valid prerequisites and committed events.
+- Recruitment and membership changes record consent/authority, role, obligations, and effective time.
+- Leaders cannot issue actions outside their delegated authority.
+- Organization decisions account for governance, member interests, resources, and internal opposition.
+- Assets and information are accessible only to authorized members.
+- Wars and territorial changes require actual mobilization, logistics, time, and validated outcomes.
+- A declaration, plan, or claim is not mistaken for an executed action or actual control.
+- Parallel instances maintain independent organization and political histories.
+- Cross-instance/public-world changes require explicit authorization.
+- Resource limits cannot cause fabricated or duplicate political events.
+- AI cannot bypass scenario canon, approval tiers, or the authoritative event pipeline.
+
+This defines the autonomous organization and political-world contract. Organization schemas, governance and authority engine, diplomacy, recruitment, military logistics, territorial control, and strategic simulation remain implementation work.
