@@ -3086,3 +3086,14 @@ The world maintains a persistent, causally structured history extending from its
 - Completed stages and committed outcomes are not silently reopened. Revalidation or correction must follow explicit rules and be recorded as new events.
 - The action definition must specify join eligibility, effective join time, affected work scope, phase dependencies, validation requirements, and any additional costs.
 - The authoritative rules engine validates and calculates the late participant's contribution. The AI GM must not invent retroactive bonuses or expand the participant's scope.
+
+
+## 72. Cooperative work supports complementary specializations
+
+- Cooperative actions may combine different specializations; participants are not required to share the primary contributor's specialization.
+- A participant may contribute to a work phase when their attributes, skills, knowledge, and proficiency are relevant to that phase.
+- Multi-stage work may use complementary expertise, such as smithing, materials knowledge, and magical enchanting in the creation of an enchanted item.
+- Each phase retains its own prerequisites, required competencies, outputs, quality checks, and dependencies. A participant cannot substitute for a required specialist unless the applicable rules explicitly allow it.
+- Contributions from different specializations apply to their relevant phases or validated subtasks. They are not automatically added together as a universal bonus to the entire action.
+- The action definition must specify how phase results combine, whether a specialist's output is required by later phases, and how defects or failures propagate.
+- The rules engine validates expertise, phase completion, and resulting effects. The AI GM must not infer qualifications or invent cross-specialty bonuses.
