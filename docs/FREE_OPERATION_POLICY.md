@@ -1018,3 +1018,85 @@ Scenario configuration may adjust tier, schedule, simulation scope, and allowed 
 - Reconnect and scheduler retries preserve authoritative state and event ordering.
 
 This defines the simulation policy. The scheduler, time engine, NPC tier processing, catch-up logic, and automated tests remain implementation work.
+
+
+## 24. Provenance-validated NPC information network
+
+**Decision:** D — full information network with strict, per-NPC knowability validation. Relationships, faction membership, narrative importance, and AI context are never sufficient by themselves to grant an NPC knowledge of an event.
+
+### Non-negotiable knowledge boundary
+
+- Every NPC has an individual knowledge state. There is no omniscient shared NPC memory.
+- Before an NPC may use a fact, the system must establish a valid acquisition path for that specific NPC. If no path can be demonstrated, the NPC must be treated as not knowing the fact.
+- A relationship with a witness or victim does not automatically reveal what happened. Friendship, family ties, employment, command hierarchy, faction membership, and proximity in a social graph are not evidence of communication.
+- The AI GM must not infer that an NPC knows a secret merely because the NPC would be dramatically affected by it or because the information is present elsewhere in the prompt, database, campaign summary, or model context.
+- Hidden player actions remain unknown unless a valid perception, discovery, communication, investigation, or publication chain makes them knowable.
+
+### Permitted acquisition paths
+
+Each knowledge record must identify one or more concrete acquisition events, such as:
+
+1. **Direct perception:** the NPC was at a valid location and time and had a plausible sensory opportunity. Validate distance, line of sight, lighting, obstruction, hearing conditions, concealment, attention, and relevant perception rules as applicable.
+2. **Communication:** a specific informed source transmitted the information to this NPC through an established channel, such as conversation, message, letter, radio, report, or public announcement. Record sender, recipient, channel, time, and delivered content.
+3. **Physical or digital evidence:** the NPC personally found or examined an available clue, record, body, trace, recording, or other evidence. The evidence supports only what can reasonably be concluded from it; discovering a body does not automatically identify the killer.
+4. **Investigation and inference:** the NPC performed a valid investigation using available clues and capabilities. Store the evidence and reasoning basis; mark conclusions as inferred rather than confirmed unless independently verified.
+5. **Institutional intelligence:** an organization may distribute information only through defined personnel, surveillance, reporting, archives, monitoring, or communication procedures. Membership or rank alone does not grant every member access to every report.
+6. **Public information:** the information was actually made public and could plausibly reach this NPC, considering publication time, location, access, language, and communication availability.
+
+### Provenance and knowledge record
+
+Every acquired fact or belief should carry:
+- stable knowledge-record ID and subject/event reference;
+- NPC owner ID (or explicitly authorized group audience);
+- source event/evidence ID and acquisition-path type;
+- source identity, recipient, communication channel, and delivery time where applicable;
+- NPC location/perception conditions for direct observation;
+- exact information conveyed, with no expansion beyond the source;
+- epistemic status: directly observed, verified, reported, rumor, inferred, suspected, disputed, or disproven;
+- confidence and known uncertainty, without converting confidence into objective truth;
+- visibility, instance scope, and audit history.
+
+A fact's presence in canonical world state, another NPC's memory, or an AI-generated summary does not itself constitute an acquisition event.
+
+### Propagation rules
+
+- Information propagates only through explicit, committed in-world transmission or a validated public/institutional distribution event.
+- Each hop creates a new provenance link. The recipient learns only what the sender actually communicated, not the sender's entire memory or hidden context.
+- A recipient cannot pass on information before receiving it. Messages have delivery time, channel constraints, and possible failure/interception where the rules support them.
+- Rumors and distorted reports remain rumors/reports; repeated retelling does not automatically make them true.
+- Group knowledge is allowed only for a defined audience that actually received the report. Do not broadcast private knowledge to an entire faction by default.
+- NPCs may lie, misunderstand, conceal, or selectively report information, but the resulting belief state must preserve who said what and what the recipient actually concluded.
+
+### Example: an undetected murder
+
+If a player secretly kills an NPC and leaves no witness, audible trace, discoverable evidence, recording, or valid reporting path:
+- the victim's associates do not automatically know the NPC was killed;
+- the victim's family, friends, coworkers, faction, employer, and superiors do not automatically know the event or its cause;
+- an NPC may notice an absence only if a concrete schedule, expected contact, missed duty, or other observable discrepancy gives them a reason to do so;
+- noticing an absence supports only the conclusion that the person is missing/unavailable, not that they are dead or that the player is responsible;
+- discovering a body may establish death, but does not establish the killer's identity without additional evidence;
+- identifying the player requires a separate, valid chain of evidence or testimony.
+
+### AI context isolation and enforcement
+
+- Build each NPC's prompt/context from that NPC's authorized knowledge records plus currently valid perceptions. Do not include secret facts merely because they are useful to the GM or known to another NPC.
+- Apply knowledge authorization before retrieval, summarization, ranking, or prompt construction. Post-generation filtering alone is insufficient.
+- AI proposals that rely on an unsupported fact must be rejected or rewritten without that fact; the AI must not be allowed to create the missing acquisition path.
+- Use server-side validators to verify source events, time ordering, recipient, channel, location, sensory conditions, instance scope, and authorization before committing knowledge updates.
+- Knowledge changes are auditable events. Corrections, retractions, and disproven beliefs preserve provenance and history rather than silently erasing how the NPC learned them.
+- When evidence is insufficient, the NPC may remain unaware, suspect only what the evidence supports, or investigate through a valid action. The system must prefer “does not know” over convenient omniscience.
+
+### Required validation tests
+
+- A secret event with no witness, evidence, communication, or publication creates no knowledge for unrelated NPCs.
+- A victim's friends, family, coworkers, and faction members do not automatically learn of a secret death.
+- A missed appointment or absence reveals only the observable absence, not the cause or culprit.
+- A discovered body reveals only facts supported by examination and available evidence.
+- Every information propagation hop has a valid sender, recipient, channel, timestamp, and content boundary.
+- An NPC cannot know a fact before its acquisition time.
+- NPC prompt construction excludes facts outside that NPC's authorized knowledge.
+- Rumors, false reports, inferences, and verified facts remain distinguishable.
+- Information does not leak across isolated scenario instances or private scopes.
+- Unsupported AI claims fail validation and do not become canonical NPC knowledge.
+
+This defines the knowledge-provenance contract. Perception validation, communication delivery, investigation mechanics, NPC-scoped retrieval, and automated anti-omniscience tests remain implementation work.
