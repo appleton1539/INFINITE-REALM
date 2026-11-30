@@ -3321,3 +3321,15 @@ The world maintains a persistent, causally structured history extending from its
 - Mixed or ambiguous cases, including transformations that affect both the host body and the soul, must be separated into independently defined components where possible. The AI GM may not choose an entry mode or persistence outcome after the fact to alter consequences.
 - Each instance's entry mode must be established before play and stored as authoritative instance data. If it is missing or unclear, appearance changes must not be reconciled by guesswork; an authorized ruling is required.
 - This policy records the required behavior; it does not mean soul-transmigration, bodily-traversal, or appearance reconciliation has already been implemented.
+
+
+## 94. The original body is protected while the character is soul-transmigrated
+
+- When a character enters an instance through soul transmigration and their original physical body remains outside that instance, the original body enters a protected state for the duration of the separation.
+- While protected, the original body cannot be injured, killed, infected, aged, altered, possessed, moved, or otherwise affected by ordinary external events or actors. Environmental hazards and hostile actions in the original world cannot affect it during this protected interval.
+- The original body does not continue ordinary bodily activities or independently participate in the outside world's events while protected. It is not treated as an autonomous NPC or as an active player-controlled body.
+- The protection begins when the soul-transmigration separation is successfully established and ends when the character's soul or consciousness validly returns, or when the instance's authoritative exit procedure otherwise resolves the separation.
+- The protection applies only to the original body left outside the instance. It does not grant invulnerability to the host body, vessel, or avatar used inside the instance; those remain subject to that instance's rules.
+- Soul-level, mental, curse, and other persistent effects acquired by the character remain governed by their respective cross-instance persistence policies. Protecting the original body does not erase or prevent those effects from being carried by the character.
+- The system must record the original body's protected state and the start/end of the protection as authoritative instance-linked state. The AI GM cannot suspend or bypass this protection for narrative convenience.
+- This policy records the required behavior; it does not mean original-body protection or soul-transmigration state handling has already been implemented.
