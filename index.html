@@ -322,7 +322,7 @@ footer .wrap{line-height:1.9}
 </div>
 <div class="card" id="spellDamageCalculator">
  <h3>法術傷害／效果骰試算</h3>
- <p class="muted">依資料庫法術的 B + floor(INT × M) + 傷害骰試算。只處理具有數值傷害公式的法術；治療、護盾或其他用途的實際效果仍以法術完整描述為準。</p>
+ <p class="muted">依資料庫法術的 B + INT × M + 傷害骰試算。只處理具有數值傷害公式的法術；治療、護盾或其他用途的實際效果仍以法術完整描述為準。</p>
  <div class="fields">
   <div class="field"><label for="spellDamageSelect">選擇法術</label><select id="spellDamageSelect"><option value="">選擇法術</option></select></div>
   <div class="field"><label for="spellIntValue">施法者 INT</label><input id="spellIntValue" type="number" min="0" max="999" value="10"></div>
@@ -872,8 +872,8 @@ el('spellDamageRollBtn')?.addEventListener('click',()=>{
   const intValue=Number(el('spellIntValue').value);if(!Number.isFinite(intValue)||intValue<0)throw new Error('請輸入有效的 INT 數值。');
   const dice=parseDamageDice(sp.damage_dice),bytes=new Uint32Array(dice.count),rolls=[];if(dice.count)crypto.getRandomValues(bytes);
   for(let i=0;i<dice.count;i++)rolls.push((bytes[i]%dice.sides)+1);
-  const base=Number(sp.base_damage_bonus)||0,coef=Number(sp.int_coefficient)||0,attrPart=Math.floor(intValue*coef),diceTotal=rolls.reduce((a,b)=>a+b,0),total=base+attrPart+diceTotal;
-  el('spellDamageResult').innerHTML='<b>'+safe(sp.name)+' 原始試算值：'+total+'</b><br>B：'+base+'<br>INT 項：floor('+intValue+' × '+coef+') = '+attrPart+'<br>骰池 '+safe(sp.damage_dice)+'：['+rolls.join('、')+'] = '+diceTotal+'<br><small>未套用抗性、護盾上限、持續效果或目標抵抗。</small>';
+  const base=Number(sp.base_damage_bonus)||0,coef=Number(sp.int_coefficient)||0,attrPart=intValue*coef,diceTotal=rolls.reduce((a,b)=>a+b,0),total=base+attrPart+diceTotal;
+  el('spellDamageResult').innerHTML='<b>'+safe(sp.name)+' 原始試算值：'+total+'</b><br>B：'+base+'<br>INT 項：('+intValue+' × '+coef+') = '+attrPart+'<br>骰池 '+safe(sp.damage_dice)+'：['+rolls.join('、')+'] = '+diceTotal+'<br><small>未套用抗性、護盾上限、持續效果或目標抵抗。</small>';
  }catch(error){el('spellDamageResult').textContent=error.message;}
 });
 let irTechniqueRows=[];
