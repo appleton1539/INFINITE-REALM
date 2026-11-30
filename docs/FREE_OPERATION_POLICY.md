@@ -3177,3 +3177,13 @@ The world maintains a persistent, causally structured history extending from its
 - Inclusion in the participant record does not by itself grant ownership, compensation, rewards, or other rights. Those are determined only by applicable rules and valid agreements.
 - The record must distinguish actual contributors from observers or participants who did not perform a qualifying task.
 - Authoritative ownership and resource changes continue to be recorded through the existing event and ledger systems; this summary does not replace those records.
+
+
+## 82. Growth from failed cooperative work depends on genuine learning value
+
+- Failure does not automatically prevent character growth, but an attempted action does not automatically grant growth either.
+- A participant may qualify for relevant growth when their actual work exposes them to a meaningful challenge, produces new understanding, reveals a previously unknown error or limitation, or provides another progression-relevant learning outcome.
+- Repeating a known mistake without meaningful adjustment, deliberately performing empty or invalid actions, abandoning the task without a qualifying learning experience, or manufacturing failures for progression does not qualify by itself.
+- Partial success may qualify for growth tied to completed and meaningful work phases, subject to the normal progression rules.
+- Growth eligibility is evaluated per participant and per relevant progression track. A group's failure or success does not automatically grant identical growth to every participant.
+- The authoritative progression rules define evidence of learning, eligibility, amounts, repetition controls, and caps. The AI GM may describe observed learning but must not invent or directly award experience or advancement.
