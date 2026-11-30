@@ -2882,3 +2882,15 @@ The world maintains a persistent, causally structured history extending from its
 - Ongoing spells, conditions, injuries, fatigue, cooldowns, NPC schedules, economic processes, and environmental simulation must reference the same authoritative clock.
 - A scenario may configure its calendar, time display, and permitted action-duration precision, but may not create disconnected time systems. Any non-standard conversion must be explicit, versioned, and validated at scenario creation.
 - This section defines the time-system specification; it does not claim that the clock or scheduler has been implemented.
+
+
+## 55. Full pause when no players are online
+
+- Each game instance pauses its authoritative scenario clock when its last online player leaves. The pause is per instance and does not affect other instances or shared services that are explicitly outside that instance's simulation.
+- While an instance is paused, no in-world time elapses. NPC schedules and autonomous actions, faction activity, economic processes, environmental simulation, travel, crafting, recovery, cooldowns, spell durations, injuries, and other time-dependent processes in that instance do not advance.
+- No offline catch-up simulation is performed when players return. The instance resumes from its exact paused scenario-time position; it does not simulate or invent events for the real-world time that passed while nobody was online.
+- Player characters are never autonomously controlled merely because their owners are offline. Pending player decisions remain pending unless a previously authorized, rules-valid timeout policy explicitly applies while the instance is active.
+- When at least one player returns, the instance resumes according to its normal hybrid time-control and concurrent-action scheduling rules. Pending events retain their authoritative state and are resolved without duplicate execution.
+- Each instance maintains its own online presence and pause/resume state. A player leaving one instance does not pause another instance in which players remain online.
+- Presence transitions and pause/resume operations must be handled authoritatively and idempotently by the server to avoid duplicate or missed transitions during reconnects, network interruptions, or concurrent login/logout events.
+- This section defines the offline-time policy; it does not claim that presence tracking or automatic pause/resume has been implemented.
