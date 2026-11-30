@@ -1781,3 +1781,42 @@ A leader's personal wishes do not automatically represent an organization's deci
 - AI cannot bypass scenario canon, approval tiers, or the authoritative event pipeline.
 
 This defines the autonomous organization and political-world contract. Organization schemas, governance and authority engine, diplomacy, recruitment, military logistics, territorial control, and strategic simulation remain implementation work.
+
+
+## 34. Full tactical combat decision AI for NPCs
+
+NPC combat uses a full tactical decision system. NPCs evaluate battlefield state and select actions autonomously rather than following a fixed attack script. The AI may formulate and revise tactics, but it is not an authority over game mechanics.
+
+### 34.1 Tactical evaluation
+- Evaluate positions, movement distance, line of sight, obstacles, cover, elevation, terrain hazards, persistent spell areas, and valid paths using authoritative map state.
+- Evaluate the NPC's own HP, MP, statuses, skills, spells, cooldowns, equipment, consumables, action economy, role, and available resources.
+- Evaluate allies, known enemies, visible or otherwise legitimately acquired intelligence, threats, objectives, formation, and team composition.
+- Select and prioritize valid actions such as attack, defend, reposition, retreat, pursue, flank, protect, rescue, control, support, regroup, negotiate, or call for assistance when the NPC has the ability and authority to do so.
+- Consider morale, fear, loyalty, personality, hard boundaries, discipline, command structure, mission priorities, and willingness to accept risk.
+- Reassess after meaningful state changes, failed actions, new legitimately acquired information, casualties, changed objectives, or invalidated plans.
+
+### 34.2 Tactical roles and coordination
+- NPCs may have roles such as tank, damage dealer, healer, controller, scout, support, commander, or specialist. Roles guide priorities but do not force identical behavior across NPCs.
+- Groups may coordinate target priorities, formation, protection, focus fire, retreat, rescue, and resource use only when the participants have a valid communication or command path and sufficient knowledge.
+- Command authority, obedience, discipline, and dissent follow each NPC's identity, relationships, organization rules, and established personality. Membership alone does not grant every member command authority or shared knowledge.
+- NPCs may make imperfect decisions, disagree, panic, withdraw, disobey, or pursue personal objectives when supported by their personality, morale, knowledge, and circumstances.
+
+### 34.3 Strict information and fairness boundaries
+- Each NPC's tactical context must be filtered through that NPC's own authorized knowledge and perception before AI reasoning.
+- The AI must not use player-only hidden information, unrevealed map layers, unseen units, secret character statistics, or GM-only facts unless that NPC has a valid acquisition path.
+- Perception checks and acquisition of new combat information are resolved by the rules engine. A tactical hypothesis is not automatically confirmed fact.
+- NPCs may infer or estimate only from evidence they actually possess; uncertainty must remain explicit.
+
+### 34.4 Rules-engine authority
+- The AI proposes an action and its legal parameters; the authoritative rules engine validates action economy, movement, pathing, range, line of sight, target legality, resource costs, cooldowns, hit resolution, damage, saves, status effects, and all mechanical outcomes.
+- The client or AI cannot submit authoritative damage, hit results, success, costs, extra actions, or altered skill effects.
+- NPCs may use only abilities, equipment, resources, permissions, and actions present in authoritative character and world data and available under current conditions.
+- The AI cannot invent abilities, modify difficulty, grant bonuses, bypass restrictions, or alter the rules to make a tactic succeed.
+- All accepted actions pass through the established command validation, state-version, atomic event, idempotency, and audit pipeline.
+
+### 34.5 Decision quality, performance, and fallback
+- Tactical reasoning should use bounded decision cycles, configurable evaluation depth, and deterministic rule validation; expensive long-horizon planning must not block core combat resolution.
+- NPC intelligence tiers may vary by configured profile, training, experience, role, and available information, without granting hidden mechanical bonuses unless explicitly defined in game data.
+- When context is incomplete, the AI must choose a conservative legal action or request GM adjudication rather than invent missing facts.
+- If AI reasoning is unavailable, the system falls back to configured deterministic behavior or GM/manual control. The fallback must obey the same rules engine.
+- Tactical decisions and resulting actions must be traceable in logs sufficiently for GM review and debugging.
