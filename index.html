@@ -255,6 +255,14 @@ footer .wrap{line-height:1.9}
  <div class="field"><label for="playerRoleFilter">帳號身分</label><select id="playerRoleFilter"><option value="">全部身分</option><option value="admin">最高管理員</option><option value="player">一般玩家</option></select></div>
 </div>
 <div id="adminPlayerDirectory" aria-live="polite">登入管理員帳號後載入。</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>管理員操作稽核紀錄</h3>
+<p class="muted">僅最高管理員可查閱。顯示操作者、操作類型、資料表、紀錄 ID 與時間；不直接展開可能包含個資的前後資料快照。</p>
+<div class="admin-filterbar">
+ <div class="field"><label for="auditSearch">搜尋稽核紀錄</label><input id="auditSearch" type="search" placeholder="操作者、操作類型、資料表或紀錄 ID"></div>
+ <div class="field"><label for="auditTableFilter">資料表</label><select id="auditTableFilter"><option value="">全部資料表</option><option value="characters">角色</option><option value="entries">知識／投稿</option><option value="entry_versions">版本</option><option value="profiles">玩家帳號</option></select></div>
+</div>
+<div id="adminAuditLogs" aria-live="polite">登入管理員帳號後載入。</div>
 </div>
 </section>
 </main><footer><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>雲端整合版本 0.2 · Supabase Auth、角色／劇本投稿與管理員審核。</div></footer>
@@ -631,7 +639,7 @@ async function refreshAccount(){
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':'一般玩家');
  el('adminPanel').style.display=currentRole==='admin'?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();}
+ if(currentRole==='admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
 }
 async function submitEntry({category,title,summary,content,structured}){
  if(!currentUser){throw new Error('請先登入，再提交資料。');}
@@ -683,7 +691,7 @@ async function loadAdminOverview(){
 }
 el('refreshAdminOverview')?.addEventListener('click',async()=>{
  const button=el('refreshAdminOverview');button.disabled=true;button.textContent='更新中…';
- try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();}
+ try{await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
  finally{button.disabled=false;button.textContent='重新整理統計';}
 });
 async function loadReviewQueue(){
@@ -718,6 +726,30 @@ async function loadReviewQueue(){
  if(search)search.oninput=render;
  if(category)category.onchange=render;
  await render();
+}
+async function loadAdminAuditLogs(){
+ const target=el('adminAuditLogs');if(!target||currentRole!=='admin')return;
+ target.textContent='正在讀取稽核紀錄…';
+ const [{data:logs,error},{data:profiles,error:profileError}]=await Promise.all([
+  db.from('audit_logs').select('id,actor_id,action,table_name,record_id,created_at').order('created_at',{ascending:false}).limit(200),
+  db.from('profiles').select('id,display_name')
+ ]);
+ if(error){target.textContent='稽核紀錄載入失敗：'+error.message;return;}
+ if(profileError){target.textContent='操作者資料載入失敗：'+profileError.message;return;}
+ const actorNames=new Map((profiles||[]).map(p=>[p.id,p.display_name||'未設定暱稱']));
+ const search=el('auditSearch'),tableFilter=el('auditTableFilter');
+ const render=()=>{
+  const q=(search?.value||'').trim().toLocaleLowerCase('zh-TW'),table=tableFilter?.value||'';
+  const rows=(logs||[]).filter(row=>{
+   const actor=actorNames.get(row.actor_id)||row.actor_id||'系統';
+   return (!table||row.table_name===table)&&(!q||[actor,row.actor_id,row.action,row.table_name,row.record_id].join(' ').toLocaleLowerCase('zh-TW').includes(q));
+  });
+  if(!rows.length){target.innerHTML='<p class="muted">目前沒有符合條件的稽核紀錄。</p>';return;}
+  target.innerHTML='<p class="muted">顯示 '+rows.length+' 筆紀錄（最多載入最新 200 筆）</p><div style="overflow-x:auto"><table><thead><tr><th>時間</th><th>操作者</th><th>操作</th><th>資料表</th><th>紀錄 ID</th></tr></thead><tbody>'+
+   rows.map(row=>'<tr><td>'+safe(new Date(row.created_at).toLocaleString('zh-TW'))+'</td><td>'+safe(actorNames.get(row.actor_id)||row.actor_id||'系統')+'</td><td>'+safe(row.action)+'</td><td>'+safe(row.table_name)+'</td><td style="overflow-wrap:anywhere">'+safe(row.record_id||'—')+'</td></tr>').join('')+
+   '</tbody></table></div>';
+ };
+ if(search)search.oninput=render;if(tableFilter)tableFilter.onchange=render;render();
 }
 async function loadAdminPlayerDirectory(){
  const target=el('adminPlayerDirectory');if(!target||currentRole!=='admin')return;
