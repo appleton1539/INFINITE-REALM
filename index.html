@@ -233,6 +233,13 @@ footer .wrap{line-height:1.9}
 <div id="authSessionPanel" class="account-session" style="display:none">
  <div><span class="session-indicator"></span><b>已登入帳號</b></div>
  <div id="userStatus" class="session-identity"></div>
+ <div class="card" style="margin:10px 0 0;padding:14px">
+  <h4 style="margin:0 0 8px">玩家暱稱</h4>
+  <p class="muted" style="margin:0 0 10px">設定其他玩家在玩家清單與投稿紀錄中看到的名稱（2～24 字）。</p>
+  <div class="field"><label for="profileDisplayName">暱稱</label><input id="profileDisplayName" type="text" maxlength="24" minlength="2" autocomplete="nickname" placeholder="輸入你的暱稱"></div>
+  <div class="actions"><button id="saveDisplayNameBtn" type="button">儲存暱稱</button></div>
+  <p id="displayNameStatus" class="muted" aria-live="polite"></p>
+ </div>
  <button id="logoutBtn" type="button">登出帳號</button>
 </div><div id="passwordRecoveryPanel" class="card" style="display:none;margin-top:14px"><h3>設定新密碼</h3><p class="muted">請輸入新密碼，至少 8 個字元。</p><div class="field"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="actions"><button id="saveNewPasswordBtn" type="button">更新密碼</button></div></div><div id="authStatus" class="muted" aria-live="polite">尚未登入。</div></div>
 <div class="card"><h3>我的提交</h3><p class="muted">只有你與管理員能看到尚未發布的提交。</p><div id="mySubmissions" class="muted">登入後載入。</div></div>
@@ -635,6 +642,10 @@ async function refreshAccount(){
  const {data:profile,error} = await db.from('profiles').select('display_name,role').eq('id',currentUser.id).single();
  if(error){authMessage('帳號已登入，但讀取個人資料失敗：'+error.message,true);return;}
  currentRole=profile.role;
+ const displayNameInput=el('profileDisplayName');
+ if(displayNameInput)displayNameInput.value=profile.display_name||'';
+ const displayNameStatus=el('displayNameStatus');
+ if(displayNameStatus)displayNameStatus.textContent=profile.display_name?'目前暱稱：'+profile.display_name:'尚未設定暱稱。';
  await loadMyCharacter();renderHubIdentity();
  authMessage('登入狀態正常。');
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':currentRole==='gm'?'GM':'一般玩家');
@@ -642,6 +653,25 @@ async function refreshAccount(){
  await loadMySubmissions();
  if(currentRole==='admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
 }
+el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
+ const input=el('profileDisplayName'),status=el('displayNameStatus'),button=el('saveDisplayNameBtn');
+ const displayName=(input?.value||'').trim();
+ if(!currentUser){if(status)status.textContent='請先登入。';return;}
+ if(displayName.length<2||displayName.length>24){if(status)status.textContent='暱稱長度須為 2 至 24 個字元。';return;}
+ button.disabled=true;button.textContent='儲存中…';
+ if(status)status.textContent='正在儲存暱稱…';
+ try{
+  const {data,error}=await db.rpc('update_my_display_name',{p_display_name:displayName});
+  if(error)throw error;
+  if(status)status.textContent='暱稱已更新為「'+safe(data||displayName)+'」。';
+  const roleLabel=currentRole==='admin'?'最高管理員':currentRole==='gm'?'GM':'一般玩家';
+  el('userStatus').textContent=(data||displayName)+'｜'+currentUser.email+'｜角色：'+roleLabel;
+  await loadMySubmissions();
+  if(currentRole==='admin')await loadAdminPlayerDirectory();
+ }catch(error){
+  if(status)status.textContent='儲存失敗：'+(error?.message||String(error));
+ }finally{button.disabled=false;button.textContent='儲存暱稱';}
+});
 async function submitEntry({category,title,summary,content,structured}){
  if(!currentUser){throw new Error('請先登入，再提交資料。');}
  if(!title.trim()) throw new Error('標題不可空白。');
