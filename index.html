@@ -259,7 +259,7 @@ footer .wrap{line-height:1.9}
 <p class="muted">唯讀管理清單：查看玩家帳號身分、角色歸屬與角色狀態，不會在此直接修改玩家資料。</p>
 <div class="admin-filterbar">
  <div class="field"><label for="playerSearch">搜尋玩家或角色</label><input id="playerSearch" type="search" placeholder="暱稱、帳號 ID、角色名稱"></div>
- <div class="field"><label for="playerRoleFilter">帳號身分</label><select id="playerRoleFilter"><option value="">全部身分</option><option value="admin">最高管理員</option><option value="gm">GM</option><option value="player">一般玩家</option></select></div>
+ <div class="field"><label for="playerRoleFilter">帳號身分</label><select id="playerRoleFilter"><option value="">全部身分</option><option value="super_admin">最高管理員</option><option value="admin">管理員</option><option value="gm">GM</option><option value="player">一般玩家</option></select></div>
 </div>
 <div id="adminPlayerDirectory" aria-live="polite">登入管理員帳號後載入。</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
@@ -586,7 +586,7 @@ function renderHubIdentity(){
  if(!currentUser){name.textContent='尚未登入';account.textContent='登入後顯示你的帳號與角色狀態。';role.textContent='訪客';status.textContent='未確認';connection.textContent='未登入';return;}
  const row=window.irMyCharacter||null,d=row?.character_data||{};
  name.textContent=d.cname||d.name||'輪迴者';account.textContent='已登入帳號：'+(currentUser.email||'已驗證帳號');
- role.textContent=currentRole==='admin'?'最高管理員':'一般玩家';
+ role.textContent=currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家';
  status.textContent=row?({pending:'審核中',active:'正式角色',returned:'已退回',suspended:'已暫停'}[row.status]||row.status):'尚無角色';
  connection.textContent='已連線';
 }
@@ -648,10 +648,10 @@ async function refreshAccount(){
  if(displayNameStatus)displayNameStatus.textContent=profile.display_name?'目前暱稱：'+profile.display_name:'尚未設定暱稱。';
  await loadMyCharacter();renderHubIdentity();
  authMessage('登入狀態正常。');
- el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='admin'?'最高管理員':currentRole==='gm'?'GM':'一般玩家');
- el('adminPanel').style.display=currentRole==='admin'?'block':'none';
+ el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家');
+ el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin')?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
+ if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminAuditLogs();}
 }
 el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
  const input=el('profileDisplayName'),status=el('displayNameStatus'),button=el('saveDisplayNameBtn');
@@ -664,10 +664,10 @@ el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
   const {data,error}=await db.rpc('update_my_display_name',{p_display_name:displayName});
   if(error)throw error;
   if(status)status.textContent='暱稱已更新為「'+safe(data||displayName)+'」。';
-  const roleLabel=currentRole==='admin'?'最高管理員':currentRole==='gm'?'GM':'一般玩家';
+  const roleLabel=currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家';
   el('userStatus').textContent=(data||displayName)+'｜'+currentUser.email+'｜角色：'+roleLabel;
   await loadMySubmissions();
-  if(currentRole==='admin')await loadAdminPlayerDirectory();
+  if(currentRole==='admin'||currentRole==='super_admin')await loadAdminPlayerDirectory();
  }catch(error){
   if(status)status.textContent='儲存失敗：'+(error?.message||String(error));
  }finally{button.disabled=false;button.textContent='儲存暱稱';}
@@ -681,7 +681,7 @@ async function submitEntry({category,title,summary,content,structured}){
   p_content_md:content,p_structured_data:structured,p_change_summary:'網站提交'
  });
  if(submitError) throw submitError;
- if(currentRole==='admin'){
+ if(currentRole==='admin'||currentRole==='super_admin'){
   const {data:version,error:versionError}=await db.from('entry_versions').select('id')
    .eq('entry_id',entryId).eq('status','review').single();
   if(versionError) throw versionError;
@@ -693,9 +693,9 @@ async function submitEntry({category,title,summary,content,structured}){
   if(publishError) throw publishError;
  }
  await loadMySubmissions();
- if(currentRole==='admin') await loadReviewQueue();
+ if(currentRole==='admin'||currentRole==='super_admin') await loadReviewQueue();
  if(category==='scripts') await loadPublicScripts();
- return currentRole==='admin'?'管理員資料已直接發布。':'提交成功，已送交管理員審核。';
+ return (currentRole==='admin'||currentRole==='super_admin')?'管理員資料已直接發布。':'提交成功，已送交管理員審核。';
 }
 async function loadMySubmissions(){
  const {data,error}=await db.from('entry_versions').select('id,status,version_label,created_at,change_summary,entries(title,category)').eq('created_by',currentUser.id).order('created_at',{ascending:false}).limit(30);
@@ -804,7 +804,7 @@ async function loadAdminPlayerDirectory(){
   });
   if(!rows.length){target.innerHTML=playerRows.length?'沒有符合條件的玩家。':'目前沒有可顯示的玩家資料。';return;}
   target.innerHTML='<p class="muted">顯示 '+rows.length+'／'+playerRows.length+' 位玩家</p>'+rows.map(profile=>{
-   const owned=byOwner.get(profile.id)||[],roleLabel=profile.role==='admin'?'最高管理員':profile.role==='gm'?'GM':'一般玩家';
+   const owned=byOwner.get(profile.id)||[],roleLabel=profile.role==='super_admin'?'最高管理員':profile.role==='admin'?'管理員':profile.role==='gm'?'GM':'一般玩家';
    const chars=owned.length?owned.map(c=>'<div class="admin-player-details"><b>'+safe(c.character_data?.cname||c.character_data?.name||'未命名角色')+'</b><div class="admin-player-meta"><span>角色 ID：'+safe(c.id)+'</span><span>狀態：'+safe(c.status||'未標示')+'</span></div><button type="button" data-admin-view-character="${safe(c.id)}">查看完整角色資料</button><div class="admin-character-inspect" data-admin-character-panel="${safe(c.id)}" hidden></div></div>').join(''):'<div class="admin-player-details muted">尚無正式角色</div>';
    return '<article class="admin-player-card"><div class="admin-player-main"><b>'+safe(profile.display_name||'未設定暱稱')+'</b><div class="admin-player-meta"><span>'+safe(roleLabel)+'</span><span>帳號 ID：'+safe(profile.id)+'</span><span>正式角色：'+owned.length+'</span></div>'+chars+'</div><div class="admin-player-actions"><button type="button" data-copy-player="'+safe(profile.id)+'">複製帳號 ID</button></div></article>';
   }).join('');
@@ -954,7 +954,7 @@ window.addEventListener('ir-submit-character',async()=>{
    p_portrait_path:uploadedPath
   });
   if(error)throw error;
-  if(currentRole==='admin'){
+  if(currentRole==='admin'||currentRole==='super_admin'){
    const {data:created,error:createdError}=await db.from('characters').select('source_entry_id').eq('id',characterId).single();
    if(createdError)throw createdError;
    const {data:version,error:versionError}=await db.from('entry_versions').select('id').eq('entry_id',created.source_entry_id).eq('status','review').single();
