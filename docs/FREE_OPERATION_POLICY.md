@@ -3258,3 +3258,16 @@ The world maintains a persistent, causally structured history extending from its
 - Character memory must remain distinct from shared-world canon and NPC knowledge. Other characters and NPCs learn retained information only through a valid communication, observation, research, or other acquisition path.
 - The AI GM must not invent memories, silently upgrade rumors into facts, or erase legitimately acquired knowledge at instance closure. Corrections and memory updates must preserve provenance and history through the authorized memory workflow.
 - This policy records the required behavior; it does not mean persistent character knowledge storage, cross-instance retrieval, or knowledge transfer controls have already been implemented.
+
+
+## 89. Character relationship experiences from an instance persist in character memory
+
+- When an instance ends, a character retains the relationship experiences and memories they legitimately formed during that instance. Instance closure does not automatically erase friendships, rivalries, hostility, mentorship, romance, trust, betrayal, promises, debts, or other meaningful interpersonal experiences from the character's memory.
+- Retention is from the character's own perspective. It records what the character experienced, believed, felt, promised, or was told; it does not automatically create a persistent cross-instance relationship with the same NPC or make that NPC exist in another instance.
+- Character memories and the NPC's own memories, feelings, identity, and relationship state remain separate records. An NPC retains or transfers its own state only when the world lineage and explicit persistence rules authorize it.
+- Records must preserve the relationship's context, participants, instance identity, relevant events, time, provenance, and epistemic status. A character's belief that an NPC loved, hated, trusted, or betrayed them must not be silently converted into an objectively confirmed NPC state.
+- Retaining a memory does not guarantee that a relationship can be resumed, that an NPC will recognize the character in another instance, or that the same person, identity, world, or continuity exists elsewhere.
+- Promises, contracts, debts, ownership claims, marriage, legal status, and other mechanically or legally binding consequences persist beyond the character's memory only when an explicit world, instance, contract, or cross-instance rule authorizes that persistence.
+- Emotional memories may continue to affect the character according to the applicable character and psychological rules, but must not automatically grant skills, attributes, abilities, items, permissions, or control over another character or NPC.
+- The AI GM must not erase legitimate character relationship memories at instance closure, invent reciprocal feelings or commitments, or assume cross-instance NPC continuity. Other characters and NPCs may learn these memories only through valid in-world information paths.
+- This policy records the required behavior; it does not mean persistent relationship-memory storage or cross-instance NPC continuity has already been implemented.
