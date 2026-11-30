@@ -239,7 +239,7 @@ footer .wrap{line-height:1.9}
 </div>
 <div class="admin-filterbar">
  <div class="field"><label for="reviewSearch">搜尋待審核項目</label><input id="reviewSearch" type="search" placeholder="標題、摘要或內容關鍵字"></div>
- <div class="field"><label for="reviewCategory">投稿類型</label><select id="reviewCategory"><option value="">全部類型</option><option value="characters">角色</option><option value="scripts">劇本</option><option value="world">世界觀</option><option value="rules">規則</option></select></div>
+ <div class="field"><label for="reviewCategory">投稿類型</label><select id="reviewCategory"><option value="">全部類型</option><option value="characters">角色</option><option value="scripts">劇本</option></select></div>
 </div>
 <div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div></div>
 </section>
@@ -658,7 +658,7 @@ async function loadAdminOverview(){
   ['published_knowledge',null,null]
  ];
  const results=await Promise.all(specs.map(async([table,column,value])=>{
-  let query=db.from(table).select('id',{count:'exact',head:true});
+  let query=db.from(table).select(table==='published_knowledge'?'entry_id':'id',{count:'exact',head:true});
   if(column)query=query.eq(column,value);
   return await query;
  }));
@@ -712,7 +712,9 @@ async function loadAdminCharacters(){
  if(!data?.length){target.textContent='目前沒有角色資料。';return;}
  target.innerHTML=await Promise.all(data.map(async row=>{
   let image='<div class="muted">尚無立繪</div>';
-  if(row.portrait_path){
+  if(row.character_data?.portrait?.data_url){
+   image='<img class="photo-preview" style="max-width:180px;max-height:220px" alt="正式角色立繪" src="'+safe(row.character_data.portrait.data_url)+'">';
+  }else if(row.portrait_path){
    const {data:signed}=await db.storage.from('character-images').createSignedUrl(row.portrait_path,3600);
    if(signed?.signedUrl)image='<img class="photo-preview" style="max-width:180px;max-height:220px" alt="正式角色立繪" src="'+safe(signed.signedUrl)+'">';
   }
