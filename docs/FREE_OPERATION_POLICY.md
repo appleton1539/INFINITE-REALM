@@ -3309,3 +3309,15 @@ The world maintains a persistent, causally structured history extending from its
 - The rules engine must reconcile and preserve the condition's defined state at instance exit. The AI GM must not arbitrarily erase, intensify, invent, or reclassify a character's mental condition.
 - Where a condition's duration, severity, treatment, or cross-instance behavior is undefined, the AI GM must not guess a mechanical outcome; an authorized ruling or explicit rules definition is required.
 - This policy records the required behavior; it does not mean persistent mental-condition storage, treatment, or cross-instance reconciliation has already been implemented.
+
+
+## 93. Cross-instance appearance changes depend on whether entry is soul transmigration or bodily traversal
+
+- The persistence of a character's bodily appearance and physical-form changes is determined by the instance's entry mode, which must be explicitly recorded as either soul transmigration or bodily traversal.
+- In soul-transmigration instances, the character's soul or consciousness enters an instance-specific host body or vessel. On exit, the character returns to their persistent original body/form; appearance changes that belong only to the host body do not transfer to the original body.
+- In bodily-traversal instances, the character's own persistent body physically enters the instance. Appearance and physical-form changes validly applied to that body during the instance remain when the character exits, subject to the existing rule that ordinary physical injuries do not persist.
+- The distinction between bodily appearance/form changes and physical injuries must be maintained. A scar, cosmetic alteration, tattoo, body modification, transformation, or age change is evaluated according to its actual effect definition and the instance's entry mode; ordinary wounds and bodily damage remain governed by the non-persistence rule for physical injuries.
+- Effects targeting the soul, spiritual essence, or other persistent non-physical layers are not erased merely because the instance uses soul transmigration. They remain governed by the soul-condition, curse, and mental-condition persistence policies.
+- Mixed or ambiguous cases, including transformations that affect both the host body and the soul, must be separated into independently defined components where possible. The AI GM may not choose an entry mode or persistence outcome after the fact to alter consequences.
+- Each instance's entry mode must be established before play and stored as authoritative instance data. If it is missing or unclear, appearance changes must not be reconciled by guesswork; an authorized ruling is required.
+- This policy records the required behavior; it does not mean soul-transmigration, bodily-traversal, or appearance reconciliation has already been implemented.
