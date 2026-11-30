@@ -3041,3 +3041,14 @@ The world maintains a persistent, causally structured history extending from its
 - The applicable rule must define the calculation formula, supporting contribution values, stacking behavior, and maximum bonus. The AI GM must not invent numerical bonuses or exceed those limits.
 - Cooperative participation does not reduce the action's base duration. Any time reduction must come from an independently defined skill, tool, trait, or special rule.
 - The authoritative rules engine validates participant eligibility and calculates the final bonus. The AI GM may propose roles and explain the outcome but cannot directly modify the calculation.
+
+
+## 68. Supporting contribution rules are defined by action type
+
+- Supporting contributions are defined separately for each action or work category; there is no universal assistant bonus percentage or fixed value.
+- Each action rule must specify the primary contributor calculation, eligible supporting roles, relevant attributes and skills, contribution requirements, bonus formula, participant limits, and any stacking cap.
+- Where meaningful, an action may define complementary specializations or distinct subtask roles. Different roles only contribute when they materially assist the same validated task and are supported by the action's rules.
+- Duplicate, irrelevant, nominal, or mutually incompatible contributions do not grant additional bonuses.
+- Examples include observation and mechanism analysis for lockpicking, material preparation and assembly for crafting, diagnosis and procedure support for treatment, collection and verification for research, and strength or equipment contributions for hauling. These examples do not establish numerical bonuses by themselves.
+- The authoritative rules engine selects and applies the applicable action-specific formula. The AI GM must not invent missing formulas, participant limits, or bonuses; if a rule is undefined, it must request an authorized ruling or use the established unresolved-rule procedure.
+- This policy does not change the rule that cooperation alone does not reduce base action duration.
