@@ -3126,3 +3126,15 @@ The world maintains a persistent, causally structured history extending from its
 - The participant must actually perform the support task; merely being present or declaring assistance provides no benefit.
 - Each applicable action rule must define eligible support tasks, the outcome dimensions affected, the calculation method, and any limits or caps. The AI GM must not invent numerical bonuses or assume that every support task improves success probability.
 - The rules engine validates the support task and calculates its permitted effect.
+
+
+## 76. Cooperative participant limits are defined by action type
+
+- Each action or work category defines its own maximum participant count and, where appropriate, role-specific capacity. There is no universal participant limit for all cooperative actions.
+- Limits must reflect the actual work: available workspace, equipment, tools, safety requirements, task structure, specialist roles, and the number of people who can make meaningful contributions.
+- Action definitions may set separate limits for specialist contributors, non-specialist support roles, and particular phases.
+- Examples include a small team for lockpicking, a role-defined medical team for surgery, equipment- and phase-limited staffing for smithing, differentiated research roles, and larger but workspace- and schedule-constrained construction teams.
+- Additional participants beyond a defined limit cannot provide cooperative benefits for that action or phase unless an explicit rule provides another valid role or work area.
+- The system must prevent participant-count stacking, duplicate contributions, and impossible assignments. Merely adding participants does not create extra bonuses.
+- Each action definition must specify participant limits, role capacities, resource and workspace constraints, and the handling of excess participants.
+- The authoritative rules engine validates capacity and eligibility. The AI GM must not invent participant limits or grant benefits beyond the defined capacity.
