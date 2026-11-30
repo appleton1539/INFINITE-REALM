@@ -704,7 +704,7 @@ async function loadMySubmissions(){
 }
 async function loadAdminOverview(){
  const ids=['adminPendingCount','adminCharacterCount','adminPublishedCount'];
- if(currentRole!=='admin'||!el(ids[0]))return;
+ if((currentRole!=='admin'&&currentRole!=='super_admin')||!el(ids[0]))return;
  const specs=[
   ['entry_versions','status','review'],
   ['characters',null,null],
@@ -759,7 +759,7 @@ async function loadReviewQueue(){
  await render();
 }
 async function loadAdminAuditLogs(){
- const target=el('adminAuditLogs');if(!target||currentRole!=='admin')return;
+ const target=el('adminAuditLogs');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
  target.textContent='正在讀取稽核紀錄…';
  const [{data:logs,error},{data:profiles,error:profileError}]=await Promise.all([
   db.from('audit_logs').select('id,actor_id,action,table_name,record_id,created_at').order('created_at',{ascending:false}).limit(200),
@@ -783,7 +783,7 @@ async function loadAdminAuditLogs(){
  if(search)search.oninput=render;if(tableFilter)tableFilter.onchange=render;render();
 }
 async function loadAdminPlayerDirectory(){
- const target=el('adminPlayerDirectory');if(!target||currentRole!=='admin')return;
+ const target=el('adminPlayerDirectory');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
  target.textContent='正在讀取玩家與角色資料…';
  const [{data:profiles,error:profileError},{data:characters,error:characterError}]=await Promise.all([
   db.from('profiles').select('id,display_name,role').order('display_name',{ascending:true}),
@@ -806,8 +806,18 @@ async function loadAdminPlayerDirectory(){
   target.innerHTML='<p class="muted">顯示 '+rows.length+'／'+playerRows.length+' 位玩家</p>'+rows.map(profile=>{
    const owned=byOwner.get(profile.id)||[],roleLabel=profile.role==='super_admin'?'最高管理員':profile.role==='admin'?'管理員':profile.role==='gm'?'GM':'一般玩家';
    const chars=owned.length?owned.map(c=>'<div class="admin-player-details"><b>'+safe(c.character_data?.cname||c.character_data?.name||'未命名角色')+'</b><div class="admin-player-meta"><span>角色 ID：'+safe(c.id)+'</span><span>狀態：'+safe(c.status||'未標示')+'</span></div><button type="button" data-admin-view-character="${safe(c.id)}">查看完整角色資料</button><div class="admin-character-inspect" data-admin-character-panel="${safe(c.id)}" hidden></div></div>').join(''):'<div class="admin-player-details muted">尚無正式角色</div>';
-   return '<article class="admin-player-card"><div class="admin-player-main"><b>'+safe(profile.display_name||'未設定暱稱')+'</b><div class="admin-player-meta"><span>'+safe(roleLabel)+'</span><span>帳號 ID：'+safe(profile.id)+'</span><span>正式角色：'+owned.length+'</span></div>'+chars+'</div><div class="admin-player-actions"><button type="button" data-copy-player="'+safe(profile.id)+'">複製帳號 ID</button></div></article>';
+   const roleEditor=currentRole==='super_admin'&&profile.id!==currentUser.id?'<label class="muted">調整身分 <select data-player-role="'+safe(profile.id)+'"><option value="player" '+(profile.role==='player'?'selected':'')+'>一般玩家</option><option value="gm" '+(profile.role==='gm'?'selected':'')+'>GM</option><option value="admin" '+(profile.role==='admin'?'selected':'')+'>管理員</option><option value="super_admin" '+(profile.role==='super_admin'?'selected':'')+'>最高管理員</option></select></label>':'';return '<article class="admin-player-card"><div class="admin-player-main"><b>'+safe(profile.display_name||'未設定暱稱')+'</b><div class="admin-player-meta"><span>'+safe(roleLabel)+'</span><span>帳號 ID：'+safe(profile.id)+'</span><span>正式角色：'+owned.length+'</span></div>'+roleEditor+chars+'</div><div class="admin-player-actions"><button type="button" data-copy-player="'+safe(profile.id)+'">複製帳號 ID</button></div></article>';
   }).join('');
+  target.querySelectorAll('[data-player-role]').forEach(select=>select.onchange=async()=>{
+   const profile=playerRows.find(row=>row.id===select.dataset.playerRole),nextRole=select.value;
+   if(!profile||!['player','gm','admin','super_admin'].includes(nextRole))return;
+   if(!confirm('確定將「'+(profile.display_name||'未設定暱稱')+'」的身分由「'+profile.role+'」變更為「'+nextRole+'」？')){select.value=profile.role;return;}
+   select.disabled=true;
+   const {error}=await db.from('profiles').update({role:nextRole}).eq('id',profile.id);
+   if(error){alert('身分更新失敗：'+error.message);select.value=profile.role;select.disabled=false;return;}
+   profile.role=nextRole;
+   await loadAdminPlayerDirectory();
+  });
   target.querySelectorAll('[data-copy-player]').forEach(button=>button.onclick=async()=>{
    try{await navigator.clipboard.writeText(button.dataset.copyPlayer);button.textContent='已複製';}
    catch(error){button.textContent='無法複製';}
@@ -843,7 +853,7 @@ async function loadAdminPlayerDirectory(){
  if(search)search.oninput=render;if(roleFilter)roleFilter.onchange=render;render();
 }
 async function loadAdminCharacters(){
- const target=el('adminCharacters');if(!target||currentRole!=='admin')return;
+ const target=el('adminCharacters');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
  const {data,error}=await db.from('characters').select('id,owner_id,status,character_data,portrait_path').order('created_at',{ascending:true});
  if(error){target.textContent='正式角色清單載入失敗：'+error.message;return;}
  if(!data?.length){target.textContent='目前沒有角色資料。';return;}
