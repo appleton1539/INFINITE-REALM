@@ -2961,3 +2961,15 @@ The world maintains a persistent, causally structured history extending from its
 - Revalidation does not authorize the AI, GM, or scheduler to silently substitute a new target, destination, intent, or discretionary choice for the player. The player must confirm any material change unless a previously authorized rule or instruction explicitly governs it.
 - Each lifecycle transition must use server-side permission checks, state-version checks, idempotency protection, and an auditable event record. Client interfaces may display and request changes but cannot directly mutate authoritative action state.
 - This section defines the action lifecycle policy; it does not claim that the lifecycle engine has been implemented.
+
+
+## 61. No player-configured multi-action queues
+
+- Players cannot create or submit a queue of multiple future discretionary actions for automatic sequential execution. Each new action requires a fresh player decision and submission.
+- After an action completes, the system waits for the player to choose the next action rather than automatically continuing with a previously planned attack, movement, spell, item use, target switch, or other discretionary action.
+- Players may edit the current draft before submission, subject to the action lifecycle rules in Section 60. This does not constitute permission to queue subsequent actions.
+- AI may explain options, recommend tactics, or prepare an unsubmitted suggestion, but must not convert a recommendation or inferred intention into an authorized player action.
+- This restriction does not disable continuous effects, multi-stage actions, combos, or chained effects that are explicitly defined and authorized by a game rule, skill, spell, or item. Such effects resolve only as specified by their authoritative rules and do not grant general queue privileges.
+- Explicitly authorized, bounded offline instructions remain a separate mechanism under Sections 56–57. They are not general-purpose player action queues and cannot be expanded into discretionary multi-step plans.
+- Each action continues to pass through the normal server-side validation, scheduling, event, and audit pipeline.
+- This section defines the player action-queue policy; it does not claim that action queue functionality has been implemented.
