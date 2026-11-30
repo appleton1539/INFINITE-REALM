@@ -18,7 +18,7 @@
 
 - 世界背景與無限管理局設定摘要
 - 角色資料表與八項屬性 27 點購點草案
-- Supabase Auth 帳號註冊、登入與登出
+- Supabase Auth 帳號註冊、登入、登出與忘記密碼／重設密碼流程
 - 角色創建直接寫入 Supabase（一般玩家送交審核，管理員直接發布）
 - 劇本投稿直接寫入 Supabase（一般玩家送交審核，管理員直接發布）
 - 管理員審核中心：核准發布或退回草稿
@@ -52,7 +52,7 @@
 
 Supabase 初始資料庫 migration：[0001_initial_schema.sql](supabase/migrations/0001_initial_schema.sql)
 
-本階段建立完整分類的知識項目／版本資料模型、管理員權限、投稿狀態、批次匯入紀錄、RAG 文件切片與稽核紀錄。SQL 已在 Supabase 專案執行；網站使用 Supabase publishable key 與 RLS，未將 service_role key 放入前端。網站需部署至 HTTPS 網域並在 Supabase Auth 設定允許的 Redirect URLs。
+本階段建立完整分類的知識項目／版本資料模型、管理員權限、投稿狀態、批次匯入紀錄、RAG 文件切片與稽核紀錄。SQL 已在 Supabase 專案執行；網站使用 Supabase publishable key 與 RLS，未將 service_role key 放入前端。網站需部署至 HTTPS 網域並在 Supabase Auth 設定允許的 Redirect URLs；密碼重設信會返回目前網站網址。
 
 
 ## 第二階段：角色資料與隱私
