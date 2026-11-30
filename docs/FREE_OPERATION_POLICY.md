@@ -3297,3 +3297,15 @@ The world maintains a persistent, causally structured history extending from its
 - The exit-state reconciliation must evaluate the death event, cause, target layer, applicable effect definitions, and cross-instance persistence rules. The rules engine is authoritative; the AI GM cannot arbitrarily decide that an ordinary death persists or that a soul-destroying effect disappears.
 - If the death mechanism or its persistence classification is undefined or ambiguous, the system must request an authorized ruling rather than infer a permanent consequence.
 - This policy records the required behavior; it does not mean cross-instance death reconciliation or exceptional death persistence has already been implemented.
+
+
+## 92. All acquired mental and psychological conditions persist across instances
+
+- Mental and psychological conditions acquired during an instance persist in the character's cross-instance state when the character exits or the instance closes. This includes fear, stress, trauma, phobias, madness, mental contamination, intrusive thoughts, altered personality traits, memory impairment, and other mental or psychological conditions.
+- Persistence applies to both temporary and lasting conditions. Their remaining duration, severity, triggers, symptoms, progression, and treatment requirements must be retained according to their authoritative effect definitions; persistence does not automatically make every condition permanent.
+- The character's memories of events and the mechanical or narrative mental condition caused by those events are separate records. Remembering a frightening event does not by itself prove a continuing fear effect, and removing a condition does not automatically erase the memory of the event.
+- Mental conditions caused by curses, soul effects, supernatural influence, injury, or ordinary experiences must retain their actual cause and classification. Their persistence under this policy does not reclassify them as physical injuries or soul damage.
+- Mental conditions may be treated, reduced, removed, or otherwise changed only through valid in-world methods and authoritative rules. Instance closure alone does not cleanse, reset, or worsen them.
+- The rules engine must reconcile and preserve the condition's defined state at instance exit. The AI GM must not arbitrarily erase, intensify, invent, or reclassify a character's mental condition.
+- Where a condition's duration, severity, treatment, or cross-instance behavior is undefined, the AI GM must not guess a mechanical outcome; an authorized ruling or explicit rules definition is required.
+- This policy records the required behavior; it does not mean persistent mental-condition storage, treatment, or cross-instance reconciliation has already been implemented.
