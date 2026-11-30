@@ -3416,3 +3416,13 @@ When a character enters an instance through soul transfer:
 - Any derived values that depend on general character level must be recalculated using the host body's applicable level and the instance's rules.
 - The system must keep the original character's and host body's progression records distinct and must not overwrite or destroy either record during transfer.
 - The rules engine is authoritative for level and experience values. The AI GM must not arbitrarily alter, merge, or grant progression.
+
+
+## 102. Luck inheritance during soul transfer
+
+When a character enters an instance through soul transfer:
+
+- The character retains their original Luck value in full. The host body's Luck value does not replace, reduce, average, or otherwise modify it.
+- All existing Luck rules continue to apply to the retained value, including its influence on eligible dice, applicable consumption multipliers, the possibility of Luck falling below zero and representing misfortune, and any events triggered when Luck reaches zero.
+- The Luck system remains governed by the authoritative rules engine. The AI GM must not arbitrarily alter the character's Luck value or bypass its established costs and effects.
+- The host body's Luck record remains separate and is not overwritten by the transferred character's Luck.
