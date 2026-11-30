@@ -2757,3 +2757,57 @@ The world maintains a persistent, causally structured history extending from its
 - The committed action records its rule version, input parameters, modifiers, computed duration, start/end timestamps, progress, and outcome.
 - If duration depends on hidden factors, preserve secrecy where appropriate while still preventing AI from changing the result opportunistically.
 - All elapsed time advances the single authoritative instance clock and triggers relevant time-dependent systems under their configured simulation policies.
+
+
+## 51. Dynamic concurrent action scheduling and time resolution
+
+**Decision:** D — dynamic parallel time. Players, NPCs, and world processes may perform independent actions concurrently. Each action has its own start time, duration, completion time, dependencies, and resource requirements. The instance clock is authoritative, and the server resolves outcomes in chronological event order rather than forcing all participants into turn-by-turn waiting.
+
+### 51.1 Concurrent action model
+- Represent each ongoing action as a scheduled task with a stable task ID, actor or participants, action type, start time, estimated and authoritative duration, expected completion time, dependencies, reserved resources, progress, interruption conditions, and status.
+- Independent actions may overlap. A participant completing a one-hour rest does not require other participants' three-hour crafting or four-hour travel tasks to finish.
+- The instance clock advances to the next relevant event boundary or according to the active instance time policy; it must not independently advance once per player action.
+- Distinguish task duration, elapsed instance time, and total person-hours. Concurrent tasks consume elapsed time only once on the shared clock.
+- The system must support queued, running, paused, interrupted, completed, failed, and cancelled tasks with explicit transition rules.
+
+### 51.2 Dependencies and shared participants
+- Tasks requiring the same actor cannot overlap unless the actor's rules explicitly permit multitasking or parallel sub-actions.
+- Tasks with prerequisites must respect dependency order and cannot start or complete before their required predecessor conditions are satisfied.
+- Tasks involving multiple participants must record each participant's role, commitment interval, and availability. A participant cannot be silently committed to conflicting tasks.
+- Participants may join or leave a cooperative task only through valid actions; recalculate remaining work and duration under the applicable action model.
+- Independent subtasks may run concurrently when they do not require the same exclusive participant, tool, workspace, or other constrained resource.
+
+### 51.3 Resource and location contention
+- Tools, workstations, vehicles, materials, access points, beds, facilities, and limited-capacity locations may be reserved or contested.
+- The scheduler must validate availability and reserve required resources atomically when the task starts or reaches the relevant stage.
+- Conflicting requests must resolve through explicit priority, queue, initiative, permission, or GM adjudication rules; never silently duplicate a resource or allow two incompatible tasks to occupy an exclusive slot.
+- Resource reservations need expiration, release, interruption, and recovery behavior so abandoned tasks do not lock resources indefinitely.
+- Location capacity, travel access, and spatial constraints must integrate with the authoritative map and movement systems.
+
+### 51.4 Chronological event resolution
+- Resolve task starts, progress milestones, completions, deadlines, scheduled NPC actions, environmental changes, and other time-dependent events in chronological order.
+- Events with identical timestamps require a deterministic tie-breaking policy, using event priority, initiative, dependency order, stable identifiers, or authorized GM adjudication as defined by the relevant rules.
+- Before resolving an event, revalidate its preconditions against the latest authoritative state. If conditions changed, apply the task's defined interruption, delay, failure, or recalculation behavior.
+- A task completion must not overwrite a newer state or assume that its original conditions remain true.
+- Use transactions, state versions, idempotency keys, and the established event pipeline to prevent duplicate completion, double resource consumption, or race-condition exploits.
+
+### 51.5 Interruptions, emergencies, and interaction
+- Combat, hazards, urgent events, social encounters, and unexpected changes may interrupt or redirect ongoing tasks according to their rules.
+- The system must define whether an actor can notice, respond to, or interrupt an event based on location, perception, communication, availability, and action economy.
+- A player may receive a prompt when their character can meaningfully respond, but the system must not assume consent or choose the character's response for them.
+- If a player is offline or does not respond, use only the instance's preconfigured safe default, explicit standing order, or authorized GM procedure; do not invent player decisions.
+- Interruptions preserve or discard progress according to the action's rules, and any consumed time or resources must be recorded.
+
+### 51.6 Shared time, simulation, and offline behavior
+- All concurrent tasks, NPC schedules, economic production, construction, travel, healing, ecology, and world events use the same authoritative instance clock.
+- Whether time advances when no player is actively acting or all players are offline remains governed by the instance's explicit time policy; concurrency alone does not imply real-time ticking.
+- Offline catch-up must process due events in chronological order with bounded workload, deterministic results, and idempotent commits.
+- Simulation tiers may aggregate low-priority background processes, but must preserve consequential deadlines, interactions, resource balances, and event ordering.
+- If processing limits are reached, degrade background detail rather than corrupting the authoritative clock or skipping critical events.
+
+### 51.7 Player visibility and audit
+- Show each player their own active tasks, relevant cooperative tasks, expected completion times, progress, dependencies, and conflicts they are authorized to know.
+- Do not reveal hidden NPC tasks, secret events, private reservations, or undiscovered world activity merely because they exist in the scheduler.
+- GMs receive task and timeline inspection tools according to their permissions.
+- Record task creation, scheduling, rescheduling, progress, interruption, completion, failure, cancellation, resource reservation, and time advancement with actor, cause, rule version, and timestamps.
+- The scheduler must integrate with action-duration formulas, combat initiative, NPC autonomy, travel, crafting, economy, world simulation, and the authoritative event pipeline.
