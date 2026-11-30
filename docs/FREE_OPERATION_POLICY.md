@@ -2947,3 +2947,17 @@ The world maintains a persistent, causally structured history extending from its
 - If multiple participants are tied, the procedure must produce a complete deterministic ordering, applying the same rules consistently until all positions are resolved.
 - Network arrival order must never be used as an implicit tie-break.
 - This section defines the tie-breaking policy; it does not claim that the dice or randomness infrastructure has been implemented.
+
+
+## 60. Action lifecycle and stage-based modification policy
+
+- Every player action is represented by an authoritative lifecycle with explicit states: draft, submitted, scheduled, executing, completed, and applicable terminal states such as cancelled, interrupted, failed, or invalidated.
+- Draft actions may be freely edited or deleted by their owner before submission.
+- Submitted actions may be withdrawn or amended only while the scheduler has not committed them to an execution slot or otherwise locked them under the applicable rules. The server must validate the current state and permissions before accepting a change.
+- Scheduled actions may be changed only when the scheduling rules permit it and the change does not retroactively alter an already committed event or unfairly bypass conflict ordering. Rescheduling may require a fresh validation and priority calculation.
+- Executing actions cannot be rewritten as though they had never begun. They may be interrupted, cancelled, redirected, or have their remaining portion modified only where the action's rules explicitly permit that operation. Completed portions and their costs remain recorded.
+- Completed actions are immutable. Any authorized correction must be represented by a separate correction or compensation event; the original event remains in the audit history.
+- When an external event changes the world state or an action's prerequisites, the server revalidates the affected pending action. If it remains legal, it may continue under its original intent. If it becomes illegal or materially different, the system requests player input or applies only an explicitly defined rules-based outcome.
+- Revalidation does not authorize the AI, GM, or scheduler to silently substitute a new target, destination, intent, or discretionary choice for the player. The player must confirm any material change unless a previously authorized rule or instruction explicitly governs it.
+- Each lifecycle transition must use server-side permission checks, state-version checks, idempotency protection, and an auditable event record. Client interfaces may display and request changes but cannot directly mutate authoritative action state.
+- This section defines the action lifecycle policy; it does not claim that the lifecycle engine has been implemented.
