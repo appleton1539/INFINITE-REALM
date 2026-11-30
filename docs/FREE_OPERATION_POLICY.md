@@ -3019,3 +3019,14 @@ The world maintains a persistent, causally structured history extending from its
 - This policy applies to cooperation on the same task. It does not prohibit genuinely independent tasks from running concurrently under the existing concurrent-action scheduling rules; parallel tasks are not treated as one cooperative action.
 - If a specific skill, ability, tool, or scenario rule explicitly changes the duration of a cooperative task, that exception may apply according to its written conditions. Participant count alone is not a duration reduction.
 - This section defines the cooperative-action duration policy; it does not claim that cooperative action calculations have been implemented.
+
+
+## 66. Cooperation benefits are based on participant abilities
+
+- When a cooperative action permits assistance, each eligible participant's contribution is evaluated using the relevant attributes, skills, proficiency, and other factors explicitly recognized by the action's rules.
+- Cooperation does not grant a universal flat bonus per additional participant. The type and magnitude of any benefit must come from the authoritative rules for the specific task.
+- A participant contributes only when they have the required capability and can meaningfully perform an allowed part of the task. Merely being present or being added to the participant list grants no benefit.
+- The rules engine validates participant eligibility, relevant competencies, permitted assistance methods, and any applicable limits before calculating the cooperative outcome.
+- The exact formulas, stacking rules, caps, and diminishing returns must be defined in the relevant game rules. They must not be improvised by the AI or inferred from narrative descriptions.
+- The cooperative action's base duration remains unchanged under Section 65 unless a specific written ability, tool, or rule explicitly modifies it. Ability-based cooperation benefits do not automatically reduce elapsed time.
+- This section defines the ability-based cooperation policy; it does not claim that cooperative success calculations have been implemented.
