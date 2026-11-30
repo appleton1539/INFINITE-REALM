@@ -592,6 +592,7 @@ async function refreshAccount(){
   el('adminPanel').style.display='none';
   await loadMyCharacter();return;
  }
+ el('userStatus').textContent=currentUser.email+'｜正在確認帳號權限…';
  const {data:profile,error} = await db.from('profiles').select('display_name,role').eq('id',currentUser.id).single();
  if(error){authMessage('帳號已登入，但讀取個人資料失敗：'+error.message,true);return;}
  currentRole=profile.role;
