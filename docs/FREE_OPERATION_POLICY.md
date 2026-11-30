@@ -3486,3 +3486,13 @@ Memory inheritance during soul transfer is determined by the individual instance
 - Any sealing, restriction, merging, alteration, or restoration of memories must follow the instance's defined rules and be recorded as an auditable state change.
 - The AI GM must not arbitrarily reveal, erase, fabricate, merge, or restrict memories beyond the authorized instance policy and applicable mechanics.
 - If an instance's memory-transfer policy has not been defined, the system must not assume a default outcome or silently choose one. The missing rule must be resolved through the authorized instance setup process before it affects play.
+
+
+## 108. 魂穿時原角色靈魂形態與外觀完整保留
+
+- 當角色以魂穿方式進入副本時，原角色的靈魂本質、靈魂種類、靈魂形態、靈魂外觀及其固有特徵完整保留，不因寄宿身體的種族、血統、生理構造或外觀而自動改變。
+- 保留範圍包括但不限於：人類、天使、惡魔、龍等靈魂種類；靈魂的形狀、輪廓、色彩、光環、印記、紋路、靈魂特徵及其他已登錄的固有表現。
+- 寄宿身體不會覆蓋、替換、同化或重新定義角色原有的靈魂形態；寄宿身體自身若具有靈魂特徵，應與角色原有靈魂資料分開記錄，不得直接混合。
+- 靈魂形態是否能被特定角色、NPC、能力或儀器觀測，以及觀測者能取得多少資訊，仍須依該副本世界觀、觀測能力、感知條件與實際資訊來源判定。靈魂形態完整保留，不代表所有人都能看見或辨識。
+- 若副本規則明確涉及靈魂偽裝、封印、遮蔽、變形或其他暫時性效果，僅能依該效果的合法規則改變其可見表現或狀態，不得因此直接改寫角色原始靈魂資料；效果解除後依規則恢復。
+- 原始靈魂資料與副本內受到的靈魂層面變化分開保存，所有變更須有合法事件來源及紀錄；AI GM 不得自行改寫、刪除或替換角色原有靈魂形態。
