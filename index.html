@@ -275,7 +275,7 @@ async function refreshAccount(){
  el('logoutBtn').style.display=currentUser?'inline-block':'none';
  el('loginBtn').style.display=currentUser?'none':'inline-block';
  el('signupBtn').style.display=currentUser?'none':'inline-block';
- if(!currentUser){el('userStatus').textContent='';el('mySubmissions').textContent='請先登入。';el('adminPanel').style.display='none';return;}
+ if(!currentUser){el('userStatus').textContent='';el('mySubmissions').textContent='請先登入。';el('adminPanel').style.display='none';await loadMyCharacter();return;}
  const {data:profile,error} = await db.from('profiles').select('display_name,role').eq('id',currentUser.id).single();
  if(error){authMessage('已登入，但讀取個人資料失敗：'+error.message,true);return;}
  currentRole=profile.role;
@@ -370,8 +370,20 @@ window.addEventListener('ir-submit-character',async()=>{
    p_portrait_path:uploadedPath
   });
   if(error)throw error;
+  if(currentRole==='admin'){
+   const {data:created,error:createdError}=await db.from('characters').select('source_entry_id').eq('id',characterId).single();
+   if(createdError)throw createdError;
+   const {data:version,error:versionError}=await db.from('entry_versions').select('id').eq('entry_id',created.source_entry_id).eq('status','review').single();
+   if(versionError)throw versionError;
+   const now=new Date().toISOString();
+   const {error:publishError}=await db.from('entry_versions').update({
+    status:'published',reviewed_by:currentUser.id,reviewed_at:now,published_by:currentUser.id,published_at:now
+   }).eq('id',version.id);
+   if(publishError)throw publishError;
+  }
   clearCharacterPhoto();
   await refreshAccount();
+  await loadPublicCharacters();
   el('charsaved').textContent='角色已成功送交審核。角色資料已建立並鎖定，審核完成後會成為正式角色。';
  }catch(e){
   if(uploadedPath)await db.storage.from('character-images').remove([uploadedPath]);
