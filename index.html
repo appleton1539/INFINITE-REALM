@@ -1322,11 +1322,14 @@ async function loadAdminSpellResolution(){
  if(!['gm','admin','super_admin'].includes(currentRole)){target.textContent='沒有 GM 判定權限。';return;}
  target.textContent='正在載入施法紀錄…';
  const selectFields='id,spell_id,character_id,caster_id,mp_cost,mp_before,mp_after,cast_at,spells(id,name,attribute,rank,base_damage_bonus,int_coefficient,damage_dice,effect_description,spell_type),characters(character_data)';
- const [{data:pending,error:pendingError},{data:successful,error:successError}]=await Promise.all([
+ const [{data:pending,error:pendingError},{data:successfulRows,error:successError},{data:effectRows,error:effectError}]=await Promise.all([
   db.from('spell_cast_logs').select(selectFields).eq('resolution_status','pending').order('cast_at',{ascending:true}),
-  db.from('spell_cast_logs').select(selectFields+',resolved_at,resolution_note').eq('resolution_status','success').order('resolved_at',{ascending:false}).limit(10)
+  db.from('spell_cast_logs').select(selectFields+',resolved_at,resolution_note').eq('resolution_status','success').order('resolved_at',{ascending:false}).limit(100),
+  db.from('spell_effect_resolutions').select('cast_log_id').order('applied_at',{ascending:false}).limit(500)
  ]);
- if(pendingError||successError){target.textContent='載入失敗：'+(pendingError||successError).message;return;}
+ if(pendingError||successError||effectError){target.textContent='載入失敗：'+(pendingError||successError||effectError).message;return;}
+ const settledCastIds=new Set((effectRows||[]).map(row=>row.cast_log_id));
+ const successful=(successfulRows||[]).filter(log=>!settledCastIds.has(log.id)).slice(0,10);
  const pendingHtml=(pending||[]).map(log=>{const cd=log.characters?.character_data||{};return '<article class="card"><h4>'+safe(log.spells?.name||log.spell_id)+'</h4><p>施法角色：'+safe(cd.cname||cd.name||log.character_id)+'｜MP：'+safe(log.mp_before)+' → '+safe(log.mp_after)+'（消耗 '+safe(log.mp_cost)+'）</p><p class="muted">施法時間：'+safe(new Date(log.cast_at).toLocaleString('zh-TW'))+'</p><div class="field"><label>GM 備註（選填）</label><input type="text" maxlength="500" data-resolution-note="'+safe(log.id)+'" placeholder="判定理由"></div><div class="actions"><button type="button" data-resolve-spell="'+safe(log.id)+'" data-result="success">判定成功</button><button type="button" class="secondary" data-resolve-spell="'+safe(log.id)+'" data-result="failure">判定失敗</button></div></article>';}).join('')||'<p class="muted">目前沒有待判定的施法紀錄。</p>';
  const effectHtml=(successful||[]).map(log=>{
   const cd=log.characters?.character_data||{},attrs=cd.attributes||{},intRaw=attrs.INT, casterInt=Number(typeof intRaw==='object'&&intRaw!==null?intRaw.value:intRaw??0),spell=log.spells||{};
