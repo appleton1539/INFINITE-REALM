@@ -2709,3 +2709,51 @@ The world maintains a persistent, causally structured history extending from its
 - Whether an instance advances while no player is acting or while all players are offline remains a separate scenario-level policy; it must not be inferred solely from the action-cost rule.
 - Pausing, resuming, time skips, downtime resolution, and offline catch-up require explicit permissions and bounded, auditable procedures.
 - A time skip must resolve or account for relevant scheduled tasks and world events; it cannot arbitrarily bypass consequences or produce unearned resources.
+
+
+## 50. Dynamic action-duration calculation
+
+**Decision:** D — full dynamic action-duration calculation. Each action category has its own validated duration model, combining base workload with relevant character capabilities, task complexity, environment, tools, distance, resources, and special abilities. No single universal attribute or fixed duration determines every action.
+
+### 50.1 Action-specific duration models
+- Every time-consuming action type must define a duration formula or bounded resolution procedure in versioned rules data.
+- A duration model may include base time, workload or quantity, distance, complexity, character attributes, relevant skills and proficiency, equipment and tools, environmental conditions, resource availability, assistance, and applicable special abilities.
+- Only factors that are causally relevant to the action may modify its duration. Do not apply unrelated attributes or arbitrary bonuses.
+- Examples: movement uses distance, movement mode, speed, terrain, encumbrance and hazards; searching uses area, thoroughness, complexity, tools and relevant skills; investigation uses evidence volume, method, access and expertise; crafting uses recipe, quantity, materials, tools and proficiency; treatment uses injury complexity, medical method, equipment and practitioner capability; travel uses route, transport, weather, stops and incidents.
+- Rest and sleep use selected or required durations and resolve recovery according to their own rules; they are not accelerated merely by a generic skill bonus.
+
+### 50.2 Character capability and efficiency
+- Relevant attributes, skills, proficiency, traits, equipment, conditions and special abilities may change work rate only where the action's rule explicitly permits it.
+- Character capability may affect duration, success probability, quality, resource cost, or multiple dimensions, but these effects must be defined separately to avoid unintended double benefits.
+- Injuries, fatigue, encumbrance, stress, environmental exposure, unfamiliarity, poor tools, and other relevant penalties may increase duration or reduce effective work rate.
+- A character's skill does not automatically make every task faster; the skill must be relevant to the actual method and task.
+- Special abilities that alter time must declare their scope, cost, limits, stacking rules, and interaction with the authoritative instance clock.
+
+### 50.3 Complexity, quantity, and environmental conditions
+- Workload and complexity must be represented using action-specific parameters rather than arbitrary AI estimates.
+- Large areas, numerous targets, intricate mechanisms, scarce materials, poor visibility, adverse weather, difficult terrain, danger, and restricted access may change duration according to the relevant rule.
+- Where a task can be divided into stages, record stage progress and remaining work. A task must not restart from zero after interruption unless its rules explicitly say so.
+- Unknown or unmeasurable parameters must use documented defaults, a bounded estimation procedure, or GM adjudication; AI must not silently invent favorable values.
+- Duration formulas must have sensible minimums, maximums, rounding rules, and safeguards against zero-time loops or infinite duration.
+
+### 50.4 Cooperation and parallel work
+- Multiple characters may cooperate when the task permits it and they have access, tools, space, and compatible methods.
+- Cooperation must define whether additional participants contribute linearly, with diminishing returns, through specialized roles, or not at all.
+- Additional participants may create coordination overhead, congestion, safety risks, or resource competition.
+- Independent subtasks may run concurrently when dependencies allow; dependent tasks must respect their prerequisite order.
+- The system must distinguish elapsed wall-clock time from total person-hours. Two people working for one hour consume one hour of instance time but represent two person-hours of labor.
+- NPC and player tasks competing for the same tools, workspace, materials, or access must be resolved through authoritative scheduling and resource reservation rules.
+
+### 50.5 Interruption, failure, and changing conditions
+- Each action type must define progress retention, interruption behavior, cancellation cost, failure time, partial completion, and resumption rules.
+- Interruptions may come from combat, hazards, loss of tools or materials, changed access, fatigue, NPC actions, or player decisions.
+- The system must record actual elapsed time and completed work, not simply apply the original estimated duration after conditions change.
+- A failed attempt may still consume time and resources where its rules specify; success and elapsed time are separate outcomes.
+- Repeated attempts cannot reset costs, duplicate progress, or bypass cooldowns and deadlines.
+
+### 50.6 Authoritative calculation and transparency
+- The rules engine calculates authoritative duration from validated action parameters and versioned rules. AI may parse the intended task and propose parameters but cannot choose arbitrary duration or alter the result.
+- Before committing an action, show an appropriate estimate or range, relevant assumptions, expected time cost, and important risks when the player can reasonably make an informed choice.
+- The committed action records its rule version, input parameters, modifiers, computed duration, start/end timestamps, progress, and outcome.
+- If duration depends on hidden factors, preserve secrecy where appropriate while still preventing AI from changing the result opportunistically.
+- All elapsed time advances the single authoritative instance clock and triggers relevant time-dependent systems under their configured simulation policies.
