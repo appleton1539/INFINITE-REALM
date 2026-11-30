@@ -3284,3 +3284,16 @@ The world maintains a persistent, causally structured history extending from its
 - The rules engine performs the exit-state reconciliation. The AI GM must not arbitrarily retain physical injuries, erase soul damage, remove curses, or reclassify an effect to change its persistence.
 - If an effect lacks a clear classification or cross-instance rule, it must be held for an authorized ruling rather than guessed by the AI GM.
 - This policy records the required behavior; it does not mean cross-instance body restoration, soul-condition persistence, or curse reconciliation has already been implemented.
+
+
+## 91. Ordinary death does not persist across instances, but exceptional death effects may persist
+
+- Ordinary character death within an instance does not, by itself, mean the persistent cross-instance character is dead. When the character exits or the instance closes, ordinary death is reconciled according to the established cross-instance return procedure.
+- Death effects that directly destroy, sever, consume, or permanently alter the character's soul or equivalent persistent essence may carry across instances when the authoritative effect definition explicitly says so.
+- A curse, contract, soul-binding, conceptual effect, or other supernatural mechanism may also make death persistent or impose a continuing death-related consequence, but only when its defined rules and valid acquisition history support that result.
+- The system must distinguish the fact of dying in an instance from the cause and mechanism of death. A normal physical cause of death does not automatically become soul destruction or a persistent death condition.
+- If a character is subject to an exceptional persistent death effect, the effect and its consequences must be retained in the character's persistent state. The system must not silently restore the character to ordinary living condition merely because the instance ended.
+- Whether an exceptional death effect can be reversed, cleansed, resurrected from, or otherwise remedied is governed by its own authoritative rules. Persistence does not automatically mean irreversibility.
+- The exit-state reconciliation must evaluate the death event, cause, target layer, applicable effect definitions, and cross-instance persistence rules. The rules engine is authoritative; the AI GM cannot arbitrarily decide that an ordinary death persists or that a soul-destroying effect disappears.
+- If the death mechanism or its persistence classification is undefined or ambiguous, the system must request an authorized ruling rather than infer a permanent consequence.
+- This policy records the required behavior; it does not mean cross-instance death reconciliation or exceptional death persistence has already been implemented.
