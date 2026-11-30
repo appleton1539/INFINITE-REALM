@@ -179,7 +179,7 @@ footer .wrap{line-height:1.9}
 <header class="site-header"><div class="wrap header-inner">
  <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
  <nav class="nav" aria-label="主要導覽">
-  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="techniques">戰技資料庫</button><button data-page="random">隨機抽取</button></div>
+  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="techniques">戰技資料庫</button><button data-page="spells">法術資料庫</button><button data-page="random">隨機抽取</button></div>
   <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
   <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
   <div class="nav-group" aria-label="戰鬥"><span class="nav-label">戰鬥</span><button data-page="combatRules">戰鬥判定測試</button></div>
@@ -307,6 +307,31 @@ footer .wrap{line-height:1.9}
 <div class="actions"><button type="button" id="settleInstanceBtn" disabled>確認結算並發放獎勵</button><button type="button" id="reloadSettlementInstances" class="secondary">重新載入副本</button></div>
 <div id="settlementStatus" class="muted" aria-live="polite"></div></div></section>
 <section id="submit" class="section"><h2>劇本投稿</h2><p class="muted">登入後提交會同時建立劇本與版本紀錄，並送交管理員審核；核准後才會出現在公開資料庫。</p><div class="card"><div class="fields"><div class="field"><label>劇本主標題</label><input id="stitle"></div><div class="field"><label>副標題</label><input id="ssub"></div><div class="field"><label>難度</label><select id="sdiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>類型</label><select id="stype"><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿者</label><input id="sauthor"></div><div class="field wide"><label>世界背景與劇本簡介</label><textarea id="sintro"></textarea></div><div class="field wide"><label>明線任務</label><textarea id="smain"></textarea></div><div class="field wide"><label>暗線任務／隱藏線索</label><textarea id="shidden"></textarea></div><div class="field wide"><label>特殊規則與備註</label><textarea id="srules"></textarea></div></div><div class="actions"><button id="submitscript">送交管理員審核</button></div><div id="submsg" class="muted"></div></div></section>
+<section id="spells" class="section">
+<h2>法術資料庫</h2>
+<p class="muted">依《INFINITE REALM 法術書 V1.2》建立的正式法術目錄。包含各屬性法術、等級、MP 消耗、咒語、傷害參數與完整效果；只有獲得法術的角色才能在遊戲中使用。</p>
+<div class="card">
+ <div class="fields">
+  <div class="field"><label for="spellSearch">搜尋法術</label><input id="spellSearch" type="search" placeholder="輸入法術名稱、效果、咒語或 ID"></div>
+  <div class="field"><label for="spellAttributeFilter">法術屬性</label><select id="spellAttributeFilter"><option value="">全部屬性</option></select></div>
+  <div class="field"><label for="spellRankFilter">法術等級</label><select id="spellRankFilter"><option value="">全部等級</option><option>E-</option><option>E</option><option>E+</option><option>D-</option><option>D</option><option>D+</option><option>C-</option><option>C</option><option>C+</option><option>B-</option><option>B</option><option>B+</option><option>A-</option><option>A</option><option>A+</option><option>EX</option></select></div>
+  <div class="field"><label for="spellTypeFilter">法術類型</label><select id="spellTypeFilter"><option value="">全部類型</option></select></div>
+ </div>
+ <p id="spellCatalogStatus" class="muted" aria-live="polite">正在載入法術資料…</p>
+ <div id="spellCatalog" class="grid"></div>
+</div>
+<div class="card" id="spellDamageCalculator">
+ <h3>法術傷害／效果骰試算</h3>
+ <p class="muted">依資料庫法術的 B + floor(INT × M) + 傷害骰試算。只處理具有數值傷害公式的法術；治療、護盾或其他用途的實際效果仍以法術完整描述為準。</p>
+ <div class="fields">
+  <div class="field"><label for="spellDamageSelect">選擇法術</label><select id="spellDamageSelect"><option value="">選擇法術</option></select></div>
+  <div class="field"><label for="spellIntValue">施法者 INT</label><input id="spellIntValue" type="number" min="0" max="999" value="10"></div>
+ </div>
+ <div class="actions"><button type="button" id="spellDamageRollBtn">擲法術效果骰</button></div>
+ <div id="spellDamageResult" class="notice" aria-live="polite">選擇法術後即可試算。</div>
+ <p class="muted">本試算器不會扣除角色 MP、改變 HP 或套用抗性、護盾上限、持續傷害及目標抵抗判定。</p>
+</div>
+</section>
 <section id="techniques" class="section">
 <h2>戰技資料庫</h2>
 <p class="muted">正式戰技資料由雲端資料庫提供。戰技依武器類別、等級、MP 消耗與效果查閱；角色是否能使用，仍須符合武器、學習及戰鬥條件。</p>
@@ -370,6 +395,12 @@ footer .wrap{line-height:1.9}
 <div class="field"><label for="adminTechniqueSearch">搜尋角色／玩家</label><input id="adminTechniqueSearch" type="search" placeholder="輸入玩家暱稱、角色名稱或角色 ID"></div>
 <div id="adminTechniqueManager" aria-live="polite">登入管理員帳號後載入。</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>角色法術管理</h3>
+<p class="muted">管理員可依角色進度授予或收回法術。收回會保留學習紀錄；只有正式角色可授予法術。</p>
+<div class="field"><label for="adminSpellSearch">搜尋角色／玩家</label><input id="adminSpellSearch" type="search" placeholder="輸入玩家暱稱、角色名稱或角色 ID"></div>
+<div id="adminSpellManager" aria-live="polite">登入管理員帳號後載入。</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>物品與裝備管理</h3>
 <p class="muted">建立正式物品資料、發放至角色背包，並管理角色裝備欄位。裝備欄位會依物品設定檢查相容性。</p>
 <div class="card">
@@ -417,7 +448,7 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
 el('createInstanceBtn')?.addEventListener('click',createInstance);
@@ -629,7 +660,7 @@ function setCharacterFormLocked(locked,message){
  const status=el('characterFormLockNotice');
  if(status)status.textContent=message||'';
 }
-function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryItems=[],equippedItems=[]){
+function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[]){
  const target=el('myCharacterContent');if(!target)return;
  if(!row){target.innerHTML='<div class="card muted">目前帳號尚未建立角色。請前往「角色創建」提交角色與立繪。</div>';return;}
  const d=row.character_data||{};
@@ -693,7 +724,7 @@ function renderMyCharacter(row,returnReason='',learnedTechniques=[],inventoryIte
   '<section><h3>屬性</h3>'+attrs+'</section>',
   combatHtml,
   '<section><h3>已學會的技能</h3>'+skillsHtml+'</section>',
-  '<section><h3>已學會的法術</h3>'+spellsHtml+'</section>',
+  '<section><h3>已學會的法術</h3>'+spellsHtml+(learnedSpells.length?'<h4>法術目錄授予</h4><div class="grid">'+learnedSpells.map(link=>{const sp=link.spells||{};return '<article class="card"><h4>'+safe(sp.name||link.spell_id)+'</h4><span class="tag">'+safe(sp.rank||'未定級')+'</span> <span class="tag">'+safe(sp.attribute||'未分類')+'</span><p class="muted">MP 消耗：'+safe(sp.mp_cost_text||'未指定')+'｜類型：'+safe(sp.spell_type||'未分類')+'</p>'+(sp.incantation?'<p><b>咒語：</b>'+safe(sp.incantation)+'</p>':'')+(sp.effect_description?'<p>'+safe(sp.effect_description)+'</p>':'')+'</article>';}).join('')+'</div>':'<p class="muted">尚無由法術目錄授予的法術。</p>')+'</section>',
   '<section><h3>被動能力與特性</h3>'+passivesHtml+'</section>',
   '<section><h3>已學會的戰技</h3>'+(learnedTechniques.length?'<div class="grid">'+learnedTechniques.map(link=>{const t=link.techniques||{};return '<article class="card"><h4>'+safe(t.name||link.technique_id)+'</h4><span class="tag">'+safe(t.rank||'未定級')+'</span> <span class="tag">'+safe(t.weapon_category||'未分類')+'</span><p class="muted">MP 消耗：'+safe(t.mp_cost??0)+'｜熟練度：'+safe(link.proficiency??0)+'</p>'+(t.damage_dice&&t.damage_dice!=='—'?'<p>傷害骰池：'+safe(t.damage_dice)+'</p>':'')+(t.effect_description?'<p>'+safe(t.effect_description)+'</p>':'')+'</article>';}).join('')+'</div>':'<p class="muted">目前尚未取得已學會的戰技。戰技將由管理員依照角色進度授予。</p>')+'</section>',
   '<section><h3>角色背包</h3>'+inventoryHtml+(equipment?' <details><summary>舊版裝備備註</summary>'+equipmentHtml+'</details>':'')+'</section>',
@@ -768,16 +799,18 @@ async function loadMyCharacter(){
  const {data,error}=await db.from('characters').select('id,status,character_data,portrait_path,source_entry_id').eq('owner_id',currentUser.id).maybeSingle();
  if(error){target.textContent='角色資料載入失敗：'+error.message;return;}
  window.irMyCharacter=data||null;
- let learnedTechniques=[],inventoryItems=[],equippedItems=[];
+ let learnedTechniques=[],inventoryItems=[],equippedItems=[],learnedSpells=[];
  if(data){
-  const [techniquesResult,inventoryResult,equipmentResult]=await Promise.all([
+  const [techniquesResult,inventoryResult,equipmentResult,spellsResult]=await Promise.all([
    db.from('character_techniques').select('technique_id,proficiency,status,techniques(name,weapon_category,rank,mp_cost,damage_dice,effect_description)').eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true}),
    db.from('character_inventory').select('id,item_id,quantity,durability_current,durability_max,status,items(name,category,weapon_category,rank,weight,attack_bonus,defense_bonus,damage_dice,description,equipment_slot)').eq('character_id',data.id).eq('status','active').order('acquired_at',{ascending:true}),
-   db.from('character_equipment').select('slot,inventory_item_id').eq('character_id',data.id)
+   db.from('character_equipment').select('slot,inventory_item_id').eq('character_id',data.id),
+   db.from('character_spells').select('spell_id,status,acquisition_method,spells(name,attribute,rank,mp_cost_text,damage_dice,spell_type,incantation,effect_description)').eq('character_id',data.id).eq('status','active').order('learned_at',{ascending:true})
   ]);
   if(techniquesResult.error)console.warn('角色戰技清單載入失敗：',techniquesResult.error.message);else learnedTechniques=techniquesResult.data||[];
   if(inventoryResult.error)console.warn('角色背包載入失敗：',inventoryResult.error.message);else inventoryItems=inventoryResult.data||[];
   if(equipmentResult.error)console.warn('角色裝備載入失敗：',equipmentResult.error.message);else equippedItems=equipmentResult.data||[];
+  if(spellsResult.error)console.warn('角色法術清單載入失敗：',spellsResult.error.message);else learnedSpells=spellsResult.data||[];
  }
  let returnReason='';
  if(data?.status==='returned'){
@@ -785,13 +818,64 @@ async function loadMyCharacter(){
   const returned=(versions||[]).find(v=>v.change_summary?.startsWith('管理員退回：'));
   returnReason=returned?.change_summary?.replace(/^管理員退回：/,'')||'管理員尚未提供文字退回原因。';
  }
- renderMyCharacter(data||null,returnReason,learnedTechniques,inventoryItems,equippedItems);renderHubIdentity();
+ renderMyCharacter(data||null,returnReason,learnedTechniques,inventoryItems,equippedItems,learnedSpells);renderHubIdentity();
  if(data){
   const msg=data.status==='returned'?'你的角色投稿已退回；請前往「我的角色」修改資料並重新提交。':'此帳號已經有角色紀錄（一個帳號只能持有一名角色），角色創建表單已鎖定。';
   setCharacterFormLocked(true,msg);
  }else setCharacterFormLocked(false,'一個帳號只能持有一名角色；提交後即鎖定角色創建表單。');
 }
 window.loadMyCharacter=loadMyCharacter;
+let irSpellRows=[];
+function renderSpellCatalog(){
+ const target=el('spellCatalog'),status=el('spellCatalogStatus');if(!target)return;
+ const query=(el('spellSearch')?.value||'').trim().toLocaleLowerCase('zh-TW');
+ const attribute=el('spellAttributeFilter')?.value||'',rank=el('spellRankFilter')?.value||'',type=el('spellTypeFilter')?.value||'';
+ const rows=irSpellRows.filter(sp=>{
+  const text=[sp.id,sp.name,sp.attribute,sp.rank,sp.mp_cost_text,sp.incantation,sp.effect_description,sp.spell_type].join(' ').toLocaleLowerCase('zh-TW');
+  return (!query||text.includes(query))&&(!attribute||sp.attribute===attribute)&&(!rank||sp.rank===rank)&&(!type||sp.spell_type===type);
+ });
+ if(status)status.textContent='顯示 '+rows.length+'／'+irSpellRows.length+' 項已發布法術。';
+ if(!rows.length){target.innerHTML='<p class="muted">沒有符合條件的法術。</p>';return;}
+ target.innerHTML=rows.map(sp=>{
+  const formula=sp.base_damage_bonus!==null&&sp.base_damage_bonus!==undefined&&sp.int_coefficient!==null&&sp.int_coefficient!==undefined&&sp.damage_dice&&sp.damage_dice!=='—'&&sp.damage_dice!=='個別設計'
+   ?'<p><b>數值公式：</b>B '+safe(sp.base_damage_bonus)+' + INT × '+safe(sp.int_coefficient)+' + '+safe(sp.damage_dice)+'</p>'
+   :'<p class="muted">非一般傷害公式／個別設計；請依完整效果描述結算。</p>';
+  return '<article class="card"><div class="row" style="justify-content:space-between;align-items:start"><h3>'+safe(sp.name)+'</h3><span class="tag">'+safe(sp.rank)+'</span></div><p class="muted">'+safe(sp.id)+'｜'+safe(sp.attribute)+'｜'+safe(sp.spell_type||'未分類')+'</p><p>MP 消耗：<b>'+safe(sp.mp_cost_text||'未指定')+'</b>｜傷害骰池：<b>'+safe(sp.damage_dice||'—')+'</b></p>'+formula+(sp.incantation?'<p><b>咒語：</b>'+safe(sp.incantation)+'</p>':'')+'<details><summary>完整效果描述</summary><p style="white-space:pre-wrap">'+safe(sp.effect_description||'尚無效果描述')+'</p></details></article>';
+ }).join('');
+}
+function renderSpellSelect(){
+ const select=el('spellDamageSelect');if(!select)return;
+ const current=select.value;
+ select.innerHTML='<option value="">選擇法術</option>'+irSpellRows.map(sp=>'<option value="'+safe(sp.id)+'">'+safe(sp.name)+'（'+safe(sp.attribute)+'／'+safe(sp.rank)+'）</option>').join('');
+ if([...select.options].some(o=>o.value===current))select.value=current;
+}
+async function loadSpellCatalog(){
+ const target=el('spellCatalog'),status=el('spellCatalogStatus');if(!target)return;
+ if(status)status.textContent='正在讀取雲端法術目錄…';
+ const {data,error}=await db.from('spells').select('id,name,attribute,rank,mp_cost,mp_cost_text,base_damage_bonus,int_coefficient,damage_dice,incantation,effect_description,spell_type').eq('status','published').order('attribute').order('rank').order('id');
+ if(error){if(status)status.textContent='法術目錄載入失敗：'+error.message;return;}
+ irSpellRows=data||[];
+ const attrs=el('spellAttributeFilter'),types=el('spellTypeFilter');
+ if(attrs){const current=attrs.value;attrs.innerHTML='<option value="">全部屬性</option>'+[...new Set(irSpellRows.map(sp=>sp.attribute).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW')).map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');if([...attrs.options].some(o=>o.value===current))attrs.value=current;}
+ if(types){const current=types.value;types.innerHTML='<option value="">全部類型</option>'+[...new Set(irSpellRows.map(sp=>sp.spell_type).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW')).map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');if([...types.options].some(o=>o.value===current))types.value=current;}
+ renderSpellSelect();renderSpellCatalog();
+}
+window.loadSpellCatalog=loadSpellCatalog;
+el('spellSearch')?.addEventListener('input',renderSpellCatalog);
+el('spellAttributeFilter')?.addEventListener('change',renderSpellCatalog);
+el('spellRankFilter')?.addEventListener('change',renderSpellCatalog);
+el('spellTypeFilter')?.addEventListener('change',renderSpellCatalog);
+el('spellDamageRollBtn')?.addEventListener('click',()=>{
+ try{
+  const sp=irSpellRows.find(x=>x.id===el('spellDamageSelect')?.value);if(!sp)throw new Error('請先選擇法術。');
+  if(sp.base_damage_bonus===null||sp.base_damage_bonus===undefined||sp.int_coefficient===null||sp.int_coefficient===undefined||!sp.damage_dice||sp.damage_dice==='—'||sp.damage_dice==='個別設計')throw new Error('此法術沒有可供通用試算的完整 B／INT 係數／骰池，請依完整效果描述由 GM 結算。');
+  const intValue=Number(el('spellIntValue').value);if(!Number.isFinite(intValue)||intValue<0)throw new Error('請輸入有效的 INT 數值。');
+  const dice=parseDamageDice(sp.damage_dice),bytes=new Uint32Array(dice.count),rolls=[];if(dice.count)crypto.getRandomValues(bytes);
+  for(let i=0;i<dice.count;i++)rolls.push((bytes[i]%dice.sides)+1);
+  const base=Number(sp.base_damage_bonus)||0,coef=Number(sp.int_coefficient)||0,attrPart=Math.floor(intValue*coef),diceTotal=rolls.reduce((a,b)=>a+b,0),total=base+attrPart+diceTotal;
+  el('spellDamageResult').innerHTML='<b>'+safe(sp.name)+' 原始試算值：'+total+'</b><br>B：'+base+'<br>INT 項：floor('+intValue+' × '+coef+') = '+attrPart+'<br>骰池 '+safe(sp.damage_dice)+'：['+rolls.join('、')+'] = '+diceTotal+'<br><small>未套用抗性、護盾上限、持續效果或目標抵抗。</small>';
+ }catch(error){el('spellDamageResult').textContent=error.message;}
+});
 let irTechniqueRows=[];
 function renderTechniqueCatalog(){
  const target=el('techniqueCatalog'),status=el('techniqueCatalogStatus');
@@ -1100,7 +1184,7 @@ async function refreshAccount(){
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家');
  el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin')?'block':'none';
  await loadMySubmissions();
- if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminItemManager();await loadAdminAuditLogs();}
+ if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminSpellManager();await loadAdminItemManager();await loadAdminAuditLogs();}
 }
 el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
  const input=el('profileDisplayName'),status=el('displayNameStatus'),button=el('saveDisplayNameBtn');
@@ -1206,6 +1290,51 @@ async function loadReviewQueue(){
  if(search)search.oninput=render;
  if(category)category.onchange=render;
  await render();
+}
+async function loadAdminSpellManager(){
+ const target=el('adminSpellManager');if(!target||(currentRole!=='admin'&&currentRole!=='super_admin'))return;
+ target.textContent='正在載入角色與法術資料…';
+ const [{data:profiles,error:profileError},{data:characters,error:characterError},{data:spells,error:spellError},{data:links,error:linkError}]=await Promise.all([
+  db.from('profiles').select('id,display_name,role').order('display_name',{ascending:true}),
+  db.from('characters').select('id,owner_id,status,character_data').order('created_at',{ascending:false}),
+  db.from('spells').select('id,name,attribute,rank,mp_cost_text').eq('status','published').order('attribute').order('rank').order('id'),
+  db.from('character_spells').select('character_id,spell_id,status,acquisition_method,spells(name,rank,attribute)').order('learned_at',{ascending:false})
+ ]);
+ const failure=profileError||characterError||spellError||linkError;if(failure){target.textContent='角色法術管理載入失敗：'+failure.message;return;}
+ const profileRows=profiles||[],characterRows=characters||[],spellRows=spells||[],linkRows=links||[];
+ const profileMap=new Map(profileRows.map(p=>[p.id,p])),linksByCharacter=new Map();
+ linkRows.forEach(link=>{const list=linksByCharacter.get(link.character_id)||[];list.push(link);linksByCharacter.set(link.character_id,list);});
+ const render=()=>{
+  const q=(el('adminSpellSearch')?.value||'').trim().toLocaleLowerCase('zh-TW');
+  const rows=characterRows.filter(c=>{const p=profileMap.get(c.owner_id)||{},name=c.character_data?.cname||c.character_data?.name||'未命名角色';return !q||[p.display_name,p.id,name,c.id,c.status].join(' ').toLocaleLowerCase('zh-TW').includes(q);});
+  if(!rows.length){target.innerHTML='<p class="muted">沒有符合條件的角色。</p>';return;}
+  const options=spellRows.map(sp=>'<option value="'+safe(sp.id)+'">'+safe(sp.name)+'｜'+safe(sp.attribute)+'｜'+safe(sp.rank)+'｜MP '+safe(sp.mp_cost_text||'未指定')+'</option>').join('');
+  target.innerHTML='<p class="muted">顯示 '+rows.length+'／'+characterRows.length+' 名角色；法術目錄 '+spellRows.length+' 項。</p>'+rows.map(c=>{
+   const p=profileMap.get(c.owner_id)||{},name=c.character_data?.cname||c.character_data?.name||'未命名角色';
+   const active=(linksByCharacter.get(c.id)||[]).filter(x=>x.status==='active'),history=(linksByCharacter.get(c.id)||[]).filter(x=>x.status!=='active');
+   const list=active.length?active.map(x=>'<div class="stat"><span><b>'+safe(x.spells?.name||x.spell_id)+'</b> <small class="muted">'+safe(x.spells?.attribute||'')+'｜'+safe(x.spells?.rank||'')+'</small></span><button type="button" data-forget-spell="'+safe(x.spell_id)+'" data-spell-character="'+safe(c.id)+'">收回</button></div>').join(''):'<p class="muted">尚未取得法術。</p>';
+   const historyHtml=history.length?'<details><summary>已收回法術紀錄（'+history.length+'）</summary>'+history.map(x=>'<p class="muted">'+safe(x.spells?.name||x.spell_id)+'</p>').join('')+'</details>':'';
+   const canGrant=c.status==='active'&&spellRows.length>0;
+   return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between;align-items:start"><div><h4>'+safe(name)+'</h4><p class="muted">'+safe(p.display_name||'未設定暱稱')+'｜角色狀態：'+safe(c.status)+'｜ID：'+safe(c.id)+'</p></div><span class="tag">'+active.length+' 項法術</span></div><h5>目前已學會</h5>'+list+historyHtml+'<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="field"><label>授予法術</label><select data-spell-grant-select="'+safe(c.id)+'" '+(!canGrant?'disabled':'')+'><option value="">選擇法術</option>'+options+'</select></div><button type="button" data-grant-spell="'+safe(c.id)+'" '+(!canGrant?'disabled':'')+'>授予法術</button>'+(c.status!=='active'?'<p class="muted">此角色尚非正式角色，暫不可授予法術。</p>':'')+'</article>';
+  }).join('');
+  target.querySelectorAll('[data-grant-spell]').forEach(button=>button.onclick=async()=>{
+   const characterId=button.dataset.grantSpell,select=target.querySelector('[data-spell-grant-select="'+characterId+'"]'),spellId=select?.value;
+   if(!spellId){alert('請先選擇要授予的法術。');return;}
+   const spell=spellRows.find(x=>x.id===spellId);if(!confirm('確定授予「'+(spell?.name||spellId)+'」給此角色？'))return;
+   button.disabled=true;button.textContent='授予中…';
+   const {error}=await db.from('character_spells').upsert({character_id:characterId,spell_id:spellId,acquisition_method:'admin_grant',status:'active',granted_by:currentUser.id},{onConflict:'character_id,spell_id'});
+   if(error){alert('授予失敗：'+error.message);button.disabled=false;button.textContent='授予法術';return;}
+   await loadAdminSpellManager();
+  });
+  target.querySelectorAll('[data-forget-spell]').forEach(button=>button.onclick=async()=>{
+   const characterId=button.dataset.spellCharacter,spellId=button.dataset.forgetSpell;
+   if(!confirm('確定收回此角色的法術？學習紀錄會保留。'))return;
+   button.disabled=true;const {error}=await db.from('character_spells').update({status:'forgotten'}).eq('character_id',characterId).eq('spell_id',spellId);
+   if(error){alert('收回失敗：'+error.message);button.disabled=false;return;}
+   await loadAdminSpellManager();
+  });
+ };
+ render();if(el('adminSpellSearch'))el('adminSpellSearch').oninput=render;
 }
 async function loadAdminTechniqueManager(){
  const target=el('adminTechniqueManager');
