@@ -3357,3 +3357,15 @@ When a character enters an instance through soul transfer:
 - Equipment does not become transferable merely because it is soul-bound, mentally linked, magical, or otherwise associated with the character; such properties do not override this rule unless a separately authorized instance rule explicitly defines an exception.
 - The original equipment remains associated with the original character and its recorded location/state; it is not duplicated, destroyed, or silently reassigned by the transfer.
 - The AI GM must not create, duplicate, or grant substitute equipment as compensation for the transfer.
+
+
+## 97. Skill proficiency during soul transfer
+
+When a character enters an instance through soul transfer:
+
+- All of the character's original skills, skill levels, proficiency, learned techniques, and accumulated skill growth remain fully retained.
+- The host body's lack of prior training does not erase, reset, reduce, or replace the character's recorded skill proficiency.
+- The character can attempt to use any retained skill, subject to the instance's rules, the skill's actual requirements, and the host body's physical capabilities.
+- Retained proficiency does not grant anatomy, physical attributes, organs, species traits, equipment, or other bodily prerequisites that the host body does not possess.
+- Where a skill requires bodily execution, the rules engine evaluates whether the host body can physically perform the required movement or action; any limitation comes from the missing physical prerequisite, not from loss of the character's skill proficiency.
+- The AI GM must not arbitrarily reset or downgrade retained skills because of soul transfer.
