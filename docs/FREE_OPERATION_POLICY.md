@@ -3138,3 +3138,14 @@ The world maintains a persistent, causally structured history extending from its
 - The system must prevent participant-count stacking, duplicate contributions, and impossible assignments. Merely adding participants does not create extra bonuses.
 - Each action definition must specify participant limits, role capacities, resource and workspace constraints, and the handling of excess participants.
 - The authoritative rules engine validates capacity and eligibility. The AI GM must not invent participant limits or grant benefits beyond the defined capacity.
+
+
+## 77. Participants beyond a cooperative task's capacity may perform separate supporting tasks
+
+- When a cooperative action or phase reaches its defined participant capacity, additional players may be assigned to other valid tasks that support the broader objective, rather than being added to the full phase.
+- Separate tasks must represent real, useful work with their own defined requirements, duration, resources, risks, outputs, and resolution rules.
+- Examples include preparing or transporting additional materials, gathering supplies, securing the work area, or performing another independent work phase.
+- Separate tasks must not be fabricated by artificially splitting one indivisible task merely to bypass its participant limit.
+- Dependencies between supporting tasks and the primary action must be represented explicitly and scheduled according to the action's phase and parallelism rules.
+- Participants assigned to separate tasks do not count as contributors to the full phase unless they later join an eligible phase through its validated join procedure and capacity is available.
+- The rules engine validates task existence, capacity, dependencies, and outcomes. The AI GM must not invent extra tasks, benefits, or resources to accommodate excess participants.
