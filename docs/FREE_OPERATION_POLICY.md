@@ -1820,3 +1820,42 @@ NPC combat uses a full tactical decision system. NPCs evaluate battlefield state
 - When context is incomplete, the AI must choose a conservative legal action or request GM adjudication rather than invent missing facts.
 - If AI reasoning is unavailable, the system falls back to configured deterministic behavior or GM/manual control. The fallback must obey the same rules engine.
 - Tactical decisions and resulting actions must be traceable in logs sufficiently for GM review and debugging.
+
+
+## 35. Full NPC character progression and development
+
+NPCs use a complete character progression system comparable in structure to player-character development. Each NPC may develop over time through lived experience, training, education, work, research, combat, mentorship, and other valid activities. Progression is governed by authoritative character rules and world simulation, not by unconstrained AI decisions.
+
+### 35.1 Progression domains
+- Experience and advancement: NPCs may earn progression through eligible encounters, work, study, exploration, training, research, and other configured activities. Awards and advancement thresholds are defined by game rules.
+- Attributes and derived statistics: attributes and derived values may increase, decrease, or change only through defined progression, aging, injury, condition, or other authorized mechanics.
+- Skills and proficiencies: NPCs may learn, practice, improve, specialize, or lose proficiency through valid instruction, sources, practice, prerequisites, time, and resource costs.
+- Classes, professions, and specializations: NPCs may enter, advance within, change, or leave career paths when their prerequisites, training, opportunities, and any required approvals are satisfied.
+- Abilities and breakthroughs: advanced abilities or breakthroughs require explicit prerequisites, costs, risks, training or discovery paths, and rules-engine resolution. AI cannot grant exceptional powers merely for narrative convenience.
+- Physical and mental development: aging, disability, injury, recovery, trauma, education, and life events may affect capabilities when supported by explicit rules and recorded events.
+
+### 35.2 Individual development paths
+- Each NPC's development is shaped by their established aptitude, attributes, personality, goals, resources, opportunities, education, mentors, relationships, occupation, and actual experiences.
+- NPCs with the same template or profession must not automatically receive identical progression. Templates establish valid starting structures and constraints, not a predetermined shared life path.
+- Development choices should remain consistent with the NPC's motivations, knowledge, values, boundaries, and circumstances. NPCs may refuse training, change goals, abandon a career, or pursue unconventional paths when justified.
+- Training quality, access to facilities, teachers, materials, time, finances, safety, and competing obligations affect development according to configured rules.
+
+### 35.3 Eligibility, costs, and validation
+- Every progression change must identify its cause, prerequisites, required time, resource costs, risks, and applicable rule or advancement table.
+- Experience, currency, items, training resources, knowledge, skill ranks, attributes, and class changes must not be created or altered outside authorized mechanics.
+- Learning requires a valid source or method. An NPC cannot learn a technique, spell, language, or specialized knowledge without a permitted acquisition path.
+- Class changes, specialization, attribute advancement, and breakthroughs must pass the same authoritative prerequisites and validations applied to player characters, unless a distinct NPC rule is explicitly configured.
+- The AI may recommend a progression plan, but the rules engine validates eligibility and calculates all mechanical outcomes.
+
+### 35.4 Aging, injury, and decline
+- NPC aging follows the species, setting, and world-time rules configured for the relevant instance or persistent world.
+- Age-related changes, injuries, illness, exhaustion, disability, and recovery must use explicit mechanics; they must not be applied arbitrarily for dramatic effect.
+- Decline is not inevitable at every age. Its onset, severity, reversibility, and interaction with training or treatment are determined by the configured rules.
+- Death, retirement, succession, inheritance, and transfer of responsibilities remain separate events with their own authorization and consequences.
+
+### 35.5 Simulation, persistence, and audit
+- NPC progression is integrated with the established simulation tiers and instance clock. Important NPCs may receive detailed progression updates; background NPCs use bounded, lower-cost simulation without inventing unrecorded advancement.
+- Offline progression occurs only when the relevant world or instance time policy permits it. Catch-up processing must be bounded and idempotent.
+- Each progression event records the NPC, prior and resulting state, cause, source, time, costs, rule version, validation result, and authorizing actor or system.
+- Changes are committed through the established command validation and atomic event pipeline. Historical progression events are immutable; corrections require authorized compensating events.
+- NPC progression remains isolated between instances unless an explicit, authorized persistent-world transfer or publication event permits otherwise.
