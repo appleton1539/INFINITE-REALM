@@ -1174,9 +1174,15 @@ function syncItemSlotInput(){
  const category=el('itemCategoryInput')?.value||'';
  const slot=el('itemSlotInput');
  if(!slot)return;
- const required=['weapon','armor','accessory'].includes(category);
+ const allowed=({weapon:['weapon_main','weapon_off'],armor:['head','body','hands','legs','feet','cloak'],accessory:['necklace','belt','accessory_1','accessory_2']})[category]||[];
+ const required=allowed.length>0;
+ Array.from(slot.options).forEach(option=>{
+  if(!option.value)return;
+  option.hidden=!allowed.includes(option.value);
+  option.disabled=!allowed.includes(option.value);
+ });
+ if(!allowed.includes(slot.value))slot.value='';
  slot.disabled=!required;
- if(!required)slot.value='';
 }
 el('itemCategoryInput')?.addEventListener('change',syncItemSlotInput);
 syncItemSlotInput();
