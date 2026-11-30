@@ -601,6 +601,7 @@ async function loadMyCharacter(){
   setCharacterFormLocked(true,msg);
  }else setCharacterFormLocked(false,'一個帳號只能持有一名角色；提交後即鎖定角色創建表單。');
 }
+window.loadMyCharacter=loadMyCharacter;
 async function loadPublicScripts(){
  const target=el('scriptlist');
  const {data,error}=await db.from('published_knowledge').select('entry_id,title,summary,structured_data,category').eq('category','scripts').order('published_at',{ascending:false}).limit(200);
