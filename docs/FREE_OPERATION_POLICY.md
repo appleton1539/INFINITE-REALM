@@ -1859,3 +1859,50 @@ NPCs use a complete character progression system comparable in structure to play
 - Each progression event records the NPC, prior and resulting state, cause, source, time, costs, rule version, validation result, and authorizing actor or system.
 - Changes are committed through the established command validation and atomic event pipeline. Historical progression events are immutable; corrections require authorized compensating events.
 - NPC progression remains isolated between instances unless an explicit, authorized persistent-world transfer or publication event permits otherwise.
+
+
+## 36. Full NPC psychological and emotional simulation
+
+Each NPC has an individual psychological and emotional model. The model represents more than a single approval score: it tracks short-term emotions, longer-term affective states, needs, attachments, values, self-concept, stress, and psychologically significant experiences. These states influence decisions only through defined, explainable behavior rules and do not override authoritative mechanics or the NPC's established agency.
+
+### 36.1 Psychological dimensions
+- Basic emotions may include joy, anger, sadness, fear, disgust, surprise, and other setting-appropriate states.
+- Psychological needs may include safety, belonging, recognition, autonomy, achievement, intimacy, purpose, stability, and power. Each NPC has individual priorities and unmet needs.
+- Complex emotions and attachments may include affection, love, jealousy, hatred, guilt, shame, loneliness, admiration, resentment, grief, and gratitude.
+- Mental condition may track stress, anxiety, confidence, hope, fatigue, resilience, trauma, and recovery where supported by the setting and rules.
+- Self-concept may include identity, perceived competence, personal values, life purpose, and the NPC's understanding of their place in the world.
+- Moral and value conflicts may arise when duty, belief, self-interest, relationships, fear, and personal boundaries conflict.
+
+### 36.2 Distinct state layers
+- Momentary emotion, medium-term mood, persistent psychological condition, enduring personality, and core values are separate layers with different update rates and persistence.
+- A temporary emotional reaction must not silently rewrite personality, values, memories, or long-term relationships.
+- Enduring psychological changes require meaningful causes, a plausible process, sufficient time where appropriate, and traceable events.
+- Psychological states may be uncertain, internally conflicting, or only partially understood by the NPC. The AI must not claim perfect self-awareness where the character would not have it.
+
+### 36.3 Relationship and attachment model
+- Affection, trust, respect, intimacy, dependence, loyalty, fear, resentment, attraction, and obligation are distinct relationship dimensions; they must not collapse into one universal relationship score.
+- Relationship states are directional and individual. Two NPCs may interpret the same relationship differently.
+- Gifts, money, persuasion, rescue, threats, shared experiences, betrayal, and time may influence relationships only in ways consistent with the NPC's personality, needs, values, context, and actual knowledge.
+- Romantic love, sexual or intimate interest, friendship, familial attachment, and loyalty must never be inferred automatically from friendliness, gratitude, a successful social check, or repeated player requests.
+- NPCs may initiate, accept, reject, renegotiate, pause, or end relationships according to their own motives, boundaries, and circumstances. The player retains control over their own character's feelings, consent, and actions.
+- Relationship commitments and significant changes must be recorded with involved parties, conditions, scope, time, evidence, and current status.
+
+### 36.4 Stress, trauma, and recovery
+- Stress and trauma may arise from events the NPC actually experiences or learns about through a valid information path. The model must not assign trauma based on events the NPC could not know or experience.
+- Responses may include avoidance, vigilance, grief, anger, withdrawal, coping strategies, seeking support, or other individualized reactions; no single response is mandatory for all NPCs.
+- Recovery requires plausible time, safety, support, treatment, coping, or other setting-defined conditions. A single conversation or successful social check cannot automatically erase a persistent condition.
+- Psychological conditions must not be used as arbitrary punishment or as a hidden means to force a predetermined plot outcome.
+- Where mechanics affect rolls, actions, or capabilities, those effects must be explicitly defined and resolved by the rules engine. Narrative psychology alone cannot create hidden penalties or bonuses.
+
+### 36.5 Autonomy, boundaries, and consistency
+- Psychological needs and emotions influence NPC decisions but do not make NPCs automatically compliant with player requests.
+- Hard boundaries, personal values, duties, and established identity remain meaningful even under affection, fear, pressure, or persuasion.
+- NPCs may experience conflicting feelings and still choose an action consistent with their priorities, responsibilities, or boundaries.
+- The AI must not manufacture affection, obsession, loyalty, forgiveness, or hostility merely to flatter the player or force dramatic tension.
+- When psychological data is incomplete, the AI must avoid asserting unsupported diagnoses, motives, or deep feelings; it should use conservative behavior consistent with known character information.
+
+### 36.6 Persistence, privacy, and audit
+- Significant emotional and psychological changes are recorded with cause, source event, time, involved parties, confidence, and persistence scope.
+- NPC memories of emotional events remain subject to the established knowledge-provenance rules; an NPC cannot emotionally react to private events they neither experienced nor validly learned about.
+- Psychological memory and relationship state follow the established instance and persistent-world boundaries. Cross-instance transfer requires explicit authorization.
+- AI may propose interpretations or state updates, but any mechanical consequence must pass through the rules engine and event pipeline. Authorized GM review and correction remain available with audit history.
