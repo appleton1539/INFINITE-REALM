@@ -2542,3 +2542,69 @@ The world maintains a persistent, causally structured history extending from its
 - All generated content must be scoped to its instance or explicitly authorized shared-world lineage. No cross-instance content or state is inherited by default.
 - Record generation policy version, source scenario version, seed or reproducibility metadata, generator provenance, validation result, creation event, approvals, and later changes.
 - AI may propose or request generation, but authoritative creation must pass permissions, schema and canon validation, resource checks, concurrency controls, and the established event pipeline.
+
+
+## 48. Hybrid world pre-generation and on-demand procedural generation
+
+**Decision:** D — full hybrid generation. Each scenario instance establishes authoritative macro-world data, important locations, history, and causal constraints during setup. Ordinary regional detail may be generated on demand. Hidden places may already exist before discovery, while genuinely uninstantiated areas may be created at first exploration only under pre-approved procedural rules. Generation timing must never become an excuse for arbitrary, player-driven world invention.
+
+### 48.1 Distinguish world existence from data materialization and knowledge
+- Model three separate concepts: (1) objectively established world facts, (2) content whose detailed records have not yet been materialized, and (3) information currently known by each player, NPC, or organization.
+- An undiscovered but pre-existing ruin is an established world fact with restricted knowledge. A not-yet-materialized forest interior is not automatically a pre-existing detailed dungeon.
+- The system must record whether a feature is pre-established, procedurally eligible but unmaterialized, generated and validated, or discovered by a particular actor.
+- A player not knowing a place does not mean it does not exist; a place lacking detailed generated records does not mean the AI may claim it existed all along.
+- Player-facing maps and AI prompts must preserve these distinctions and must not reveal hidden facts merely because they exist in authoritative data.
+
+### 48.2 Setup-time world foundation
+- At instance setup, generate and validate the scenario's foundational canon: cosmological laws, world history and timeline, macro geography, major climate and ecological systems, major nations and factions, important settlements, strategic routes, key resources, plot-critical locations, and major causal dependencies.
+- Generate the locations, characters, organizations, and events required by the authored scenario before play, including their relationships and relevant hidden facts.
+- Establish world-scale constraints such as travel connectivity, resource availability, political boundaries and actual control, historical causes, and important time-dependent events.
+- Store the generation plan and unresolved dependencies. A scenario cannot enter play while essential canon or critical causal dependencies remain unresolved.
+- Setup-time generation need not materialize every room, building interior, minor NPC schedule, or remote natural feature at maximum detail.
+
+### 48.3 On-demand detail generation
+- Materialize ordinary regional, local, interior, and encounter details when required by exploration or gameplay, subject to pre-approved scenario generation policies.
+- Examples include minor paths, ordinary buildings, local flora and fauna, non-critical points of interest, room layouts, and bounded environmental details.
+- Before generating, inspect existing canon, neighboring geography, known routes, local ecology, settlement and faction data, history, current time, and already materialized content.
+- Generated details must connect consistently to established parent locations and preserve stable IDs and spatial relationships across visits.
+- A location must not be regenerated as a different place each time it is revisited. Once materialized and committed, its authoritative state persists.
+- If an area is revisited after time has passed, update it through valid world events and simulation rules rather than regenerating its identity or resetting its state.
+
+### 48.4 Pre-existing hidden content versus procedural creation
+- Hidden content may be established during setup even though players cannot know it. Its existence, location, prerequisites, and relevant causal relationships remain fixed unless an authorized world event changes them.
+- Other areas may be designated as procedurally generatable, with explicit allowed content categories, generation boundaries, constraints, rarity distributions, and approval levels.
+- The first exploration of a procedurally eligible area may materialize its content. The generation event must record when it became an authoritative instance record; do not retroactively claim it was a known established fact unless the setup canon already established it.
+- Player requests, search behavior, or repeated attempts must not directly determine that valuable, plot-critical, or specifically desired content appears.
+- Plot-critical locations, unique artifacts, major NPCs, world-changing discoveries, and consequential hidden facts require setup-time establishment or the existing authorized proposal and approval workflow.
+- Random encounters, loot, hazards, and resources must use pre-approved tables, seeds, eligibility rules, and the authoritative rules engine. AI narration cannot invent their mechanical outcomes.
+
+### 48.5 Determinism, persistence, and fairness
+- Use reproducible generation inputs, versioned algorithms, and recorded seeds or equivalent provenance where randomness is involved.
+- Once generated content is committed, persist its identity, location, state, and generation provenance. Reopening the area must retrieve the same canonical content, not reroll it.
+- If a generation attempt fails validation, do not expose a partially committed area. Retry safely or mark it unresolved for GM review.
+- Prevent repeated exploration, relogging, map reloads, or duplicate requests from rerolling content or duplicating NPCs, resources, loot, encounters, or world events.
+- Use idempotency keys, unique constraints, transaction boundaries, and instance state versions through the established event pipeline.
+- Keep random seeds and hidden generation tables inaccessible to players when disclosure would enable exploitation.
+
+### 48.6 Continuity and world simulation
+- The world clock, NPC schedules, economy, ecology, politics, travel, and historical events continue according to the instance's configured time and simulation policies, including for areas not currently visited.
+- On-demand generation must reconstruct the area's current state from its established history and bounded simulation, not assume that time stopped because no player was present.
+- Important off-screen events and causal dependencies must be tracked even when detailed local geometry or minor entities have not been materialized.
+- Do not simulate every object at maximum detail. Use the established simulation tiers and aggregate models while preserving consequential outcomes and auditability.
+- When a newly materialized area depends on prior off-screen events, resolve those dependencies before presenting it to players.
+
+### 48.7 Knowledge, exploration, and anti-retcon safeguards
+- Discovery grants knowledge only through valid perception, investigation, communication, or other authorized acquisition paths under the dynamic cartographic knowledge policy.
+- The system must distinguish a newly generated location from a pre-existing hidden location that has just been discovered.
+- NPCs may know about pre-existing locations only through their own valid knowledge paths. They cannot gain knowledge simply because the location was generated or visited by a player.
+- AI must not use delayed generation to place a convenient answer, treasure, ally, enemy, or exit in response to a player's declared desire unless an approved scenario rule explicitly permits that outcome.
+- Generated details cannot contradict established history, prior player actions, NPC knowledge provenance, or previously committed map and event records.
+- Corrections to committed generation errors require authorized, versioned correction events; no silent retcon.
+
+### 48.8 Scope, performance, and audit
+- Generation is isolated to its scenario instance unless an explicitly authorized shared-world scope is configured.
+- Generate macro structures once, and materialize local detail on demand with bounded workload, caching, and generation budgets.
+- Apply per-category limits and approval policies to prevent uncontrolled expansion of NPC populations, locations, objects, encounters, and simulation cost.
+- Record scenario version, generation policy version, algorithm/model provenance, seed or reproducibility data, parent location, validation results, approval, commit event, and later changes.
+- Integrate with the authoritative cosmology, geography, history, ecology, economy, NPC simulation, cartographic knowledge, tactical maps, and event pipeline.
+- AI may propose or produce candidate content, but only validated and authorized server-side operations may commit authoritative world state.
