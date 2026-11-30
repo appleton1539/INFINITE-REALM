@@ -350,14 +350,14 @@ function buildRulebookNavigation(){
  if(!content||!toc||!search||!results)return;
  const headings=Array.from(content.querySelectorAll('h1,h2,h3'));
  headings.forEach((heading,index)=>{
-  const slug=String(heading.textContent||'章節').trim().toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';
+  const slug=String(heading.textContent||'章節').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')||'section';
   heading.id='rulebook-'+slug+'-'+index;
  });
  toc.innerHTML=headings.length?headings.map(h=>'<a href="#'+h.id+'">'+safe(h.textContent)+'</a>').join(''):'<span class="muted">這份規則書沒有可導覽的標題。</span>';
  const getSectionText=heading=>{
   const parts=[heading.textContent||''];let node=heading.nextElementSibling;
   while(node&&!/^H[1-3]$/.test(node.tagName)){parts.push(node.textContent||'');node=node.nextElementSibling;}
-  return parts.join(' ').replace(/\\s+/g,' ').trim();
+  return parts.join(' ').replace(/\s+/g,' ').trim();
  };
  const renderSearch=()=>{
   const query=search.value.trim().toLocaleLowerCase('zh-TW');
