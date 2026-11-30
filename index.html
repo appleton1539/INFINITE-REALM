@@ -291,6 +291,18 @@ footer .wrap{line-height:1.9}
 <h2>副本大廳</h2><p class="muted">尋找正在招募的副本、使用已核准角色報名，或由 GM 管理自己的副本。</p>
 <div class="actions"><button type="button" id="reloadInstanceLobby">重新整理副本列表</button></div>
 <div id="instanceLobbyList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:16px 0">登入後載入副本列表。</div>
+<div class="card" id="instanceDicePanel" style="margin-top:18px">
+ <h3>副本即時擲骰</h3>
+ <p class="muted">僅限該場副本的 GM 與已核准玩家使用。支援 1d20、3d6+2、2d100-5、1d20+2d6 等格式；每次擲骰都由資料庫伺服器產生並留下紀錄。</p>
+ <div class="fields">
+  <div class="field"><label for="instanceDiceInstance">進行中的副本</label><select id="instanceDiceInstance"><option value="">載入可用副本中…</option></select></div>
+  <div class="field"><label for="instanceDiceExpression">骰子需求</label><input id="instanceDiceExpression" maxlength="120" value="1d20" placeholder="例如：1d20+2d6-3"></div>
+ </div>
+ <div class="actions"><button type="button" id="rollInstanceDiceBtn" disabled>擲骰</button><button type="button" id="reloadInstanceDiceHistory" class="secondary">重新載入紀錄</button></div>
+ <div id="instanceDiceResult" class="notice" aria-live="polite">選擇進行中的副本並輸入骰子需求。</div>
+ <h4>最近擲骰紀錄</h4><div id="instanceDiceHistory" class="muted">選擇副本後載入。</div>
+ <p class="muted" style="font-size:.85rem">亂數來源：PostgreSQL pgcrypto 密碼學安全亂數（CSPRNG），搭配 rejection sampling 消除取模偏差。這是密碼學安全的軟體亂數，不宣稱為物理真隨機。</p>
+</div>
 <div id="instancePlayerNotice" class="notice" style="display:none"></div>
 <div id="instanceGmTools" style="display:none;margin-top:22px">
  <div class="card"><h3>建立新副本</h3><p class="muted">建立後會直接開放公開招募。每場最多 10 名玩家，副本時長可設定 1–336 小時。</p>
@@ -475,6 +487,11 @@ document.addEventListener('click',e=>{
  if(t?.classList?.contains('apply-instance-btn'))applyToInstance(t.dataset.instanceId);
  if(t?.classList?.contains('review-instance-btn'))reviewInstanceMember(t.dataset.memberId,t.dataset.decision);
  if(t?.classList?.contains('start-instance-btn'))startInstance(t.dataset.instanceId);
+ if(t?.id==='rollInstanceDiceBtn')rollInstanceDice();
+ if(t?.id==='reloadInstanceDiceHistory')loadInstanceDiceHistory(el('instanceDiceInstance')?.value);
+});
+document.addEventListener('change',e=>{
+ if(e.target?.id==='instanceDiceInstance')loadInstanceDiceHistory(e.target.value);
 });
 document.addEventListener('click',e=>{
  if(e.target?.id==='saveContributionScores')saveContributionScores();
@@ -1033,6 +1050,7 @@ async function loadInstanceLobby(){
  if(members.error){if(list)list.innerHTML='<div class="card">報名狀態載入失敗：'+safe(members.error.message)+'</div>';return;}
  irLobbyInstances=instances.data||[];irMyMemberships=members.data||[];irMyCharacters=characters.data||[];
  const membershipMap=new Map(irMyMemberships.map(m=>[m.instance_id,m]));
+ renderInstanceDicePanel();
  const canApply=currentRole!=='super_admin';
  if(notice){notice.style.display=canApply?'none':'block';notice.textContent='最高管理員僅能以觀察員身分查看副本，不可申請玩家席位。';}
  if(!irLobbyInstances.length){if(list)list.innerHTML='<div class="card muted">目前沒有公開招募或進行中的副本。</div>';}
@@ -1050,6 +1068,50 @@ async function loadInstanceLobby(){
  }).join('');
  if(tools)tools.style.display=(currentRole==='gm'||currentRole==='admin')?'block':'none';
  if(tools&&tools.style.display!=='none')await loadGmInstanceManagement();
+}
+function renderInstanceDicePanel(){
+ const select=el('instanceDiceInstance'),button=el('rollInstanceDiceBtn');
+ if(!select)return;
+ const approved=new Set(irMyMemberships.filter(m=>m.status==='approved').map(m=>m.instance_id));
+ const allowed=(irLobbyInstances||[]).filter(i=>i.status==='active'&&(approved.has(i.id)||i.gm_id===currentUser?.id||['admin','super_admin'].includes(currentRole)));
+ const previous=select.value;
+ select.innerHTML='<option value="">請選擇可擲骰的進行中副本</option>'+allowed.map(i=>'<option value="'+safe(i.id)+'">'+safe(i.title)+'</option>').join('');
+ if(allowed.some(i=>i.id===previous))select.value=previous;
+ else if(allowed.length===1)select.value=allowed[0].id;
+ if(button)button.disabled=!select.value;
+ if(select.value)loadInstanceDiceHistory(select.value);
+ else if(el('instanceDiceHistory'))el('instanceDiceHistory').textContent='目前沒有可使用的進行中副本。';
+}
+function formatInstanceDiceBreakdown(rows){
+ return (rows||[]).map(x=>{
+  if(x.type==='dice')return (x.sign<0?'-':'+')+x.count+'d'+x.sides+' ['+(x.rolls||[]).join(', ')+'] = '+x.subtotal;
+  return (x.sign<0?'-':'+')+x.value+' = '+x.subtotal;
+ }).join('；').replace(/^\+/, '');
+}
+async function loadInstanceDiceHistory(instanceId){
+ const target=el('instanceDiceHistory');if(!target)return;
+ if(!instanceId){target.textContent='請先選擇副本。';return;}
+ target.innerHTML='<p class="muted">正在載入擲骰紀錄…</p>';
+ const {data,error}=await db.from('instance_dice_rolls').select('id,user_id,expression,breakdown,total,created_at').eq('instance_id',instanceId).order('created_at',{ascending:false}).limit(30);
+ if(error){target.textContent='紀錄載入失敗：'+error.message;return;}
+ if(!data?.length){target.innerHTML='<p class="muted">此副本尚無擲骰紀錄。</p>';return;}
+ const ids=[...new Set(data.map(x=>x.user_id))];
+ const {data:profiles}=await db.from('profiles').select('id,display_name').in('id',ids);
+ const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||'未設定暱稱']));
+ target.innerHTML=data.map(x=>'<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b>'+safe(names.get(x.user_id)||'副本參與者')+'</b><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><code>'+safe(x.expression)+'</code>　<strong class="gold">總計：'+safe(x.total)+'</strong></div><small class="muted">'+safe(formatInstanceDiceBreakdown(x.breakdown))+'</small></article>').join('');
+}
+async function rollInstanceDice(){
+ const instanceId=el('instanceDiceInstance')?.value,expression=(el('instanceDiceExpression')?.value||'').trim(),button=el('rollInstanceDiceBtn'),result=el('instanceDiceResult');
+ if(!instanceId||!expression){if(result)result.textContent='請選擇副本並輸入骰子需求。';return;}
+ if(button){button.disabled=true;button.textContent='擲骰中…';}
+ try{
+  const {data,error}=await db.rpc('roll_instance_dice',{p_instance_id:instanceId,p_expression:expression,p_character_id:null});
+  if(error)throw error;
+  const payload=data||{},breakdown=formatInstanceDiceBreakdown(payload.breakdown);
+  if(result)result.innerHTML='<b>'+safe(payload.normalized_expression||expression)+' → <span class="gold">總計 '+safe(payload.total)+'</span></b><p>'+safe(breakdown)+'</p><small class="muted">伺服器亂數已產生並保存紀錄｜紀錄 ID：'+safe(payload.id)+'</small>';
+  await loadInstanceDiceHistory(instanceId);
+ }catch(e){if(result)result.textContent='擲骰失敗：'+(e?.message||String(e));}
+ finally{if(button){button.disabled=!el('instanceDiceInstance')?.value;button.textContent='擲骰';}}
 }
 async function createInstance(){
  const title=(el('newInstanceTitle')?.value||'').trim(),description=(el('newInstanceDescription')?.value||'').trim(),maxPlayers=Number(el('newInstanceMaxPlayers')?.value),duration=Number(el('newInstanceDuration')?.value),status=el('createInstanceStatus'),button=el('createInstanceBtn');
