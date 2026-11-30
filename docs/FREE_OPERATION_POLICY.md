@@ -2811,3 +2811,50 @@ The world maintains a persistent, causally structured history extending from its
 - GMs receive task and timeline inspection tools according to their permissions.
 - Record task creation, scheduling, rescheduling, progress, interruption, completion, failure, cancellation, resource reservation, and time advancement with actor, cause, rule version, and timestamps.
 - The scheduler must integrate with action-duration formulas, combat initiative, NPC autonomy, travel, crafting, economy, world simulation, and the authoritative event pipeline.
+
+
+## 52. Hybrid scenario-time control and decision pauses
+
+**Decision:** D — hybrid time control. Ordinary scheduled actions progress automatically to the next relevant event. When a player decision, combat response, emergency, or consequential time jump requires input, the system pauses the affected decision flow and waits for the appropriate player or authorized GM. A local decision pause does not automatically stop the entire instance.
+
+### 52.1 Automatic progression
+- The scheduler advances the authoritative instance clock through valid scheduled actions and time-dependent events, normally stopping at the next relevant event boundary.
+- Independent player actions, NPC tasks, and world processes continue concurrently when permitted by the instance policy and resource constraints.
+- Routine actions with fully specified parameters and no unresolved player choice may be scheduled and resolved automatically.
+- The system must not invent player choices, consent, dialogue, or reactions merely to keep the clock moving.
+- Time advancement and event resolution must remain chronological, deterministic under the configured rules, and committed through the authoritative event pipeline.
+
+### 52.2 Decision pauses and scope
+- When an event requires a player's meaningful choice, create a decision prompt with its deadline or response policy, relevant known information, available actions, and consequences where appropriate.
+- Pause the affected actor's decision-dependent task or action chain while preserving its progress and state.
+- A local pause does not automatically freeze other players, NPCs, or the entire world. Their actions continue only if the instance's time policy, event rules, and causal dependencies permit it.
+- If an event necessarily affects the whole scene or requires simultaneous resolution, the scheduler may pause the relevant scene or instance according to explicit rules.
+- A player's pending response must not block unrelated participants indefinitely unless the scenario explicitly defines a shared barrier or coordinated decision.
+- The system must clearly distinguish paused task, paused actor, paused scene, and globally paused instance.
+
+### 52.3 Combat and urgent events
+- Combat uses the established turn order, action economy, tactical map, and reaction rules. Required player decisions must be presented before resolving actions that depend on them.
+- Reactions such as dodging, blocking, countering, or emergency abilities are available only when the character's rules, resources, awareness, and timing permit them.
+- An urgent event may create a bounded response window. The system must use an explicit default only if the player previously authorized one or the scenario's rules define it; otherwise it must not fabricate a character response.
+- If a character cannot perceive or respond to an event, the system resolves the outcome under the applicable rules without pretending the player was asked.
+- AI cannot use a pause to secretly alter difficulty, event timing, enemy actions, or outcomes.
+
+### 52.4 GM controls and permissions
+- Authorized GMs may pause, resume, or manage instance time within their permission scope.
+- Time controls must specify scope, reason, actor, start time, and resume conditions. Global pause, scene pause, and individual task pause are separate operations.
+- GM time skips or adjustments must follow explicit authorization and resolve or account for due tasks, deadlines, NPC schedules, and world events.
+- No role may silently erase committed history or rewrite the timestamp of already resolved events. Corrections require authorized, auditable correction events.
+- AI GM may request a pause or propose a time-control operation but cannot exceed its granted authority or bypass server-side permission checks.
+
+### 52.5 Response deadlines and offline players
+- Decision prompts may have deadlines only where the scenario policy defines them. A deadline must state what happens if no response arrives.
+- Offline or disconnected players are not assumed to consent, act, flee, defend, or remain idle beyond the explicit rules and standing orders they have authorized.
+- If no valid default exists, pause the affected decision-dependent flow and notify the player or GM according to the instance policy.
+- Other independent tasks may continue if doing so does not violate causality, safety rules, or a required shared decision barrier.
+- Reconnection must restore the pending decision, task progress, and relevant event context without duplicating actions.
+
+### 52.6 Audit and consistency
+- Record every automatic advancement, pause, resume, decision request, response, timeout, GM intervention, and time adjustment with timestamps, scope, actor, reason, and applicable rule version.
+- Use state versions, idempotency, and transactional event resolution to prevent duplicate responses, double advancement, and race conditions.
+- The UI must show the current instance time, whether time is advancing, which tasks are running or paused, and which decisions are awaiting input, subject to each viewer's information permissions.
+- Integrate with concurrent scheduling, action-duration calculation, combat, NPC simulation, offline catch-up, and all time-dependent world systems.
