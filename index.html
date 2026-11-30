@@ -9,6 +9,12 @@
 .session-identity{flex:1 1 220px;color:var(--ink);overflow-wrap:anywhere}
 #authCredentialsPanel[hidden],#authSessionPanel[hidden]{display:none!important}
 @media(max-width:600px){.account-session{align-items:stretch;flex-direction:column}.account-session button{width:100%}}
+.admin-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:stretch;margin:16px 0}
+.admin-metric{display:flex;flex-direction:column;gap:3px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#0c1729}
+.admin-metric small{color:var(--muted)}.admin-metric b{font-size:1.55rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.admin-filterbar{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:16px 0}
+.admin-filterbar .field{min-width:0}
+@media(max-width:680px){.admin-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-overview button{grid-column:1/-1}.admin-filterbar{grid-template-columns:1fr}}
 /* ===== INFINITE REALM visual refresh ===== */
 :root{
  --bg:#080d1b;--panel:#111b30;--panel-raised:#172541;--line:#293d5d;
@@ -225,7 +231,17 @@ footer .wrap{line-height:1.9}
  <button id="logoutBtn" type="button">登出帳號</button>
 </div><div id="passwordRecoveryPanel" class="card" style="display:none;margin-top:14px"><h3>設定新密碼</h3><p class="muted">請輸入新密碼，至少 8 個字元。</p><div class="field"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="actions"><button id="saveNewPasswordBtn" type="button">更新密碼</button></div></div><div id="authStatus" class="muted" aria-live="polite">尚未登入。</div></div>
 <div class="card"><h3>我的提交</h3><p class="muted">只有你與管理員能看到尚未發布的提交。</p><div id="mySubmissions" class="muted">登入後載入。</div></div>
-<div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div></div>
+<div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div class="admin-overview">
+ <div class="admin-metric"><small>待審核投稿</small><b id="adminPendingCount">—</b></div>
+ <div class="admin-metric"><small>正式角色</small><b id="adminCharacterCount">—</b></div>
+ <div class="admin-metric"><small>已發布知識</small><b id="adminPublishedCount">—</b></div>
+ <button type="button" id="refreshAdminOverview">重新整理統計</button>
+</div>
+<div class="admin-filterbar">
+ <div class="field"><label for="reviewSearch">搜尋待審核項目</label><input id="reviewSearch" type="search" placeholder="標題、摘要或內容關鍵字"></div>
+ <div class="field"><label for="reviewCategory">投稿類型</label><select id="reviewCategory"><option value="">全部類型</option><option value="characters">角色</option><option value="scripts">劇本</option><option value="world">世界觀</option><option value="rules">規則</option></select></div>
+</div>
+<div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div></div>
 </section>
 </main><footer><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>雲端整合版本 0.2 · Supabase Auth、角色／劇本投稿與管理員審核。</div></footer>
 <script>
