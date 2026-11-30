@@ -4,6 +4,7 @@
 :root{--bg:#0b1020;--panel:#17233a;--line:#344866;--ink:#edf2ff;--muted:#aab8d1;--gold:#e8bd72}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1d2b4b,transparent 45%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Noto Sans TC",sans-serif}a{color:#9dc4ff}button,.btn{background:#29456e;color:white;border:1px solid #61799f;border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}button:hover,.btn:hover{background:#3b5e8d}.wrap{max-width:1100px;margin:auto;padding:0 20px}header{position:sticky;top:0;background:#0b1020ed;padding:13px 0;border-bottom:1px solid var(--line);z-index:3}.nav{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.brand{color:var(--gold);font-weight:900;letter-spacing:.12em;margin-right:auto}.section{display:none;padding:35px 0 65px}.section.active{display:block}.hero{padding:65px 0 35px}.hero h1{font-size:clamp(42px,8vw,80px);line-height:1.05;margin:8px 0}.gold,h2,h3{color:var(--gold)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#101827);border:1px solid var(--line);border-radius:13px;padding:18px;margin:12px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:#c5d2e8;font-size:.9rem}.field input,.field select,.field textarea{background:#0c1425;color:white;border:1px solid #405574;border-radius:7px;padding:9px;font:inherit}.field textarea{min-height:85px}.wide{grid-column:1/-1}.stat{display:flex;gap:10px;align-items:center;padding:7px;border-bottom:1px solid var(--line)}.stat input{width:75px;background:#0c1425;color:white;border:1px solid #405574;padding:6px}.tag{border:1px solid #536888;border-radius:20px;padding:2px 9px;font-size:.8rem;margin-right:4px}.notice{background:#252439;border-left:3px solid var(--gold);padding:12px 15px;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.photo-preview{max-width:100%;max-height:280px;object-fit:contain;border-radius:8px}.rulebook-content{line-height:1.8;overflow-wrap:anywhere}.rulebook-content h1,.rulebook-content h2,.rulebook-content h3,.rulebook-content h4{color:var(--gold);margin:1.5em 0 .55em}.rulebook-content h1{font-size:1.8rem}.rulebook-content h2{font-size:1.45rem;border-bottom:1px solid var(--line);padding-bottom:.35em}.rulebook-content h3{font-size:1.18rem}.rulebook-content p{margin:.65em 0}.rulebook-content ul,.rulebook-content ol{padding-left:1.5rem}.rulebook-content li{margin:.25em 0}.rulebook-content table{width:100%;border-collapse:collapse;display:block;overflow-x:auto;margin:1em 0}.rulebook-content th,.rulebook-content td{border:1px solid var(--line);padding:8px 10px;text-align:left;min-width:90px}.rulebook-content th{background:#263957;color:var(--gold)}.rulebook-content blockquote{border-left:3px solid var(--gold);margin:1em 0;padding:.3em 1em;color:var(--muted);background:#101827}.rulebook-content code{background:#0c1425;border:1px solid var(--line);border-radius:4px;padding:1px 5px}.rulebook-content hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}.result{background:#242235;border:1px solid #8b754e;border-radius:10px;padding:18px;margin-top:15px}footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted)}@media(max-width:600px){.wrap{padding:0 14px}.hero{padding:35px 0}.nav button{font-size:.8rem;padding:7px}.character-card{grid-template-columns:1fr!important}}
 
 .account-session{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:15px 16px;margin:12px 0;border:1px solid #42634f;border-radius:13px;background:linear-gradient(135deg,#142b2a,#122039)}
+.wallet-summary{flex:1 1 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}.wallet-currency{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0c1729}.wallet-currency small{display:block;color:var(--muted);margin-bottom:4px}.wallet-currency b{font-size:1.35rem;font-variant-numeric:tabular-nums}.wallet-currency.echo b{color:#8ed5e8}.wallet-currency.heart b{color:#edc77f}@media(max-width:600px){.wallet-summary{grid-template-columns:1fr 1fr}}
 .account-session>div:first-child{display:flex;align-items:center;gap:9px;color:#a9e0c0}
 .session-indicator{width:9px;height:9px;border-radius:50%;background:#79d6a0;box-shadow:0 0 0 4px #79d6a022}
 .session-identity{flex:1 1 220px;color:var(--ink);overflow-wrap:anywhere}
@@ -233,6 +234,10 @@ footer .wrap{line-height:1.9}
 <div id="authSessionPanel" class="account-session" style="display:none">
  <div><span class="session-indicator"></span><b>已登入帳號</b></div>
  <div id="userStatus" class="session-identity"></div>
+ <div class="wallet-summary" aria-label="世界貨幣餘額">
+  <div class="wallet-currency echo"><small>世界迴響</small><b id="worldEchoBalance">0</b></div>
+  <div class="wallet-currency heart"><small>世界之心</small><b id="worldHeartBalance">0</b></div>
+ </div>
  <div class="card" style="margin:10px 0 0;padding:14px">
   <h4 style="margin:0 0 8px">玩家暱稱</h4>
   <p class="muted" style="margin:0 0 10px">設定其他玩家在玩家清單與投稿紀錄中看到的名稱（2～24 字）。</p>
@@ -620,6 +625,15 @@ async function loadPublicScripts(){
  window.irCloudScripts=(data||[]).map(row=>({id:row.entry_id,title:row.title,sub:row.structured_data?.sub||'',diff:row.structured_data?.diff||'C',type:row.structured_data?.type||'其他',intro:row.structured_data?.intro||row.summary||'',main:row.structured_data?.main||'',hidden:row.structured_data?.hidden||'',rules:row.structured_data?.rules||'',author:row.structured_data?.author||'INFINITE REALM'}));
  if(typeof window.renderScripts==='function')window.renderScripts();
 }
+async function loadMyWallet(){
+ const echoEl=el('worldEchoBalance'),heartEl=el('worldHeartBalance');
+ if(!currentUser){if(echoEl)echoEl.textContent='0';if(heartEl)heartEl.textContent='0';return;}
+ const {data,error}=await db.from('world_currency_accounts')
+  .select('world_echoes,world_hearts').eq('user_id',currentUser.id).maybeSingle();
+ if(error){console.warn('貨幣餘額載入失敗：',error.message);return;}
+ if(echoEl)echoEl.textContent=Number(data?.world_echoes||0).toLocaleString('zh-TW');
+ if(heartEl)heartEl.textContent=Number(data?.world_hearts||0).toLocaleString('zh-TW');
+}
 async function refreshAccount(){
  let session=null;
  try{
@@ -646,6 +660,7 @@ async function refreshAccount(){
  const {data:profile,error} = await db.from('profiles').select('display_name,role').eq('id',currentUser.id).single();
  if(error){authMessage('帳號已登入，但讀取個人資料失敗：'+error.message,true);return;}
  currentRole=profile.role;
+ await loadMyWallet();
  const displayNameInput=el('profileDisplayName');
  if(displayNameInput)displayNameInput.value=profile.display_name||'';
  const displayNameStatus=el('displayNameStatus');
