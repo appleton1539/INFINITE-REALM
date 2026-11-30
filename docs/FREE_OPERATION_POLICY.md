@@ -2676,3 +2676,36 @@ The world maintains a persistent, causally structured history extending from its
 - Record clock configuration versions, advancement intervals, pauses, rate changes, processed event ranges, catch-up batches, failures, and authorized corrections.
 - Integrate with the event pipeline, NPC simulation, world history, economy, ecology, travel, combat, persistent spells, and on-demand generation.
 - The instance clock and all consequential temporal transitions are server-authoritative. AI cannot directly modify timestamps or advance time outside validated commands.
+
+
+## 49. Action-cost-based scenario time
+
+**Decision:** Scenario time must advance according to the time costs of actions, rather than relying only on a fixed real-time multiplier. Different actions consume different amounts of in-world time, and all systems in an instance use the same authoritative scenario clock.
+
+### 49.1 Action time costs
+- Every time-consuming action must define or derive an explicit duration, using validated rules and action parameters.
+- Examples include movement and travel, searching, investigation, conversation where relevant, combat actions, crafting, construction, treatment, study, training, eating, resting, and sleep.
+- Duration may depend on distance, movement speed, terrain, weather, equipment, tools, skill, workload, transport, interruptions, and scenario-specific rules.
+- Instantaneous or near-instant actions must be explicitly classified; AI cannot silently treat a lengthy task as instantaneous for narrative convenience.
+- A task's duration and its success are separate: failure, partial success, interruption, or changed conditions may have distinct time costs defined by the applicable rule.
+- Long-running tasks must record start time, expected duration, progress, required resources, interruption conditions, completion state, and actual end time.
+
+### 49.2 One authoritative instance clock
+- Each scenario instance maintains an authoritative game-world clock. All player actions, NPC schedules, travel, combat rounds, economic processes, ecology, political events, and historical events reference this clock.
+- The server/rules engine calculates and commits time advancement. AI narration cannot independently change the clock or claim that time passed without a corresponding validated action or event.
+- Concurrent or simultaneous actions must use the instance's configured initiative, action-resolution, and concurrency rules; durations must not be double-counted or silently discarded.
+- Actions with overlapping durations must be represented as concurrent tasks where the rules permit, rather than always adding their durations sequentially.
+- Time advancement, action completion, resource consumption, and resulting world events must be committed consistently through the authoritative event pipeline.
+
+### 49.3 Dependencies and consequences
+- NPCs and world processes act according to the same instance clock and their established simulation policies.
+- A player's action may allow NPC schedules, travel, production, healing, construction, hazards, and other time-dependent processes to progress, subject to their rules and simulation tiers.
+- Time passing does not grant NPCs information; all NPC knowledge still requires valid acquisition paths.
+- If an action takes time, the system must resolve relevant interruptions, encounters, deadlines, environmental changes, and competing actions according to scenario rules.
+- Time-sensitive conditions such as buffs, debuffs, spell durations, cooldowns, bleeding, hunger, fatigue, deadlines, and temporary effects must use the same clock and their defined timing semantics.
+
+### 49.4 Per-instance time policy remains configurable
+- Each instance may define its calendar, time units, combat-round duration, action-duration rules, time scale, and whether time advances only through committed actions or also through other authorized processes.
+- Whether an instance advances while no player is acting or while all players are offline remains a separate scenario-level policy; it must not be inferred solely from the action-cost rule.
+- Pausing, resuming, time skips, downtime resolution, and offline catch-up require explicit permissions and bounded, auditable procedures.
+- A time skip must resolve or account for relevant scheduled tasks and world events; it cannot arbitrarily bypass consequences or produce unearned resources.
