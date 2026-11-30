@@ -1946,3 +1946,44 @@ NPCs have persistent daily lives and schedules rather than existing only when a 
 - NPC whereabouts, schedules, conversations, and activities are not automatically public knowledge. Other NPCs learn them only through valid observation, communication, records, or investigation paths.
 - Daily routines and personal-life state follow instance isolation and persistent-world lineage rules. Cross-instance transfer requires explicit authorization.
 - The system must distinguish planned, in-progress, completed, interrupted, failed, and cancelled activities; a plan is never treated as proof that an action occurred.
+
+
+## 38. Full autonomous NPC exploration and travel
+
+NPCs may independently travel, explore, migrate, conduct expeditions, and establish new settlements or outposts when these actions are consistent with their goals, knowledge, abilities, resources, obligations, and the world's geography and rules. Travel is a real sequence of world actions, not an instantaneous narrative transition.
+
+### 38.1 Travel and exploration activities
+- NPCs may travel between settlements, cities, regions, countries, and other world locations that are reachable under the setting's rules.
+- Exploration targets may include wilderness, ruins, caves, dungeons, dangerous zones, undiscovered routes, resource sites, and special or anomalous regions.
+- Commercial travel may seek markets, suppliers, customers, trade routes, and business opportunities, subject to the established economy and faction rules.
+- NPCs may migrate, relocate, settle, establish camps, or build permanent outposts when they possess the required permissions, resources, labor, and practical means.
+- NPCs may invite or organize other NPCs into parties, caravans, expeditions, escort groups, or other travel organizations. Participation requires each member's own motivation, consent or applicable authority, and feasible capability.
+- NPCs may discover locations, routes, resources, hazards, and other points of interest through actual exploration and valid information acquisition.
+
+### 38.2 Knowledge and destination discovery
+- An NPC may plan a journey only to a destination they know about or can reasonably identify through a valid source, map, guide, rumor, communication, or investigation.
+- Rumors, maps, and reports retain their provenance, confidence, age, and possible inaccuracies. Possessing a rumor does not make its claims objectively true.
+- NPCs cannot navigate to unknown coordinates or secret locations merely because the AI or GM context contains them.
+- A destination's existence, route, entrance, current condition, and hazards must be revealed through the NPC's own valid knowledge path or discovered during travel.
+- Newly discovered information is recorded for the discovering NPC or actual recipients of a report; it is not automatically shared with companions, factions, or the world.
+
+### 38.3 Feasibility, route planning, and travel costs
+- Travel planning evaluates distance, terrain, passability, transport, travel speed, weather, season, time, food, water, currency, equipment, health, fatigue, encumbrance, permissions, and available guides or support as applicable.
+- Routes must use authoritative map and world data. Blocked, unknown, dangerous, or restricted routes must be treated according to their actual recorded state and the NPC's knowledge.
+- Travel consumes time and resources according to explicit rules. Wages, purchases, supplies, transport fees, lodging, repairs, and losses must reconcile with the authoritative economy.
+- Travel plans distinguish intended route, current position, progress, estimated arrival, actual arrival, detours, delays, and abandonment. A planned arrival is not proof of arrival.
+- Different travel modes, including walking, riding, caravans, ships, and setting-specific transportation, require the corresponding available capability, vehicle, infrastructure, and permissions.
+
+### 38.4 Encounters, danger, and consequences
+- NPCs may become lost, delayed, injured, ill, attacked, captured, robbed, separated, or forced to retreat when supported by world conditions and applicable resolution rules.
+- Encounters and hazards are resolved using the same authoritative mechanics as other gameplay. AI cannot invent outcomes, resources, enemies, rewards, or safe passage.
+- NPCs may adapt routes, seek shelter, request assistance, negotiate passage, abandon an expedition, or continue despite danger according to their personality, objectives, capabilities, and information.
+- Discovery, resource gathering, settlement, construction, and territorial control require actual actions, time, labor, permissions, and costs.
+- Travel and exploration can trigger faction, economic, political, social, and personal consequences, but only through valid events and authorized world rules.
+
+### 38.5 Simulation, persistence, and world boundaries
+- Travel advances according to the established instance or persistent-world clock and offline simulation policy. Catch-up is bounded, resumable, and idempotent.
+- NPCs may be simulated at different levels of detail according to importance, distance, and system budget, but authoritative location, elapsed time, resource costs, and consequential events must remain consistent.
+- NPC location and travel history are not automatically known to other NPCs. Tracking, reporting, sightings, and communication require valid information paths.
+- Instance travel boundaries and cross-world transitions must follow explicit scenario and world permissions. A transition between isolated instances or worlds requires an authorized transfer event; it cannot be inferred from ordinary travel.
+- Every consequential travel action, discovery, encounter, settlement, and transfer is recorded through the established event pipeline with provenance and audit history.
