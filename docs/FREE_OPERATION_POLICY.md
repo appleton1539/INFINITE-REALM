@@ -1520,3 +1520,81 @@ Each memory record must include applicable owner/NPC ID, scope, source event, ti
 - Memory storage and retrieval remain bounded by the configured free-tier resource budget.
 
 This defines the NPC memory contract. Memory schemas, retention jobs, recall retrieval, authorized cross-scope transfer, summarization, and memory integrity tests remain implementation work.
+
+
+## 31. Autonomous NPC-initiated player interaction
+
+**Decision:** D — full autonomous interaction. NPCs may independently initiate contact or take actions involving players when motivated by their own goals, relationships, knowledge, duties, resources, and circumstances. Player-facing activity is not limited to player-initiated dialogue or authored quest triggers. Every action remains subject to NPC agency, knowledge provenance, personality boundaries, life-cycle simulation, instance scope, authorization, and the authoritative event pipeline.
+
+### Supported interaction categories
+
+NPCs may initiate appropriate actions such as:
+- social contact: approach, visit, call, message, invite, request an audience, or attempt to build/repair a relationship;
+- economic and cooperative contact: offer trade, employment, contracts, quests, partnerships, information exchanges, or negotiations;
+- requests and warnings: seek assistance, report danger, warn of threats, ask for protection, or request mediation;
+- information-seeking: ask questions, investigate, interview, observe, or seek information through channels actually available to them;
+- pursuit and opposition: follow, monitor, investigate, confront, arrest, capture, ambush, or attack when supported by motive, capability, authority, evidence, and applicable rules;
+- long-term planning: recruit allies, gather permitted resources, prepare operations, negotiate with factions, or revise plans in response to committed events.
+
+### Preconditions for initiating contact or action
+
+Before an NPC acts, validate:
+- **Motivation:** a current goal, need, duty, relationship, obligation, fear, opportunity, or other established reason explains the action.
+- **Knowledge:** the NPC knows the relevant player identity, location, activity, or event through a valid information path. A relationship or faction connection alone does not grant knowledge.
+- **Capability:** the NPC has the skills, authority, physical ability, communication channel, and practical means required.
+- **Resources:** travel, communication, payment, equipment, personnel, and other costs are available and consumed or reserved under explicit rules.
+- **Personality and boundaries:** the action is consistent with values, risk tolerance, fears, loyalties, hard boundaries, and current emotional state.
+- **World and time:** the action fits the authoritative instance clock, NPC schedule, location, travel time, distance, access restrictions, and current world state.
+- **Rules and authorization:** the action is legal under scenario policy, game rules, faction permissions, and the NPC's authority.
+
+If any essential precondition is unknown or unmet, the NPC must choose a feasible alternative, seek more information, wait, or take no action. AI must not invent a location, communication channel, resource, or knowledge path to force an encounter.
+
+### Player agency and encounter fairness
+
+- NPC-initiated contact does not allow an NPC or AI to decide the player's response, dialogue, consent, movement, or actions.
+- The system must present incoming contact or an encounter in a way that preserves reasonable player response options, subject to the actual situation and game rules.
+- NPCs may refuse, withdraw, negotiate, deceive, or act against the player; the system must not guarantee that every approach is safe or beneficial.
+- Hostile actions use the same authoritative combat, detection, movement, line-of-sight, and event-resolution rules as player actions.
+- Ambushes, captures, arrests, and unavoidable encounters require valid prerequisites and cannot be declared successful solely through narration.
+- Do not force repeated interruptions. Use relevance, urgency, relationship, scene state, player settings, and rate limits to schedule nonessential contacts without erasing consequential world events.
+- Player privacy or communication preferences may suppress optional notifications or presentation, but must not silently rewrite in-world events. Any distinction between notification delivery and in-world communication must be explicit.
+
+### Scheduling, autonomy, and simulation tiers
+
+- NPCs may create intentions or plans during the previously established hybrid time simulation, but only validated actions are committed as world events.
+- Important NPCs may evaluate relevant triggers and goals more frequently; secondary NPCs use lower-frequency or event-triggered evaluation; background NPCs use low-cost deterministic behavior.
+- NPCs should not repeatedly reconsider identical unchanged conditions or generate endless contact attempts. Persist intent state, attempt history, cooldown/eligibility rules, and relevant state versions.
+- If the player is offline, the NPC may continue only within the instance's configured time policy and simulation budget. The NPC cannot assume the player received an offline message or notification.
+- Contact attempts and outcomes must be idempotent and auditable. Failed delivery, unavailable target, interrupted travel, and abandoned plans must have explicit states rather than being narrated as successful contact.
+
+### Communication and information integrity
+
+- A message, visit, rumor, or report must use a real available channel and record sender, intended recipient, content, time, delivery status, and any intermediaries.
+- The NPC may communicate only content it knows or is authorized to disclose. It must not include hidden GM data or unacquired information.
+- A recipient learns only content actually delivered or perceived. A sent message is not automatically received, read, understood, or believed.
+- If an NPC searches for a player, the search must use actual clues, witnesses, records, tracking abilities, or other authorized means. The NPC cannot obtain player coordinates simply because the AI knows them.
+- Information gained during pursuit or investigation must follow the established per-NPC information-provenance rules.
+
+### Cost, safeguards, and audit
+
+- Use event-driven triggers and deterministic eligibility checks before invoking AI reasoning.
+- Apply per-instance limits for active plans, searches, contacts, and AI evaluation; prioritize consequential actions and defer or simplify nonessential behavior when resource budgets are constrained.
+- Record intent creation, eligibility checks, resource reservations/consumption, action execution, contact delivery, outcome, and cancellation as traceable events.
+- AI may propose an action plan but cannot directly mutate authoritative NPC or player state. The plan must pass the normal permission, state-version, rule, transaction, and audit pipeline.
+- If AI is unavailable or over budget, deterministic rules may continue simple scheduled behavior; complex actions may be deferred rather than fabricated.
+
+### Required validation tests
+
+- An NPC initiates contact only when a valid motive and actionable knowledge exist.
+- NPCs cannot find or contact a player using inaccessible location or identity information.
+- Travel, messages, searches, and attacks require actual channels, time, capabilities, and resources.
+- NPC actions remain consistent with personality, relationships, hard boundaries, and current goals.
+- A sent message is not treated as received or read without a valid delivery/perception event.
+- Offline players are not assumed to have received or responded to contact.
+- Hostile actions use normal authoritative detection and combat rules.
+- NPCs cannot force player consent, dialogue, or decisions.
+- Repeated unchanged conditions do not create infinite attempts or duplicate events.
+- Instance time policy and simulation budgets bound autonomous activity.
+- All consequential NPC actions are validated, committed, and auditable; AI cannot directly write world state.
+
+This defines the NPC-initiated interaction contract. Trigger scheduling, player contact UI, delivery channels, intent persistence, and autonomous action execution remain implementation work.
