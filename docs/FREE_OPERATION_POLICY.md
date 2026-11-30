@@ -3220,3 +3220,15 @@ The world maintains a persistent, causally structured history extending from its
 - The instance closure process must classify and resolve each item through the authoritative rules engine and event pipeline. Unclassified items or missing/ambiguous extraction rules must be held for an authorized ruling rather than decided by the AI GM.
 - The extraction policy must be visible to players before they enter the instance, including any category-specific limitations or exceptions. The AI GM cannot invent retention rules or promise that an item can be extracted.
 - This policy defines category-based handling; it does not mean item extraction, cross-instance inventory transfer, or closure settlement has already been implemented.
+
+
+## 86. Extracted items retain their complete state at instance closure
+
+- When an item is eligible for extraction under its category-specific policy, it is transferred with its complete authoritative state as of the extraction snapshot. Instance closure does not automatically restore the item to its pre-instance condition.
+- The retained state includes, where applicable, current durability, wear, damage, breakage, repair state, upgrades, enchantments, modifications, attached abilities, curses, corruption, contamination, seals, bindings, charges, uses, cooldowns, and remaining effect durations.
+- Negative, harmful, damaged, or restrictive states are retained just as positive enhancements are. The system must not selectively preserve beneficial changes while silently removing drawbacks.
+- Temporary effects retain their actual remaining duration and continue, expire, or pause only according to their own explicit time and cross-instance rules. Instance closure must not arbitrarily refresh or reset them.
+- The item category extraction policy remains the prerequisite for transfer. This rule defines state preservation only for items that are validly extractable; it does not make an otherwise restricted instance item transferable.
+- Item state, ownership, provenance, and any attached claims or restrictions must be reconciled through the authoritative rules engine and event pipeline. No durability, enchantment, curse, modification, charge, or other state may be invented or altered by the AI GM during extraction.
+- Any repair, cleansing, dispelling, conversion, or other state change after extraction must be a separate valid action under the applicable rules.
+- This policy records the required behavior; it does not mean cross-instance item transfer or state reconciliation has already been implemented.
