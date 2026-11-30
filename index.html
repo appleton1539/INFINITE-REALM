@@ -193,7 +193,7 @@ footer .wrap{line-height:1.9}
 <section id="account" class="section"><h2>帳號與資料審核</h2>
 <div class="card"><h3>登入／註冊</h3><p class="muted">登入後才能將角色與投稿儲存到雲端資料庫。新帳號預設為一般玩家。</p>
 <div class="fields"><div class="field"><label>電子郵件</label><input id="authEmail" type="email" autocomplete="email"></div><div class="field"><label>密碼（至少 8 個字元）</label><input id="authPassword" type="password" autocomplete="current-password"></div></div>
-<div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="logoutBtn" style="display:none">登出</button></div><div id="authStatus" class="muted">尚未登入。</div><div id="userStatus" class="muted"></div></div>
+<div class="actions"><button id="loginBtn">登入</button><button id="signupBtn">建立帳號</button><button id="resetPasswordBtn" type="button">忘記密碼</button><button id="logoutBtn" style="display:none">登出</button></div><div id="passwordRecoveryPanel" class="card" style="display:none;margin-top:14px"><h3>設定新密碼</h3><p class="muted">請輸入新密碼，至少 8 個字元。</p><div class="field"><label for="newPassword">新密碼</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="field"><label for="confirmNewPassword">再次輸入新密碼</label><input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="8"></div><div class="actions"><button id="saveNewPasswordBtn" type="button">更新密碼</button></div></div><div id="authStatus" class="muted" aria-live="polite">尚未登入。</div><div id="userStatus" class="muted"></div></div>
 <div class="card"><h3>我的提交</h3><p class="muted">只有你與管理員能看到尚未發布的提交。</p><div id="mySubmissions" class="muted">登入後載入。</div></div>
 <div class="card" id="adminPanel" style="display:none"><h3>管理員審核中心</h3><p class="muted">核准後資料會成為正式發布內容；退回則回到投稿者草稿。</p><div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div></div>
 </section>
@@ -564,8 +564,29 @@ el('signupBtn').onclick=async()=>{
  if(data.session){authMessage('帳號建立成功，已登入。');await refreshAccount();}
  else authMessage('註冊申請成功。請先到電子郵件收取驗證信，再回網站登入。');
 };
+el('resetPasswordBtn').onclick=async()=>{
+ const email=el('authEmail').value.trim();
+ if(!email){authMessage('請先輸入註冊時使用的電子郵件。',true);el('authEmail').focus();return;}
+ const redirectTo=window.location.origin+window.location.pathname;
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo});
+ if(error){authMessage('寄送重設密碼信失敗：'+error.message,true);return;}
+ authMessage('已寄出密碼重設信，請至信箱開啟連結。若未收到，請檢查垃圾郵件匣。');
+};
+el('saveNewPasswordBtn').onclick=async()=>{
+ const password=el('newPassword').value,confirmPassword=el('confirmNewPassword').value;
+ if(password.length<8){authMessage('新密碼至少需要 8 個字元。',true);return;}
+ if(password!==confirmPassword){authMessage('兩次輸入的密碼不一致。',true);return;}
+ const button=el('saveNewPasswordBtn');button.disabled=true;button.textContent='更新中…';
+ const {error}=await db.auth.updateUser({password});
+ if(error){authMessage('更新密碼失敗：'+error.message,true);}
+ else{el('passwordRecoveryPanel').style.display='none';el('newPassword').value='';el('confirmNewPassword').value='';authMessage('密碼已更新，請使用新密碼登入。');await db.auth.signOut();await refreshAccount();}
+ button.disabled=false;button.textContent='更新密碼';
+};
 el('logoutBtn').onclick=async()=>{await db.auth.signOut();authMessage('已登出。');await refreshAccount();};
-db.auth.onAuthStateChange(()=>{setTimeout(refreshAccount,0);});
+db.auth.onAuthStateChange((event)=>{
+ if(event==='PASSWORD_RECOVERY'){el('passwordRecoveryPanel').style.display='block';authMessage('已驗證重設連結，請設定新密碼。');}
+ setTimeout(refreshAccount,0);
+});
 window.addEventListener('ir-submit-character',async()=>{
  let uploadedPath=null;
  const button=el('savechar');
