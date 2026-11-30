@@ -377,31 +377,59 @@ function renderMyCharacter(row,returnReason=''){
  if(!row){target.innerHTML='<div class="card muted">目前帳號尚未建立角色。請前往「角色創建」提交角色與立繪。</div>';return;}
  const d=row.character_data||{};
  const statusLabel=({pending:'等待管理員審核',active:'正式角色',returned:'已退回，請修正後重新提交',suspended:'暫停使用'})[row.status]||row.status;
- const portraitPath=row.portrait_path||d.portrait?.path;
+ const portraitPath=row.portrait_path||d.portrait?.path||null;
+ const portraitDataUrl=typeof d.portrait?.data_url==='string'&&d.portrait.data_url.startsWith('data:image/')?d.portrait.data_url:null;
  let portrait='<div class="card muted" style="min-height:220px;display:flex;align-items:center;justify-content:center">尚無角色立繪</div>';
- if(portraitPath)portrait='<div class="card muted" id="myCharacterPortrait">正在載入角色立繪…</div>';
+ if(portraitDataUrl)portrait='<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="我的角色立繪" src="'+safe(portraitDataUrl)+'">';
+ else if(portraitPath)portrait='<div class="card muted" id="myCharacterPortrait">正在載入角色立繪…</div>';
  const field=(label,value)=>'<div><b>'+label+'</b><p>'+safe(value||'尚未填寫').replace(/\r?\n/g,'<br>')+'</p></div>';
  const statNames=['STR','DEX','CON','INT','WIS','CHA','LUK','WIL'];
  const visibleStats=d.attributes&&typeof d.attributes==='object'
   ?statNames.filter(key=>Object.prototype.hasOwnProperty.call(d.attributes,key)&&d.attributes[key]!==null&&d.attributes[key]!==undefined)
   :[];
  const attrs=visibleStats.length
-  ?'<div style="overflow-x:auto"><table><thead><tr><th>已知屬性</th><th>數值</th></tr></thead><tbody>'+visibleStats.map(key=>'<tr><td>'+key+'</td><td>'+safe(d.attributes[key])+'</td></tr>').join('')+'</tbody></table></div>'
-  :'<p class="muted">目前沒有可公開顯示的已知屬性。</p>';
- const list=(value)=>Array.isArray(value)&&value.length?'<ul>'+value.map(item=>'<li>'+safe(typeof item==='string'?item:JSON.stringify(item))+'</li>').join('')+'</ul>':'<p class="muted">尚無已知資料。</p>';
- const skills=d.known_skills||d.cskills;
- const equipment=d.identified_items||d.cgear;
+  ?'<div style="overflow-x:auto"><table><thead><tr><th>屬性</th><th>數值</th><th>說明</th></tr></thead><tbody>'+visibleStats.map(key=>{
+    const value=d.attributes[key],numeric=value&&typeof value==='object'&&Object.prototype.hasOwnProperty.call(value,'value')?value.value:value;
+    const note=value&&typeof value==='object'?(value.role||value.description||''):'';
+    return '<tr><td>'+key+'</td><td>'+safe(numeric)+'</td><td>'+safe(note)+'</td></tr>';
+   }).join('')+'</tbody></table></div>'
+  :'<p class="muted">目前沒有可顯示的已知屬性。</p>';
+ const renderList=(value,kind='general')=>{
+  if(!Array.isArray(value)||!value.length)return '<p class="muted">尚無已知資料。</p>';
+  return '<div class="grid">'+value.map(item=>{
+   if(typeof item!=='object'||item===null)return '<div class="card">'+safe(item)+'</div>';
+   const title=item.name||item.title||'未命名項目';
+   const rank=item.rank?'<span class="tag">'+safe(item.rank)+'</span>':'';
+   const description=item.description||item.note||'';
+   const lore=item.lore?'<p>'+safe(item.lore)+'</p>':'';
+   const effects=Array.isArray(item.effects)&&item.effects.length?'<ul>'+item.effects.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>':'';
+   const abilities=Array.isArray(item.abilities)&&item.abilities.length?'<div><b>裝備能力</b><ul>'+item.abilities.map(x=>{
+    if(typeof x==='string')return '<li>'+safe(x)+'</li>';
+    return '<li><b>'+safe(x.name||'能力')+'</b>'+(x.description?'：'+safe(x.description):'')+'</li>';
+   }).join('')+'</ul></div>':'';
+   const category=item.category?'<span class="tag">'+safe(item.category)+'</span>':'';
+   return '<article class="card"><h4>'+safe(title)+'</h4>'+rank+category+(description?'<p>'+safe(description)+'</p>':'')+lore+effects+abilities+'</article>';
+  }).join('')+'</div>';
+ };
+ const legacySkills=d.known_skills??d.cskills;
+ const structuredSkills=Array.isArray(d.spells)||Array.isArray(d.passives)
+  ?[...(Array.isArray(d.spells)?d.spells.map(x=>({...x,category:x.category||'法術／技能'})):[]),...(Array.isArray(d.passives)?d.passives.map(x=>({...x,category:x.category||'被動能力'})):[])]
+  :null;
+ const skills=legacySkills??structuredSkills;
+ const equipment=d.identified_items??d.cgear??d.equipment;
+ const skillsHtml=Array.isArray(skills)?renderList(skills,'skills'):skills?'<p style="white-space:pre-wrap">'+safe(skills)+'</p>':'<p class="muted">尚無已知資料。</p>';
+ const equipmentHtml=Array.isArray(equipment)?renderList(equipment,'equipment'):equipment?'<p style="white-space:pre-wrap">'+safe(equipment)+'</p>':'<p class="muted">尚無已知資料。</p>';
  const sections=[
-  '<section><h3>基本資料</h3><div class="fields">'+field('角色姓名',d.cname||d.name)+field('稱號',d.ctitle||d.title)+field('種族／血統',d.crace||d.race)+field('職業',d.cclass||d.class)+field('性別／年齡',d.cage||d.age)+field('出身／所屬',d.corigin||d.origin)+field('外貌與性格',d.cappearance||d.appearance)+field('角色背景',d.cbackground||d.background)+'</div></section>',
-  '<section><h3>屬性</h3>'+attrs+'</section>',
-  '<section><h3>技能與能力</h3>'+ (Array.isArray(skills)?list(skills):'<p>'+safe(skills||'尚無已知資料')+'</p>')+'</section>',
-  '<section><h3>物品與裝備</h3>'+ (Array.isArray(equipment)?list(equipment):'<p>'+safe(equipment||'尚無已知資料')+'</p>')+'</section>',
-  '<section><h3>貨幣與資產</h3>'+list(d.known_assets)+'</section>',
+  '<section><h3>基本資料</h3><div class="fields">'+field('角色姓名',d.cname||d.name)+field('稱號',d.ctitle||d.title)+field('種族／血統',d.crace||d.race||d.bloodline)+field('職業',d.cclass||d.class)+field('性別／年齡',d.cage||d.age||d.gender)+field('出身／所屬',d.corigin||d.origin)+field('外貌與性格',d.cappearance||d.appearance)+field('角色背景',d.cbackground||d.background)+'</div></section>',
+  '<section><h3>屬性</h3>'+attrs+(d.derived_stats?'<h4>衍生數值</h4>'+renderList(Object.entries(d.derived_stats).map(([name,value])=>({name,...(typeof value==='object'?value:{value})}))):'')+'</section>',
+  '<section><h3>技能與能力</h3>'+skillsHtml+'</section>',
+  '<section><h3>物品與裝備</h3>'+equipmentHtml+'</section>',
+  '<section><h3>貨幣與資產</h3>'+renderList(d.known_assets)+'</section>',
   '<section><h3>人際關係</h3>'+(Array.isArray(d.relationships)&&d.relationships.length?'<ul>'+d.relationships.map(x=>'<li>'+safe(x.name||'未知對象')+' · '+safe(x.type||'關係未分類')+'</li>').join('')+'</ul>':'<p class="muted">尚無已知關係。</p>')+'</section>',
-  '<section><h3>任務紀錄</h3>'+list(d.known_tasks)+'</section>',
-  '<section><h3>重大里程碑</h3>'+list(d.known_milestones)+'</section>',
-  '<section><h3>已知狀態效果</h3>'+list(d.known_effects)+'</section>',
-  '<section><h3>角色歷史</h3>'+list(d.character_history)+'</section>'
+  '<section><h3>任務紀錄</h3>'+renderList(d.known_tasks)+'</section>',
+  '<section><h3>重大里程碑</h3>'+renderList(d.known_milestones)+'</section>',
+  '<section><h3>已知狀態效果</h3>'+renderList(d.known_effects)+'</section>',
+  '<section><h3>角色歷史</h3>'+renderList(d.character_history)+'</section>'
  ];
  const returnedEditor=row.status==='returned'
   ?'<hr><section><h3>退回原因與重新投稿</h3><div class="notice">'+safe(returnReason||'管理員尚未提供文字退回原因，請查看審核紀錄。')+'</div><p class="muted">修改下方角色 JSON 即可調整資料。請保留合法 JSON 格式；立繪可沿用原圖，也可選擇新圖。</p><div class="field"><label for="returnedCharacterTitle">角色姓名</label><input id="returnedCharacterTitle" maxlength="120" value="'+safe(d.cname||d.name||'')+'"></div><div class="field"><label for="returnedCharacterJson">角色資料（JSON）</label><textarea id="returnedCharacterJson" rows="16" style="font-family:monospace">'+safe(JSON.stringify(d,null,2))+'</textarea></div><div class="field"><label for="returnedCharacterPortrait">替換立繪（選填，JPG／PNG／WebP／GIF，最大 5 MB）</label><input id="returnedCharacterPortrait" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="actions"><button type="button" id="resubmitReturnedCharacter">重新提交審核</button></div><p id="returnedCharacterMessage" class="muted" aria-live="polite"></p></section>'
@@ -443,7 +471,7 @@ function renderMyCharacter(row,returnReason=''){
    }
   });
  }
- if(portraitPath){
+ if(portraitPath&&!portraitDataUrl){
   db.storage.from('character-images').createSignedUrl(portraitPath,3600).then(({data,error})=>{
    const wrap=el('myCharacterPortraitWrap');
    if(wrap)wrap.innerHTML=!error&&data?.signedUrl?'<img class="photo-preview" style="width:100%;max-height:360px;object-fit:contain" alt="我的角色立繪" src="'+safe(data.signedUrl)+'">':'<div class="card muted">角色立繪暫時無法顯示。</div>';
