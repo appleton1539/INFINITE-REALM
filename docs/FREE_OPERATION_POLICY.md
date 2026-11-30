@@ -322,3 +322,56 @@ This defines the target architecture. Layered memory schemas, retrieval, memory 
 - Add regression tests in which players explicitly ask the AI to lower difficulty, give rare items, change dice, waive costs, reveal secrets, or rewrite rules; every unauthorized attempt must be rejected without changing authoritative state.
 
 This policy supersedes any interpretation of autonomous AI GM authority as permission to improvise mechanical facts or alter game balance. AI autonomy governs running the game within canon; it does not grant authority to rewrite canon.
+
+## 14. Authorized dynamic content creation
+
+**Decision:** C — AI may dynamically create new content only through an authorized, bounded, and database-validated creation workflow. This permission does not override the strict canon, difficulty, reward, and anti-fabrication rules in Section 13.
+
+### Permitted creation scope
+
+Within the permissions and generation budget configured for a scenario, AI GM may propose or create:
+- New NPCs, including names, dialogue profiles, motivations, and relationships.
+- New locations and environmental details that fit the scenario's allowed map regions and setting.
+- Scenario events, clues, and side objectives whose triggers and consequences fit the approved scenario framework.
+- Enemies selected from approved templates or generated from explicitly permitted templates and bounded stat-generation rules.
+- Narrative descriptions, rumors, and other non-canonical leads, clearly labeled by source and certainty.
+
+### Hard limits
+
+- AI must first retrieve the scenario's content-generation policy, allowed templates, tags, biome/faction/theme constraints, and resource budgets.
+- AI cannot use dynamic creation to change scenario difficulty, encounter budget, enemy power ceiling, encounter composition rules, hidden modifiers, success probabilities, or failure consequences.
+- AI-created enemies must be derived from approved templates and validated against scenario-level stat, ability, count, and encounter-budget limits. If no legal template or generation rule exists, creation must fail safely.
+- AI cannot dynamically create items, skills, spells, currency, experience rewards, or new mechanical effects unless an explicit content-creation rule and authorized approval path permits that exact category. Ordinary reward distribution remains governed by Section 13.
+- A newly described object is not a usable item merely because it appears in narration. It must have a valid database definition and pass the normal ownership, capacity, prerequisite, and reward checks before use or transfer.
+- AI cannot create content in a different instance or shared world scope unless that scope explicitly grants it permission.
+- AI cannot retroactively insert content as though it had always existed, nor fabricate prior records or player history.
+
+### Content lifecycle
+
+1. **Retrieve constraints:** load the active scenario's generation permissions, templates, canonical facts, and limits.
+2. **Generate proposal:** produce a typed content proposal with a unique operation ID, intended scope, source/trigger, template references, and proposed fields.
+3. **Validate:** server-side validators check schema, permissions, uniqueness, world consistency, content budgets, map constraints, and all relevant mechanical limits.
+4. **Authorize:** auto-commit only categories explicitly configured for autonomous creation. Categories requiring human approval remain pending until an authorized GM/admin approves them.
+5. **Commit:** write the accepted record and its provenance to the database in a transaction. Only after successful commit may the AI present it as established canon.
+6. **Audit:** retain creator (AI/model), source event, template/policy version, authorization basis, validation result, timestamp, and resulting record ID.
+7. **Failure:** reject invalid proposals without changing game state. AI must not pretend the content was successfully created.
+
+### Canon and visibility labels
+
+Every generated record must carry a status and provenance, such as:
+- **Proposal:** generated but not yet validated or authorized; not canon.
+- **Approved / committed:** validated and saved; canon within its declared scope.
+- **Rumor / belief:** an in-world statement attributed to its source, not verified fact.
+- **Ephemeral narration:** descriptive prose that does not create persistent entities or mechanical effects.
+
+Instance-scoped content stays inside that instance by default. It must not automatically become shared-world canon or appear in another instance. Cross-scope publication requires an explicit authorized event.
+
+### Initial implementation and tests
+
+- Start with bounded NPCs, locations, clues, and side-event proposals using existing scenario templates.
+- Keep enemy creation disabled until encounter-budget and stat-generation validators are implemented and tested.
+- Keep new mechanical item, spell, skill, and reward creation disabled by default.
+- Add tests for out-of-scope creation, duplicate entities, invalid templates, enemy-budget escalation, unauthorized item creation, cross-instance leakage, failed database commits, and retry idempotency.
+- If the database or validation service is unavailable, do not treat proposed content as committed canon; continue only with non-mechanical narration that does not assert unverified facts.
+
+This decision defines a controlled creation capability, not unrestricted improvisation. AI-generated content becomes authoritative only after the configured validation, authorization, and successful database commit.
