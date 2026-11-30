@@ -138,3 +138,33 @@ Use a provider-neutral adapter contract so model vendors can be changed without 
 - Free/self-hosted model support is an extension point, not a launch dependency.
 
 This decision defines the architecture and security requirements; it does not mean AI providers, key storage, a relay, or local-model integration have already been implemented.
+
+## 10. BYOK API key lifecycle
+
+**Decision:** A — session-memory only. The first implementation does not persist a player's API key. The player must enter it again after a page reload or a new session.
+
+### Required behavior
+
+- Keep the key only in runtime memory while the AI settings/session component is active.
+- Never write the key to localStorage, sessionStorage, IndexedDB, cookies, URL query strings, Supabase tables, chat messages, audit logs, analytics, crash reports, or exported files.
+- Clear the in-memory key when the player explicitly disconnects AI, logs out, leaves the relevant session, or the page is unloaded where practical.
+- Do not echo the key back to the interface after entry; display only a masked indicator such as “key configured for this session”.
+- Do not include the key in error messages, debug output, telemetry, or provider request traces.
+- Require explicit user action before sending any prompt to the selected provider. Explain that the provider receives the prompt and may process it under its own terms.
+- Show provider, model, and expected billing responsibility before the first request.
+- Provide a one-click “disconnect AI / clear key” control.
+
+### Browser and network security caveats
+
+Session-memory-only storage reduces persistence but is not a security boundary. The key remains accessible to code executing in the page, browser developer tools, malicious extensions, and successful XSS while it is in memory.
+
+Prefer direct browser-to-provider requests only where the provider explicitly supports browser-origin requests and CORS. Do not invent or bypass CORS behavior. If a provider requires a server-side relay, treat the relay as a separate optional service: it receives the key, must not persist it, must redact request logs, must enforce strict request limits, and must clearly disclose that the relay operator can technically access the key during processing. A relay also consumes hosting quota and is not part of the no-cost baseline unless its free capacity is verified.
+
+### Initial implementation scope
+
+- No API-key database schema or server-side key vault in the first release.
+- No key persistence across refreshes or devices.
+- AI requests remain optional; manual GM mode works without a key.
+- Automated tests must verify that keys do not appear in browser storage, database writes, application logs, URLs, or exported data.
+
+This records the selected policy and implementation requirements; no API-key entry UI or provider integration has been implemented yet.
