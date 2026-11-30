@@ -3381,3 +3381,14 @@ When a character enters an instance through soul transfer, attributes are divide
 - Hybrid attributes or derived values must be recalculated according to their component requirements and the applicable instance rules. The system must not silently treat a hybrid value as wholly physical or wholly non-physical.
 - Retaining non-physical attributes does not grant missing bodily structures, physical capabilities, bloodline traits, or equipment. Using host-body physical values does not erase the character's original non-physical attributes.
 - The rules engine is authoritative for attribute classification and calculations. The AI GM must not arbitrarily alter attribute values during transfer.
+
+
+## 99. Talent and lineage inheritance during soul transfer
+
+When a character enters an instance through soul transfer, original talents and lineage traits are classified by their underlying nature:
+
+- Soul-, mind-, spirit-, divinity-, and will-based talents remain with the original character's soul and remain available, subject to their own requirements and applicable instance rules.
+- Physical lineage traits, species traits, bloodline characteristics, special physiology, organs, and body-dependent innate abilities depend on the host body's actual properties. They are unavailable if the host body does not possess the required traits or structures.
+- Hybrid talents or lineage abilities must be separated into their constituent requirements. The soul-based component may remain, while the physical component is limited by the host body.
+- Retaining a soul-based talent does not automatically grant a matching physical bloodline, species, organ, or body transformation.
+- The system must record each talent's prerequisites and classify it according to its actual mechanical function. The rules engine determines availability; the AI GM must not arbitrarily grant, remove, or reclassify talents or lineage traits.
