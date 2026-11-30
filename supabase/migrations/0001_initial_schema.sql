@@ -40,12 +40,21 @@ create trigger ir_on_auth_user_created
 after insert on auth.users
 for each row execute procedure private.ir_handle_new_user();
 
-create or replace function (select private.ir_is_admin())
-returns boolean language sql stable security definer
+-- Authorization helper used by row-level security policies.
+create or replace function private.ir_is_admin()
+returns boolean
+language sql
+stable
+security definer
 set search_path = ''
-as $ir_admin$ select exists (
-  select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'
-); $ir_admin$;
+as $ir_admin$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = (select auth.uid())
+      and p.role = 'admin'
+  );
+$ir_admin$;
 
 create or replace function private.ir_is_gm_or_admin()
 returns boolean language sql stable security definer
@@ -304,4 +313,3 @@ using (
     or (select private.ir_is_admin())
   )
 );
-
