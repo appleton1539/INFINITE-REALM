@@ -2366,3 +2366,59 @@ The world maintains a persistent, causally structured history extending from its
 - Keep the source scenario version, draft and approved configurations, validation report, approval records, and later authorized amendments.
 - All consequential law creation, approval, amendment, and runtime application must be auditable and use the established event and permission controls.
 - This system must integrate with character abilities, spells, death and resurrection, NPC knowledge, world history, maps, travel, and the event pipeline without allowing AI to bypass authoritative validation.
+
+
+## 46. Per-instance hybrid world geography and map generation
+
+**Decision:** D — hybrid generation. At scenario-instance setup, AI analyzes the scenario and generates a coherent geography and map structure. Authors or authorized GMs approve consequential locations and structures; ordinary details may be completed automatically within explicit permissions. Generated content becomes authoritative only after validation and the required approval.
+
+### 46.1 Scenario-driven generation
+- Analyze the scenario's genre, era, technology, cosmology, scale, playable area, exploration style, population, factions, history, and expected gameplay before generating geography.
+- Generate only the geographic scope required by the scenario. A single-building mystery need not generate a continent; a world-spanning campaign may require multiple continents and oceans.
+- Reusable templates and generation modules may be used, but must adapt to the scenario's canon and must not impose unrelated settings.
+- The geography and map data belong to the scenario instance or an explicitly shared world scope. Unrelated instances remain isolated.
+
+### 46.2 Layered geographic generation
+- Generate in hierarchical layers as needed: planetary or world overview; continents, islands, oceans and seas; major landforms; climate and ecological regions; countries and territories; cities, towns and settlements; local districts and sites; roads, trails, waterways, ports and travel routes; dungeons, ruins, caves and exploration spaces.
+- Geographic features should have stable IDs, coordinates or spatial geometry, elevation where relevant, scale, terrain type, ownership or jurisdiction where applicable, access constraints, provenance, and version.
+- Rivers should follow plausible drainage and elevation; mountain ranges, watersheds, coastlines, climate and biomes should be mutually consistent within the scenario's chosen physical laws.
+- Settlements should have plausible access to water, food, materials, transport, labor and defensible locations, unless the scenario canon provides a reason otherwise.
+- Roads, bridges, ports and routes must connect actual traversable locations. A map connection must not imply that travel is safe, free, or legally permitted.
+- Resource deposits, agriculture, wildlife, hazards and population distribution must respect the ecology, economy, technology and history already defined for the instance.
+- Fantasy and supernatural geography may violate ordinary physical expectations only where the approved cosmology and scenario canon explicitly support it.
+
+### 46.3 Approval and canon status
+- AI produces a structured draft with feature IDs, geometry, scale, terrain, relationships, access, resources, settlement data, and generation provenance.
+- Authors or authorized GMs approve high-impact features such as world boundaries, continents, national borders, capital cities, major settlements, strategic routes, unique landmarks, and plot-critical locations.
+- Low-impact details such as minor terrain variation, ordinary paths, non-critical natural features, and background points of interest may be generated automatically only under the instance's permission policy.
+- Unapproved generated locations remain proposals and cannot silently become established canon, grant resources, or affect authoritative travel and encounter outcomes.
+- If a geographic contradiction or missing dependency cannot be resolved safely, mark it unresolved and request review rather than silently inventing a consequential explanation.
+
+### 46.4 Consistency validation
+- Validate topology and spatial relationships: coastlines, river flow, elevation, terrain adjacency, land and water connectivity, route continuity, distances, and map scale.
+- Validate climate, biomes, ecology, water, food, natural resources, settlement viability, population, economy, logistics, military reach, and historical development against existing instance data.
+- Validate country and faction borders, jurisdiction, ownership, access rights, known and unknown regions, and the difference between claimed territory and actual control.
+- Validate travel times and route feasibility using the instance's movement, transport, weather, hazard, and time rules. Do not invent route metrics or guarantee passage through unverified terrain.
+- Validate dungeon and interior entrances against their actual surface locations and spatial transitions.
+- Keep objective geography distinct from maps, beliefs, rumors, political claims, and incomplete knowledge held by individual characters or NPCs.
+
+### 46.5 Multi-scale maps and tactical integration
+- The generated world map is a hierarchical spatial dataset, not one enormous battle grid. Support overview, regional, local, site, building, and tactical views as appropriate.
+- Convert or project relevant areas into the existing tactical grid system only when needed for exploration or combat. Preserve the configured grid scale, movement rules, diagonal-distance algorithm, line of sight, obstacles, elevation, unit footprints, and persistent spell layers.
+- Tactical maps may be authored, imported from images, generated from geographic data, or edited with the established hybrid map editor.
+- Zooming between map scales must preserve location identity and spatial relationships. A regional map marker and its detailed local map must refer to the same underlying location.
+- Hidden areas, undiscovered routes, secret entrances, traps, and concealed structures must be filtered by each viewer's authorized knowledge and visibility. Their existence in the database does not reveal them to players or NPCs.
+
+### 46.6 Runtime changes and exploration
+- Approved base geography is versioned and is not silently rewritten during play.
+- Destruction, construction, excavation, flooding, earthquakes, magical alteration, territorial change, and newly built roads or settlements must be represented as authorized, traceable world events with affected geometry and effective time.
+- Exploration may reveal existing locations or generate authorized local details, but discovery does not create a pre-existing feature retroactively unless the scenario explicitly uses a procedural-generation rule that defines when and how the feature comes into existence.
+- Unmapped or unknown areas must be represented as unknown or unverified, not filled with fabricated facts in player-facing knowledge.
+- The world's actual geography, the map currently available to a player, and an NPC's personal geographic knowledge are separate data and visibility layers.
+
+### 46.7 Instance isolation, performance, and audit
+- Different instances may have different maps, geography, scale, and physical assumptions. No location or route is shared across instances by default.
+- Cross-instance transfer of a location, map, or geographic feature requires explicit authorization and compatibility checks against both instances' laws and spatial models.
+- Generate high-level geography first and detailed local/tactical maps on demand. Use bounded procedural generation, caching, and simulation tiers to avoid generating or simulating an entire world at maximum detail.
+- Store source scenario version, generator provenance, draft and approved map versions, validation reports, approvals, edits, and consequential runtime changes.
+- All authoritative map edits and world changes must use the established permission, versioning, event, and audit controls. AI must not directly bypass the rules engine or modify canonical map state.
