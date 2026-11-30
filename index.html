@@ -689,17 +689,16 @@ async function loadContributionRoster(instanceId){
  if(error){target.textContent='讀取參與者失敗：'+error.message;if(btn)btn.disabled=true;return;}
  if(!members?.length){target.textContent='此副本沒有已核准的玩家。';if(btn)btn.disabled=true;return;}
  const uids=[...new Set(members.map(m=>m.user_id))],cids=[...new Set(members.map(m=>m.character_id))];
- const [p,c,k]=await Promise.all([
+ const [p,k]=await Promise.all([
   db.from('profiles').select('id,display_name').in('id',uids),
-  db.from('characters').select('id,character_data').in('id',cids),
   db.from('instance_contributions').select('user_id,contribution_score,contribution_note').eq('instance_id',instanceId)
  ]);
- if(p.error||c.error||k.error){target.textContent='讀取評分資料失敗：'+(p.error||c.error||k.error).message;if(btn)btn.disabled=true;return;}
- const pm=new Map((p.data||[]).map(x=>[x.id,x])),cm=new Map((c.data||[]).map(x=>[x.id,x])),km=new Map((k.data||[]).map(x=>[x.user_id,x]));
- target.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>玩家／角色</th><th>貢獻分數</th><th>貢獻說明</th><th>狀態</th></tr></thead><tbody>'+members.map(m=>{
-  const profile=pm.get(m.user_id),character=cm.get(m.character_id),d=character?.character_data||{},old=km.get(m.user_id);
-  return '<tr><td><b>'+safe(profile?.display_name||'未設定暱稱')+'</b><br><small>'+safe(d.name||d.character_name||'未命名角色')+'</small></td><td><input class="contribution-score" data-user-id="'+safe(m.user_id)+'" type="number" min="0" max="10000" value="'+Number(old?.contribution_score||0)+'" style="width:95px"></td><td><input class="contribution-note" data-user-id="'+safe(m.user_id)+'" maxlength="300" value="'+safe(old?.contribution_note||'')+'" placeholder="貢獻說明"></td><td>'+(old?'已評分':'尚未評分')+'</td></tr>';
- }).join('')+'</tbody></table></div><p class="muted">分數範圍 0–10000；每位正式參與者都應評分，最高分必須唯一。</p><div class="actions"><button type="button" id="saveContributionScores">儲存所有評分</button></div><div id="contributionSaveStatus" class="muted"></div>';
+ if(p.error||k.error){target.textContent='讀取評分資料失敗：'+(p.error||k.error).message;if(btn)btn.disabled=true;return;}
+ const pm=new Map((p.data||[]).map(x=>[x.id,x])),km=new Map((k.data||[]).map(x=>[x.user_id,x]));
+ target.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>玩家</th><th>貢獻分數</th><th>貢獻說明</th><th>狀態</th></tr></thead><tbody>'+members.map(m=>{
+  const profile=pm.get(m.user_id),old=km.get(m.user_id);
+  return '<tr><td><b>'+safe(profile?.display_name||'未設定暱稱')+'</b></td><td><input class="contribution-score" data-user-id="'+safe(m.user_id)+'" type="number" min="0" max="10000" value="'+Number(old?.contribution_score||0)+'" style="width:95px"></td><td><input class="contribution-note" data-user-id="'+safe(m.user_id)+'" maxlength="300" value="'+safe(old?.contribution_note||'')+'" placeholder="貢獻說明"></td><td>'+(old?'已評分':'尚未評分')+'</td></tr>';
+ }).join('')+'</tbody></table></div>';
  if(btn)btn.disabled=false;
 }
 async function saveContributionScores(){
@@ -755,6 +754,10 @@ async function refreshAccount(){
  el('authCredentialsPanel').style.display=currentUser?'none':'block';
  el('authSessionPanel').style.display=currentUser?'flex':'none';
  if(!currentUser){
+  if(el('gmSettlementPanel'))el('gmSettlementPanel').style.display='none';
+  if(el('economyEchoBalance'))el('economyEchoBalance').textContent='—';
+  if(el('economyHeartBalance'))el('economyHeartBalance').textContent='—';
+  if(el('currencyHistory'))el('currencyHistory').textContent='登入後載入。';
   authMessage('尚未登入，請輸入電子郵件與密碼。');
   el('userStatus').textContent='';
   el('mySubmissions').textContent='請先登入。';
