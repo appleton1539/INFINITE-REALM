@@ -87,3 +87,35 @@
 ## 資料狀態
 
 本次已將上述明確資料寫入 `combat_effect_specs.mechanics.effect_components`，並保留 `missing_fields`。所有相關來源仍為 `needs_specification`，目前沒有任何一筆因此變成可執行。
+
+## 控制執行器相容性審查（2026-12-01）
+
+本輪比對資料庫中的三筆冰系候選、共用效果定義與 `private.ir_apply_control_effect_trusted` 的實際函式內容。
+
+### 候選結論
+
+| 來源 | 是否適合成為第一個啟用來源 | 原因 |
+|---|---|---|
+| SPELL-ICE-001 寒冰箭 | 否 | 來源效果是 `slow`，不是 `freezing`；現有控制 RPC 僅接受 freezing／paralysis／stun。應另建減速 resolver，不得轉成冰凍。 |
+| SPELL-ICE-002 冰霜新星 | 最接近，但目前不可啟用 | 原文要求受到任何傷害後立即重抵抗；現有 RPC 僅接受 `retest_rule = each_round`，兩者不相容。此外仍缺 blocked_actions、resistance_dc／公式細節，以及重抵抗成功後的即時解除時序。 |
+| SPELL-ICE-007 零度扼殺 | 否 | 冰封累積門檻、具體控制效果及火系解除範圍尚未定義；不能把每回合冰傷直接等同冰凍。 |
+
+### 冰霜新星仍需 GM 明確裁定
+
+1. 凍結時封鎖哪些行動類別：只能從執行器支援的 `movement`、`attack`、`spellcasting`、`reactions`、`all` 中選擇；若需要其他行動類別，須先擴充契約。
+2. CON 抵抗 DC 與公式：確認是否採用目前執行器支援的 `d20 + CON 調整值 vs DC`。不得由工程端自行推定 DC。
+3. 初次抵抗失敗後的凍結起始時點與回合計時方式。
+4. 受到任何傷害後立即重抵抗：確認傷害先結算、再擲抵抗；若成功，立即解除凍結；若失敗，是否維持至原定到期時間。
+5. 每次施法每名目標最多套用一次的資料庫防重複方式，以及同一目標已有冰凍時的疊加政策。
+6. 冰抗／免疫標籤是否影響初次抵抗與受傷後重抵抗。
+
+### 工程限制與實作順序
+
+- 現有 `private.ir_apply_control_effect_trusted` 明確要求 `retest_rule = each_round`，不支援 `after_damage` 或 `after_any_damage`。
+- 現有 `character_effects` 控制效果生命週期可記錄 blocked_actions、duration、抵抗屬性／DC 與來源 runtime snapshot；但不能因此推定已支援受傷事件觸發的即時抵抗。
+- 啟用冰霜新星前，必須先擴充伺服器端受傷事件流程：傷害結算完成後，尋找仍有效且來源規格要求 `after_any_damage` 重抵抗的凍結效果，使用伺服器安全骰重新判定；成功時在同一可信交易流程解除效果。不得由前端傳入骰點或自行解除。
+- 必須處理同一傷害事件重入、防止同一事件重複抵抗、死亡／戰鬥結束、同一回合多次受傷、效果到期與解除事件紀錄。
+- 完成上列功能及正反向資料庫測試後，才可將該來源的 `execution_allowed` 設為 true 並改為 `implemented`。在此之前維持 `needs_specification`。
+
+**本輪結論：** 三筆來源均維持未啟用狀態；沒有修改來源規格數值、沒有更改 `implementation_status`，也沒有讓 AI GM 執行未完成效果。
+
