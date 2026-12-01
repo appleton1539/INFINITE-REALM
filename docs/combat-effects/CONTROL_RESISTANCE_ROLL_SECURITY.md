@@ -24,3 +24,10 @@
 - 控制效果抵抗仍存在：通過
 
 此修正只統一擲骰來源，不代表控制效果已完成完整遊戲端測試。
+
+
+## Server-side dice enforcement update (2026-12-01)
+
+The public RPC keeps the old `p_d20_roll` parameter so the current admin interface does not break, but the database implementation no longer uses that value. `private.resist_character_control` now generates the resistance D20 with `private.ir_secure_d20()` and returns the server-generated result. The role check also uses `coalesce(v_role,'')` so a missing profile cannot pass the GM/admin gate through SQL NULL semantics.
+
+This removes trust in browser-side dice generation. The browser may still generate a value for compatibility, but it has no effect on the stored result.
