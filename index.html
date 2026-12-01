@@ -277,6 +277,24 @@ footer .wrap{line-height:1.9}
 .ir-hud-subtitle{font-size:.72rem;color:#9fb1c9;margin:12px 0 6px}.ir-hud-tags{display:flex;flex-wrap:wrap;gap:6px}
 .ir-hud-status,.ir-hud-spell{display:inline-flex;padding:5px 8px;border-radius:7px;background:#26364d;border:1px solid #435a78;font-size:.72rem;color:#dce7f6}.ir-hud-status.empty{color:#8d9eb5;background:#18263a}.ir-hud-spell{background:#263451;border-color:#526b98}
 @media(min-width:760px){.ir-combat-hud-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ir-combat-hud-list>h5{grid-column:1/-1}.ir-combat-hud{margin:0}}
+
+/* Training Center layout */
+.ir-training-overview{background:linear-gradient(135deg,rgba(194,157,91,.12),rgba(35,48,67,.16));border:1px solid var(--line)}
+.ir-training-overview-head{display:flex;justify-content:space-between;gap:18px;align-items:center}
+.ir-training-overview-head h3{margin:8px 0}.ir-training-emblem{font-size:54px;color:#c7a66a;opacity:.85}
+.ir-training-shortcuts{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.ir-training-shortcuts a{display:inline-flex;padding:8px 12px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--text);font-size:.9rem}
+.ir-training-shortcuts a:hover{border-color:var(--gold,#c7a66a);background:rgba(194,157,91,.1)}
+.ir-training-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ir-training-modules>div{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.08)}
+.ir-training-modules b,.ir-training-modules small{display:block}.ir-training-modules small{color:var(--muted);margin-top:5px}
+.ir-tactical-map{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(8,13,22,.24)}
+.ir-map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.ir-map-heading small{display:block;color:var(--muted);margin-top:4px}
+.ir-map-cell:focus-visible,.ir-map-unit:focus-visible{outline:2px solid #d8b46e;outline-offset:2px}
+.ir-map-cell.ir-move-available{box-shadow:inset 0 0 0 2px rgba(216,180,110,.75)}
+.ir-map-instruction{padding:10px 12px;margin-top:10px;border-radius:9px;background:rgba(216,180,110,.09);font-size:.9rem}
+.ir-combat-hud-list{margin:18px 0}.ir-combat-hud-list>h5{font-size:1rem;margin-bottom:10px}
+@media(max-width:700px){.ir-training-modules{grid-template-columns:1fr}.ir-training-emblem{font-size:40px}.ir-training-overview-head{align-items:flex-start}}
 </style></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header"><div class="wrap header-inner">
@@ -318,14 +336,14 @@ footer .wrap{line-height:1.9}
 <div id="myCharacterContent"><div class="card muted">登入後載入角色資料。</div></div>
 </section>
 <section id="training" class="section">
-<h2>訓練中心</h2><p class="muted">在此進行戰鬥判定練習、戰技傷害試算，並由 GM 管理正式戰鬥。</p>
+<h2>訓練中心</h2><p class="muted">管理局訓練設施：先進行基礎判定與傷害試算，再進入正式戰鬥演練。測試器不會修改角色資料或消耗正式資源。</p><div class="card ir-training-overview"><div class="ir-training-overview-head"><div><span class="tag">TRAINING FACILITY</span><h3>戰鬥訓練系統</h3><p class="muted">從單次判定到完整遭遇戰，逐步驗證角色能力與戰鬥流程。</p></div><span class="ir-training-emblem">⚔</span></div><div class="ir-training-shortcuts"><a href="#training-check">判定訓練</a><a href="#training-damage">傷害試算</a><a href="#training-encounters">戰鬥演練</a><a href="#training-rules">規則摘要</a></div><div class="ir-training-modules"><div><b>01｜判定訓練</b><small>固定防禦與主動反應對抗</small></div><div><b>02｜戰技試算</b><small>骰池、屬性加值與傷害預覽</small></div><div><b>03｜戰鬥演練</b><small>戰術地圖、狀態面板與回合管理</small></div></div></div>
 <p class="muted">採用混合制：一般攻擊對抗固定防禦值；目標主動閃避、格擋或嘗試反擊時，改採雙方 D20 對抗。本頁僅測試判定，不會修改角色或消耗資源。</p>
-<div class="card"><h3>攻擊者設定</h3><div class="fields">
+<div class="card" id="training-check"><h3>Ⅰ．戰鬥判定訓練</h3><p class="muted">設定攻擊者屬性、技能與情境修正，選擇固定防禦或主動反應模式。</p><h4>攻擊者設定</h4><div class="fields">
 <div><label for="combatAttribute">攻擊屬性</label><select id="combatAttribute"><option value="STR" selected>STR 力量</option><option value="DEX">DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
 <div><label for="combatAttributeValue">攻擊者屬性值</label><input id="combatAttributeValue" type="number" value="10" min="1" max="999"></div>
 <div><label for="combatSkillBonus">攻擊技能／熟練加值</label><input id="combatSkillBonus" type="number" value="0"></div>
 <div><label for="combatSituationBonus">攻擊情境加值／減值</label><input id="combatSituationBonus" type="number" value="0"></div></div></div>
-<div class="card"><h3>防禦方式</h3><div class="field"><label for="combatDefenseMode">選擇防禦模式</label><select id="combatDefenseMode"><option value="fixed">一般防禦：對抗固定防禦值</option><option value="active">主動反應：雙方擲骰對抗</option></select></div>
+<div class="card" id="training-damage"><h3>防禦方式</h3><div class="field"><label for="combatDefenseMode">選擇防禦模式</label><select id="combatDefenseMode"><option value="fixed">一般防禦：對抗固定防禦值</option><option value="active">主動反應：雙方擲骰對抗</option></select></div>
 <div id="combatFixedFields" class="fields"><div><label for="combatDC">目標固定防禦值（暫用 DC）</label><input id="combatDC" type="number" value="12" min="1"></div></div>
 <div id="combatActiveFields" class="fields" style="display:none">
 <div><label for="combatReaction">防禦者反應</label><select id="combatReaction"><option value="dodge">閃避（DEX）</option><option value="block">格擋（STR）</option><option value="counter">反擊（依武器／戰技選屬性）</option></select></div>
@@ -351,7 +369,7 @@ footer .wrap{line-height:1.9}
 <p class="muted">每回合固定為 6 秒；持續效果與狀態以回合計算。行動點數制用於正式戰鬥，每回合 AP 由 GM 設定（預設 3 AP）。目前只計算原始傷害。護甲減傷、傷害類型抗性、破甲效果、HP 扣除與戰鬥紀錄尚未套用；不會把裝備防禦加值直接當成傷害減免。</p>
 <div class="notice">武器目錄目前沒有已建立的物品紀錄，因此此版本先支援戰技傷害試算；待管理員建立武器與護甲資料後，再接入武器與護甲的實際結算。</div>
 </div>
-<div class="card" id="combatEncounterManager">
+<div class="card" id="training-encounters"><h3>Ⅲ．正式戰鬥演練</h3><p class="muted">GM 可在此建立遭遇戰；戰鬥中會顯示參戰者狀態、戰術地圖、攻擊與傷害結算工具。</p><div id="combatEncounterManager">
 <h3>正式戰鬥管理（GM）</h3>
 <p class="muted">建立戰鬥、指定我方／敵方角色、設定每回合 AP 並手動排序回合。1 回合固定 6 秒；每輪所有參戰者完成行動後，遊戲時間增加 6 秒，並自動處理持續效果與控制抵抗。開始後可逐位推進回合並保存戰鬥狀態。</p>
 <div id="combatGmOnly" style="display:none">
@@ -367,8 +385,8 @@ footer .wrap{line-height:1.9}
 <section><h4>死亡角色管理與復活紀錄</h4><p class="muted">只列出正式死亡事件。GM 可在此選擇復活後 HP，並記錄劇情代價；已復活的死亡紀錄不可重複使用。</p><div id="combatDeathManagement"><p class="muted">載入死亡紀錄中…</p></div></section>
 </div>
 <p id="combatGmHint" class="muted">此功能僅供 GM、管理員與最高管理員使用。</p>
-</div>
-<div class="card"><h3>混合制規則原則</h3><ul>
+</div></div>
+<div class="card" id="training-rules"><h3>Ⅳ．混合制規則原則</h3><ul>
 <li>一般攻擊：攻擊者擲 D20，總值達到或超過目標固定防禦值即命中。</li>
 <li>主動閃避／格擋：防禦者選擇反應並擲 D20；防禦總值大於或等於攻擊總值時，防禦成功。</li>
 <li>反擊：先以雙方對抗判定是否成功化解攻擊；成功後取得反擊機會，反擊本身另行發動攻擊判定。</li>
