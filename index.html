@@ -2364,6 +2364,15 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  el('combatEncounterStatus').textContent='戰鬥建立成功。參戰順序依照角色選取順序排列，請確認後開始。';el('combatEncounterTitle').value='';document.querySelectorAll('[data-combat-character]:checked').forEach(x=>x.checked=false);await loadCombatEncounters();
 });
 el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
+el('combatPlayerStatus')?.addEventListener('change',event=>{
+ const reaction=event.target.closest('[data-player-defense-reaction]');
+ if(!reaction)return;
+ const id=reaction.dataset.playerDefenseReaction;
+ const attribute=document.querySelector('[data-player-defense-attribute="'+id+'"]');
+ if(!attribute)return;
+ if(reaction.value==='dodge')attribute.value='DEX';
+ else if(reaction.value==='block')attribute.value='STR';
+});
 el('combatPlayerStatus')?.addEventListener('click',async event=>{
  const attack=event.target.closest('[data-player-combat-attack]'),
   counter=event.target.closest('[data-player-combat-counter]'),
