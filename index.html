@@ -299,7 +299,7 @@ footer .wrap{line-height:1.9}
 .ir-map-unit.active-turn{outline:3px solid #e2bd70;outline-offset:2px;z-index:3}
 .ir-map-unit.active-turn:after{content:"▶";position:absolute;right:-7px;top:-9px;color:#f0ce83;font-size:12px;text-shadow:0 1px 4px #000}
 .ir-hud-turn-marker{font-size:.76rem;color:#e6c47d;padding:5px 8px;margin:7px 0;border:1px solid rgba(226,189,112,.35);border-radius:7px;background:rgba(226,189,112,.08)}
-</style></head><body>
+.ir-map-scale{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#c5d2e8;font-size:.78rem}.ir-map-scale input{width:90px;background:#091426;color:#fff;border:1px solid #526783;border-radius:7px;padding:6px}.ir-map-scale button{padding:6px 10px;font-size:.76rem}</style></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header"><div class="wrap header-inner">
  <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
@@ -2160,14 +2160,15 @@ el('combatDefenseMode')?.addEventListener('change',()=>{const a=el('combatDefens
 el('combatReaction')?.addEventListener('change',()=>{const r=el('combatReaction').value;if(r==='dodge')el('combatDefAttribute').value='DEX';else if(r==='block')el('combatDefAttribute').value='STR';});
 el('combatRollBtn')?.addEventListener('click',rollCombatCheck);
 function renderCombatTacticalMap(encounter,participants,savedPositions=[]){
- const cols=10,rows=8,positionMap=new Map(savedPositions.map(p=>[p.character_id,p]));
+ const cols=10,rows=8,cellMeters=Number(encounter.grid_cell_meters||1),positionMap=new Map(savedPositions.map(p=>[p.character_id,p]));
  const positions=participants.map((p,index)=>{
   const side=p.side||'neutral',fallbackX=side==='ally'?1+(index%2):side==='enemy'?7+(index%2):4+(index%2),fallbackY=(Math.floor(index/2)*2+1)%rows,pos=positionMap.get(p.character_id),x=pos?Number(pos.x):fallbackX,y=pos?Number(pos.y):fallbackY,cd=p.characters?.character_data||{},name=cd.cname||cd.name||'角色',hp=cd.derived_stats?.current_hp??cd.derived_stats?.HP?.value??'—',dead=cd.derived_stats?.dead===true;
-  return {id:p.character_id,x,y,side,name,hp,dead,order:index+1};
+  return {id:p.character_id,x,y,side,name,hp,dead,order:index+1,ap:Number(p.current_action_points||0)};
  });
- const units=positions.map(u=>'<button type="button" class="ir-map-unit '+(u.side==='ally'?'ally':u.side==='enemy'?'enemy':'neutral')+(u.dead?' defeated':'')+(participants.find(p=>p.character_id===u.id)?.turn_order===encounter.active_turn_index&&encounter.status==='active'?' active-turn':'')+'" data-map-unit="'+safe(u.id)+'" data-x="'+u.x+'" data-y="'+u.y+'" style="grid-column:'+ (u.x+1)+';grid-row:'+(u.y+1)+'" title="'+safe(u.name)+'｜HP '+safe(hp)+'"><span class="ir-map-unit-order">'+u.order+'</span><span class="ir-map-unit-name">'+safe(u.name)+'</span><small>HP '+safe(u.hp)+'</small></button>').join('');
+ const units=positions.map(u=>'<button type="button" class="ir-map-unit '+(u.side==='ally'?'ally':u.side==='enemy'?'enemy':'neutral')+(u.dead?' defeated':'')+(participants.find(p=>p.character_id===u.id)?.turn_order===encounter.active_turn_index&&encounter.status==='active'?' active-turn':'')+'" data-map-unit="'+safe(u.id)+'" data-x="'+u.x+'" data-y="'+u.y+'" data-ap="'+u.ap+'" style="grid-column:'+(u.x+1)+';grid-row:'+(u.y+1)+'" title="'+safe(u.name)+'｜HP '+safe(u.hp)+'｜AP '+u.ap+'"><span class="ir-map-unit-order">'+u.order+'</span><span class="ir-map-unit-name">'+safe(u.name)+'</span><small>HP '+safe(u.hp)+' · AP '+u.ap+'</small></button>').join('');
  const cells=Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>'<button type="button" class="ir-map-cell '+((x+y)%2?'shade':'')+'" data-map-cell="'+x+','+y+'" aria-label="地圖座標 '+x+','+y+'"></button>').join('')).join('');
- return '<section class="ir-tactical-map" data-tactical-map="'+safe(encounter.id)+'"><div class="ir-map-heading"><div><b>戰術地圖</b><small>10 × 8 格｜正交移動｜單次最多 4 格，消耗 1 AP</small></div><span class="ir-map-phase">'+(encounter.status==='active'?'戰鬥中':'部署預覽')+'</span></div><div class="ir-map-legend"><span><i class="ally"></i>我方</span><span><i class="enemy"></i>敵方</span><span><i class="neutral"></i>中立</span><span class="muted">移動範圍：4 格</span></div><div class="ir-map-scroll"><div class="ir-map-board" style="--map-cols:'+cols+';--map-rows:'+rows+'">'+cells+'<div class="ir-map-units">'+units+'</div></div></div><div class="ir-map-instruction" data-map-status>選擇目前回合行動者，點擊高亮格即可正式移動並扣除 1 AP。</div><div class="ir-map-actions"><button type="button" class="secondary" data-map-clear>取消選取</button><span>座標原點：左上角 (0,0)</span></div><p class="ir-map-note">移動位置會保存至伺服器；每次移動最多 4 格並消耗 1 AP。</p></section>';
+ const scaleControl=['gm','admin','super_admin'].includes(currentRole)?'<label class="ir-map-scale">每格距離（公尺）<input type="number" min="0.1" max="1000" step="0.1" value="'+cellMeters+'" data-map-scale-input><button type="button" data-map-scale-save>更新比例</button></label>':'<span class="muted">每格 '+cellMeters+' 公尺</span>';
+ return '<section class="ir-tactical-map" data-tactical-map="'+safe(encounter.id)+'" data-cell-meters="'+cellMeters+'"><div class="ir-map-heading"><div><b>戰術地圖</b><small>10 × 8 格｜每格 '+cellMeters+' 公尺｜每 4 公尺消耗 1 AP（不足 4 公尺仍消耗 1 AP）</small></div><span class="ir-map-phase">'+(encounter.status==='active'?'戰鬥中':'部署預覽')+'</span></div><div class="ir-map-legend"><span><i class="ally"></i>我方</span><span><i class="enemy"></i>敵方</span><span><i class="neutral"></i>中立</span><span class="muted">移動距離依直線幾何距離計算</span></div><div class="ir-map-scroll"><div class="ir-map-board" style="--map-cols:'+cols+';--map-rows:'+rows+'">'+cells+'<div class="ir-map-units">'+units+'</div></div></div><div class="ir-map-instruction" data-map-status>選擇目前回合行動者，查看可用移動格；AP 依實際公尺數計算。</div><div class="ir-map-actions"><button type="button" class="secondary" data-map-clear>取消選取</button><span>座標原點：(0,0)</span>'+scaleControl+'</div><p class="ir-map-note">斜向移動依 √(水平格數² + 垂直格數²) × 每格公尺數計算；AP = 向上取整（距離 ÷ 4），最低 1 AP。</p></section>';
 }
 async function loadCombatEncounters(){
  const panel=el('combatGmOnly'),hint=el('combatGmHint'),picker=el('combatCharacterPicker'),list=el('combatEncounterList'),status=el('combatEncounterStatus');
@@ -2178,7 +2179,7 @@ async function loadCombatEncounters(){
  if(picker)picker.innerHTML='<p class="muted">正在載入正式角色…</p>';
  const [chars,encs]=await Promise.all([
   db.from('characters').select('id,owner_id,character_data').eq('status','active').order('created_at',{ascending:false}).limit(200),
-  db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,action_points_per_turn,elapsed_game_seconds,outcome,winning_side,end_note,ended_at,created_at,combat_participants(id,character_id,side,turn_order,is_active,max_action_points,current_action_points,characters(character_data))').order('created_at',{ascending:false}).limit(30)
+  db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,action_points_per_turn,grid_cell_meters,elapsed_game_seconds,outcome,winning_side,end_note,ended_at,created_at,combat_participants(id,character_id,side,turn_order,is_active,max_action_points,current_action_points,characters(character_data))').order('created_at',{ascending:false}).limit(30)
  ]);
  if(chars.error){if(picker)picker.innerHTML='<p class="warning-text">角色列表載入失敗：'+safe(chars.error.message)+'</p>';}
  else if(picker){const rows=chars.data||[];picker.innerHTML=rows.length?rows.map(c=>'<div class="card"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-combat-character value="'+safe(c.id)+'"><b>'+safe(c.character_data?.cname||c.character_data?.name||'未命名角色')+'</b></label><small class="muted">'+safe(c.id)+'</small><div class="field"><label>隊伍</label><select data-combat-side="'+safe(c.id)+'"><option value="ally">我方</option><option value="enemy" selected>敵方</option></select></div></div>').join(''):'<p class="muted">目前沒有已核准的正式角色。</p>';}
@@ -2235,12 +2236,36 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  el('combatEncounterStatus').textContent='戰鬥建立成功。參戰順序依照角色選取順序排列，請確認後開始。';el('combatEncounterTitle').value='';document.querySelectorAll('[data-combat-character]:checked').forEach(x=>x.checked=false);await loadCombatEncounters();
 });
 el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
+el('combatEncounterList')?.addEventListener('change',event=>{
+ const map=event.target.closest('[data-tactical-map]');if(!map)return;
+ if(event.target.matches('[data-map-scale-input]'))return;
+});
 el('combatEncounterList')?.addEventListener('click',async event=>{
  const map=event.target.closest('[data-tactical-map]');if(!map)return;
  const unit=event.target.closest('[data-map-unit]'),cell=event.target.closest('[data-map-cell]'),status=map.querySelector('[data-map-status]');
- if(event.target.closest('[data-map-clear]')){map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));if(status)status.textContent='已取消選取。選擇一名單位查看移動範圍。';return;}
- if(unit){map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));unit.classList.add('selected');const sx=Number(unit.dataset.x),sy=Number(unit.dataset.y),occupied=new Set(Array.from(map.querySelectorAll('.ir-map-unit')).filter(x=>x!==unit).map(x=>x.dataset.x+','+x.dataset.y));let count=0;map.querySelectorAll('[data-map-cell]').forEach(tile=>{const [x,y]=tile.dataset.mapCell.split(',').map(Number),distance=Math.abs(x-sx)+Math.abs(y-sy);if(distance>0&&distance<=4&&!occupied.has(x+','+y)){tile.classList.add('ir-move-available');count++;}});if(status)status.textContent='已選擇 '+unit.querySelector('.ir-map-unit-name')?.textContent+'。可移動 '+count+' 格（曼哈頓距離 ≤ 4）。';return;}
- if(cell){const selected=map.querySelector('.ir-map-unit.selected');if(!selected||!cell.classList.contains('ir-move-available'))return;const [x,y]=cell.dataset.mapCell.split(',').map(Number),characterId=selected.dataset.mapUnit,encounterId=map.dataset.tacticalMap;if(status)status.textContent='正在保存移動並扣除 AP…';map.querySelectorAll('button').forEach(b=>b.disabled=true);const {data,error}=await db.rpc('move_combat_unit',{p_encounter_id:encounterId,p_character_id:characterId,p_x:x,p_y:y});if(error){if(status)status.textContent='移動失敗：'+error.message;map.querySelectorAll('button').forEach(b=>b.disabled=false);return;}if(status)status.textContent='移動完成：('+x+','+y+')，移動 '+data.distance+' 格，消耗 1 AP，剩餘 '+data.remaining_action_points+' AP。';await loadCombatEncounters();}
+ if(event.target.closest('[data-map-scale-save]')){
+  const input=map.querySelector('[data-map-scale-input]'),meters=Number(input?.value);
+  if(!Number.isFinite(meters)||meters<=0||meters>1000){if(status)status.textContent='每格距離必須大於 0 且不得超過 1000 公尺。';return;}
+  const save=event.target.closest('[data-map-scale-save');save.disabled=true;
+  const {data,error}=await db.rpc('set_combat_grid_scale',{p_encounter_id:map.dataset.tacticalMap,p_grid_cell_meters:meters});
+  if(error){if(status)status.textContent='比例更新失敗：'+error.message;save.disabled=false;return;}
+  if(status)status.textContent='地圖比例已更新：每格 '+data.grid_cell_meters+' 公尺。';await loadCombatEncounters();return;
+ }
+ if(event.target.closest('[data-map-clear]')){map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));if(status)status.textContent='已取消選取。';return;}
+ if(unit){
+  map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));unit.classList.add('selected');
+  const sx=Number(unit.dataset.x),sy=Number(unit.dataset.y),ap=Number(unit.dataset.ap),meters=Number(map.dataset.cellMeters),occupied=new Set(Array.from(map.querySelectorAll('.ir-map-unit')).filter(x=>x!==unit).map(x=>x.dataset.x+','+x.dataset.y));let count=0;
+  map.querySelectorAll('[data-map-cell]').forEach(tile=>{const [x,y]=tile.dataset.mapCell.split(',').map(Number),distance=Math.hypot(x-sx,y-sy)*meters,cost=Math.max(1,Math.ceil((distance-1e-9)/4));if(distance>0&&cost<=ap&&!occupied.has(x+','+y)){tile.classList.add('ir-move-available');tile.dataset.moveMeters=distance.toFixed(2);tile.dataset.moveAp=cost;count++;}});
+  if(status)status.textContent='已選擇 '+unit.querySelector('.ir-map-unit-name')?.textContent+'。目前 '+ap+' AP，可到達 '+count+' 個格子；移動 AP 依實際幾何距離計算。';return;
+ }
+ if(cell){
+  const selected=map.querySelector('.ir-map-unit.selected');if(!selected||!cell.classList.contains('ir-move-available'))return;
+  const [x,y]=cell.dataset.mapCell.split(',').map(Number),characterId=selected.dataset.mapUnit,encounterId=map.dataset.tacticalMap,meters=cell.dataset.moveMeters,cost=cell.dataset.moveAp;
+  if(status)status.textContent='正在保存移動：'+meters+' 公尺，預計消耗 '+cost+' AP…';map.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const {data,error}=await db.rpc('move_combat_unit',{p_encounter_id:encounterId,p_character_id:characterId,p_x:x,p_y:y});
+  if(error){if(status)status.textContent='移動失敗：'+error.message;map.querySelectorAll('button').forEach(b=>b.disabled=false);return;}
+  if(status)status.textContent='移動完成：'+data.distance+' 公尺（'+data.distance_cells+' 格），消耗 '+data.action_point_cost+' AP，剩餘 '+data.remaining_action_points+' AP。';await loadCombatEncounters();
+ }
 });
 el('combatDeathManagement')?.addEventListener('click',async event=>{
  const button=event.target.closest('[data-gm-revive-death]');if(!button)return;
