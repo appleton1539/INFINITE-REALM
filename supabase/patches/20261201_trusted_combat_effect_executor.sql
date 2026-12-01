@@ -342,8 +342,8 @@ begin
     end if;
     v_runtime := v_component->'runtime';
     if jsonb_typeof(v_runtime) is distinct from 'object'
-       or v_runtime->>'tick_timing' <> p_phase
-       or v_runtime->>'effect_type' <> v_effect.effect_type
+       or v_runtime->>'tick_timing' is distinct from p_phase
+       or v_runtime->>'effect_type' is distinct from v_effect.effect_type
        or jsonb_typeof(v_runtime->'amount') is distinct from 'number'
        or (v_runtime->>'amount')::numeric <> v_effect.amount
        or (v_effect.effect_type='dot' and (coalesce(v_runtime->>'resolver','')<>'generic_non_elemental_dot_v1' or coalesce(v_runtime->>'damage_type','')<>'non_elemental'))
