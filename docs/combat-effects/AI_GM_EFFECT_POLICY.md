@@ -9,6 +9,27 @@ AI 必須依照下列順序檢索：
 4. 檢查 implementation_status。
 5. 驗證 mechanics 中執行所需欄位完整。
 
+
+## 共用效果字典檢索（新增強制步驟）
+
+來源規格若含 `mechanics.effect_components[]`，AI 必須逐一讀取每個元件的 `effect_key)，並查詢 `public.combat_effect_definitions`：
+1. 精確比對 `effect_key)。
+2. 讀取該效果的 `definition`、`mechanics)、`required_parameters) 與 `prohibited_interpretations)。
+3. 將來源規格的參數與共用效果必要欄位逐項比對。
+4. 任一必要欄位缺失時，整個該效果元件不得執行；不得用其他法術／戰技的參數補齊。
+5. 多效果複合技能必須逐元件處理，例如焰湧同時含燃燒與破甲，兩者各自檢查抵抗、持續時間與結算條件。
+
+### 防禦概念的強制區分
+
+- `armor_break)：降低護甲減傷。
+- `armor_penetration)：忽略部分護甲減傷。
+- `armor_ignore)：指定傷害跳過護甲減免。
+- `defense_break)：降低指定防禦方式的有效值。
+- `defense_bypass)：只跳過明確列出的防禦判定。
+- `shield_penetration)：只作用於護盾吸收。
+
+這些 key 不得互相替代。一般效果不得突破無敵、EX或概念級防禦。
+
 ## 執行閘門
 
 - implemented：可以提出 RPC 執行請求；仍由資料庫重新驗證所有條件。
