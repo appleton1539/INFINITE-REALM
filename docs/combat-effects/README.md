@@ -102,6 +102,10 @@
 - [掃腿槍（SP-005）](techniques/spear-sweep.md)
 - [破勢斬（SWR-004）](techniques/guard-break-slash.md)
 
+## 傷害入口與事件流程稽核
+
+- [傷害結算入口與受傷觸發稽核](DAMAGE_ENTRYPOINT_AUDIT.md)
+
 ## 伺服器端效果執行器
 
 - [可信任效果套用與回合結算執行器](TRUSTED_EFFECT_EXECUTOR.md)
