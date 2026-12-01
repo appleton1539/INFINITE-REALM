@@ -1523,6 +1523,7 @@ async function refreshAccount(){
  if(error){authMessage('帳號已登入，但讀取個人資料失敗：'+error.message,true);return;}
  currentRole=profile.role;
  await loadMyWallet();
+ await loadEconomyPage();
  const displayNameInput=el('profileDisplayName');
  if(displayNameInput)displayNameInput.value=profile.display_name||'';
  const displayNameStatus=el('displayNameStatus');
