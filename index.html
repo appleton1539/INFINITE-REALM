@@ -2183,7 +2183,7 @@ function setupCombatRealtime(encounterIds,characterIds=[]){
  if(!currentUser||!ids.length)return;
  const inFilter=values=>'in.('+values.join(',')+')';
  let channel=db.channel('ir-combat-live-'+currentUser.id);
- const refresh=()=>{if(combatRealtimeTimer)clearTimeout(combatRealtimeTimer);combatRealtimeTimer=setTimeout(async()=>{if(combatRealtimeLoading||!currentUser)return;combatRealtimeLoading=true;try{await loadCombatEncounters();}finally{combatRealtimeLoading=false;}},180);};
+ const refresh=()=>{if(combatRealtimeTimer)clearTimeout(combatRealtimeTimer);combatRealtimeTimer=setTimeout(async()=>{if(!currentUser)return;if(combatRealtimeLoading){refresh();return;}combatRealtimeLoading=true;try{await loadCombatEncounters();}finally{combatRealtimeLoading=false;}},180);};
  for(const table of ['combat_unit_positions','combat_participants','combat_action_logs','combat_action_requests']){
   channel=channel.on('postgres_changes',{event:'*',schema:'public',table,filter:'encounter_id='+inFilter(ids)},refresh);
  }
@@ -2291,6 +2291,7 @@ async function loadCombatEncounters(){
    }).join(''):'<p class="muted">目前沒有正式死亡紀錄。</p>';
   }
  }
+ setupCombatRealtime(rows.map(x=>x.id),(rows||[]).flatMap(e=>(e.combat_participants||[]).map(p=>p.character_id)));
 }
 window.loadCombatEncounters = loadCombatEncounters;
 el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
@@ -2500,7 +2501,6 @@ try{
 }catch(error){
  console.error('INFINITE REALM 初始化失敗：',error);
  authMessage('網站初始化時發生錯誤：'+(error?.message||String(error))+'。請重新整理；若仍無法登入，請提供此訊息。',true);
- setupCombatRealtime(rows.map(x=>x.id),(rows||[]).flatMap(e=>(e.combat_participants||[]).map(p=>p.character_id)));
 }
 </script>
 </body></html>
