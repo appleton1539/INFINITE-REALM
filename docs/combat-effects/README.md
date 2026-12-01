@@ -1,0 +1,54 @@
+# INFINITE REALM — 戰鬥特殊效果規格庫
+
+## 目的
+
+本資料夾是法術書、戰技表與 AI GM 之間的規則中介層。法術／戰技的文字描述是設計來源，不是可由 AI 自由解讀的執行指令。
+
+## 目前檢索範圍
+
+- 正式法術：從 `public.spells` 讀取，依 `spell_type` 分類。
+- 正式戰技：從 `public.techniques` 讀取，依 `technique_type` 分類。
+- 每個正式法術及戰技均已建立一筆 `public.combat_effect_specs` 規格索引，唯一鍵為 `(source_kind, source_id)`。
+- 原始效果描述完整保留於 `source_description`；`mechanics` 是經過規格化、供規則引擎使用的結構化欄位。
+
+## 強制 AI 規則
+
+1. 必須先以 source_kind + source_id 精確檢索，不可只靠名稱相似度猜測。
+2. 必須同時讀取對應效果模組與該筆來源規格。
+3. 只有 `implementation_status = implemented` 才能呼叫自動效果執行器。
+4. `needs_specification`、`specified`、`partially_implemented`、`gm_only` 一律不可由 AI 自行執行；應提出待 GM 裁定事項。
+5. 缺少目標、距離、範圍、抵抗屬性、持續時間、觸發頻率、傷害類型或資源成本時，不得補值。
+6. AI 只能輸出結構化行動提案。命中、骰點、資源扣除、效果建立／移除及傷害必須由伺服器規則引擎執行。
+7. 效果描述與規格衝突時，以已核准的 mechanics 為準；來源描述保留供 GM 審核，不得由 AI 自行選擇較強版本。
+
+## 狀態定義
+
+| 狀態 | 意義 | AI 可否自動執行 |
+|---|---|---|
+| needs_specification | 已索引，尚未完成可執行規格 | 否 |
+| specified | 已定義規則，尚未接上執行器 | 否 |
+| partially_implemented | 部分機制已接上，仍有缺口 | 否 |
+| implemented | 規格、伺服器執行器與測試均完成 | 是 |
+| gm_only | 需 GM 明確裁定或劇情判斷 | 否 |
+| deprecated | 停用 | 否 |
+
+## 效果模組
+
+- [傷害與抗性](damage.md)
+- [持續傷害與週期觸發](damage-over-time.md)
+- [治療與資源恢復](healing.md)
+- [護盾與傷害吸收](shield.md)
+- [控制、抵抗與解除](control.md)
+- [增益、減益與屬性修正](buff-debuff.md)
+- [召喚物與持續存在物](summoning.md)
+- [位移、傳送與空間物件](movement-space.md)
+- [地形、區域與環境效果](terrain-zone.md)
+- [資訊、偵查與功能法術](utility.md)
+- [戰技：多段、連射與範圍](technique-multiattack.md)
+- [戰技：破甲、破防與失衡](technique-guard-break.md)
+- [戰技：擒拿、摔投與控制](technique-grapple.md)
+- [戰技：防禦、反擊、架勢與迎擊](technique-reaction-stance.md)
+
+## 尚未完成
+
+本次已建立規格索引與模組規範，但並未把所有法術／戰技標記為可執行。需要逐筆把來源描述轉成 mechanics，釐清資料中互相矛盾的數值，再實作對應 RPC 與測試。這是刻意的安全閘門，不是遺漏。
