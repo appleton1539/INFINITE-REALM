@@ -169,3 +169,17 @@ revoke all on function public.resolve_combat_attack(uuid,uuid,uuid,text,integer,
 
 -- Internal core must not be directly callable by API roles.
 revoke all on function private.resolve_combat_attack(uuid,uuid,uuid,text,integer,integer,text,text,text,integer,integer,integer,integer,integer) from public,anon,authenticated;
+
+-- Persist the source breakdown on the authoritative combat action log.
+do $$
+declare v_def text;
+begin
+ v_def:=pg_get_functiondef('private.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text)'::regprocedure);
+ v_def:=replace(
+  v_def,
+  ' return v_result||jsonb_build_object(',
+  ' update public.combat_action_logs set roll_data=coalesce(roll_data,''{}''::jsonb)||jsonb_build_object(''server_calculation'',jsonb_build_object(''server_calculated'',true,''technique_proficiency'',coalesce(v_technique_proficiency,0),''weapon_attack_bonus'',v_weapon_bonus,''equipment_defense_bonus'',v_armor_defense_bonus,''fixed_defense_formula'',''10 + floor((DEX - 10) / 2) + equipment defense bonus'',''attack_ap_cost'',2,''reaction_ap_cost'',case when p_defense_mode=''active'' then 1 else 0 end)) where id=(v_result->>''action_log_id'')::uuid; return v_result||jsonb_build_object('
+ );
+ execute v_def;
+end;
+$$;
