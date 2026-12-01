@@ -1288,7 +1288,7 @@ async function loadInstanceDiceHistory(instanceId){
  }
 }
 function extractSingleDieSides(expression){
- const text=String(expression||'').toLowerCase().replace(/\\s+/g,'');
+ const text=String(expression||'').toLowerCase();
  const dice=[...text.matchAll(/[0-9]*d([0-9]+)/g)].map(match=>Number(match[1]));
  if(!dice.length||dice.some(sides=>![4,6,8,10,12,20,100].includes(sides)))return null;
  return Math.min(...dice);
