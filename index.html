@@ -2452,7 +2452,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  flat=Number(document.querySelector('[data-damage-flat="'+logId+'"]').value),
  armor=Number(document.querySelector('[data-damage-armor="'+logId+'"]').value),
  note=document.querySelector('[data-damage-note="'+logId+'"]').value.trim(),
- match=diceText.match(/^([1-9][0-9]?)\\s*[dD]\\s*([1-9][0-9]{0,2})$/);
+ match=diceText.match(/^(100|[1-9][0-9]?)\\s*[dD]\\s*(1000|[1-9][0-9]{0,2})$/);
  if(!match||!Number.isInteger(flat)||!Number.isFinite(armor)||armor<0){
   alert('傷害骰請使用 1D6、2D8 格式；固定加值須為整數，護甲減傷不可小於 0。');return;
  }
