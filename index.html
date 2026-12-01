@@ -1266,7 +1266,18 @@ async function loadInstanceDiceHistory(instanceId){
  const ids=[...new Set(data.map(x=>x.user_id))];
  const {data:profiles}=await db.from('profiles').select('id,display_name').in('id',ids);
  const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||'未設定暱稱']));
- target.innerHTML=data.map(x=>{const gmCheck=x.roll_type==='gm_check';return '<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><div><b>'+safe(names.get(x.user_id)||'副本參與者')+'</b> <span class="dice-log-type '+(gmCheck?'gm-check':'public-roll')+'">'+(gmCheck?'GM 正式判定':'公開擲骰')+'</span></div><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><code>'+safe(x.expression)+'</code>　<strong class="gold">總計：'+safe(x.total)+'</strong></div><small class="muted">'+safe(formatInstanceDiceBreakdown(x.breakdown))+'</small>'+(Number(x.luck_adjustment)!==0?'<p class="muted">運氣調整：'+(x.luck_adjustment>0?'+':'')+safe(x.luck_adjustment)+'｜消耗 '+safe(x.luck_cost)+' 點</p>':'')+'</article>';}).join('');
+ const rollIds=data.filter(x=>Number(x.luck_adjustment)!==0).map(x=>x.id);
+ let luckByRoll=new Map();
+ if(rollIds.length){
+  const {data:luckRows,error:luckError}=await db.from('character_luck_logs').select('dice_roll_id,character_id,adjustment,cost,reserve_before,reserve_after,die_sides').in('dice_roll_id',rollIds);
+  if(!luckError&&luckRows?.length){
+   const charIds=[...new Set(luckRows.map(x=>x.character_id))];
+   const {data:luckChars}=await db.from('characters').select('id,character_data').in('id',charIds);
+   const luckNames=new Map((luckChars||[]).map(x=>[x.id,x.character_data?.cname||x.character_data?.name||'角色']));
+   luckRows.forEach(x=>luckByRoll.set(x.dice_roll_id,{...x,character_name:luckNames.get(x.character_id)||'角色'}));
+  }
+ }
+ target.innerHTML=data.map(x=>{const gmCheck=x.roll_type==='gm_check';return '<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><div><b>'+safe(names.get(x.user_id)||'副本參與者')+'</b> <span class="dice-log-type '+(gmCheck?'gm-check':'public-roll')+'">'+(gmCheck?'GM 正式判定':'公開擲骰')+'</span></div><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><code>'+safe(x.expression)+'</code>　<strong class="gold">總計：'+safe(x.total)+'</strong></div><small class="muted">'+safe(formatInstanceDiceBreakdown(x.breakdown))+'</small>'+(Number(x.luck_adjustment)!==0?(()=>{const luck=luckByRoll.get(x.id);return '<p class="muted">運氣調整：'+(x.luck_adjustment>0?'+':'')+safe(x.luck_adjustment)+'｜消耗 '+safe(x.luck_cost)+' 點'+(luck?'｜角色：'+safe(luck.character_name)+'｜儲備：'+safe(luck.reserve_before)+' → '+safe(luck.reserve_after):'')+'</p>';})():'')+'</article>';}).join('');
  const {data:checks,error:checkError}=await db.from('instance_check_rolls').select('id,user_id,character_id,roll_type,attribute,attribute_value,attribute_modifier,skill_bonus,situational_modifier,dc,die_result,total,outcome,created_at').eq('instance_id',instanceId).order('created_at',{ascending:false}).limit(20);
  if(!checkError&&checks?.length){
   const cids=[...new Set(checks.map(x=>x.character_id))];
