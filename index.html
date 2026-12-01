@@ -2251,10 +2251,9 @@ async function loadPlayerCombatStatus(){
  if(positionsError){target.innerHTML='<p class="warning-text">戰場位置載入失敗：'+safe(positionsError.message)+'</p>';return;}
  const {data:playerLogs,error:playerLogsError}=await db.from('combat_action_logs').select('id,encounter_id,round_number,actor_character_id,target_character_id,action_type,result,roll_data,detail,action_point_cost,reaction_action_point_cost,created_at').in('encounter_id',encounterIds).order('created_at',{ascending:false}).limit(80);
  if(playerLogsError)console.warn('Player combat log load:',playerLogsError);
- const {data:playerMessages,error:playerMessagesError}=await db.from('combat_encounter_messages').select('id,encounter_id,sender_id,message_type,content,created_at').in('encounter_id',encounterIds).order('created_at',{ascending:false}).limit(300);
+ const {data:playerMessages,error:playerMessagesError}=await db.from('combat_encounter_messages').select('id,encounter_id,sender_id,sender_display_name,message_type,content,created_at').in('encounter_id',encounterIds).order('created_at',{ascending:false}).limit(300);
  if(playerMessagesError)console.warn('Player combat messages load:',playerMessagesError);
- const senderIds=[...new Set((playerMessages||[]).map(m=>m.sender_id))],{data:senderProfiles}=senderIds.length?await db.from('profiles').select('id,display_name').in('id',senderIds):{data:[]};
- const senderNames=new Map((senderProfiles||[]).map(p=>[p.id,p.display_name||'玩家']));(playerMessages||[]).forEach(m=>m.sender_name=senderNames.get(m.sender_id)||'玩家');
+ (playerMessages||[]).forEach(m=>m.sender_name=m.sender_display_name||'玩家');
  const chars=new Map(ownedRows.map(c=>[c.id,c])),encMap=new Map((encounters||[]).map(e=>[e.id,e]));
  const visible=participantRows.filter(p=>encMap.has(p.encounter_id));
  const partsByEncounter=new Map();(allParts||[]).forEach(p=>{if(!partsByEncounter.has(p.encounter_id))partsByEncounter.set(p.encounter_id,[]);partsByEncounter.get(p.encounter_id).push(p);});
@@ -2292,8 +2291,7 @@ async function loadCombatEncounters(){
  const logResult=rows.length?await db.from('combat_action_logs').select('id,encounter_id,round_number,actor_character_id,target_character_id,action_type,result,roll_data,detail,action_point_cost,reaction_action_point_cost,created_at').in('encounter_id',rows.map(e=>e.id)).order('created_at',{ascending:false}).limit(100):{data:[],error:null};
  const actionRows=logResult.data||[];
  const messageResult=rows.length?await db.from('combat_encounter_messages').select('id,encounter_id,sender_id,message_type,content,created_at').in('encounter_id',rows.map(e=>e.id)).order('created_at',{ascending:false}).limit(300):{data:[],error:null};
- const messages=messageResult.data||[],senderIds=[...new Set(messages.map(m=>m.sender_id))],{data:senderProfiles}=senderIds.length?await db.from('profiles').select('id,display_name').in('id',senderIds):{data:[]};
- const senderNames=new Map((senderProfiles||[]).map(p=>[p.id,p.display_name||'玩家']));messages.forEach(m=>m.sender_name=senderNames.get(m.sender_id)||'玩家');
+ const messages=messageResult.data||[];messages.forEach(m=>m.sender_name=m.sender_display_name||'玩家');
  const requestResult=rows.length?await db.from('combat_action_requests').select('id,encounter_id,actor_character_id,target_character_id,attack_attribute,skill_bonus,situational_modifier,note,status,created_at').eq('status','pending').in('encounter_id',rows.map(e=>e.id)).order('created_at',{ascending:true}):{data:[],error:null};
  const requestRows=requestResult.data||[];
  const positionResult=rows.length?await db.from('combat_unit_positions').select('encounter_id,character_id,x,y,updated_at').in('encounter_id',rows.map(e=>e.id)):{data:[],error:null};
