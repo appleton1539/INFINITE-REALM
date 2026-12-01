@@ -49,9 +49,7 @@
 - [戰技：擒拿、摔投與控制](technique-grapple.md)
 - [戰技：防禦、反擊、架勢與迎擊](technique-reaction-stance.md)
 
-
-
-## 共用效果定義（新增）
+## 共用效果定義
 
 共用效果字典已獨立建立於 `public.combat_effect_definitions`，只定義效果語義與必要參數，不會替每個來源自動補數值。
 
@@ -64,20 +62,16 @@
 
 重要區分：破甲只降低護甲減傷；護甲穿透忽略部分護甲減傷；無視護甲跳過護甲減免階段；破防降低指定防禦方式效率；無視防禦判定只跳過明確列出的防禦方式；護盾穿透只作用於護盾吸收。
 
-
 ## 元素與防禦來源完整檢查
 
 - [元素狀態與防禦穿透來源檢查紀錄](ELEMENTAL_DEFENSE_AUDIT.md)
 - [追加來源效果規格檢查（2026-12-01）](ADDITIONAL_SOURCE_AUDIT_20261201.md)
 
-此檢查涵蓋火系燃燒／火焰區域、冰系冰凍／減速、雷系麻痺，以及複合屬性法術與破甲相關戰技。原文只有直接傷害而沒有明確狀態的火球、火牆、火焰風暴等，已明確標示為「不自動附加燃燒」。
-
 ## 逐筆效果規格
 
-以下來源已建立獨立檔案，並將已知欄位寫入 `combat_effect_specs.mechanics`。所有記錄仍維持 `needs_specification`，因為至少一項執行必要欄位尚待確認；這些資料不能直接施放或套用。
+各來源需完整填寫 mechanics，並保持未完成狀態，直到必要參數、執行器與測試全部通過。
 
 ### 法術
-
 - [恐懼術（SPELL-SHD-011）](spells/fear.md)
 - [恐懼嚎叫（SPELL-SHD-012）](spells/fear-howl.md)
 - [虛弱詛咒（SPELL-SHD-016）](spells/weakness-curse.md)
@@ -86,9 +80,7 @@
 - [結冰（SPELL-ICE-004）](spells/ice.md)
 - [淨化術（SPELL-HOL-003）](spells/purification.md)
 
-
 ### 戰技
-
 - [穿甲箭（BOW-005）](techniques/armor-piercing-arrow.md)
 - [斷筋斬（KAT-003）](techniques/tendon-cut.md)
 - [破甲居合（KAT-006）](techniques/quick-draw-armor-break.md)
@@ -99,19 +91,12 @@
 - [掃腿槍（SP-005）](techniques/spear-sweep.md)
 - [破勢斬（SWR-004）](techniques/guard-break-slash.md)
 
-### 本批規格原則
-
-- 已有明確數值者，直接保存原始數值，例如恐懼1回合、恐懼嚎叫半徑8公尺、虛弱詛咒STR/DEX倍率、水之鎖束縛1回合、泥沼半徑3公尺與移速倍率0.6。
-- 未明確定義的骰式、射程、狀態解除標籤、打斷規則及地形判定，明確列入 `missing_fields`。
-- 不以「看起來合理」補足未知欄位；資料列維持 `needs_specification`，AI policy 禁止執行。
-- 法術的 MP 成本只從正式 `spells` 資料讀取，不由 AI 從描述推算。
-
 ## 效果狀態資料模型
 
 - [角色效果生命週期資料模型](CHARACTER_EFFECT_LIFECYCLE.md)
-
-此資料模型已加入型別欄位，但尚未建立伺服器端套用、週期結算、抵抗或到期執行器。
+- [效果執行前規格驗證器](EFFECT_EXECUTION_GATE.md)
+- [控制效果抵抗擲骰安全修正](CONTROL_RESISTANCE_ROLL_SECURITY.md)
 
 ## 尚未完成
 
-本次已建立規格索引與模組規範，但並未把所有法術／戰技標記為可執行。需要逐筆把來源描述轉成 mechanics，釐清資料中互相矛盾的數值，再實作對應 RPC 與測試。這是刻意的安全閘門，不是遺漏。
+目前已建立共用效果定義、來源規格索引與執行前驗證器，但尚未完成實際效果套用器，也沒有把所有來源標記為可執行。必須逐筆完成來源參數、伺服器端 RPC 與資料庫測試；這是刻意的安全閘門。
