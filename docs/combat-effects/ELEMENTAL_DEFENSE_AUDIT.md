@@ -119,3 +119,6 @@
 
 **本輪結論：** 三筆來源均維持未啟用狀態；沒有修改來源規格數值、沒有更改 `implementation_status`，也沒有讓 AI GM 執行未完成效果。
 
+- 傷害流程追查：一般傷害由 `private.resolve_combat_damage` 結算；武器傷害 `private.resolve_combat_weapon_damage` 也會呼叫該函式。因此該函式是目前最合適的伺服器端整合點。
+- 建議將受傷後重抵抗放在 `private.resolve_combat_damage` 的同一資料庫交易內，且必須在 HP／護盾實際結算後執行。重抵抗結果、效果解除及 action log 應可追溯；不可只依前端 Realtime 通知觸發。
+- 整合時需確認所有傷害入口（法術、DOT、環境傷害、GM 直接傷害及其他特殊傷害 RPC）是否都會經過同一結算函式。若存在繞過路徑，必須一併納入或明確禁止對這些路徑觸發受傷重抵抗。
