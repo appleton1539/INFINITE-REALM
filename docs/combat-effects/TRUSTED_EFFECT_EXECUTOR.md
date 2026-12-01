@@ -113,3 +113,5 @@ The spell-resolution panel in `index.html` now queries only `combat_effect_specs
 The GM enters the target character UUID and invokes `public.apply_combat_control_effect`. The browser does not submit duration, blocked actions, resistance DC, attribute, or a die result. If no source spec is enabled, the control selector and apply button remain disabled and the UI explains that no approved source is currently available. This is expected at present: 0 of 137 source specs are enabled.
 
 The round-resistance UI also no longer generates a browser-side D20; it sends a compatibility placeholder while the database generates the actual secure roll.
+
+The UI also includes `encounter_id` in its cast-log query and does not offer the apply action for a cast without an encounter. The RPC remains authoritative and rejects ended encounters even if a stale page still displays the cast.
