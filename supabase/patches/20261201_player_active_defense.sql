@@ -218,3 +218,28 @@ begin
   alter publication supabase_realtime add table public.combat_defense_requests;
  end if;
 end $$;
+
+-- Defense reactions include the defender's currently equipped defense bonuses.
+do $$
+declare v_def text; v_old text; v_new text;
+begin
+ select pg_get_functiondef('private.resolve_combat_player_defense(uuid,text,text)'::regprocedure) into v_def;
+ v_old := $old$v_mod:=floor((v_attr-10)/2)::integer;
+ v_roll:=private.ir_secure_d20();
+ v_total:=v_roll+v_mod;$old$;
+ v_new := $new$v_mod:=floor((v_attr-10)/2)::integer;
+ select coalesce(sum(i.defense_bonus),0)::integer into v_armor_bonus
+ from public.character_equipment ce
+ join public.character_inventory ci on ci.id=ce.inventory_item_id
+ join public.items i on i.id=ci.item_id
+ where ce.character_id=v_req.defender_character_id and ci.status='active' and i.status='published';
+ v_roll:=private.ir_secure_d20();
+ v_total:=v_roll+v_mod+v_armor_bonus;$new$;
+ if position(v_old in v_def)=0 then
+  if position('v_total:=v_roll+v_mod+v_armor_bonus;' in v_def)>0 then return; end if;
+  raise exception 'Cannot locate defense roll calculation block.';
+ end if;
+ execute replace(v_def,v_old,v_new);
+end $$;
+revoke all on function private.resolve_combat_player_defense(uuid,text,text) from public,anon;
+grant execute on function private.resolve_combat_player_defense(uuid,text,text) to authenticated;
