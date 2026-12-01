@@ -8,6 +8,7 @@ declare
   v_user uuid := auth.uid();
   v_role text;
   v_spec public.combat_effect_specs%rowtype;
+  v_definition public.combat_effect_definitions%rowtype;
   v_log public.spell_cast_logs%rowtype;
   v_encounter public.combat_encounters%rowtype;
   v_target public.characters%rowtype;
@@ -62,10 +63,11 @@ begin
     raise exception '效果元件尚未提供標準 runtime 定義。';
   end if;
 
-  if not exists (
-    select 1 from public.combat_effect_definitions d
-    where d.effect_key=p_effect_key
-  ) then raise exception '找不到共用效果定義。'; end if;
+  select * into v_definition from public.combat_effect_definitions d where d.effect_key=p_effect_key;
+  if not found then raise exception '找不到共用效果定義。'; end if;
+  if exists (select 1 from unnest(v_definition.required_parameters) rp where not (v_runtime ? rp)) then
+    raise exception 'runtime 尚未提供共用效果定義要求的全部參數。';
+  end if;
 
   if jsonb_typeof(v_runtime->'amount') <> 'number'
      or jsonb_typeof(v_runtime->'duration_rounds') <> 'number'
@@ -76,6 +78,9 @@ begin
   end if;
 
   v_amount := (v_runtime->>'amount')::numeric;
+  if (v_runtime->>'duration_rounds')::numeric <> trunc((v_runtime->>'duration_rounds')::numeric) then
+    raise exception 'duration_rounds 必須是整數。';
+  end if;
   v_duration := (v_runtime->>'duration_rounds')::integer;
   v_effect_type := v_runtime->>'effect_type';
   v_tick_timing := v_runtime->>'tick_timing';
@@ -83,8 +88,15 @@ begin
   if v_amount < 0 or v_amount > 100000 or v_duration < 1 or v_duration > 1000 then
     raise exception 'runtime 數值超出允許範圍。';
   end if;
-  if v_effect_type not in ('shield','dot','hot','control','buff','debuff','utility') then
-    raise exception 'runtime effect_type 不受支援。';
+  if v_effect_type not in ('dot','hot') then
+    raise exception '目前只開放一般週期傷害／治療；控制、元素、護甲與防禦效果尚未接入專用執行器。';
+  end if;
+  if v_runtime->>'resolver' not in ('generic_non_elemental_dot_v1','generic_hot_v1') then
+    raise exception '此效果尚未註冊可用的專用 resolver。';
+  end if;
+  if (v_effect_type='dot' and (v_runtime->>'resolver'<>'generic_non_elemental_dot_v1' or v_runtime->>'damage_type'<>'non_elemental'))
+     or (v_effect_type='hot' and v_runtime->>'resolver'<>'generic_hot_v1') then
+    raise exception 'runtime resolver 與效果類型不相符。';
   end if;
   if v_tick_timing not in ('start_of_round','end_of_round') then
     raise exception '目前執行器只支援回合開始或回合結束結算。';
@@ -238,6 +250,7 @@ declare
   v_encounter public.combat_encounters%rowtype;
   v_effect public.character_effects%rowtype;
   v_spec public.combat_effect_specs%rowtype;
+  v_definition public.combat_effect_definitions%rowtype;
   v_component jsonb;
   v_runtime jsonb;
   v_character public.characters%rowtype;
@@ -298,6 +311,8 @@ begin
     from public.combat_effect_specs
     where id=v_effect.source_effect_spec_id;
     if not found
+       or v_spec.source_kind <> 'spell'
+       or v_spec.source_id <> (select scl.spell_id from public.spell_cast_logs scl where scl.id=v_effect.source_cast_log_id)
        or v_spec.implementation_status <> 'implemented'
        or coalesce((v_spec.mechanics->>'execution_allowed')::boolean,false) is not true
        or (jsonb_typeof(v_spec.mechanics->'missing_fields')='array'
@@ -320,7 +335,13 @@ begin
        or v_runtime->>'tick_timing' <> p_phase
        or v_runtime->>'effect_type' <> v_effect.effect_type
        or jsonb_typeof(v_runtime->'amount') <> 'number'
-       or (v_runtime->>'amount')::numeric <> v_effect.amount then
+       or (v_runtime->>'amount')::numeric <> v_effect.amount
+       or (v_effect.effect_type='dot' and (v_runtime->>'resolver'<>'generic_non_elemental_dot_v1' or v_runtime->>'damage_type'<>'non_elemental'))
+       or (v_effect.effect_type='hot' and v_runtime->>'resolver'<>'generic_hot_v1') then
+      continue;
+    end if;
+    select * into v_definition from public.combat_effect_definitions d where d.effect_key=v_effect.effect_key;
+    if not found or exists (select 1 from unnest(v_definition.required_parameters) rp where not (v_runtime ? rp)) then
       continue;
     end if;
 
