@@ -18,6 +18,17 @@
 .admin-player-main{min-width:0}.admin-player-main b{display:block;color:var(--ink);overflow-wrap:anywhere}.admin-player-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
 .admin-player-meta span{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}.admin-player-actions{display:flex;gap:8px;flex-wrap:wrap}
 .admin-player-details{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.admin-character-inspect{margin-top:12px;padding:14px;border:1px solid #3b5276;border-radius:12px;background:#0b1628;overflow-wrap:anywhere}
+.admin-character-inspect[hidden]{display:none!important}
+.admin-character-inspect h4{margin:16px 0 8px;color:var(--gold);font-size:1rem}
+.admin-character-inspect h4:first-child{margin-top:0}
+.admin-character-inspect h5{margin:12px 0 6px;color:var(--blue)}
+.admin-character-inspect pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;background:#081222;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.8rem}
+.admin-character-inspect ul{padding-left:22px}.admin-character-inspect li{margin:6px 0;overflow-wrap:anywhere}
+.admin-character-vitals{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}
+.admin-character-vitals span{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#13223a;color:var(--muted);font-size:.9rem}
+.admin-character-vitals b{color:var(--ink)}
+@media(max-width:600px){.admin-character-inspect{padding:11px}.admin-player-details>button{width:100%;margin-top:8px}}
 @media(max-width:600px){.admin-player-card{grid-template-columns:1fr}.admin-player-actions button{flex:1}}
 .admin-filterbar .field{min-width:0}
 @media(max-width:680px){.admin-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-overview button{grid-column:1/-1}.admin-filterbar{grid-template-columns:1fr}}
@@ -1924,7 +1935,7 @@ async function loadAdminPlayerDirectory(){
  target.textContent='正在讀取玩家與角色資料…';
  const [{data:profiles,error:profileError},{data:characters,error:characterError}]=await Promise.all([
   db.from('profiles').select('id,display_name,role').order('display_name',{ascending:true}),
-  db.from('characters').select('id,owner_id,status,character_data,portrait_path').order('created_at',{ascending:false})
+  db.from('characters').select('id,owner_id,status,character_data,portrait_path,luck_reserve').order('created_at',{ascending:false})
  ]);
  if(profileError){target.textContent='玩家清單載入失敗：'+profileError.message;return;}
  if(characterError){target.textContent='角色資料載入失敗：'+characterError.message;return;}
@@ -1981,6 +1992,12 @@ async function loadAdminPlayerDirectory(){
     const list=(items)=>Array.isArray(items)&&items.length?'<ul>'+items.map(item=>'<li>'+safe(typeof item==='string'?item:[item.name||item.title||item.skill_name||'未命名',item.rank?'階級：'+item.rank:'',item.category||'',item.description||item.note||item.lore||'',item.effects||'',item.abilities||''].filter(Boolean).join('｜'))+'</li>').join('')+'</ul>':'<p class="muted">無資料</p>';
     const stats=d.attributes||d.stats||{};
     const statHtml=Object.keys(stats).length?'<div class="admin-player-meta">'+Object.entries(stats).map(([key,value])=>'<span>'+safe(key)+'：'+safe(value&&typeof value==='object'?(value.value??'—')+(value.role?'（'+value.role+'）':''):value)+'</span>').join('')+'</div>':'<p class="muted">無屬性資料</p>';
+    const baseLuck=stats.LUK??stats.luk??stats.luck;
+    const baseLuckValue=baseLuck&&typeof baseLuck==='object'?baseLuck.value:baseLuck;
+    const luckHtml='<div class="admin-character-vitals"><span>基礎運氣 LUK：<b>'+safe(baseLuckValue??'未設定')+'</b></span><span>運氣儲備：<b>'+safe(character.luck_reserve??'未初始化')+'</b></span></div>';
+    const derived=d.derived_stats||{};
+    const vitalValue=(key)=>derived[key]??d[key]?.value??d[key]??'—';
+    const vitalHtml='<div class="admin-character-vitals"><span>HP：<b>'+safe(vitalValue('current_hp'))+'</b> / '+safe(vitalValue('max_hp'))+'</span><span>MP：<b>'+safe(vitalValue('current_mp'))+'</b> / '+safe(vitalValue('max_mp'))+'</span><span>角色狀態：<b>'+safe(character.status||'未標示')+'</b></span></div>';
     let portrait=d.portrait?.data_url||'';
     if(!portrait&&character.portrait_path){
      const {data:stored,error}=await db.storage.from('character-images').createSignedUrl(character.portrait_path,1800);
@@ -1993,7 +2010,7 @@ async function loadAdminPlayerDirectory(){
     const gearHtml=Array.isArray(equipment)?list(equipment):'<pre>'+safe(JSON.stringify(equipment,null,2))+'</pre>';
     panel.innerHTML=(portrait?'<img class="photo-preview" style="max-width:190px;max-height:240px" src="'+safe(portrait)+'" alt="角色立繪">':'<p class="muted">尚無可顯示立繪</p>')+
      '<h4>基本資料</h4><p>'+safe(d.cname||d.name||'未命名角色')+'｜'+safe(d.crace||d.race||'種族未設定')+'｜'+safe(d.cclass||d.class||'職業未設定')+'</p>'+
-     '<h4>屬性</h4>'+statHtml+
+     '<h4>屬性</h4>'+statHtml+luckHtml+'<h4>生命與資源</h4>'+vitalHtml+
      '<h4>技能／法術</h4>'+skillHtml+(Array.isArray(d.spells)&&d.spells.length?'<h5>法術</h5>'+list(d.spells):'')+(Array.isArray(d.passives)&&d.passives.length?'<h5>被動能力</h5>'+list(d.passives):'')+
      '<h4>裝備</h4>'+gearHtml+
      (d.derived_stats?'<h4>衍生屬性</h4><pre>'+safe(JSON.stringify(d.derived_stats,null,2))+'</pre>':'')+
