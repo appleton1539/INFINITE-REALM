@@ -35,7 +35,7 @@ A component must include a canonical `runtime` object, and all required paramete
 
 ```json
 {
-  "effect_key": "burning",
+  "effect_key": "<approved_effect_key>",
   "missing_fields": [],
   "runtime": {
     "amount": 2,
@@ -48,13 +48,13 @@ A component must include a canonical `runtime` object, and all required paramete
     "duration_rounds": 2,
     "effect_type": "dot",
     "tick_timing": "start_of_round",
-    "resolver": "generic_non_elemental_dot_v1",
-    "damage_type": "non_elemental"
+    "resolver": "<registered_resolver>",
+    "damage_type": "<approved_damage_type>"
   }
 }
 ```
 
-This example must not be copied into a Burning source. Burning is fire damage and must not use the non-elemental resolver. A dedicated fire DOT resolver must be implemented before any burning source can be activated.
+This is a placeholder data shape only. The resolver and damage type must match the approved effect's actual mechanics; Burning is fire damage and must not use a non-elemental resolver. A dedicated fire DOT resolver must be implemented before any burning source can be activated.
 
 ## Tick executor
 
