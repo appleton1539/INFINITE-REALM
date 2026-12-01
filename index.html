@@ -2185,12 +2185,19 @@ async function loadPlayerCombatStatus(){
  if(!encounterIds.length){target.innerHTML='<p class="muted">目前沒有角色參與進行中或已結束的戰鬥。</p>';return;}
  const {data:encounters,error:encError}=await db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,grid_cell_meters,elapsed_game_seconds,outcome,winning_side').in('id',encounterIds).order('created_at',{ascending:false});
  if(encError){target.innerHTML='<p class="warning-text">戰鬥資料載入失敗：'+safe(encError.message)+'</p>';return;}
+ const {data:allParts,error:allPartsError}=await db.from('combat_participants').select('id,encounter_id,character_id,side,turn_order,is_active,max_action_points,current_action_points,characters(character_data)').in('encounter_id',encounterIds).order('turn_order',{ascending:true});
+ if(allPartsError){target.innerHTML='<p class="warning-text">戰場單位載入失敗：'+safe(allPartsError.message)+'</p>';return;}
+ const {data:positions,error:positionsError}=await db.from('combat_unit_positions').select('encounter_id,character_id,x,y').in('encounter_id',encounterIds);
+ if(positionsError){target.innerHTML='<p class="warning-text">戰場位置載入失敗：'+safe(positionsError.message)+'</p>';return;}
  const chars=new Map(ownedRows.map(c=>[c.id,c])),encMap=new Map((encounters||[]).map(e=>[e.id,e]));
  const visible=participantRows.filter(p=>encMap.has(p.encounter_id));
+ const partsByEncounter=new Map();(allParts||[]).forEach(p=>{if(!partsByEncounter.has(p.encounter_id))partsByEncounter.set(p.encounter_id,[]);partsByEncounter.get(p.encounter_id).push(p);});
+ const positionsByEncounter=new Map();(positions||[]).forEach(p=>{if(!positionsByEncounter.has(p.encounter_id))positionsByEncounter.set(p.encounter_id,[]);positionsByEncounter.get(p.encounter_id).push(p);});
  target.innerHTML=visible.length?visible.map(p=>{
   const e=encMap.get(p.encounter_id),c=chars.get(p.character_id),d=c?.character_data||{},ds=d.derived_stats||{},name=d.cname||d.name||'未命名角色',read=(k,legacy)=>ds[k]??d[k]?.value??d[k]??legacy,hp=read('current_hp','—'),maxHp=read('max_hp','—'),mp=read('current_mp','—'),maxMp=read('max_mp','—'),hpPct=Number(maxHp)>0?Math.max(0,Math.min(100,Number(hp)/Number(maxHp)*100)):0,mpPct=Number(maxMp)>0?Math.max(0,Math.min(100,Number(mp)/Number(maxMp)*100)):0,dead=ds.dead===true,incap=ds.incapacitated===true||Number(hp)<=0,active=e.status==='active'&&p.is_active&&p.turn_order===e.active_turn_index;
   const effects=Array.isArray(d.active_effects)?d.active_effects:Array.isArray(d.status_effects)?d.status_effects:[],effectHtml=effects.length?effects.map(x=>safe(typeof x==='string'?x:x.effect_name||x.name||x.status||'狀態')).join('、'):'目前無狀態效果';
-  return '<article class="card ir-player-combat-card"><div class="ir-hud-top"><div><b>'+safe(e.title||'未命名戰鬥')+'</b><small>角色：'+safe(name)+'｜'+(p.side==='ally'?'我方':p.side==='enemy'?'敵方':'中立')+'</small></div><span class="ir-hud-condition">'+(dead?'正式死亡':incap?'失能':active?'你的回合':e.status==='active'?'戰鬥進行中':e.status==='ended'?'已結束':'準備中')+'</span></div><p class="muted">第 '+safe(e.round_number||0)+' 回合｜遊戲時間 '+safe(e.elapsed_game_seconds||0)+' 秒｜每格 '+safe(e.grid_cell_meters||1)+' 公尺</p><div class="ir-hud-resource"><div class="ir-hud-label"><span>HP</span><b>'+safe(hp)+' / '+safe(maxHp)+'</b></div><div class="ir-hud-track hp"><i style="width:'+hpPct+'%"></i></div></div><div class="ir-hud-resource"><div class="ir-hud-label"><span>MP</span><b>'+safe(mp)+' / '+safe(maxMp)+'</b></div><div class="ir-hud-track mp"><i style="width:'+mpPct+'%"></i></div></div><p><b>行動點數：</b>'+safe(p.current_action_points)+'／'+safe(p.max_action_points)+' AP</p><p><b>狀態效果：</b>'+effectHtml+'</p></article>';
+  const encounterParts=partsByEncounter.get(e.id)||[],saved=positionsByEncounter.get(e.id)||[],ownedSet=new Set(ids),playerMap=renderCombatTacticalMap(e,encounterParts.map(q=>({...q,canControl:ownedSet.has(q.character_id)})),saved);
+  return '<article class="card ir-player-combat-card"><div class="ir-hud-top"><div><b>'+safe(e.title||'未命名戰鬥')+'</b><small>角色：'+safe(name)+'｜'+(p.side==='ally'?'我方':p.side==='enemy'?'敵方':'中立')+'</small></div><span class="ir-hud-condition">'+(dead?'正式死亡':incap?'失能':active?'你的回合':e.status==='active'?'戰鬥進行中':e.status==='ended'?'已結束':'準備中')+'</span></div><p class="muted">第 '+safe(e.round_number||0)+' 回合｜遊戲時間 '+safe(e.elapsed_game_seconds||0)+' 秒｜每格 '+safe(e.grid_cell_meters||1)+' 公尺</p><div class="ir-hud-resource"><div class="ir-hud-label"><span>HP</span><b>'+safe(hp)+' / '+safe(maxHp)+'</b></div><div class="ir-hud-track hp"><i style="width:'+hpPct+'%"></i></div></div><div class="ir-hud-resource"><div class="ir-hud-label"><span>MP</span><b>'+safe(mp)+' / '+safe(maxMp)+'</b></div><div class="ir-hud-track mp"><i style="width:'+mpPct+'%"></i></div></div><p><b>行動點數：</b>'+safe(p.current_action_points)+'／'+safe(p.max_action_points)+' AP</p><p><b>狀態效果：</b>'+effectHtml+'</p><details><summary>戰術地圖與移動</summary><p class="muted">目前僅能操作自己擁有且輪到行動的角色；其他單位位置依帳號資料庫權限顯示。</p>'+playerMap+'</details></article>';
  }).join(''):'<p class="muted">目前沒有可顯示的戰鬥參與紀錄。</p>';
 }
 
@@ -2260,6 +2267,26 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  el('combatEncounterStatus').textContent='戰鬥建立成功。參戰順序依照角色選取順序排列，請確認後開始。';el('combatEncounterTitle').value='';document.querySelectorAll('[data-combat-character]:checked').forEach(x=>x.checked=false);await loadCombatEncounters();
 });
 el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
+el('combatPlayerStatus')?.addEventListener('click',async event=>{
+ const map=event.target.closest('[data-tactical-map]');if(!map)return;
+ const status=map.querySelector('[data-map-status]'),unit=event.target.closest('[data-map-unit]'),cell=event.target.closest('[data-map-cell]');
+ if(event.target.closest('[data-map-clear]')){map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));if(status)status.textContent='已取消選取。';return;}
+ if(unit){
+  if(unit.dataset.canControl!=='true'){if(status)status.textContent='只能選擇自己擁有的角色。';return;}
+  map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));unit.classList.add('selected');
+  const sx=Number(unit.dataset.x),sy=Number(unit.dataset.y),ap=Number(unit.dataset.ap),meters=Number(map.dataset.cellMeters),occupied=new Set(Array.from(map.querySelectorAll('.ir-map-unit')).filter(x=>x!==unit).map(x=>x.dataset.x+','+x.dataset.y));let count=0;
+  map.querySelectorAll('[data-map-cell]').forEach(tile=>{const [x,y]=tile.dataset.mapCell.split(',').map(Number),distance=Math.hypot(x-sx,y-sy)*meters,cost=Math.max(1,Math.ceil((distance-1e-9)/4));if(distance>0&&cost<=ap&&!occupied.has(x+','+y)){tile.classList.add('ir-move-available');tile.dataset.moveMeters=distance.toFixed(2);tile.dataset.moveAp=cost;count++;}});
+  if(status)status.textContent='已選擇 '+unit.querySelector('.ir-map-unit-name')?.textContent+'。目前 '+ap+' AP，可到達 '+count+' 個格子。';return;
+ }
+ if(cell){
+  const selected=map.querySelector('.ir-map-unit.selected');if(!selected||!cell.classList.contains('ir-move-available'))return;
+  const [x,y]=cell.dataset.mapCell.split(',').map(Number),characterId=selected.dataset.mapUnit,encounterId=map.dataset.tacticalMap,meters=cell.dataset.moveMeters,cost=cell.dataset.moveAp;
+  if(status)status.textContent='正在移動：'+meters+' 公尺，預計消耗 '+cost+' AP…';map.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const {data,error}=await db.rpc('move_combat_unit',{p_encounter_id:encounterId,p_character_id:characterId,p_x:x,p_y:y});
+  if(error){if(status)status.textContent='移動失敗：'+error.message;map.querySelectorAll('button').forEach(b=>b.disabled=false);return;}
+  if(status)status.textContent='移動完成：'+data.distance+' 公尺（'+data.distance_cells+' 格），消耗 '+data.action_point_cost+' AP，剩餘 '+data.remaining_action_points+' AP。';await loadCombatEncounters();
+ }
+});
 el('combatEncounterList')?.addEventListener('change',event=>{
  const map=event.target.closest('[data-tactical-map]');if(!map)return;
  if(event.target.matches('[data-map-scale-input]'))return;
