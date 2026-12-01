@@ -1288,15 +1288,17 @@ async function loadInstanceDiceHistory(instanceId){
  }
 }
 function extractSingleDieSides(expression){
- const match=String(expression||'').match(/^[0-9]+d(4|6|8|10|12|20|100)(?:[+-][0-9]+)?$/);
- return match?Number(match[1]):null;
+ const text=String(expression||'').toLowerCase().replace(/\\s+/g,'');
+ const dice=[...text.matchAll(/[0-9]*d([0-9]+)/g)].map(match=>Number(match[1]));
+ if(!dice.length||dice.some(sides=>![4,6,8,10,12,20,100].includes(sides)))return null;
+ return Math.min(...dice);
 }
 async function renderLuckAdjustmentControl(targetId,diceRollId,instanceId,characterId,rollType,sides){
  const target=el(targetId);if(!target)return;
  const {data:character,error}=await db.from('characters').select('luck_reserve').eq('id',characterId).maybeSingle();
  if(error||!character){target.innerHTML='<p class="muted">無法讀取此角色的運氣儲備，請確認角色權限。</p>';return;}
  const supported=[4,6,8,10,12,20,100].includes(Number(sides));
- target.innerHTML='<div class="card" style="margin-top:12px;background:rgba(18,25,42,.55)"><h5>運氣調整</h5><p class="muted">目前運氣儲備：<strong class="gold">'+safe(character.luck_reserve)+'</strong>。'+(supported?'可在結果結算前調整骰值；正數提高結果，負數降低結果。':'此骰組目前不支援運氣調整（僅支援單一骰種 D4／D6／D8／D10／D12／D20／D100）。')+'</p>'+(supported?'<div class="fields"><div class="field"><label for="'+targetId+'Adjustment">總結果調整值（可正可負）</label><input id="'+targetId+'Adjustment" type="number" min="-100000" max="100000" step="1" value="1"></div></div><small class="muted">D'+sides+' 消耗倍率：'+(sides===4?'每點 3':([6,8,10].includes(sides)?'每點 2':sides===100?'每 5 點 1':'每點 1'))+' 點運氣。運氣可降至負數。</small><div class="actions"><button type="button" id="'+targetId+'Apply">確認使用運氣</button></div><div id="'+targetId+'Feedback" class="muted" aria-live="polite"></div>':'')+'</div>';
+ target.innerHTML='<div class="card" style="margin-top:12px;background:rgba(18,25,42,.55)"><h5>運氣調整</h5><p class="muted">目前運氣儲備：<strong class="gold">'+safe(character.luck_reserve)+'</strong>。'+(supported?'可在結果結算前調整骰值；正數提高結果，負數降低結果。混合骰組一律採最低骰種倍率。':'此骰組目前不支援運氣調整（骰種須為 D4／D6／D8／D10／D12／D20／D100）。')+'</p>'+(supported?'<div class="fields"><div class="field"><label for="'+targetId+'Adjustment">總結果調整值（可正可負）</label><input id="'+targetId+'Adjustment" type="number" min="-100000" max="100000" step="1" value="1"></div></div><small class="muted">最低骰種 D'+sides+' 消耗倍率：'+(sides===4?'每點 3':([6,8,10].includes(sides)?'每點 2':sides===100?'每 5 點 1':'每點 1'))+' 點運氣。運氣可降至負數。</small><div class="actions"><button type="button" id="'+targetId+'Apply">確認使用運氣</button></div><div id="'+targetId+'Feedback" class="muted" aria-live="polite"></div>':'')+'</div>';
  if(!supported)return;
  el(targetId+'Apply')?.addEventListener('click',()=>applyInstanceLuckAdjustment(targetId,diceRollId,instanceId));
 }
