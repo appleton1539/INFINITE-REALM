@@ -2215,7 +2215,7 @@ function setupCombatRealtime(encounterIds,characterIds=[]){
  const inFilter=values=>'in.('+values.join(',')+')';
  let channel=db.channel('ir-combat-live-'+currentUser.id);
  const refresh=()=>{if(combatRealtimeTimer)clearTimeout(combatRealtimeTimer);combatRealtimeTimer=setTimeout(async()=>{if(!currentUser)return;if(combatRealtimeLoading){refresh();return;}combatRealtimeLoading=true;try{await loadCombatEncounters();}finally{combatRealtimeLoading=false;}},180);};
- for(const table of ['combat_unit_positions','combat_participants','combat_action_logs','combat_action_requests','combat_encounter_messages']){
+ for(const table of ['combat_unit_positions','combat_participants','combat_action_logs','combat_action_requests','combat_encounter_messages','combat_defense_requests']){
   channel=channel.on('postgres_changes',{event:'*',schema:'public',table,filter:'encounter_id='+inFilter(ids)},refresh);
  }
  channel=channel.on('postgres_changes',{event:'*',schema:'public',table:'combat_encounters',filter:'id='+inFilter(ids)},refresh);
@@ -2251,6 +2251,8 @@ async function loadPlayerCombatStatus(){
  if(positionsError){target.innerHTML='<p class="warning-text">戰場位置載入失敗：'+safe(positionsError.message)+'</p>';return;}
  const {data:playerLogs,error:playerLogsError}=await db.from('combat_action_logs').select('id,encounter_id,round_number,actor_character_id,target_character_id,action_type,result,roll_data,detail,action_point_cost,reaction_action_point_cost,created_at').in('encounter_id',encounterIds).order('created_at',{ascending:false}).limit(80);
  if(playerLogsError)console.warn('Player combat log load:',playerLogsError);
+ const {data:playerDefenseRequests,error:playerDefenseRequestsError}=await db.from('combat_defense_requests').select('id,encounter_id,action_log_id,attacker_character_id,defender_character_id,status,created_at').in('encounter_id',encounterIds).eq('status','pending');
+ if(playerDefenseRequestsError)console.warn('Player defense request load:',playerDefenseRequestsError);
  const {data:playerMessages,error:playerMessagesError}=await db.from('combat_encounter_messages').select('id,encounter_id,sender_id,sender_display_name,message_type,content,created_at').in('encounter_id',encounterIds).order('created_at',{ascending:false}).limit(300);
  if(playerMessagesError)console.warn('Player combat messages load:',playerMessagesError);
  (playerMessages||[]).forEach(m=>m.sender_name=m.sender_display_name||'玩家');
@@ -2270,8 +2272,9 @@ async function loadPlayerCombatStatus(){
   const enemyOptions=encounterParts.filter(q=>q.side!==p.side&&q.is_active&&q.characters?.character_data?.derived_stats?.dead!==true).map(q=>{const cd=q.characters?.character_data||{};return '<option value="'+safe(q.character_id)+'">'+safe(cd.cname||cd.name||'敵方單位 '+q.character_id.slice(0,8))+'</option>';}).join('');
   const playerAttackTechniques=(playerTechniques||[]).filter(t=>t.character_id===p.character_id&&t.status==='active'&&t.techniques?.status==='published').map(t=>'<option value="'+safe(t.technique_id)+'">'+safe(t.techniques?.name||t.technique_id)+'｜熟練 '+safe(t.proficiency)+'</option>').join('');
   const attackRequestForm=e.status==='active'&&active&&!dead&&!incap&&enemyOptions?'<details class="ir-player-attack-request"><summary>直接發動攻擊</summary><p class="muted">攻擊加值、戰技熟練、裝備加值、目標防禦與 AP 消耗由伺服器計算；命中後再進行傷害結算。</p><div class="fields"><div class="field"><label>攻擊目標</label><select data-player-attack-target="'+safe(e.id)+'">'+enemyOptions+'</select></div><div class="field"><label>攻擊屬性</label><select data-player-attack-attribute="'+safe(e.id)+'"><option value="STR">STR 力量</option><option value="DEX">DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div><div class="field wide"><label>已學會的戰技（選填）</label><select data-player-attack-technique="'+safe(e.id)+'"><option value="">一般攻擊</option>'+playerAttackTechniques+'</select></div></div><button type="button" data-player-combat-attack="'+safe(e.id)+'" data-player-combat-actor="'+safe(p.character_id)+'">擲骰並結算攻擊</button></details>':'';
+  const pendingDefenseHtml=(playerDefenseRequests||[]).filter(r=>r.encounter_id===e.id&&r.defender_character_id===p.character_id).map(r=>'<div class="card ir-pending-defense"><h5>你受到玩家攻擊，需要選擇防禦</h5><p>攻擊者：'+safe(encounterPartsName(encounterParts,r.attacker_character_id))+'。攻擊已擲骰，請選擇反應；防禦骰由伺服器擲出。</p><div class="fields"><div class="field"><label>防禦方式</label><select data-player-defense-reaction="'+safe(r.id)+'"><option value="dodge">閃避（DEX）</option><option value="block">格擋（STR）</option><option value="counter">反擊（STR／DEX）</option></select></div><div class="field"><label>防禦屬性</label><select data-player-defense-attribute="'+safe(r.id)+'"><option value="DEX">DEX 敏捷</option><option value="STR">STR 力量</option></select></div></div><button type="button" data-player-combat-defense="'+safe(r.id)+'">擲骰並執行防禦（消耗 1 AP）</button></div>').join('');
   const playerCounterHtml=(playerLogs||[]).filter(a=>a.encounter_id===e.id&&a.target_character_id===p.character_id&&a.action_type==='attack'&&a.result==='counter_opportunity'&&!a.roll_data?.counter_resolved&&encounterParts.some(q=>q.character_id===a.actor_character_id&&q.is_active&&q.characters?.character_data?.derived_stats?.dead!==true)).map(a=>{const foe=encounterPartsName(encounterParts,a.actor_character_id),opts=(playerTechniques||[]).filter(t=>t.character_id===p.character_id&&t.status==='active'&&t.techniques?.status==='published').map(t=>'<option value="'+safe(t.technique_id)+'">'+safe(t.techniques?.name||t.technique_id)+'｜熟練 '+safe(t.proficiency)+'</option>').join('');return '<div class="card"><h5>你取得反擊機會</h5><p>可反擊目標：'+safe(foe)+'｜第 '+safe(a.round_number)+' 回合</p><div class="fields"><div class="field"><label>反擊屬性</label><select data-player-counter-attribute="'+safe(a.id)+'"><option value="STR">STR 力量</option><option value="DEX">DEX 敏捷</option><option value="CON">CON 體質</option></select></div><div class="field"><label>已學會的戰技（選填）</label><select data-player-counter-technique="'+safe(a.id)+'"><option value="">一般反擊</option>'+opts+'</select></div></div><button type="button" data-player-combat-counter="'+safe(a.id)+'">執行反擊（消耗 1 AP）</button></div>';}).join('');
-  return '<article class="card ir-player-combat-card"><div class="ir-hud-top"><div><b>'+safe(e.title||'未命名戰鬥')+'</b><small>角色：'+safe(name)+'｜'+(p.side==='ally'?'我方':p.side==='enemy'?'敵方':'中立')+'</small></div><span class="ir-hud-condition">'+(dead?'正式死亡':incap?'失能':active?'你的回合':e.status==='active'?'戰鬥進行中':e.status==='ended'?'已結束':'準備中')+'</span></div><p class="muted">第 '+safe(e.round_number||0)+' 回合｜遊戲時間 '+safe(e.elapsed_game_seconds||0)+' 秒｜每格 '+safe(e.grid_cell_meters||1)+' 公尺</p><div class="ir-hud-resource"><div class="ir-hud-label"><span>HP</span><b>'+safe(hp)+' / '+safe(maxHp)+'</b></div><div class="ir-hud-track hp"><i style="width:'+hpPct+'%"></i></div></div><div class="ir-hud-resource"><div class="ir-hud-label"><span>MP</span><b>'+safe(mp)+' / '+safe(maxMp)+'</b></div><div class="ir-hud-track mp"><i style="width:'+mpPct+'%"></i></div></div><p><b>行動點數：</b>'+safe(p.current_action_points)+'／'+safe(p.max_action_points)+' AP</p><p><b>狀態效果：</b>'+effectHtml+'</p>' +playerLogPanel+renderCombatMessagePanel(e.id,playerMessages,false,e.status==='active')+playerCounterHtml+attackRequestForm+'<details><summary>戰術地圖與移動</summary><p class="muted">目前僅能操作自己擁有且輪到行動的角色；其他單位位置依帳號資料庫權限顯示。</p>'+playerMap+'</details></article>';
+  return '<article class="card ir-player-combat-card"><div class="ir-hud-top"><div><b>'+safe(e.title||'未命名戰鬥')+'</b><small>角色：'+safe(name)+'｜'+(p.side==='ally'?'我方':p.side==='enemy'?'敵方':'中立')+'</small></div><span class="ir-hud-condition">'+(dead?'正式死亡':incap?'失能':active?'你的回合':e.status==='active'?'戰鬥進行中':e.status==='ended'?'已結束':'準備中')+'</span></div><p class="muted">第 '+safe(e.round_number||0)+' 回合｜遊戲時間 '+safe(e.elapsed_game_seconds||0)+' 秒｜每格 '+safe(e.grid_cell_meters||1)+' 公尺</p><div class="ir-hud-resource"><div class="ir-hud-label"><span>HP</span><b>'+safe(hp)+' / '+safe(maxHp)+'</b></div><div class="ir-hud-track hp"><i style="width:'+hpPct+'%"></i></div></div><div class="ir-hud-resource"><div class="ir-hud-label"><span>MP</span><b>'+safe(mp)+' / '+safe(maxMp)+'</b></div><div class="ir-hud-track mp"><i style="width:'+mpPct+'%"></i></div></div><p><b>行動點數：</b>'+safe(p.current_action_points)+'／'+safe(p.max_action_points)+' AP</p><p><b>狀態效果：</b>'+effectHtml+'</p>' +playerLogPanel+renderCombatMessagePanel(e.id,playerMessages,false,e.status==='active')+pendingDefenseHtml+playerCounterHtml+attackRequestForm+'<details><summary>戰術地圖與移動</summary><p class="muted">目前僅能操作自己擁有且輪到行動的角色；其他單位位置依帳號資料庫權限顯示。</p>'+playerMap+'</details></article>';
  }).join(''):'<p class="muted">目前沒有可顯示的戰鬥參與紀錄。</p>';
  setupCombatRealtime(encounterIds,ids);
  animateCombatMapMovement(previousMapPositions);
@@ -2363,7 +2366,8 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
 el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
 el('combatPlayerStatus')?.addEventListener('click',async event=>{
  const attack=event.target.closest('[data-player-combat-attack]'),
-  counter=event.target.closest('[data-player-combat-counter]');
+  counter=event.target.closest('[data-player-combat-counter]'),
+  defense=event.target.closest('[data-player-combat-defense]');
  if(attack){
   const id=attack.dataset.playerCombatAttack,actor=attack.dataset.playerCombatActor,
    target=document.querySelector('[data-player-attack-target="'+id+'"]')?.value,
@@ -2379,12 +2383,23 @@ el('combatPlayerStatus')?.addEventListener('click',async event=>{
   });
   if(error){alert('攻擊判定失敗：'+error.message);attack.disabled=false;return;}
   const r=data;
-  alert((r.hit?'攻擊命中（待結算傷害）':'攻擊未命中')+
+  alert((r.pending_defense?'攻擊判定完成，等待目標玩家防禦':r.hit?'攻擊命中（待結算傷害）':'攻擊未命中')+
    '\\nD20：'+r.d20+'\\n屬性修正：'+r.attribute_modifier+
    '\\n戰技熟練：'+r.technique_proficiency+'\\n武器加值：'+r.weapon_attack_bonus+
    '\\n總值：'+r.total+'\\n目標防禦：'+r.target_defense+
    '\\nAP 消耗：'+r.action_point_cost+'；剩餘 AP：'+r.actor_ap_remaining+
    '\\n攻擊紀錄 ID：'+r.action_log_id);
+  await loadCombatEncounters();return;
+ }
+ if(defense){
+  const id=defense.dataset.playerCombatDefense,
+   reaction=document.querySelector('[data-player-defense-reaction="'+id+'"]')?.value,
+   attribute=document.querySelector('[data-player-defense-attribute="'+id+'"]')?.value;
+  if(!confirm('確定執行'+({dodge:'閃避',block:'格擋',counter:'反擊'}[reaction]||'防禦')+'？將消耗 1 AP，防禦骰由伺服器擲出。'))return;
+  defense.disabled=true;
+  const {data,error}=await db.rpc('resolve_combat_player_defense',{p_request_id:id,p_reaction:reaction,p_defense_attribute:attribute});
+  if(error){alert('防禦判定失敗：'+error.message);defense.disabled=false;return;}
+  alert((data.result==='counter_opportunity'?'防禦成功，取得反擊機會！':data.success?'防禦成功，攻擊被化解。':'防禦失敗，攻擊命中。')+'\\nD20：'+data.d20+'\\n防禦總值：'+data.defense_total+'\\n攻擊總值：'+data.attack_total+'\\n剩餘 AP：'+data.remaining_ap);
   await loadCombatEncounters();return;
  }
  if(counter){
