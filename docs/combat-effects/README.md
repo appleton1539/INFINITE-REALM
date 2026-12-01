@@ -106,6 +106,8 @@
 
 - [傷害結算入口與受傷觸發稽核](DAMAGE_ENTRYPOINT_AUDIT.md)
 
+- [共用傷害事件與受傷後重抵抗管線（2026-12-02）](../../supabase/patches/20261202_create_shared_damage_event_pipeline.sql)
+
 ## 伺服器端效果執行器
 
 - [可信任效果套用與回合結算執行器](TRUSTED_EFFECT_EXECUTOR.md)
