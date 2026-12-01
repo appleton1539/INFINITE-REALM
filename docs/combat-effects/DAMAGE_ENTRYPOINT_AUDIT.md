@@ -103,3 +103,56 @@ character_effects 已有 effect_key、source_effect_spec_id、source_cast_log_id
 ### 本輪實作界線
 
 本輪只更新稽核文件，沒有修改線上資料庫、函式、權限或前端。共用傷害事件表及 helper 尚未建立。另有一項規則仍需 GM 裁定：若傷害被護盾完全吸收、HP 實際扣除為 0，是否仍算「受到任何傷害」並觸發冰霜新星重抵抗。未裁定前，不應啟用冰霜新星。
+
+
+## 2026-12-02 共用傷害事件系統：第一階段已部署
+
+### 事件判定契約
+
+本專案已採用以下統一規則：
+
+- 傷害在「護甲／減傷結算後、護盾吸收前」仍大於 0，即建立 damage event。
+- 即使護盾完全吸收、實際 HP 損失為 0，仍屬有效受傷事件，符合 after-any-damage 觸發條件。
+- 若護甲減免後傷害為 0，不建立事件、不觸發重抵抗。
+- HP damage 欄位記錄實際 HP 下降量，不把超過死亡門檻的 overkill 誤記為實際 HP 損失。
+- 治療、復活及 GM 資源調整不經過此傷害事件流程。
+
+### 新增資料表
+
+- `private.combat_damage_events`：每個目標每次傷害結算建立一筆事件，記錄遭遇戰、目標、傷害來源、原始傷害、護甲後傷害、護盾吸收、實際 HP 損失及 HP 前後值。
+- `private.combat_damage_effect_retests`：記錄每個傷害事件對每個控制效果的重抵抗結果；唯一約束為 `(damage_event_id, effect_id)`。
+- 兩表位於 private schema、啟用 RLS，且撤銷 public、anon、authenticated 的直接資料表權限。
+
+### 伺服器端共用 helper
+
+新增 `private.ir_record_damage_event_and_retest(...)`：
+
+1. 只接受可信傷害結算函式傳入的事件數值，不接受客戶端骰點。
+2. 以 `private.ir_secure_d20()` 產生 D20。
+3. 只處理仍有效、剩餘回合大於 0 的控制效果。
+4. 必須核對來源規格為已啟用的法術來源、施法紀錄與遭遇戰一致、runtime 的 `retest_rule = after_any_damage)，且 runtime 抵抗屬性／DC 與效果資料列一致。
+5. 抵抗成功立即將效果設為 `cancelled`；失敗維持 `active`，不額外扣除持續回合。
+6. 正式死亡角色或已結束遭遇戰不再執行重抵抗。
+7. 每個效果的抵抗歷史會附上 `damage_event_id`，供稽核追蹤。
+
+### 已接入的傷害入口
+
+| 入口 | 狀態 |
+|---|---|
+| `private.resolve_combat_damage` | 已接入；武器、骰式與新版單體法術傷害共用 |
+| `private.ir_tick_encounter_effects_trusted` | 已接入 DOT |
+| `private.tick_character_effect` | 已接入 DOT，並對綁定施法紀錄的效果增加本場 GM、有效遭遇戰及有效參戰者檢查 |
+| `private.record_spell_damage_batch` | 已接入，每個目標各自建立事件 |
+| `private.record_spell_effect` | 已接入單筆 damage 效果 |
+
+舊版批次及單筆法術結算入口另已補上本場 GM、遭遇戰 active 狀態、施法者與目標有效參戰檢查，並修正角色權限檢查的 NULL 三值邏輯漏洞。前端目前仍使用這些 RPC，因此保留相容入口，沒有直接撤銷其 EXECUTE 權限。
+
+### SQL patch 與驗證狀態
+
+- SQL patch：`supabase/patches/20261202_create_shared_damage_event_pipeline.sql`
+- GitHub commit：`697ae493e0a90e723bfe6051f8ddc91933e1f033`
+- 已在 Supabase 線上資料庫建立兩張表及 helper，並修改上述五個傷害入口。
+- 靜態驗證已確認五個入口均包含 helper 呼叫，且 helper 不允許 authenticated／anon 直接執行。
+- 尚未完成真實遭遇戰中的資料庫整合測試、護盾完全吸收測試、重複事件測試及雙帳號瀏覽器 E2E。
+- 目前冰霜新星來源規格仍未完成，沒有任何來源因此自動啟用；本次只完成共用事件底層，不能宣稱冰霜新星已可實際施放或已通過完整測試。
+
