@@ -2108,6 +2108,7 @@ async function loadCombatEncounters(){
   }
  }
 }
+window.loadCombatEncounters = loadCombatEncounters;
 el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
  if(!currentUser||!['gm','admin','super_admin'].includes(currentRole)){alert('只有 GM 或管理員可以建立戰鬥。');return;}
  const title=el('combatEncounterTitle').value.trim(),instanceId=el('combatInstanceId').value.trim()||null,selected=Array.from(document.querySelectorAll('[data-combat-character]:checked')),ids=selected.map(x=>x.value),allyIds=selected.filter(x=>document.querySelector('[data-combat-side="'+x.value+'"]')?.value==='ally').map(x=>x.value);
