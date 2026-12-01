@@ -60,3 +60,46 @@
 本輪僅完成函式定義、呼叫關係與 EXECUTE 權限稽核，尚未修改資料庫函式或權限。原因是舊版法術結算入口與 DOT tick 仍直接扣 HP，若現在只修改 `private.resolve_combat_damage`，會產生不完整的規則行為。
 
 在共用事件 helper、舊入口遷移、重複事件防護及測試完成前，冰霜新星仍不得標記為 `implemented`，其來源規格保持停用。
+
+
+## 2026-12-02 追加稽核：舊入口仍被前端使用
+
+本次重新讀取線上函式與目前 main 分支的 index.html，確認舊入口不是單純遺留資料庫函式：
+
+- 前端 GM 狀態管理仍呼叫 tick_character_effect。
+- 前端法術批次傷害結算仍呼叫 record_spell_damage_batch。
+- 前端法術效果手動記錄仍呼叫 record_spell_effect。
+
+因此，不能直接撤銷這三個 RPC 的 EXECUTE 權限，否則會破壞目前 GM 法術結算介面。必須先把前端流程遷移到安全的新 RPC，再淘汰舊入口。
+
+### 舊版法術入口的授權缺口
+
+重新檢查 private.record_spell_damage_batch 與 private.record_spell_effect 的線上定義，發現：
+
+1. 兩者皆為 SECURITY DEFINER，authenticated 可直接執行 private 函式；public wrapper 也允許 authenticated 呼叫。
+2. 兩者都以 if v_role not in ('gm','admin','super_admin') then ... 驗證角色。當查不到 profile、v_role 為 SQL NULL 時，NOT IN 結果也是 NULL，PL/pgSQL 的 IF 不會把 NULL 當 TRUE，因此檢查可能被跳過。應改成明確 fail-closed，例如 if coalesce(v_role,'') not in (...) then。
+3. 兩者會鎖定施法紀錄並檢查 resolution_status='success'，但函式本身沒有確認呼叫者是該 spell_cast_logs.encounter_id 的 GM，也沒有在函式內確認施法者與目標屬於該遭遇戰的有效參戰者。若產品規則要求只有本場 GM 可結算，現有檢查不足。
+4. 批次傷害有每個目標避免重複結算的檢查；單筆 record_spell_effect 則沒有等價的每目標 damage 唯一性檢查。
+
+上述是根據線上函式定義進行的靜態安全稽核，尚未以低權限測試帳號實際驗證可否利用；在修正及負向測試前，應視為需要優先處理的風險。
+
+### 資料模型確認
+
+character_effects 已有 effect_key、source_effect_spec_id、source_cast_log_id、resistance_attribute、resistance_dc、last_tick_round 等欄位，可供控制效果與抵抗資料使用；但目前沒有可直接重用的傷害事件 ID 欄位。
+
+傷害來源紀錄分散於：
+- combat_action_logs：有 encounter、actor、target、action、roll_data。
+- spell_cast_logs：有 encounter、caster、spell、對應 combat action log。
+- spell_effect_resolutions：有 cast log、target、effect type、amount，但沒有實際 HP damage／護盾吸收欄位。
+
+因此，共用傷害事件不應只以 action log ID 當唯一識別：一個批次施法可同時命中多個目標，同一來源動作需要為每個目標保留獨立事件。建議新增獨立 damage_event_id，並以唯一約束防止同一事件對同一控制效果重複執行 after-damage 抵抗。
+
+### 鎖定與交易順序注意事項
+
+目前一般傷害 resolver 先鎖 action log、encounter、target character，再鎖護盾；遭遇戰 DOT tick 先鎖 encounter，再逐一鎖 effect、character 與 shield；舊版法術批次路徑則先鎖 cast log，再逐目標鎖 character 與 shield。
+
+未來共用 helper 應避免反向再鎖來源紀錄或 encounter，以免與現有流程形成循環等待。建議 helper 只在傷害交易已鎖定目標角色後，鎖定該角色仍有效的控制效果，記錄事件及抵抗結果；批次傷害按固定目標順序處理，並在整批交易失敗時一併回滾。
+
+### 本輪實作界線
+
+本輪只更新稽核文件，沒有修改線上資料庫、函式、權限或前端。共用傷害事件表及 helper 尚未建立。另有一項規則仍需 GM 裁定：若傷害被護盾完全吸收、HP 實際扣除為 0，是否仍算「受到任何傷害」並觸發冰霜新星重抵抗。未裁定前，不應啟用冰霜新星。
