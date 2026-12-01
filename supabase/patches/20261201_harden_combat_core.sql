@@ -57,6 +57,8 @@ begin
     if position(v_old in v_def) = 0 then raise exception 'Cannot locate reaction AP validation clause'; end if;
     v_def := replace(v_def, v_old, v_new);
   end if;
+  v_def := replace(v_def, 'p_action_point_cost<0 or p_action_point_cost>20', 'p_action_point_cost<1 or p_action_point_cost>20');
+  v_def := replace(v_def, 'p_reaction_action_point_cost<0 or p_reaction_action_point_cost>20', 'p_reaction_action_point_cost<1 or p_reaction_action_point_cost>20');
   execute v_def;
 
   -- Counterattack: secure D20 and allow the current encounter GM.
@@ -66,6 +68,8 @@ begin
   end if;
   v_old := 'if v_role not in (''gm'',''admin'',''super_admin'') then raise exception ''只有 GM 或管理員可以執行反擊判定。''; end if;';
   v_def := replace(v_def, v_old, '');
+  v_def := replace(v_def, 'p_action_point_cost<0 or v_counterer.current_action_points<p_action_point_cost', 'p_action_point_cost<1 or p_action_point_cost>20 or v_counterer.current_action_points<p_action_point_cost');
+  v_def := replace(v_def, 'array[''all'',''attack'']', 'array[''all'',''attack'',''reactions'']');
   execute v_def;
 
   -- Damage settlement: authorize by encounter GM, not by global GM role only.
