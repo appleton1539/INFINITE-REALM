@@ -2459,12 +2459,12 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  match=diceText.match(/^(100|[1-9][0-9]?)\s*[dD]\s*(1000|[1-9][0-9]{0,2})$/);
  if(techniqueId){
   if(!Number.isFinite(armor)||armor<0){alert('額外護甲減傷不可小於 0。');return;}
-  if(!confirm('確認使用已學會的戰技？\\n戰技骰式、固定傷害加值及 MP 消耗皆由伺服器讀取正式資料，並由伺服器擲骰。'))return;
+  if(!confirm('確認使用已學會的戰技？\n戰技骰式、固定傷害加值及 MP 消耗皆由伺服器讀取正式資料，並由伺服器擲骰。'))return;
   damage.disabled=true;
   result=await db.rpc('resolve_combat_technique_damage',{p_log_id:logId,p_technique_id:techniqueId,p_armor_reduction:armor});
   if(result.error){alert('戰技結算失敗：'+result.error.message);damage.disabled=false;return;}
   const techniqueResultData=result.data;
-  alert('戰技傷害結算完成。\\n戰技：'+techniqueResultData.technique_name+'\\n骰式：'+techniqueResultData.dice_expression+'（骰點 '+techniqueResultData.dice.join(', ')+'）\\n固定加值：'+techniqueResultData.base_damage_bonus+'\\n原始傷害：'+techniqueResultData.raw_damage+'\\nMP：'+techniqueResultData.mp_before+' → '+techniqueResultData.mp_after+'\\nHP：'+techniqueResultData.hp_before+' → '+techniqueResultData.hp_after);
+  alert('戰技傷害結算完成。\n戰技：'+techniqueResultData.technique_name+'\n骰式：'+techniqueResultData.dice_expression+'（骰點 '+techniqueResultData.dice.join(', ')+'）\n固定加值：'+techniqueResultData.base_damage_bonus+'\n原始傷害：'+techniqueResultData.raw_damage+'\nMP：'+techniqueResultData.mp_before+' → '+techniqueResultData.mp_after+'\nHP：'+techniqueResultData.hp_before+' → '+techniqueResultData.hp_after);
   await loadCombatEncounters();return;
  }
  if(!match||!Number.isInteger(flat)||!Number.isFinite(armor)||armor<0){
