@@ -50,6 +50,20 @@
 - [戰技：防禦、反擊、架勢與迎擊](technique-reaction-stance.md)
 
 
+
+## 共用效果定義（新增）
+
+共用效果字典已獨立建立於 `public.combat_effect_definitions`，只定義效果語義與必要參數，不會替每個來源自動補數值。
+
+- [燃燒／灼傷](definitions/burning.md)
+- [冰凍／凍結](definitions/freezing.md)
+- [麻痺](definitions/paralysis.md)
+- [破甲、護甲穿透與無視護甲](definitions/armor.md)
+- [破防、無視防禦與護盾穿透](definitions/defense-bypass.md)
+- [共通傷害結算順序](definitions/damage-resolution-order.md)
+
+重要區分：破甲只降低護甲減傷；護甲穿透忽略部分護甲減傷；無視護甲跳過護甲減免階段；破防降低指定防禦方式效率；無視防禦判定只跳過明確列出的防禦方式；護盾穿透只作用於護盾吸收。
+
 ## 逐筆效果規格
 
 以下來源已建立獨立檔案，並將已知欄位寫入 `combat_effect_specs.mechanics`。所有記錄仍維持 `needs_specification`，因為至少一項執行必要欄位尚待確認；這些資料不能直接施放或套用。
