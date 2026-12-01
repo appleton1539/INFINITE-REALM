@@ -31,3 +31,8 @@
 The public RPC keeps the old `p_d20_roll` parameter so the current admin interface does not break, but the database implementation no longer uses that value. `private.resist_character_control` now generates the resistance D20 with `private.ir_secure_d20()` and returns the server-generated result. The role check also uses `coalesce(v_role,'')` so a missing profile cannot pass the GM/admin gate through SQL NULL semantics.
 
 This removes trust in browser-side dice generation. The browser may still generate a value for compatibility, but it has no effect on the stored result.
+
+
+## Legacy GM manual control-state path
+
+The GM-only `private.create_character_effect` path was also updated. It keeps the existing UI contract but ignores and strips client-supplied `initial_roll`, rolls through `private.ir_secure_d20()`, validates the blocked-action list against the same server allowlist, and uses a NULL-safe GM/admin role check. This path is a manual GM adjudication tool; source-bound spell control effects should use `public.apply_combat_control_effect`.
