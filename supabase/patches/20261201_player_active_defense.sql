@@ -243,3 +243,25 @@ begin
 end $$;
 revoke all on function private.resolve_combat_player_defense(uuid,text,text) from public,anon;
 grant execute on function private.resolve_combat_player_defense(uuid,text,text) to authenticated;
+
+-- Null-safe ownership checks: NULL owner_id must never authorize an NPC as a player character.
+do $ownership_patch$
+declare v_def text;
+begin
+ select pg_get_functiondef('private.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text)'::regprocedure) into v_def;
+ v_def:=replace(v_def,
+  'if not v_is_gm and v_owner<>v_user then raise exception ''玩家只能操作自己擁有的角色。''; end if;',
+  'if not v_is_gm and v_owner is distinct from v_user then raise exception ''玩家只能操作自己擁有的角色。''; end if;');
+ execute v_def;
+ select pg_get_functiondef('private.submit_combat_pvp_attack(uuid,uuid,uuid,text,text)'::regprocedure) into v_def;
+ v_def:=replace(v_def,
+  'if not found or v_owner<>v_user then raise exception ''玩家只能使用自己擁有的角色。''; end if;',
+  'if not found or v_owner is distinct from v_user then raise exception ''玩家只能使用自己擁有的角色。''; end if;');
+ execute v_def;
+ select pg_get_functiondef('private.resolve_combat_player_defense(uuid,text,text)'::regprocedure) into v_def;
+ v_def:=replace(v_def,
+  'if not found or not(v_owner=v_user or v_enc.gm_id=v_user or v_role in (''admin'',''super_admin'')) then',
+  'if not found or (v_owner is distinct from v_user and v_enc.gm_id is distinct from v_user and v_role not in (''admin'',''super_admin'')) then');
+ execute v_def;
+end
+$ownership_patch$;
