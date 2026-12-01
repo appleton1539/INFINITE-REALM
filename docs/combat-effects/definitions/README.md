@@ -7,6 +7,7 @@
 ## 效果索引
 
 - [燃燒／灼傷](burning.md)
+- [火焰危險區域](fire-zone.md)
 - [冰凍／凍結](freezing.md)
 - [麻痺](paralysis.md)
 - [破甲、護甲穿透與無視護甲](armor.md)
