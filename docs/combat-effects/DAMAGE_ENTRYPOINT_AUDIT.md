@@ -156,3 +156,14 @@ character_effects 已有 effect_key、source_effect_spec_id、source_cast_log_id
 - 尚未完成真實遭遇戰中的資料庫整合測試、護盾完全吸收測試、重複事件測試及雙帳號瀏覽器 E2E。
 - 目前冰霜新星來源規格仍未完成，沒有任何來源因此自動啟用；本次只完成共用事件底層，不能宣稱冰霜新星已可實際施放或已通過完整測試。
 
+
+
+### 追加：鎖定順序與交易 smoke test
+
+- `private.resist_character_control` 已調整為先鎖目標角色，再鎖控制效果，與傷害 helper 的鎖定順序一致，降低受傷事件與手動抵抗並行時的死鎖風險。
+- 已在交易內執行並回滾兩項資料庫 smoke test：
+  1. 護甲後傷害 12、護盾吸收 12、HP damage 0：仍建立一筆 damage event。
+  2. 護甲後傷害 0：不建立 damage event，回傳 `no_post_armor_damage`。
+- 測試交易已 rollback，沒有留下測試角色、事件或資源異動。
+- 尚未以實際 active encounter、有效 freezing effect 進行成功／失敗抵抗整合測試；也尚未進行雙帳號瀏覽器 E2E。這些測試仍是標記冰霜新星為 implemented 前的必要條件。
+- Supabase Security Advisor 對兩張 private 表回報「RLS enabled but no policy」。這是刻意的封閉設計：兩表沒有 public／anon／authenticated 直接權限，資料只由受控 SECURITY DEFINER 流程存取。另有既存的 leaked-password-protection 警告，與本次傷害管線無關。
