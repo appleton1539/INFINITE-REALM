@@ -129,7 +129,7 @@ begin
       and ce.effect_key is not null
       and ce.source_effect_spec_id is not null
       and ce.resistance_attribute in ('STR','DEX','CON','INT','WIS','CHA','LUK','WIL')
-      and ce.resistance_dc between 1 and 1000
+      and ce.resistance_dc between 1 and 1000 and ce.remaining_rounds > 0
     order by ce.id
     for update
   loop
@@ -138,6 +138,10 @@ begin
     where s.id=v_effect.source_effect_spec_id;
 
     if not found
+       or v_spec.source_kind <> 'spell'
+       or v_effect.source_cast_log_id is null
+       or v_spec.source_id <> (select scl.spell_id from public.spell_cast_logs scl where scl.id=v_effect.source_cast_log_id)
+       or (select scl.encounter_id from public.spell_cast_logs scl where scl.id=v_effect.source_cast_log_id) is distinct from p_encounter_id
        or v_spec.implementation_status <> 'implemented'
        or coalesce((v_spec.mechanics->>'execution_allowed')::boolean,false) is not true
        or private.ir_jsonb_array_has_items_or_missing(v_spec.mechanics->'missing_fields')
@@ -157,7 +161,10 @@ begin
 
     v_runtime := v_component->'runtime';
     if jsonb_typeof(v_runtime) is distinct from 'object'
-       or v_runtime->>'retest_rule' is distinct from 'after_any_damage' then
+       or v_runtime->>'retest_rule' is distinct from 'after_any_damage'
+       or v_runtime->>'resistance_attribute' is distinct from v_effect.resistance_attribute
+       or jsonb_typeof(v_runtime->'resistance_dc') is distinct from 'number'
+       or (v_runtime->>'resistance_dc')::numeric <> v_effect.resistance_dc then
       continue;
     end if;
 
