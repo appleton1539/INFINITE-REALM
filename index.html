@@ -2386,8 +2386,8 @@ el('combatPlayerStatus')?.addEventListener('click',async event=>{
   alert((r.pending_defense?'攻擊判定完成，等待目標玩家防禦':r.hit?'攻擊命中（待結算傷害）':'攻擊未命中')+
    '\\nD20：'+r.d20+'\\n屬性修正：'+r.attribute_modifier+
    '\\n戰技熟練：'+r.technique_proficiency+'\\n武器加值：'+r.weapon_attack_bonus+
-   '\\n總值：'+r.total+'\\n目標防禦：'+r.target_defense+
-   '\\nAP 消耗：'+r.action_point_cost+'；剩餘 AP：'+r.actor_ap_remaining+
+   '\\n總值：'+r.total+(r.pending_defense?'\\n目標防禦：等待玩家回應':'\\n目標防禦：'+r.target_defense)+
+   '\\nAP 消耗：'+(r.action_point_cost??2)+'；剩餘 AP：'+r.actor_ap_remaining+
    '\\n攻擊紀錄 ID：'+r.action_log_id);
   await loadCombatEncounters();return;
  }
