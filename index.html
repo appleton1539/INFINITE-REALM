@@ -1296,6 +1296,9 @@ async function applyInstanceLuckAdjustment(targetId,diceRollId,instanceId){
   if(error)throw error;
   const p=data||{};
   if(feedback)feedback.innerHTML='運氣調整完成：'+safe(p.total_before)+' → <strong class="gold">'+safe(p.total_after)+'</strong>；消耗 '+safe(p.cost)+' 點；儲備 '+safe(p.reserve_before)+' → '+safe(p.reserve_after)+'。此骰已完成一次運氣調整。';
+  const resultBox=el(targetId)?.closest('.notice');
+  const totalLabel=resultBox?.querySelector('.dice-result-total');
+  if(totalLabel){const dcMatch=totalLabel.textContent.match(/DC\\s+(\\d+)/);if(dcMatch){const dc=Number(dcMatch[1]);totalLabel.textContent=(p.total_after>=dc?'檢定成功':'檢定失敗')+'｜運氣調整後總計 '+p.total_after+' / DC '+dc;}else{totalLabel.textContent=totalLabel.textContent.replace(/總計\\s+[-+]?\\d+/,'總計 '+p.total_after);}}
   if(input)input.disabled=true;
   if(button){button.disabled=true;button.textContent='已使用運氣';}
   await loadInstanceDiceHistory(instanceId);
