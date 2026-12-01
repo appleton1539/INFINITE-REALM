@@ -167,3 +167,13 @@ character_effects 已有 effect_key、source_effect_spec_id、source_cast_log_id
 - 測試交易已 rollback，沒有留下測試角色、事件或資源異動。
 - 尚未以實際 active encounter、有效 freezing effect 進行成功／失敗抵抗整合測試；也尚未進行雙帳號瀏覽器 E2E。這些測試仍是標記冰霜新星為 implemented 前的必要條件。
 - Supabase Security Advisor 對兩張 private 表回報「RLS enabled but no policy」。這是刻意的封閉設計：兩表沒有 public／anon／authenticated 直接權限，資料只由受控 SECURITY DEFINER 流程存取。另有既存的 leaked-password-protection 警告，與本次傷害管線無關。
+
+
+### 追加：直接 HP 更新路徑再次盤點
+
+重新搜尋 private schema 中包含 current_hp 且直接更新 characters.character_data 的函式，目前找到七個入口：
+
+- 已接入傷害事件：`resolve_combat_damage`、`ir_tick_encounter_effects_trusted`、`tick_character_effect`、`record_spell_damage_batch`、`record_spell_effect`。
+- 刻意排除：`ir_apply_instance_resource_change`（GM 副本資源調整，不定義為攻擊傷害）與 `ir_revive_character_from_death`（復活，不是傷害）。
+
+此盤點是以資料庫函式原始碼搜尋為基礎；未涵蓋未來新增的函式。新增任何會扣除 HP 的入口時，必須先接入共用 damage event helper，否則不得啟用依賴受傷觸發的效果。
