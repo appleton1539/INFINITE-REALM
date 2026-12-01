@@ -6,6 +6,8 @@
 - `public.tick_encounter_effects(encounter_id, phase)`
 - `public.apply_combat_control_effect(source_spec_id, cast_log_id, target_character_id, effect_key)`
 
+The legacy `public.resist_character_control(effect_id, round_number, d20_roll)` endpoint retains its argument shape for front-end compatibility, but the database now ignores `d20_roll` and generates a fresh cryptographically secure D20 result server-side. A modified browser request therefore cannot choose its resistance result.
+
 Public wrappers are SECURITY INVOKER and call SECURITY DEFINER implementations in the non-exposed `private` schema. Private functions pin `search_path = ''`, qualify relation names, check `auth.uid()`, and enforce GM/admin authorization. Anonymous and PUBLIC execution is revoked; authenticated execution is granted.
 
 ## Apply guardrails
@@ -95,6 +97,9 @@ No existing source specification is marked `implemented` with a supported canoni
 
 - Both private functions and public wrappers exist in the live database.
 - ACL inspection: anonymous cannot execute; authenticated can call the public wrappers.
+- Unauthenticated control-effect application was rejected by the login guard.
+- ACL inspection confirmed `anon` cannot execute the new control RPC; `authenticated` can invoke the wrapper.
+- The legacy client-provided resistance die is ignored; `private.resist_character_control` now calls `private.ir_secure_d20()` internally.
 - Test call using an existing incomplete spell source was rejected by the incomplete-specification guard.
 - Test call using a nonexistent encounter was rejected.
 - Security Advisor continues to report the pre-existing leaked-password-protection warning only.
