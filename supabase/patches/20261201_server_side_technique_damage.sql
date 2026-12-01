@@ -118,3 +118,27 @@ $$;
 
 revoke all on function public.resolve_combat_technique_damage(uuid,text,numeric) from public,anon;
 grant execute on function public.resolve_combat_technique_damage(uuid,text,numeric) to authenticated;
+
+-- Allow the GM of an active encounter to read the learned techniques of
+-- that encounter's participants so the combat UI can offer legitimate choices.
+drop policy if exists "owners and admins read character techniques" on public.character_techniques;
+create policy "owners admins and encounter GMs read character techniques"
+on public.character_techniques
+for select
+to authenticated
+using (
+  (select private.ir_is_admin())
+  or exists (
+    select 1 from public.characters c
+    where c.id=character_techniques.character_id
+      and c.owner_id=(select auth.uid())
+  )
+  or exists (
+    select 1
+    from public.combat_participants cp
+    join public.combat_encounters ce on ce.id=cp.encounter_id
+    where cp.character_id=character_techniques.character_id
+      and ce.gm_id=(select auth.uid())
+      and ce.status='active'
+  )
+);
