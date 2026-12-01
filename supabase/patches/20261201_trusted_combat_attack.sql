@@ -138,7 +138,8 @@ begin
 end;
 $$;
 
-revoke all on function private.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text) from public,anon,authenticated;
+revoke all on function private.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text) from public,anon;
+grant execute on function private.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text) to authenticated;
 revoke all on function private.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text) from public,anon,authenticated;
 
 create or replace function public.resolve_combat_attack_trusted(
@@ -153,7 +154,7 @@ create or replace function public.resolve_combat_attack_trusted(
 )
 returns jsonb
 language sql
-security definer
+security invoker
 set search_path = ''
 as $$
  select private.resolve_combat_attack_trusted(
