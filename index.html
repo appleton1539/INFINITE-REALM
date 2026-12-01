@@ -357,6 +357,7 @@ footer .wrap{line-height:1.9}
  <div class="fields">
   <div class="field"><label for="instanceDiceInstance">進行中的副本</label><select id="instanceDiceInstance"><option value="">載入可用副本中…</option></select></div>
   <div class="field"><label for="instanceDiceExpression">骰子需求</label><input id="instanceDiceExpression" maxlength="120" value="1d20" placeholder="例如：1d20+2d6-3"></div>
+  <div class="field"><label for="instanceDiceCharacter">使用角色運氣（選填）</label><select id="instanceDiceCharacter"><option value="">不綁定角色（無法使用角色運氣）</option></select><small class="muted">選擇角色後，擲骰結果可在結算前使用該角色的運氣儲備調整。</small></div>
   <div class="field"><label for="instanceDiceMode">擲骰類型</label><select id="instanceDiceMode"><option value="public">公開擲骰（所有副本成員可查看）</option><option value="gm_check">GM 正式判定（僅 GM／管理員可發起）</option></select><small id="instanceDiceModeHint" class="muted">公開擲骰會顯示在副本紀錄中。</small></div>
  </div>
  <div class="actions"><button type="button" id="rollInstanceDiceBtn" disabled>擲骰</button><button type="button" id="reloadInstanceDiceHistory" class="secondary">重新載入紀錄</button></div>
@@ -1171,13 +1172,15 @@ function renderInstanceDicePanel(){
  if(button)button.disabled=!select.value;
  updateInstanceDiceModeAvailability();
  if(select.value){loadInstanceDiceHistory(select.value);loadInstanceCheckCharacters(select.value);}
+ const luckCharacter=el('instanceDiceCharacter');
+ if(luckCharacter&&!select.value)luckCharacter.innerHTML='<option value="">不綁定角色（無法使用角色運氣）</option>';
  else if(el('instanceDiceHistory'))el('instanceDiceHistory').textContent='目前沒有可使用的進行中副本。';
 }
 async function loadInstanceCheckCharacters(instanceId){
- const select=el('instanceCheckCharacter'),button=el('resolveInstanceCheckBtn');
+ const select=el('instanceCheckCharacter'),button=el('resolveInstanceCheckBtn'),luckSelect=el('instanceDiceCharacter');
  if(!select)return;
  select.innerHTML='<option value="">載入核准角色中…</option>';
- if(!instanceId){select.innerHTML='<option value="">請先選擇副本</option>';if(button)button.disabled=true;return;}
+ if(!instanceId){select.innerHTML='<option value="">請先選擇副本</option>';if(luckSelect)luckSelect.innerHTML='<option value="">不綁定角色（無法使用角色運氣）</option>';if(button)button.disabled=true;return;}
  const instance=(irLobbyInstances||[]).find(i=>i.id===instanceId);
  const isGm=!!instance&&(instance.gm_id===currentUser?.id||['admin','super_admin'].includes(currentRole));
  const {data:members,error}=await db.from('instance_members').select('character_id,user_id').eq('instance_id',instanceId).eq('status','approved');
@@ -1185,11 +1188,13 @@ async function loadInstanceCheckCharacters(instanceId){
  let eligible=members||[];
  if(!isGm)eligible=eligible.filter(m=>m.user_id===currentUser?.id);
  const ids=[...new Set(eligible.map(m=>m.character_id).filter(Boolean))];
- if(!ids.length){select.innerHTML='<option value="">此副本沒有可供你檢定的角色</option>';if(button)button.disabled=true;updateInstanceCheckOptions();return;}
+ if(!ids.length){select.innerHTML='<option value="">此副本沒有可供你檢定的角色</option>';if(luckSelect)luckSelect.innerHTML='<option value="">不綁定角色（無法使用角色運氣）</option>';if(button)button.disabled=true;updateInstanceCheckOptions();return;}
  const {data:characters,error:charError}=await db.from('characters').select('id,character_data').in('id',ids).eq('status','active');
  if(charError){select.innerHTML='<option value="">角色資料載入失敗</option>';if(button)button.disabled=true;return;}
- select.innerHTML='<option value="">選擇檢定角色</option>'+(characters||[]).map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.cname||'未命名角色')+'</option>').join('');
- if((characters||[]).length===1)select.value=characters[0].id;
+ const characterOptions=(characters||[]).map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.cname||'未命名角色')+'</option>').join('');
+ select.innerHTML='<option value="">選擇檢定角色</option>'+characterOptions;
+ if(luckSelect)luckSelect.innerHTML='<option value="">不綁定角色（無法使用角色運氣）</option>'+characterOptions;
+ if((characters||[]).length===1){select.value=characters[0].id;if(luckSelect)luckSelect.value=characters[0].id;}
  if(button)button.disabled=!select.value;
  updateInstanceCheckOptions();
 }
@@ -1222,7 +1227,8 @@ async function resolveInstanceAttributeCheck(){
   renderInstanceDiceVisual([{type:'dice',count:1,sides:20,rolls:[p.die_result]}],false);
   const signed=n=>(n>=0?'+':'')+n;
   const outcome=p.outcome==='success'?'檢定成功':'檢定失敗';
-  if(result)result.innerHTML='<div class="dice-result-total">'+outcome+'｜總計 '+safe(p.total)+' / DC '+safe(p.dc)+'</div><p>D20 '+safe(p.die_result)+' '+signed(p.attribute_modifier)+'（'+safe(p.attribute)+' 屬性修正） '+signed(p.skill_bonus)+'（技能） '+signed(p.situational_modifier)+'（情境）</p><small class="muted">屬性值 '+safe(p.attribute_value)+'｜'+(p.roll_type==='gm_check'?'GM 正式檢定':'玩家角色檢定')+'｜紀錄 ID：'+safe(p.id)+'</small>';
+  if(result)result.innerHTML='<div class="dice-result-total">'+outcome+'｜總計 '+safe(p.total)+' / DC '+safe(p.dc)+'</div><p>D20 '+safe(p.die_result)+' '+signed(p.attribute_modifier)+'（'+safe(p.attribute)+' 屬性修正） '+signed(p.skill_bonus)+'（技能） '+signed(p.situational_modifier)+'（情境）</p><small class="muted">屬性值 '+safe(p.attribute_value)+'｜'+(p.roll_type==='gm_check'?'GM 正式檢定':'玩家角色檢定')+'｜紀錄 ID：'+safe(p.id)+'</small><div id="instanceCheckLuckControl"></div>';
+  await renderLuckAdjustmentControl('instanceCheckLuckControl',p.dice_roll_id,instanceId,characterId,rollType,20);
   await loadInstanceDiceHistory(instanceId);
  }catch(e){if(result)result.textContent='檢定失敗：'+(e?.message||String(e));if(stage){stage.className='dice-stage';stage.innerHTML='<div class="dice-stage-caption">THE CHECK WAS INTERRUPTED</div>';}}
  finally{if(button){button.disabled=!el('instanceCheckCharacter')?.value;button.textContent='進行屬性檢定';}}
@@ -1268,21 +1274,49 @@ async function loadInstanceDiceHistory(instanceId){
   target.innerHTML+='<h5 style="margin-top:18px">正式屬性檢定紀錄</h5>'+checkHtml;
  }
 }
+function extractSingleDieSides(expression){
+ const match=String(expression||'').match(/^[0-9]+d(4|6|8|10|12|20|100)(?:[+-][0-9]+)?$/);
+ return match?Number(match[1]):null;
+}
+async function renderLuckAdjustmentControl(targetId,diceRollId,instanceId,characterId,rollType,sides){
+ const target=el(targetId);if(!target)return;
+ const {data:character,error}=await db.from('characters').select('luck_reserve').eq('id',characterId).maybeSingle();
+ if(error||!character){target.innerHTML='<p class="muted">無法讀取此角色的運氣儲備，請確認角色權限。</p>';return;}
+ const supported=[4,6,8,10,12,20,100].includes(Number(sides));
+ target.innerHTML='<div class="card" style="margin-top:12px;background:rgba(18,25,42,.55)"><h5>運氣調整</h5><p class="muted">目前運氣儲備：<strong class="gold">'+safe(character.luck_reserve)+'</strong>。'+(supported?'可在結果結算前調整骰值；正數提高結果，負數降低結果。':'此骰組目前不支援運氣調整（僅支援單一骰種 D4／D6／D8／D10／D12／D20／D100）。')+'</p>'+(supported?'<div class="fields"><div class="field"><label for="'+targetId+'Adjustment">總結果調整值（可正可負）</label><input id="'+targetId+'Adjustment" type="number" min="-100000" max="100000" step="1" value="1"></div></div><small class="muted">D'+sides+' 消耗倍率：'+(sides===4?'每點 3':([6,8,10].includes(sides)?'每點 2':sides===100?'每 5 點 1':'每點 1'))+' 點運氣。運氣可降至負數。</small><div class="actions"><button type="button" id="'+targetId+'Apply">確認使用運氣</button></div><div id="'+targetId+'Feedback" class="muted" aria-live="polite"></div>':'')+'</div>';
+ if(!supported)return;
+ el(targetId+'Apply')?.addEventListener('click',()=>applyInstanceLuckAdjustment(targetId,diceRollId,instanceId));
+}
+async function applyInstanceLuckAdjustment(targetId,diceRollId,instanceId){
+ const input=el(targetId+'Adjustment'),button=el(targetId+'Apply'),feedback=el(targetId+'Feedback'),adjustment=Number(input?.value);
+ if(!Number.isInteger(adjustment)||adjustment===0||Math.abs(adjustment)>100000){if(feedback)feedback.textContent='請輸入非零整數，範圍為 -100000 至 100000。';return;}
+ if(button){button.disabled=true;button.textContent='結算運氣…';}
+ try{
+  const {data,error}=await db.rpc('adjust_instance_dice_with_luck',{p_dice_roll_id:diceRollId,p_adjustment:adjustment});
+  if(error)throw error;
+  const p=data||{};
+  if(feedback)feedback.innerHTML='運氣調整完成：'+safe(p.total_before)+' → <strong class="gold">'+safe(p.total_after)+'</strong>；消耗 '+safe(p.cost)+' 點；儲備 '+safe(p.reserve_before)+' → '+safe(p.reserve_after)+'。此骰已完成一次運氣調整。';
+  if(input)input.disabled=true;
+  if(button){button.disabled=true;button.textContent='已使用運氣';}
+  await loadInstanceDiceHistory(instanceId);
+ }catch(e){if(feedback)feedback.textContent='運氣調整失敗：'+(e?.message||String(e));if(button){button.disabled=false;button.textContent='確認使用運氣';}}
+}
 async function rollInstanceDice(){
- const instanceId=el('instanceDiceInstance')?.value,expression=(el('instanceDiceExpression')?.value||'').trim(),rollType=el('instanceDiceMode')?.value||'public',button=el('rollInstanceDiceBtn'),result=el('instanceDiceResult'),stage=el('instanceDiceStage');
+ const instanceId=el('instanceDiceInstance')?.value,expression=(el('instanceDiceExpression')?.value||'').trim(),rollType=el('instanceDiceMode')?.value||'public',characterId=el('instanceDiceCharacter')?.value||null,button=el('rollInstanceDiceBtn'),result=el('instanceDiceResult'),stage=el('instanceDiceStage');
  if(!instanceId||!expression){if(result)result.textContent='請選擇副本並輸入骰子需求。';return;}
  if(button){button.disabled=true;button.textContent='命運擲動中…';}
  if(stage){stage.className='dice-stage is-rolling';stage.innerHTML=Array.from({length:5},(_,i)=>'<div class="ir-die-wrap rolling" style="--die-index:'+i+'"><div class="ir-die"><span class="ir-die-value">✦</span></div></div>').join('')+'<div class="dice-stage-caption">ROLLING THE FATE</div>';}
  if(result)result.textContent='骰子正在擲出，等待伺服器安全亂數結果…';
  try{
-  const {data,error}=await db.rpc('roll_instance_dice_mode',{p_instance_id:instanceId,p_expression:expression,p_character_id:null,p_roll_type:rollType});
+  const {data,error}=await db.rpc('roll_instance_dice_mode',{p_instance_id:instanceId,p_expression:expression,p_character_id:characterId,p_roll_type:rollType});
   if(error)throw error;
   const payload=data||{};
   await new Promise(resolve=>setTimeout(resolve,850));
   renderInstanceDiceVisual(payload.breakdown,false);
   const breakdown=formatInstanceDiceBreakdown(payload.breakdown);
   const diceCount=(payload.breakdown||[]).filter(x=>x.type==='dice').reduce((n,x)=>n+Number(x.count||0),0);
-  if(result)result.innerHTML='<div class="dice-result-total">'+(payload.roll_type==='gm_check'?'GM 正式判定':'公開擲骰')+'｜'+safe(payload.normalized_expression||expression)+'　→　總計 '+safe(payload.total)+'</div><p>'+safe(breakdown)+'</p><small class="muted">伺服器亂數已產生並保存紀錄｜'+diceCount+' 顆骰子｜紀錄 ID：'+safe(payload.id)+'</small>';
+  if(result)result.innerHTML='<div class="dice-result-total">'+(payload.roll_type==='gm_check'?'GM 正式判定':'公開擲骰')+'｜'+safe(payload.normalized_expression||expression)+'　→　總計 '+safe(payload.total)+'</div><p>'+safe(breakdown)+'</p><small class="muted">伺服器亂數已產生並保存紀錄｜'+diceCount+' 顆骰子｜紀錄 ID：'+safe(payload.id)+'</small>'+(characterId?'<div id="instanceDiceLuckControl"></div>':'<p class="muted">未綁定角色，本次無法使用角色運氣儲備。</p>');
+  if(characterId)await renderLuckAdjustmentControl('instanceDiceLuckControl',payload.id,instanceId,characterId,rollType,extractSingleDieSides(payload.normalized_expression||expression));
   await loadInstanceDiceHistory(instanceId);
  }catch(e){if(result)result.textContent='擲骰失敗：'+(e?.message||String(e));if(stage){stage.className='dice-stage';stage.innerHTML='<div class="dice-stage-caption">THE ROLL WAS INTERRUPTED</div>';}}
  finally{if(button){button.disabled=!el('instanceDiceInstance')?.value;button.textContent='擲骰';}}
