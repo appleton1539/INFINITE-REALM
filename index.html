@@ -234,7 +234,7 @@ footer .wrap{line-height:1.9}
 .dice-stage.is-rolling .ir-die-wrap{transform-style:preserve-3d}
 .dice-stage.is-rolling .ir-die{transform:translateZ(12px)}
 @media(prefers-reduced-motion:reduce){.dice-stage.is-result .ir-die-wrap,.ir-die-wrap:after{animation:none!important}.ir-die-wrap:after{opacity:.35}}
-.dice-log-type{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.72rem;letter-spacing:.03em;border:1px solid #8d805d;color:#e9d5a7;background:#342d20}.dice-log-type.gm-check{border-color:#9b7040;color:#ffe0a3;background:#503718;box-shadow:0 0 10px #d9a64b22}.dice-log-type.public-roll{border-color:#536a89;color:#c8dcf7;background:#1c2c43}</style></head><body>
+.dice-log-type{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.72rem;letter-spacing:.03em;border:1px solid #8d805d;color:#e9d5a7;background:#342d20}.dice-log-type.gm-check{border-color:#9b7040;color:#ffe0a3;background:#503718;box-shadow:0 0 10px #d9a64b22}.dice-log-type.public-roll{border-color:#536a89;color:#c8dcf7;background:#1c2c43}.dice-check-success{color:#f2d28b}.dice-check-failure{color:#d7a0a0}#instanceCheckResult .dice-result-total{font-size:1.15rem;font-weight:800}</style></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header"><div class="wrap header-inner">
  <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
@@ -360,6 +360,20 @@ footer .wrap{line-height:1.9}
   <div class="field"><label for="instanceDiceMode">擲骰類型</label><select id="instanceDiceMode"><option value="public">公開擲骰（所有副本成員可查看）</option><option value="gm_check">GM 正式判定（僅 GM／管理員可發起）</option></select><small id="instanceDiceModeHint" class="muted">公開擲骰會顯示在副本紀錄中。</small></div>
  </div>
  <div class="actions"><button type="button" id="rollInstanceDiceBtn" disabled>擲骰</button><button type="button" id="reloadInstanceDiceHistory" class="secondary">重新載入紀錄</button></div>
+ <div class="card" style="margin-top:14px;background:rgba(18,25,42,.55)">
+  <h4>正式屬性檢定</h4>
+  <p class="muted">自動擲出 D20，計算屬性修正、技能加值與情境修正，再與 DC 比較。正式檢定會獨立保存完整計算紀錄。</p>
+  <div class="fields">
+   <div class="field"><label for="instanceCheckCharacter">檢定角色</label><select id="instanceCheckCharacter"><option value="">請先選擇副本</option></select></div>
+   <div class="field"><label for="instanceCheckAttribute">檢定屬性</label><select id="instanceCheckAttribute"><option value="STR">STR 力量</option><option value="DEX">DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
+   <div class="field"><label for="instanceCheckDC">難度 DC</label><input id="instanceCheckDC" type="number" min="1" max="300" value="15"></div>
+   <div class="field"><label for="instanceCheckSkill">技能／熟練加值</label><input id="instanceCheckSkill" type="number" min="-100" max="100" value="0"></div>
+   <div class="field"><label for="instanceCheckModifier">情境修正值</label><input id="instanceCheckModifier" type="number" min="-100" max="100" value="0"></div>
+   <div class="field"><label for="instanceCheckType">檢定類型</label><select id="instanceCheckType"><option value="player_check">玩家角色檢定</option><option value="gm_check">GM 正式檢定</option></select><small id="instanceCheckTypeHint" class="muted">玩家只能替自己在此副本登記的角色檢定。</small></div>
+  </div>
+  <div class="actions"><button type="button" id="resolveInstanceCheckBtn" disabled>進行屬性檢定</button></div>
+  <div id="instanceCheckResult" class="notice" aria-live="polite">選擇角色與難度後即可進行正式檢定。</div>
+ </div>
  <div id="instanceDiceStage" class="dice-stage" aria-label="骰子投擲動畫"><div class="dice-stage-caption">THE FATE IS WAITING</div></div>
  <div id="instanceDiceResult" class="notice" aria-live="polite">選擇進行中的副本並輸入骰子需求。</div>
  <h4>最近擲骰紀錄</h4><div id="instanceDiceHistory" class="muted">選擇副本後載入。</div>
@@ -550,10 +564,13 @@ document.addEventListener('click',e=>{
  if(t?.classList?.contains('review-instance-btn'))reviewInstanceMember(t.dataset.memberId,t.dataset.decision);
  if(t?.classList?.contains('start-instance-btn'))startInstance(t.dataset.instanceId);
  if(t?.id==='rollInstanceDiceBtn')rollInstanceDice();
+ if(t?.id==='resolveInstanceCheckBtn')resolveInstanceAttributeCheck();
  if(t?.id==='reloadInstanceDiceHistory')loadInstanceDiceHistory(el('instanceDiceInstance')?.value);
 });
 document.addEventListener('change',e=>{
- if(e.target?.id==='instanceDiceInstance'){updateInstanceDiceModeAvailability();loadInstanceDiceHistory(e.target.value);}
+ if(e.target?.id==='instanceDiceInstance'){updateInstanceDiceModeAvailability();loadInstanceDiceHistory(e.target.value);loadInstanceCheckCharacters(e.target.value);}
+ if(e.target?.id==='instanceCheckType')updateInstanceCheckOptions();
+ if(e.target?.id==='instanceCheckCharacter')updateInstanceCheckOptions();
 });
 document.addEventListener('click',e=>{
  if(e.target?.id==='saveContributionScores')saveContributionScores();
@@ -1152,8 +1169,62 @@ function renderInstanceDicePanel(){
  else if(allowed.length===1)select.value=allowed[0].id;
  if(button)button.disabled=!select.value;
  updateInstanceDiceModeAvailability();
- if(select.value)loadInstanceDiceHistory(select.value);
+ if(select.value){loadInstanceDiceHistory(select.value);loadInstanceCheckCharacters(select.value);}
  else if(el('instanceDiceHistory'))el('instanceDiceHistory').textContent='目前沒有可使用的進行中副本。';
+}
+async function loadInstanceCheckCharacters(instanceId){
+ const select=el('instanceCheckCharacter'),button=el('resolveInstanceCheckBtn');
+ if(!select)return;
+ select.innerHTML='<option value="">載入核准角色中…</option>';
+ if(!instanceId){select.innerHTML='<option value="">請先選擇副本</option>';if(button)button.disabled=true;return;}
+ const instance=(irLobbyInstances||[]).find(i=>i.id===instanceId);
+ const isGm=!!instance&&(instance.gm_id===currentUser?.id||['admin','super_admin'].includes(currentRole));
+ const {data:members,error}=await db.from('instance_members').select('character_id,user_id').eq('instance_id',instanceId).eq('status','approved');
+ if(error){select.innerHTML='<option value="">角色名單載入失敗</option>';if(button)button.disabled=true;return;}
+ let eligible=members||[];
+ if(!isGm)eligible=eligible.filter(m=>m.user_id===currentUser?.id);
+ const ids=[...new Set(eligible.map(m=>m.character_id).filter(Boolean))];
+ if(!ids.length){select.innerHTML='<option value="">此副本沒有可供你檢定的角色</option>';if(button)button.disabled=true;updateInstanceCheckOptions();return;}
+ const {data:characters,error:charError}=await db.from('characters').select('id,character_data').in('id',ids).eq('status','active');
+ if(charError){select.innerHTML='<option value="">角色資料載入失敗</option>';if(button)button.disabled=true;return;}
+ select.innerHTML='<option value="">選擇檢定角色</option>'+(characters||[]).map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.cname||'未命名角色')+'</option>').join('');
+ if((characters||[]).length===1)select.value=characters[0].id;
+ if(button)button.disabled=!select.value;
+ updateInstanceCheckOptions();
+}
+function updateInstanceCheckOptions(){
+ const instance=(irLobbyInstances||[]).find(i=>i.id===el('instanceDiceInstance')?.value);
+ const isGm=!!instance&&(instance.gm_id===currentUser?.id||['admin','super_admin'].includes(currentRole));
+ const mode=el('instanceCheckType'),hint=el('instanceCheckTypeHint'),option=mode?.querySelector('option[value="gm_check"]');
+ if(option)option.disabled=!isGm;
+ if(!isGm&&mode?.value==='gm_check')mode.value='player_check';
+ if(hint)hint.textContent=isGm?'GM 可選擇此副本任何已核准角色進行正式檢定；權限由資料庫再次驗證。':'玩家只能替自己在此副本登記的角色進行檢定。';
+ const btn=el('resolveInstanceCheckBtn');
+ if(btn)btn.disabled=!el('instanceCheckCharacter')?.value||!el('instanceDiceInstance')?.value;
+}
+async function resolveInstanceAttributeCheck(){
+ const instanceId=el('instanceDiceInstance')?.value,characterId=el('instanceCheckCharacter')?.value;
+ const attribute=el('instanceCheckAttribute')?.value,dc=Number(el('instanceCheckDC')?.value);
+ const skill=Number(el('instanceCheckSkill')?.value||0),modifier=Number(el('instanceCheckModifier')?.value||0);
+ const rollType=el('instanceCheckType')?.value||'player_check',button=el('resolveInstanceCheckBtn'),result=el('instanceCheckResult');
+ if(!instanceId||!characterId){if(result)result.textContent='請選擇副本與檢定角色。';return;}
+ if(!Number.isInteger(dc)||dc<1||dc>300||![skill,modifier].every(Number.isInteger)||skill< -100||skill>100||modifier< -100||modifier>100){if(result)result.textContent='DC 必須為 1–300 的整數；技能與情境修正值必須為 -100 至 100 的整數。';return;}
+ if(button){button.disabled=true;button.textContent='判定中…';}
+ if(result)result.textContent='正在擲出 D20 並計算屬性修正…';
+ const stage=el('instanceDiceStage');
+ if(stage){stage.className='dice-stage is-rolling';stage.innerHTML='<div class="ir-die-wrap rolling"><div class="ir-die side-20"><span class="ir-die-value">✦</span><span class="ir-die-kind">D20</span></div></div><div class="dice-stage-caption">ATTRIBUTE CHECK</div>';}
+ try{
+  const {data,error}=await db.rpc('resolve_instance_attribute_check',{p_instance_id:instanceId,p_character_id:characterId,p_attribute:attribute,p_dc:dc,p_skill_bonus:skill,p_situational_modifier:modifier,p_roll_type:rollType});
+  if(error)throw error;
+  const p=data||{};
+  await new Promise(resolve=>setTimeout(resolve,650));
+  renderInstanceDiceVisual([{type:'dice',count:1,sides:20,rolls:[p.die_result]}],false);
+  const signed=n=>(n>=0?'+':'')+n;
+  const outcome=p.outcome==='success'?'檢定成功':'檢定失敗';
+  if(result)result.innerHTML='<div class="dice-result-total">'+outcome+'｜總計 '+safe(p.total)+' / DC '+safe(p.dc)+'</div><p>D20 '+safe(p.die_result)+' '+signed(p.attribute_modifier)+'（'+safe(p.attribute)+' 屬性修正） '+signed(p.skill_bonus)+'（技能） '+signed(p.situational_modifier)+'（情境）</p><small class="muted">屬性值 '+safe(p.attribute_value)+'｜'+(p.roll_type==='gm_check'?'GM 正式檢定':'玩家角色檢定')+'｜紀錄 ID：'+safe(p.id)+'</small>';
+  await loadInstanceDiceHistory(instanceId);
+ }catch(e){if(result)result.textContent='檢定失敗：'+(e?.message||String(e));if(stage){stage.className='dice-stage';stage.innerHTML='<div class="dice-stage-caption">THE CHECK WAS INTERRUPTED</div>';}}
+ finally{if(button){button.disabled=!el('instanceCheckCharacter')?.value;button.textContent='進行屬性檢定';}}
 }
 function formatInstanceDiceBreakdown(rows){
  return (rows||[]).map(x=>{
@@ -1187,6 +1258,14 @@ async function loadInstanceDiceHistory(instanceId){
  const {data:profiles}=await db.from('profiles').select('id,display_name').in('id',ids);
  const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||'未設定暱稱']));
  target.innerHTML=data.map(x=>{const gmCheck=x.roll_type==='gm_check';return '<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><div><b>'+safe(names.get(x.user_id)||'副本參與者')+'</b> <span class="dice-log-type '+(gmCheck?'gm-check':'public-roll')+'">'+(gmCheck?'GM 正式判定':'公開擲骰')+'</span></div><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><code>'+safe(x.expression)+'</code>　<strong class="gold">總計：'+safe(x.total)+'</strong></div><small class="muted">'+safe(formatInstanceDiceBreakdown(x.breakdown))+'</small></article>';}).join('');
+ const {data:checks,error:checkError}=await db.from('instance_check_rolls').select('id,user_id,character_id,roll_type,attribute,attribute_value,attribute_modifier,skill_bonus,situational_modifier,dc,die_result,total,outcome,created_at').eq('instance_id',instanceId).order('created_at',{ascending:false}).limit(20);
+ if(!checkError&&checks?.length){
+  const cids=[...new Set(checks.map(x=>x.character_id))];
+  const {data:chars}=await db.from('characters').select('id,character_data').in('id',cids);
+  const charNames=new Map((chars||[]).map(c=>[c.id,c.character_data?.name||c.character_data?.cname||'未命名角色']));
+  const checkHtml=checks.map(x=>'<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b>'+safe(charNames.get(x.character_id)||'角色')+'｜'+safe(x.attribute)+'</b><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><strong class="'+(x.outcome==='success'?'gold':'')+'">'+(x.outcome==='success'?'成功':'失敗')+'｜'+safe(x.total)+' / DC '+safe(x.dc)+'</strong></div><small class="muted">D20 '+safe(x.die_result)+'，屬性 '+safe(x.attribute_value)+'（修正 '+safe(x.attribute_modifier)+'），技能 '+safe(x.skill_bonus)+'，情境 '+safe(x.situational_modifier)+'｜'+(x.roll_type==='gm_check'?'GM 正式檢定':'玩家檢定')+'</small></article>').join('');
+  target.innerHTML+='<h5 style="margin-top:18px">正式屬性檢定紀錄</h5>'+checkHtml;
+ }
 }
 async function rollInstanceDice(){
  const instanceId=el('instanceDiceInstance')?.value,expression=(el('instanceDiceExpression')?.value||'').trim(),rollType=el('instanceDiceMode')?.value||'public',button=el('rollInstanceDiceBtn'),result=el('instanceDiceResult'),stage=el('instanceDiceStage');
