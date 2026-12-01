@@ -64,6 +64,19 @@
 - [結冰（SPELL-ICE-004）](spells/ice.md)
 - [淨化術（SPELL-HOL-003）](spells/purification.md)
 
+
+### 戰技
+
+- [穿甲箭（BOW-005）](techniques/armor-piercing-arrow.md)
+- [斷筋斬（KAT-003）](techniques/tendon-cut.md)
+- [破甲居合（KAT-006）](techniques/quick-draw-armor-break.md)
+- [低踢（MAR-002）](techniques/low-kick.md)
+- [摔投（MAR-004）](techniques/throw.md)
+- [關節制壓（MAR-005）](techniques/joint-lock.md)
+- [挑擊（SP-003）](techniques/spear-uppercut.md)
+- [掃腿槍（SP-005）](techniques/spear-sweep.md)
+- [破勢斬（SWR-004）](techniques/guard-break-slash.md)
+
 ### 本批規格原則
 
 - 已有明確數值者，直接保存原始數值，例如恐懼1回合、恐懼嚎叫半徑8公尺、虛弱詛咒STR/DEX倍率、水之鎖束縛1回合、泥沼半徑3公尺與移速倍率0.6。
