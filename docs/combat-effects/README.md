@@ -49,6 +49,28 @@
 - [戰技：擒拿、摔投與控制](technique-grapple.md)
 - [戰技：防禦、反擊、架勢與迎擊](technique-reaction-stance.md)
 
+
+## 逐筆效果規格
+
+以下來源已建立獨立檔案，並將已知欄位寫入 `combat_effect_specs.mechanics`。所有記錄仍維持 `needs_specification`，因為至少一項執行必要欄位尚待確認；這些資料不能直接施放或套用。
+
+### 法術
+
+- [恐懼術（SPELL-SHD-011）](spells/fear.md)
+- [恐懼嚎叫（SPELL-SHD-012）](spells/fear-howl.md)
+- [虛弱詛咒（SPELL-SHD-016）](spells/weakness-curse.md)
+- [水之鎖（SPELL-WAT-002）](spells/water-bind.md)
+- [泥沼（SPELL-WAT-001）](spells/mud-zone.md)
+- [結冰（SPELL-ICE-004）](spells/ice.md)
+- [淨化術（SPELL-HOL-003）](spells/purification.md)
+
+### 本批規格原則
+
+- 已有明確數值者，直接保存原始數值，例如恐懼1回合、恐懼嚎叫半徑8公尺、虛弱詛咒STR/DEX倍率、水之鎖束縛1回合、泥沼半徑3公尺與移速倍率0.6。
+- 未明確定義的骰式、射程、狀態解除標籤、打斷規則及地形判定，明確列入 `missing_fields`。
+- 不以「看起來合理」補足未知欄位；資料列維持 `needs_specification`，AI policy 禁止執行。
+- 法術的 MP 成本只從正式 `spells` 資料讀取，不由 AI 從描述推算。
+
 ## 尚未完成
 
 本次已建立規格索引與模組規範，但並未把所有法術／戰技標記為可執行。需要逐筆把來源描述轉成 mechanics，釐清資料中互相矛盾的數值，再實作對應 RPC 與測試。這是刻意的安全閘門，不是遺漏。
