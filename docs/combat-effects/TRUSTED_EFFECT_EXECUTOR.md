@@ -4,6 +4,7 @@
 
 - `public.apply_combat_effect_component(source_spec_id, cast_log_id, target_character_id, effect_key)`
 - `public.tick_encounter_effects(encounter_id, phase)`
+- `public.apply_combat_control_effect(source_spec_id, cast_log_id, target_character_id, effect_key)`
 
 Public wrappers are SECURITY INVOKER and call SECURITY DEFINER implementations in the non-exposed `private` schema. Private functions pin `search_path = ''`, qualify relation names, check `auth.uid()`, and enforce GM/admin authorization. Anonymous and PUBLIC execution is revoked; authenticated execution is granted.
 
@@ -29,7 +30,7 @@ The first executor version intentionally accepts only:
 - `generic_non_elemental_dot_v1` with `effect_type=dot` and `damage_type=non_elemental`;
 - `generic_hot_v1` with `effect_type=hot`.
 
-Control effects, elemental burning, fire zones, freezing, paralysis, armor break, penetration, defense bypass, shields, and other specialized effects are rejected until their dedicated mechanics are implemented. This prevents a generic HP tick from accidentally standing in for fire resistance, extinguishing, action restrictions, armor calculations, or defense rules.
+一般效果執行器仍拒絕 control effects、elemental burning、fire zones、armor break、penetration、defense bypass、shields 等專用效果。控制效果改由獨立的 `apply_combat_control_effect` 執行器處理，目前僅允許 `freezing`、`paralysis`、`stun`，且來源規格必須完整標記為 implemented。 This prevents a generic HP tick from accidentally standing in for fire resistance, extinguishing, action restrictions, armor calculations, or defense rules.
 
 A component must include a canonical `runtime` object, and all required parameters from the shared effect definition must appear in that object. The following is only a data-shape illustration, **not an approved Burning definition**:
 
@@ -56,6 +57,22 @@ A component must include a canonical `runtime` object, and all required paramete
 
 This is a placeholder data shape only. The resolver and damage type must match the approved effect's actual mechanics; Burning is fire damage and must not use a non-elemental resolver. A dedicated fire DOT resolver must be implemented before any burning source can be activated.
 
+## Control effect executor
+
+`apply_combat_control_effect` 不接受客戶端自填 blocked action、持續時間、抵抗結果或骰點。伺服器從來源元件 runtime 讀取設定，並驗證：
+
+- effect key 僅允許 `freezing`、`paralysis`、`stun`；`bind`、`fear`、`slow`、`off_balance` 暫不支援。
+- `blocked_actions`／`blocked_action_categories` 必須是非空陣列，只能包含 `all`、`movement`、`attack`、`spellcasting`、`reactions`。
+- `duration_rounds` 必須是 1–100 的整數。
+- 必須明確提供 `resistance_attribute`、`resistance_dc`，且公式只能是 `d20_plus_attribute_modifier_vs_dc`。
+- `retest_rule` 必須明確指定 `each_round`，才能使用目前每回合抵抗流程。
+- stack policy 僅支援 `no_stack`、`refresh`、`replace`。
+- 施法紀錄、來源規格、active encounter、GM 權限與雙方參戰資格均由資料庫驗證。
+
+抵抗骰由伺服器 `private.ir_secure_d20()` 產生，公式為 D20 + `floor((attribute - 10) / 2)` 對抗 DC。效果寫入 `character_effects.metadata.blocked_actions`；現有移動、攻擊、反應、施法與 AP 行動流程會在伺服器端檢查該欄位。回合推進時沿用 `resist_character_control`，成功抵抗或持續回合結束後解除效果。
+
+這是有限支援範圍，不代表所有來源的冰凍、麻痺或暈眩都已可用；來源規格仍須逐筆補齊且明確選擇支援的 action categories 與每回合抵抗規則。
+
 ## Tick executor
 
 - Phase is restricted to `start_of_round` or `end_of_round`.
@@ -72,7 +89,7 @@ This is a placeholder data shape only. The resolver and damage type must match t
 
 No existing source specification is marked `implemented` with a supported canonical runtime. The new apply function therefore rejects the currently pending source specifications. This is intentional fail-closed behavior.
 
-Target-turn timing, movement restrictions, frozen action blocks, paralysis action restrictions, armor reduction, armor/shield penetration, defense bypass, technique-source support, and full attack-pipeline integration remain future work.
+來源逐筆啟用測試、雙帳號瀏覽器 E2E、bind 的脫離檢定、fear 的強制行為、slow 的移動倍率、off_balance 的命中／防禦修正、armor reduction、armor/shield penetration、defense bypass、technique-source support remain future work.
 
 ## Verification performed
 
