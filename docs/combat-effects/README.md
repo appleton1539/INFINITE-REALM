@@ -106,7 +106,7 @@
 
 - [可信任效果套用與回合結算執行器](TRUSTED_EFFECT_EXECUTOR.md)
 
-目前僅建立 fail-closed 的伺服器端執行框架；尚無現有來源通過 runtime 啟用條件。
+目前建立 fail-closed 的伺服器端執行框架；一般 DOT/HOT 與控制效果分流。控制效果執行器目前只接受來源規格完整且 runtime 明確符合契約的 freezing、paralysis、stun；目前沒有來源規格通過啟用條件。
 
 ## 效果狀態資料模型
 
@@ -116,4 +116,4 @@
 
 ## 尚未完成
 
-目前已建立共用效果定義、來源規格索引、執行前驗證器，以及 fail-closed 的伺服器端效果套用／回合結算框架。現有來源尚無任何一筆通過可執行條件；控制效果、燃燒、冰凍、麻痺、護甲與防禦類效果仍需專用 resolver，並接入攻擊、施法、行動限制與完整資料庫測試。必須逐筆完成來源參數、專用執行器與測試後，才能將來源標記為 implemented。
+目前已建立共用效果定義、來源規格索引、執行前驗證器，以及 fail-closed 的伺服器端效果套用／回合結算框架。控制效果新增獨立 RPC，僅允許 freezing、paralysis、stun，並由 runtime 產生 blocked_actions、持續時間及抵抗設定；movement、attack、spellcasting、reactions 的現有伺服器 RPC 已有控制狀態檢查。現有來源尚無任何一筆通過可執行條件；burning、fire_zone、bind、fear、slow、off_balance、護甲與防禦類效果仍需專用 resolver，並完成逐筆來源參數與端到端測試後才能標記 implemented。
