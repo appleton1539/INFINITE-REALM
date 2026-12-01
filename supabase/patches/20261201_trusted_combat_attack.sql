@@ -183,3 +183,28 @@ begin
  execute v_def;
 end;
 $$;
+
+-- Bind a damage technique to the technique used for the attack check.
+-- This prevents a client or GM from rolling with one technique and resolving
+-- damage with a different technique afterwards.
+do $$
+declare v_def text;
+begin
+ v_def:=pg_get_functiondef('private.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text)'::regprocedure);
+ v_def:=replace(v_def,
+  '''server_calculated'',true,''technique_proficiency''',
+  '''server_calculated'',true,''technique_id'',p_technique_id,''technique_proficiency'''
+ );
+ execute v_def;
+
+ v_def:=pg_get_functiondef('private.resolve_combat_technique_damage(uuid,text,numeric)'::regprocedure);
+ v_def:=replace(v_def,' v_note text;',' v_note text;'||chr(10)||' v_attack_technique_id text;');
+ v_def:=replace(v_def,
+  ' if coalesce(v_log.roll_data,''{}''::jsonb) ? ''damage_resolution'' then',
+  ' v_attack_technique_id := v_log.roll_data #>> ''{server_calculation,technique_id}'';'||chr(10)||
+  ' if v_attack_technique_id is null or v_attack_technique_id <> p_technique_id then raise exception ''傷害結算戰技必須與攻擊判定時使用的戰技一致。''; end if;'||chr(10)||
+  ' if coalesce(v_log.roll_data,''{}''::jsonb) ? ''damage_resolution'' then'
+ );
+ execute v_def;
+end;
+$$;
