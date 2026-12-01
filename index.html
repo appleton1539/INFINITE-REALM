@@ -2362,15 +2362,51 @@ el('createCombatEncounterBtn')?.addEventListener('click',async()=>{
 });
 el('reloadCombatEncountersBtn')?.addEventListener('click',loadCombatEncounters);
 el('combatPlayerStatus')?.addEventListener('click',async event=>{
- const submit=event.target.closest('[data-player-attack-submit]');if(!submit)return;
- const id=submit.dataset.playerAttackSubmit,actor=submit.dataset.playerAttackActor,target=document.querySelector('[data-player-attack-target="'+id+'"]')?.value,attribute=document.querySelector('[data-player-attack-attribute="'+id+'"]')?.value,skill=Number(document.querySelector('[data-player-attack-skill="'+id+'"]')?.value),modifier=Number(document.querySelector('[data-player-attack-mod="'+id+'"]')?.value),note=document.querySelector('[data-player-attack-note="'+id+'"]')?.value||'';
- if(!target||!Number.isInteger(skill)||!Number.isInteger(modifier)||Math.abs(skill)>1000||Math.abs(modifier)>1000){alert('請確認目標、技能加值與情境修正。');return;}
- if(!confirm('送出攻擊申請給 GM？這不會直接擲骰或扣除 AP。'))return;
- submit.disabled=true;
- const {data,error}=await db.rpc('submit_combat_attack_request',{p_encounter_id:id,p_actor_character_id:actor,p_target_character_id:target,p_attack_attribute:attribute,p_skill_bonus:skill,p_situational_modifier:modifier,p_note:note});
- if(error){alert('攻擊申請失敗：'+error.message);submit.disabled=false;return;}
- alert('攻擊申請已送交 GM。待 GM 核對後，才會正式擲骰與扣除 AP。');await loadCombatEncounters();
+ const attack=event.target.closest('[data-player-combat-attack]'),
+  counter=event.target.closest('[data-player-combat-counter]');
+ if(attack){
+  const id=attack.dataset.playerCombatAttack,actor=attack.dataset.playerCombatActor,
+   target=document.querySelector('[data-player-attack-target="'+id+'"]')?.value,
+   attribute=document.querySelector('[data-player-attack-attribute="'+id+'"]')?.value,
+   techniqueId=document.querySelector('[data-player-attack-technique="'+id+'"]')?.value||null;
+  if(!target){alert('請選擇攻擊目標。');return;}
+  if(!confirm('確定發動攻擊？攻擊加值、裝備加值、防禦值與 AP 消耗由伺服器計算。'))return;
+  attack.disabled=true;
+  const {data,error}=await db.rpc('resolve_combat_attack_trusted',{
+   p_encounter_id:id,p_actor_character_id:actor,p_target_character_id:target,
+   p_attack_attribute:attribute,p_technique_id:techniqueId,
+   p_defense_mode:'fixed',p_reaction:'dodge',p_defense_attribute:'DEX'
+  });
+  if(error){alert('攻擊判定失敗：'+error.message);attack.disabled=false;return;}
+  const r=data;
+  alert((r.hit?'攻擊命中（待結算傷害）':'攻擊未命中')+
+   '\\nD20：'+r.d20+'\\n屬性修正：'+r.attribute_modifier+
+   '\\n戰技熟練：'+r.technique_proficiency+'\\n武器加值：'+r.weapon_attack_bonus+
+   '\\n總值：'+r.total+'\\n目標防禦：'+r.target_defense+
+   '\\nAP 消耗：'+r.action_point_cost+'；剩餘 AP：'+r.actor_ap_remaining+
+   '\\n攻擊紀錄 ID：'+r.action_log_id);
+  await loadCombatEncounters();return;
+ }
+ if(counter){
+  const id=counter.dataset.playerCombatCounter,
+   attribute=document.querySelector('[data-player-counter-attribute="'+id+'"]')?.value,
+   techniqueId=document.querySelector('[data-player-counter-technique="'+id+'"]')?.value||null;
+  if(!confirm('確定執行反擊？伺服器會讀取角色屬性、戰技、武器與目標防禦，固定消耗 1 AP。'))return;
+  counter.disabled=true;
+  const {data,error}=await db.rpc('resolve_combat_counter_attack_trusted',{
+   p_opportunity_log_id:id,p_attack_attribute:attribute,p_technique_id:techniqueId
+  });
+  if(error){alert('反擊判定失敗：'+error.message);counter.disabled=false;return;}
+  const r=data;
+  alert((r.hit?'反擊命中（待結算傷害）':'反擊未命中')+
+   '\\nD20：'+r.d20+'\\n屬性修正：'+r.attribute_modifier+
+   '\\n戰技熟練：'+r.technique_proficiency+'\\n武器加值：'+r.weapon_attack_bonus+
+   '\\n總值：'+r.total+'\\n目標防禦：'+r.target_defense+
+   '\\nAP 消耗：1；剩餘 AP：'+r.remaining_ap+'\\n反擊紀錄 ID：'+r.action_log_id);
+  await loadCombatEncounters();return;
+ }
 });
+
 el('combatPlayerStatus')?.addEventListener('click',async event=>{
  const chat=event.target.closest('[data-combat-chat-send]');if(chat){await sendCombatMessage(chat,'chat');return;}
  const map=event.target.closest('[data-tactical-map]');if(!map)return;
