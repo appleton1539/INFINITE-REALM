@@ -1520,7 +1520,8 @@ async function refreshAccount(){
  el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin'||currentRole==='gm')?'block':'none';
  if(currentRole==='gm') { const p=el('adminPanel'); if(p) p.querySelectorAll(':scope > *').forEach(node=>{ if(node.id!=='adminSpellResolution' && !node.contains(el('adminSpellResolution'))) node.style.display='none'; }); }
  await loadMySubmissions();
- if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminSpellManager();await loadAdminItemManager();await loadAdminAuditLogs();}\n if(['gm','admin','super_admin'].includes(currentRole)) await loadAdminSpellResolution();
+ if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminSpellManager();await loadAdminItemManager();await loadAdminAuditLogs();}
+ if(['gm','admin','super_admin'].includes(currentRole)) await loadAdminSpellResolution();
 }
 el('saveDisplayNameBtn')?.addEventListener('click',async()=>{
  const input=el('profileDisplayName'),status=el('displayNameStatus'),button=el('saveDisplayNameBtn');
