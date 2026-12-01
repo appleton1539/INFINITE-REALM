@@ -29,7 +29,7 @@ declare
 begin
   if v_user is null then raise exception '請先登入。'; end if;
   select p.role::text into v_role from public.profiles p where p.id=v_user;
-  if v_role not in ('gm','admin','super_admin') then
+  if coalesce(v_role,'') not in ('gm','admin','super_admin') then
     raise exception '只有本場 GM 或管理員可以套用效果。';
   end if;
 
@@ -126,7 +126,7 @@ begin
   if not found or v_encounter.status <> 'active' then
     raise exception '戰鬥遭遇不存在或已結束。';
   end if;
-  if v_role not in ('admin','super_admin') and v_encounter.gm_id <> v_user then
+  if coalesce(v_role,'') not in ('admin','super_admin') and v_encounter.gm_id <> v_user then
     raise exception '只有本場 GM 可以套用此效果。';
   end if;
   if not exists (
@@ -271,7 +271,7 @@ begin
     raise exception '結算階段不合法。';
   end if;
   select p.role::text into v_role from public.profiles p where p.id=v_user;
-  if v_role not in ('gm','admin','super_admin') then
+  if coalesce(v_role,'') not in ('gm','admin','super_admin') then
     raise exception '只有 GM 或管理員可以結算效果。';
   end if;
 
@@ -282,7 +282,7 @@ begin
   if not found or v_encounter.status <> 'active' then
     raise exception '戰鬥不存在或已結束。';
   end if;
-  if v_role not in ('admin','super_admin') and v_encounter.gm_id <> v_user then
+  if coalesce(v_role,'') not in ('admin','super_admin') and v_encounter.gm_id <> v_user then
     raise exception '只有本場 GM 可以結算效果。';
   end if;
 
