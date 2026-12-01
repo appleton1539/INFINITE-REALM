@@ -2452,7 +2452,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  flat=Number(document.querySelector('[data-damage-flat="'+logId+'"]').value),
  armor=Number(document.querySelector('[data-damage-armor="'+logId+'"]').value),
  note=document.querySelector('[data-damage-note="'+logId+'"]').value.trim(),
- match=diceText.match(/^(100|[1-9][0-9]?)\\s*[dD]\\s*(1000|[1-9][0-9]{0,2})$/);
+ match=diceText.match(/^(100|[1-9][0-9]?)\s*[dD]\s*(1000|[1-9][0-9]{0,2})$/);
  if(!match||!Number.isInteger(flat)||!Number.isFinite(armor)||armor<0){
   alert('傷害骰請使用 1D6、2D8 格式；固定加值須為整數，護甲減傷不可小於 0。');return;
  }
@@ -2460,7 +2460,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  if(count<1||count>100||sides<2||sides>1000){
   alert('傷害骰數量需為 1–100 顆，每顆骰面需為 2–1000。');return;
  }
- if(!confirm('確認由伺服器擲出傷害骰並結算？\\n傷害骰：'+diceText+'\\n固定傷害加值：'+flat+'\\n額外護甲減傷：'+armor+'\\n伺服器將產生不可由前端指定的骰點，並依序計算裝備護甲、護盾與 HP。'))return;
+ if(!confirm('確認由伺服器擲出傷害骰並結算？\n傷害骰：'+diceText+'\n固定傷害加值：'+flat+'\n額外護甲減傷：'+armor+'\n伺服器將產生不可由前端指定的骰點，並依序計算裝備護甲、護盾與 HP。'))return;
  damage.disabled=true;
  result=await db.rpc('resolve_combat_damage_roll',{
   p_log_id:logId,p_dice_expression:diceText,p_flat_damage:flat,
@@ -2468,7 +2468,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  });
  if(result.error){alert('傷害結算失敗：'+result.error.message);damage.disabled=false;return;}
  const r=result.data;
- alert('伺服器傷害骰已完成。\\n骰點：'+r.dice.join(', ')+'（'+r.dice_expression+'）\\n骰值總和：'+r.dice_total+'\\n固定加值：'+r.flat_damage+'\\n原始傷害：'+r.raw_damage+'\\n裝備護甲減傷：'+r.equipment_armor_reduction+'\\n額外護甲減傷：'+r.manual_armor_reduction+'\\n護盾吸收：'+r.shield_absorbed+'\\n實際扣除 HP：'+r.hp_damage+'\\n目標 HP：'+r.hp_before+' → '+r.hp_after+(r.dead?'\\n正式死亡：已達 −CON 門檻。':r.incapacitated?'\\n失能：尚未達死亡門檻。':''));
+ alert('伺服器傷害骰已完成。\n骰點：'+r.dice.join(', ')+'（'+r.dice_expression+'）\n骰值總和：'+r.dice_total+'\n固定加值：'+r.flat_damage+'\n原始傷害：'+r.raw_damage+'\n裝備護甲減傷：'+r.equipment_armor_reduction+'\n額外護甲減傷：'+r.manual_armor_reduction+'\n護盾吸收：'+r.shield_absorbed+'\n實際扣除 HP：'+r.hp_damage+'\n目標 HP：'+r.hp_before+' → '+r.hp_after+(r.dead?'\n正式死亡：已達 −CON 門檻。':r.incapacitated?'\n失能：尚未達死亡門檻。':''));
  await loadCombatEncounters();return;
 }
  if(spend){const id=spend.dataset.combatSpend,actor=spend.dataset.combatActor,actionType=document.querySelector('[data-combat-other-type="'+id+'"]').value,cost=Number(document.querySelector('[data-combat-other-cost="'+id+'"]').value),note=document.querySelector('[data-combat-other-note="'+id+'"]').value.trim();if(!Number.isInteger(cost)||cost<0){alert('AP 消耗必須是非負整數。');return;}if(!confirm('確定執行「'+actionType+'」並消耗 '+cost+' AP？'))return;spend.disabled=true;result=await db.rpc('spend_combat_action_points',{p_encounter_id:id,p_character_id:actor,p_action_type:actionType,p_cost:cost,p_note:note});if(result.error){alert('行動失敗：'+result.error.message);spend.disabled=false;return;}alert('行動已記錄，消耗 '+result.data.action_point_cost+' AP，剩餘 '+result.data.remaining_action_points+' AP。');await loadCombatEncounters();return;}
