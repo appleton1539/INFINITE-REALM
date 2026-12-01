@@ -102,6 +102,12 @@
 - [掃腿槍（SP-005）](techniques/spear-sweep.md)
 - [破勢斬（SWR-004）](techniques/guard-break-slash.md)
 
+## 伺服器端效果執行器
+
+- [可信任效果套用與回合結算執行器](TRUSTED_EFFECT_EXECUTOR.md)
+
+目前僅建立 fail-closed 的伺服器端執行框架；尚無現有來源通過 runtime 啟用條件。
+
 ## 效果狀態資料模型
 
 - [角色效果生命週期資料模型](CHARACTER_EFFECT_LIFECYCLE.md)
