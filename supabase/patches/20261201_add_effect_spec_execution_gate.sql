@@ -73,8 +73,7 @@ begin
   end if;
 
   v_params:=v_component->'resolved_parameters';
-  for v_required in
-    select jsonb_array_elements_text(v_definition.required_parameters)
+  foreach v_required in array v_definition.required_parameters
   loop
     if not (v_params ? v_required)
        or v_params->v_required = 'null'::jsonb
