@@ -166,3 +166,6 @@ revoke all on function public.resolve_combat_attack_trusted(uuid,uuid,uuid,text,
 grant execute on function public.resolve_combat_attack_trusted(uuid,uuid,uuid,text,text,text,text,text) to authenticated;
 
 revoke all on function public.resolve_combat_attack(uuid,uuid,uuid,text,integer,integer,text,text,text,integer,integer,integer,integer,integer) from public,anon,authenticated;
+
+-- Internal core must not be directly callable by API roles.
+revoke all on function private.resolve_combat_attack(uuid,uuid,uuid,text,integer,integer,text,text,text,integer,integer,integer,integer,integer) from public,anon,authenticated;
