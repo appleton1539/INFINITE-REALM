@@ -1517,7 +1517,8 @@ async function refreshAccount(){
  await loadMyCharacter();renderHubIdentity();
  authMessage('登入狀態正常。');
  el('userStatus').textContent=(profile.display_name?profile.display_name+'｜':'')+currentUser.email+'｜角色：'+(currentRole==='super_admin'?'最高管理員':currentRole==='admin'?'管理員':currentRole==='gm'?'GM':'一般玩家');
- el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin'||currentRole==='gm')?'block':'none';\n if(currentRole==='gm') { const p=el('adminPanel'); if(p) p.querySelectorAll(':scope > *').forEach(node=>{ if(node.id!=='adminSpellResolution' && !node.contains(el('adminSpellResolution'))) node.style.display='none'; }); }
+ el('adminPanel').style.display=(currentRole==='admin'||currentRole==='super_admin'||currentRole==='gm')?'block':'none';
+ if(currentRole==='gm') { const p=el('adminPanel'); if(p) p.querySelectorAll(':scope > *').forEach(node=>{ if(node.id!=='adminSpellResolution' && !node.contains(el('adminSpellResolution'))) node.style.display='none'; }); }
  await loadMySubmissions();
  if(currentRole==='admin'||currentRole==='super_admin'){await loadAdminOverview();await loadReviewQueue();await loadAdminCharacters();await loadAdminPlayerDirectory();await loadAdminTechniqueManager();await loadAdminSpellManager();await loadAdminItemManager();await loadAdminAuditLogs();}\n if(['gm','admin','super_admin'].includes(currentRole)) await loadAdminSpellResolution();
 }
