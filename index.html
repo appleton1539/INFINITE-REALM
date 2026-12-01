@@ -2246,7 +2246,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  if(event.target.closest('[data-map-scale-save]')){
   const input=map.querySelector('[data-map-scale-input]'),meters=Number(input?.value);
   if(!Number.isFinite(meters)||meters<=0||meters>1000){if(status)status.textContent='每格距離必須大於 0 且不得超過 1000 公尺。';return;}
-  const save=event.target.closest('[data-map-scale-save');save.disabled=true;
+  const save=event.target.closest('[data-map-scale-save]');save.disabled=true;
   const {data,error}=await db.rpc('set_combat_grid_scale',{p_encounter_id:map.dataset.tacticalMap,p_grid_cell_meters:meters});
   if(error){if(status)status.textContent='比例更新失敗：'+error.message;save.disabled=false;return;}
   if(status)status.textContent='地圖比例已更新：每格 '+data.grid_cell_meters+' 公尺。';await loadCombatEncounters();return;
