@@ -122,3 +122,39 @@
 - 傷害流程追查：一般傷害由 `private.resolve_combat_damage` 結算；武器傷害 `private.resolve_combat_weapon_damage` 也會呼叫該函式。因此該函式是目前最合適的伺服器端整合點。
 - 建議將受傷後重抵抗放在 `private.resolve_combat_damage` 的同一資料庫交易內，且必須在 HP／護盾實際結算後執行。重抵抗結果、效果解除及 action log 應可追溯；不可只依前端 Realtime 通知觸發。
 - 整合時需確認所有傷害入口（法術、DOT、環境傷害、GM 直接傷害及其他特殊傷害 RPC）是否都會經過同一結算函式。若存在繞過路徑，必須一併納入或明確禁止對這些路徑觸發受傷重抵抗。
+
+
+## 傷害事件入口盤點（2026-12-01 追加）
+
+重新檢查資料庫內所有直接修改角色 HP 的函式後，修正前述「統一由 resolve_combat_damage 整合」的範圍判斷：**目前並非所有傷害都會經過同一個函式**。
+
+### 已確認的傷害／資源變更路徑
+
+| 函式 | 傷害類型／用途 | 是否經過 resolve_combat_damage | 受傷後重抵抗整合狀態 |
+|---|---|---:|---|
+| `private.resolve_combat_damage` | 一般命中攻擊傷害；先計算護甲，再消耗護盾，最後扣 HP | 本身 | 尚未整合 |
+| `private.resolve_combat_weapon_damage` | 武器骰傷害；呼叫 resolve_combat_damage | 是 | 可由一般傷害入口涵蓋 |
+| `private.record_spell_damage_batch` | 範圍／多目標法術傷害；自行消耗護盾及扣 HP，寫入 spell_effect_resolutions | 否 | 尚未整合 |
+| `private.record_spell_effect` | GM 法術效果；當 effect_type=damage 時自行消耗護盾及扣 HP | 否 | 尚未整合 |
+| `private.ir_tick_encounter_effects_trusted` | 已啟用 DOT／HOT 回合結算；DOT 自行消耗護盾及扣 HP | 否 | 尚未整合 |
+| `private.tick_character_effect` | 舊式 DOT／HOT 單一效果 tick | 否 | 尚未整合 |
+| `private.ir_apply_instance_resource_change` | GM 調整副本角色 HP／MP；不是一般戰鬥傷害事件 | 否 | 不應自動視為受傷事件，除非未來明確定義其語意 |
+
+### 對冰霜新星的影響
+
+冰霜新星的來源文字是「受到任何傷害後立即重作抵抗」。因此若只在 `resolve_combat_damage` 加入重抵抗，範圍法術、GM 法術傷害與 DOT 仍會漏掉觸發；這會造成同一規則因傷害來源不同而有不同結果。
+
+### 建議的安全整合架構
+
+1. 建立單一私有受傷事件處理函式，輸入只能由資料庫內部呼叫，至少包含目標角色、遭遇戰、傷害事件識別碼、實際 HP 傷害及來源紀錄。
+2. 僅在護盾吸收及 HP 扣除完成後，且實際 HP 傷害大於 0 時，才觸發「受到傷害後重抵抗」。若規則日後明確要求護盾吸收也觸發，應另設明確事件類型，不可混用。
+3. 一般攻擊、法術批次傷害、GM 法術傷害、DOT tick 都必須在同一資料庫交易內呼叫該處理函式；不得依賴前端 Realtime 或客戶端回報。
+4. 每次實際傷害套用都必須有唯一事件 ID。以資料庫唯一約束或等效鎖定機制，確保同一傷害事件對同一控制效果只抵抗一次；不能以回合號作為唯一鍵，因為同一回合可能受傷多次。
+5. 受傷事件處理器只處理仍 active、來源規格仍為 implemented 且 execution_allowed=true、來源 runtime 快照符合目前版本的效果；來源不完整時 fail closed。
+6. 伺服器以 `private.ir_secure_d20()` 擲骰，使用效果快照中的抵抗屬性與 DC；抵抗成功立即取消控制效果，失敗則保留原剩餘時間，不額外扣除一回合。
+7. 目標正式死亡、遭遇戰結束、效果已解除或到期時，不再進行重抵抗。
+8. 所有傷害入口都完成呼叫後，必須測試：HP 實際扣除、護盾完全吸收（不觸發）、多次同回合受傷（各自觸發）、同一事件重送（不重複觸發）、目標死亡、效果已解除、不同傷害入口一致性。
+
+### 本次結論
+
+目前先完成入口盤點與修正實作範圍，**尚未修改任何傷害 RPC 或控制效果資料**。下一個工程步驟應先設計可追溯的傷害事件 ID／事件紀錄及私有重抵抗處理器，再逐一接入上述戰鬥傷害入口。冰霜新星繼續維持 `needs_specification` 與 `execution_allowed=false`。
