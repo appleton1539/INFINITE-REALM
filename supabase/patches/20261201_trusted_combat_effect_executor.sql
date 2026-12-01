@@ -1,3 +1,16 @@
+CREATE OR REPLACE FUNCTION private.ir_jsonb_array_has_items_or_missing(p_value jsonb)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  select case
+    when jsonb_typeof(p_value)='array' then jsonb_array_length(p_value)>0
+    else true
+  end;
+$function$
+
+
 CREATE OR REPLACE FUNCTION private.ir_apply_effect_component_trusted(p_source_effect_spec_id uuid, p_cast_log_id uuid, p_target_character_id uuid, p_effect_key text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -41,11 +54,10 @@ begin
   if v_spec.source_kind <> 'spell' then raise exception '此執行器目前只接受法術來源。'; end if;
   if v_spec.implementation_status <> 'implemented'
      or coalesce((v_spec.mechanics->>'execution_allowed')::boolean,false) is not true
-     or jsonb_typeof(v_spec.mechanics->'missing_fields')='array'
-        and jsonb_array_length(v_spec.mechanics->'missing_fields') > 0 then
+     or private.ir_jsonb_array_has_items_or_missing(v_spec.mechanics->'missing_fields') then
     raise exception '此來源規格尚未完成實作，不允許執行。';
   end if;
-  if jsonb_typeof(v_spec.mechanics->'effect_components') <> 'array' then
+  if jsonb_typeof(v_spec.mechanics->'effect_components') is distinct from 'array' then
     raise exception '來源規格缺少效果元件。';
   end if;
 
@@ -54,26 +66,25 @@ begin
   where e.value->>'effect_key'=p_effect_key
   limit 1;
   if v_component is null then raise exception '來源規格不包含指定效果。'; end if;
-  if jsonb_typeof(v_component->'missing_fields')='array'
-     and jsonb_array_length(v_component->'missing_fields') > 0 then
+  if private.ir_jsonb_array_has_items_or_missing(v_component->'missing_fields') then
     raise exception '此效果元件仍有未補齊欄位。';
   end if;
   v_runtime := v_component->'runtime';
-  if jsonb_typeof(v_runtime) <> 'object' then
+  if jsonb_typeof(v_runtime) is distinct from 'object' then
     raise exception '效果元件尚未提供標準 runtime 定義。';
   end if;
 
   select * into v_definition from public.combat_effect_definitions d where d.effect_key=p_effect_key;
   if not found then raise exception '找不到共用效果定義。'; end if;
-  if exists (select 1 from unnest(v_definition.required_parameters) rp where not (v_runtime ? rp)) then
+  if exists (select 1 from unnest(v_definition.required_parameters) rp where not (v_runtime ? rp) or jsonb_typeof(v_runtime->rp) is null or jsonb_typeof(v_runtime->rp)='null') then
     raise exception 'runtime 尚未提供共用效果定義要求的全部參數。';
   end if;
 
-  if jsonb_typeof(v_runtime->'amount') <> 'number'
-     or jsonb_typeof(v_runtime->'duration_rounds') <> 'number'
-     or jsonb_typeof(v_runtime->'effect_type') <> 'string'
-     or jsonb_typeof(v_runtime->'tick_timing') <> 'string'
-     or jsonb_typeof(v_runtime->'stack_policy') <> 'string' then
+  if jsonb_typeof(v_runtime->'amount') is distinct from 'number'
+     or jsonb_typeof(v_runtime->'duration_rounds') is distinct from 'number'
+     or jsonb_typeof(v_runtime->'effect_type') is distinct from 'string'
+     or jsonb_typeof(v_runtime->'tick_timing') is distinct from 'string'
+     or jsonb_typeof(v_runtime->'stack_policy') is distinct from 'string' then
     raise exception 'runtime 必須明確提供 amount、duration_rounds、effect_type、tick_timing 與 stack_policy。';
   end if;
 
@@ -91,11 +102,11 @@ begin
   if v_effect_type not in ('dot','hot') then
     raise exception '目前只開放一般週期傷害／治療；控制、元素、護甲與防禦效果尚未接入專用執行器。';
   end if;
-  if v_runtime->>'resolver' not in ('generic_non_elemental_dot_v1','generic_hot_v1') then
+  if coalesce(v_runtime->>'resolver','') not in ('generic_non_elemental_dot_v1','generic_hot_v1') then
     raise exception '此效果尚未註冊可用的專用 resolver。';
   end if;
-  if (v_effect_type='dot' and (v_runtime->>'resolver'<>'generic_non_elemental_dot_v1' or v_runtime->>'damage_type'<>'non_elemental'))
-     or (v_effect_type='hot' and v_runtime->>'resolver'<>'generic_hot_v1') then
+  if (v_effect_type='dot' and (coalesce(v_runtime->>'resolver','')<>'generic_non_elemental_dot_v1' or coalesce(v_runtime->>'damage_type','')<>'non_elemental'))
+     or (v_effect_type='hot' and coalesce(v_runtime->>'resolver','')<>'generic_hot_v1') then
     raise exception 'runtime resolver 與效果類型不相符。';
   end if;
   if v_tick_timing not in ('start_of_round','end_of_round') then
@@ -154,9 +165,10 @@ begin
   v_resistance_attribute := v_runtime->>'resistance_attribute';
   if v_resistance_attribute is not null then
     if v_resistance_attribute not in ('STR','DEX','CON','INT','WIS','CHA','LUK','WIL')
-       or jsonb_typeof(v_runtime->'resistance_dc') <> 'number' then
+       or jsonb_typeof(v_runtime->'resistance_dc') is distinct from 'number' then
       raise exception '抵抗效果必須在 runtime 明確定義有效屬性與 DC。';
     end if;
+    if (v_runtime->>'resistance_dc')::numeric <> trunc((v_runtime->>'resistance_dc')::numeric) then raise exception 'resistance_dc 必須是整數。'; end if;
     v_resistance_dc := (v_runtime->>'resistance_dc')::integer;
     if v_resistance_dc < 1 or v_resistance_dc > 1000 then
       raise exception '抵抗 DC 超出允許範圍。';
@@ -315,8 +327,7 @@ begin
        or v_spec.source_id <> (select scl.spell_id from public.spell_cast_logs scl where scl.id=v_effect.source_cast_log_id)
        or v_spec.implementation_status <> 'implemented'
        or coalesce((v_spec.mechanics->>'execution_allowed')::boolean,false) is not true
-       or (jsonb_typeof(v_spec.mechanics->'missing_fields')='array'
-           and jsonb_array_length(v_spec.mechanics->'missing_fields')>0)
+       or (private.ir_jsonb_array_has_items_or_missing(v_spec.mechanics->'missing_fields'))
        or jsonb_typeof(v_spec.mechanics->'effect_components') <> 'array' then
       continue;
     end if;
@@ -326,22 +337,21 @@ begin
     where e.value->>'effect_key'=v_effect.effect_key
     limit 1;
     if v_component is null
-       or (jsonb_typeof(v_component->'missing_fields')='array'
-           and jsonb_array_length(v_component->'missing_fields')>0) then
+       or (private.ir_jsonb_array_has_items_or_missing(v_component->'missing_fields')) then
       continue;
     end if;
     v_runtime := v_component->'runtime';
-    if jsonb_typeof(v_runtime) <> 'object'
+    if jsonb_typeof(v_runtime) is distinct from 'object'
        or v_runtime->>'tick_timing' <> p_phase
        or v_runtime->>'effect_type' <> v_effect.effect_type
-       or jsonb_typeof(v_runtime->'amount') <> 'number'
+       or jsonb_typeof(v_runtime->'amount') is distinct from 'number'
        or (v_runtime->>'amount')::numeric <> v_effect.amount
-       or (v_effect.effect_type='dot' and (v_runtime->>'resolver'<>'generic_non_elemental_dot_v1' or v_runtime->>'damage_type'<>'non_elemental'))
-       or (v_effect.effect_type='hot' and v_runtime->>'resolver'<>'generic_hot_v1') then
+       or (v_effect.effect_type='dot' and (coalesce(v_runtime->>'resolver','')<>'generic_non_elemental_dot_v1' or coalesce(v_runtime->>'damage_type','')<>'non_elemental'))
+       or (v_effect.effect_type='hot' and coalesce(v_runtime->>'resolver','')<>'generic_hot_v1') then
       continue;
     end if;
     select * into v_definition from public.combat_effect_definitions d where d.effect_key=v_effect.effect_key;
-    if not found or exists (select 1 from unnest(v_definition.required_parameters) rp where not (v_runtime ? rp)) then
+    if not found or exists (select 1 from unnest(v_definition.required_parameters) rp where not (v_runtime ? rp) or jsonb_typeof(v_runtime->rp) is null or jsonb_typeof(v_runtime->rp)='null') then
       continue;
     end if;
 
@@ -459,6 +469,9 @@ AS $function$
   select private.ir_tick_encounter_effects_trusted(p_encounter_id,p_phase);
 $function$
 
+
+revoke all on function private.ir_jsonb_array_has_items_or_missing(jsonb) from public, anon;
+grant execute on function private.ir_jsonb_array_has_items_or_missing(jsonb) to authenticated;
 
 revoke all on function private.ir_apply_effect_component_trusted(uuid,uuid,uuid,text) from public, anon;
 revoke all on function private.ir_tick_encounter_effects_trusted(uuid,text) from public, anon;
