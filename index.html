@@ -389,6 +389,7 @@ footer .wrap{line-height:1.9}
 <section><h4>死亡角色管理與復活紀錄</h4><p class="muted">只列出正式死亡事件。GM 可在此選擇復活後 HP，並記錄劇情代價；已復活的死亡紀錄不可重複使用。</p><div id="combatDeathManagement"><p class="muted">載入死亡紀錄中…</p></div></section>
 </div>
 <p id="combatGmHint" class="muted">此功能僅供 GM、管理員與最高管理員使用。</p>
+<div id="combatPlayerPanel" class="card" style="display:none"><h3>我的戰鬥狀態</h3><p class="muted">顯示目前已加入戰鬥的角色、生命資源與行動點數。</p><div id="combatPlayerStatus" aria-live="polite"><p class="muted">登入後載入戰鬥資料。</p></div></div>
 </div></div>
 <div class="card" id="training-rules"><h3>Ⅳ．混合制規則原則</h3><ul>
 <li>一般攻擊：攻擊者擲 D20，總值達到或超過目標固定防禦值即命中。</li>
@@ -2170,12 +2171,35 @@ function renderCombatTacticalMap(encounter,participants,savedPositions=[]){
  const scaleControl=['gm','admin','super_admin'].includes(currentRole)?'<label class="ir-map-scale">每格距離（公尺）<input type="number" min="0.1" max="1000" step="0.1" value="'+cellMeters+'" data-map-scale-input><button type="button" data-map-scale-save>更新比例</button></label>':'<span class="muted">每格 '+cellMeters+' 公尺</span>';
  return '<section class="ir-tactical-map" data-tactical-map="'+safe(encounter.id)+'" data-cell-meters="'+cellMeters+'"><div class="ir-map-heading"><div><b>戰術地圖</b><small>10 × 8 格｜每格 '+cellMeters+' 公尺｜每 4 公尺消耗 1 AP（不足 4 公尺仍消耗 1 AP）</small></div><span class="ir-map-phase">'+(encounter.status==='active'?'戰鬥中':'部署預覽')+'</span></div><div class="ir-map-legend"><span><i class="ally"></i>我方</span><span><i class="enemy"></i>敵方</span><span><i class="neutral"></i>中立</span><span class="muted">移動距離依直線幾何距離計算</span></div><div class="ir-map-scroll"><div class="ir-map-board" style="--map-cols:'+cols+';--map-rows:'+rows+'">'+cells+'<div class="ir-map-units">'+units+'</div></div></div><div class="ir-map-instruction" data-map-status>選擇目前回合行動者，查看可用移動格；AP 依實際公尺數計算。</div><div class="ir-map-actions"><button type="button" class="secondary" data-map-clear>取消選取</button><span>座標原點：(0,0)</span>'+scaleControl+'</div><p class="ir-map-note">斜向移動依 √(水平格數² + 垂直格數²) × 每格公尺數計算；AP = 向上取整（距離 ÷ 4），最低 1 AP。</p></section>';
 }
+
+async function loadPlayerCombatStatus(){
+ const target=el('combatPlayerStatus');if(!target||!currentUser)return;
+ target.innerHTML='<p class="muted">正在載入你的戰鬥狀態…</p>';
+ const {data:owned,error:ownedError}=await db.from('characters').select('id,character_data').eq('owner_id',currentUser.id).eq('status','active').limit(100);
+ if(ownedError){target.innerHTML='<p class="warning-text">角色資料載入失敗：'+safe(ownedError.message)+'</p>';return;}
+ const ownedRows=owned||[],ids=ownedRows.map(c=>c.id);
+ if(!ids.length){target.innerHTML='<p class="muted">目前帳號沒有可參戰的正式角色。</p>';return;}
+ const {data:parts,error:partError}=await db.from('combat_participants').select('id,encounter_id,character_id,side,turn_order,is_active,max_action_points,current_action_points').in('character_id',ids).order('turn_order',{ascending:true});
+ if(partError){target.innerHTML='<p class="warning-text">戰鬥參與資料載入失敗：'+safe(partError.message)+'</p>';return;}
+ const participantRows=parts||[],encounterIds=[...new Set(participantRows.map(p=>p.encounter_id))];
+ if(!encounterIds.length){target.innerHTML='<p class="muted">目前沒有角色參與進行中或已結束的戰鬥。</p>';return;}
+ const {data:encounters,error:encError}=await db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,grid_cell_meters,elapsed_game_seconds,outcome,winning_side').in('id',encounterIds).order('created_at',{ascending:false});
+ if(encError){target.innerHTML='<p class="warning-text">戰鬥資料載入失敗：'+safe(encError.message)+'</p>';return;}
+ const chars=new Map(ownedRows.map(c=>[c.id,c])),encMap=new Map((encounters||[]).map(e=>[e.id,e]));
+ const visible=participantRows.filter(p=>encMap.has(p.encounter_id));
+ target.innerHTML=visible.length?visible.map(p=>{
+  const e=encMap.get(p.encounter_id),c=chars.get(p.character_id),d=c?.character_data||{},ds=d.derived_stats||{},name=d.cname||d.name||'未命名角色',read=(k,legacy)=>ds[k]??d[k]?.value??d[k]??legacy,hp=read('current_hp','—'),maxHp=read('max_hp','—'),mp=read('current_mp','—'),maxMp=read('max_mp','—'),hpPct=Number(maxHp)>0?Math.max(0,Math.min(100,Number(hp)/Number(maxHp)*100)):0,mpPct=Number(maxMp)>0?Math.max(0,Math.min(100,Number(mp)/Number(maxMp)*100)):0,dead=ds.dead===true,incap=ds.incapacitated===true||Number(hp)<=0,active=e.status==='active'&&p.is_active&&p.turn_order===e.active_turn_index;
+  const effects=Array.isArray(d.active_effects)?d.active_effects:Array.isArray(d.status_effects)?d.status_effects:[],effectHtml=effects.length?effects.map(x=>safe(typeof x==='string'?x:x.effect_name||x.name||x.status||'狀態')).join('、'):'目前無狀態效果';
+  return '<article class="card ir-player-combat-card"><div class="ir-hud-top"><div><b>'+safe(e.title||'未命名戰鬥')+'</b><small>角色：'+safe(name)+'｜'+(p.side==='ally'?'我方':p.side==='enemy'?'敵方':'中立')+'</small></div><span class="ir-hud-condition">'+(dead?'正式死亡':incap?'失能':active?'你的回合':e.status==='active'?'戰鬥進行中':e.status==='ended'?'已結束':'準備中')+'</span></div><p class="muted">第 '+safe(e.round_number||0)+' 回合｜遊戲時間 '+safe(e.elapsed_game_seconds||0)+' 秒｜每格 '+safe(e.grid_cell_meters||1)+' 公尺</p><div class="ir-hud-resource"><div class="ir-hud-label"><span>HP</span><b>'+safe(hp)+' / '+safe(maxHp)+'</b></div><div class="ir-hud-track hp"><i style="width:'+hpPct+'%"></i></div></div><div class="ir-hud-resource"><div class="ir-hud-label"><span>MP</span><b>'+safe(mp)+' / '+safe(maxMp)+'</b></div><div class="ir-hud-track mp"><i style="width:'+mpPct+'%"></i></div></div><p><b>行動點數：</b>'+safe(p.current_action_points)+'／'+safe(p.max_action_points)+' AP</p><p><b>狀態效果：</b>'+effectHtml+'</p></article>';
+ }).join(''):'<p class="muted">目前沒有可顯示的戰鬥參與紀錄。</p>';
+}
+
 async function loadCombatEncounters(){
  const panel=el('combatGmOnly'),hint=el('combatGmHint'),picker=el('combatCharacterPicker'),list=el('combatEncounterList'),status=el('combatEncounterStatus');
  if(!panel)return;
  const canManage=!!currentUser&&['gm','admin','super_admin'].includes(currentRole);
  panel.style.display=canManage?'block':'none';if(hint)hint.style.display=canManage?'none':'block';
- if(!canManage)return;
+ if(!canManage){if(panel)panel.style.display='none';const playerPanel=el('combatPlayerPanel');if(playerPanel)playerPanel.style.display=currentUser?'block':'none';if(currentUser)await loadPlayerCombatStatus();return;}else{const playerPanel=el('combatPlayerPanel');if(playerPanel)playerPanel.style.display='none';}
  if(picker)picker.innerHTML='<p class="muted">正在載入正式角色…</p>';
  const [chars,encs]=await Promise.all([
   db.from('characters').select('id,owner_id,character_data').eq('status','active').order('created_at',{ascending:false}).limit(200),
