@@ -58,11 +58,27 @@
 - SPELL-FIR-010 烈焰風暴：持續區域火傷；未指定個體燃燒狀態。
 - SPELL-FIR-012 熾燃升騰：火柱傷害；未指定燃燒狀態。
 
+## 本輪資料標準化結果（2026-12-01）
+
+下列元件已補上明確的 `component_key`、`effect_key`、`resolved_parameters` 與 `missing_fields` 欄位。所有元件仍為 `execution_allowed=false`，來源狀態仍為 `needs_specification`。
+
+| 來源 | 元件 | 共用效果鍵 | 標準化結果 |
+|---|---|---|---|
+| BOW-005 穿甲箭 | armor_penetration | armor_penetration | 穿透量、傷害類型範圍及作用期間未定；不得視為破甲或完全無視防禦 |
+| KAT-006 破甲居合 | armor_break | armor_break | 局部命中部位、減少量、作用期間、疊加與護甲類型尚未完整 |
+| SWR-004 破勢斬 | defense_break | defense_break | 影響哪些防禦方式、降低量、期間與疊加規則尚未完整 |
+| SPELL-FIR-008 烽火連城 | fire_wall_hazard | fire_zone | 保留穿越觸發、牆體尺寸、傷害公式與每回合觸發上限；目標篩選、觸發時點及抗性互動仍缺 |
+| SPELL-FIR-010 烈焰風暴 | fire_storm_area_damage | fire_zone | 保留半徑、傷害公式、持續回合及每目標每回合傷害事件上限；幾何、Tick與抗性互動仍缺 |
+| SPELL-FIR-002 火焰射線 | continuous_fire_beam_damage | 未指定 | 是持續直擊火焰傷害，不是燃燒狀態；目前沒有精確共用效果鍵可對應 |
+| MAR-007 鐵布衫 | physical_damage_reduction_buff | 未指定 | 只確認物理傷害範圍；共用效果字典尚無對應的減傷增益定義 |
+
+注意：`resolved_parameters` 目前保持空物件，因為這些來源尚未滿足共用效果定義的所有必要參數。已知的原文規則保留在 `confirmed_source_rules`，不得將其誤當成已完整解析的執行參數。
+
 ## 防禦概念不可混用
 
 1. 破甲：降低護甲減傷值。
 2. 護甲穿透：忽略部分護甲減傷。
-3. 無視護甲：指定傷害跳過護甲減免。
+3. 無視護甲：指定傷害跳過護甲減免階段。
 4. 破防：降低指定防禦方式的有效值。
 5. 無視防禦判定：跳過明確列出的閃避／格擋等防禦方式。
 6. 護盾穿透：只影響護盾吸收。
