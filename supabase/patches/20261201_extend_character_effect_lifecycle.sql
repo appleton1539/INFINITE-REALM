@@ -49,3 +49,11 @@ begin
     alter table public.character_effects add constraint character_effects_resistance_dc_check check (resistance_dc is null or resistance_dc between 1 and 1000);
   end if;
 end $$;
+
+-- Index the newly added foreign-key columns for referential checks and lookups.
+create index if not exists character_effects_effect_key_idx
+  on public.character_effects (effect_key);
+create index if not exists character_effects_source_effect_spec_idx
+  on public.character_effects (source_effect_spec_id);
+create index if not exists character_effects_source_character_idx
+  on public.character_effects (source_character_id);
