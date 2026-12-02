@@ -255,3 +255,51 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 5. 是否同意束縛持續到目標下一次完整行動回合結束。
 
 此公式提案尚未寫入 `combat_effect_specs`，也未建立或部署任何掙脫 RPC。正式法術仍維持 `needs_specification` 與 `execution_allowed=false`。
+
+
+## 水之鎖回合邊界：施放時點與到期目標（2026-12-02）
+
+### 重要實作更正
+
+檢視 `private.advance_combat_turn(uuid)` 完整定義後，確認它每次由 GM 推進回合時，都能取得推進前的 `combat_encounters.active_turn_index`。因此系統其實有明確的「目前角色回合結束」入口；先前將束縛到期機制描述成只能掛在整輪結束，是不完整的。正確作法應是在推進函式選出下一位角色之前，處理目前角色的回合結束事件。
+
+### 一回合束縛的目標定位
+
+只用 `round_number` 不足以描述「目標下一次完整行動回合結束」，因為施法者可能在目標本輪行動前或行動後施放：
+
+- 若施法當下目標的 `turn_order` 大於目前 `active_turn_index`，目標本輪尚未行動；可將本輪目標回合標記為到期邊界。
+- 若目標的 `turn_order` 小於目前 `active_turn_index`，目標本輪已行動；到期邊界應是下一輪目標回合。
+- 若目標就是目前施法者的回合（自我施法或同角色效果），必須明確定義是否允許及到期如何計算，不應套用一般比較規則。
+
+### 建議的最小快照欄位（待實作）
+
+水之鎖效果建立時，在 effect metadata 中保存伺服器推導的：
+- `bind_cast_round`
+- `bind_cast_active_turn_index`
+- `bind_target_turn_order`
+- `bind_expires_after_round`
+- `bind_expires_after_turn_order`
+- `bind_escape_attempt_round`（用來限制每目標回合一次；若規則採每回合一次）
+
+以上欄位必須由後端從 encounter、participant 與 cast log 取得，不可接受前端自行指定。若未來允許多次掙脫且每回合一次，單用 `bind_escape_attempt_round` 可能不足以處理同一輪內的不同角色回合；屆時應使用目標回合序號或明確的 turn token，而不是只用 round number。
+
+### 推進時的處理順序
+
+1. 鎖定 encounter（現有函式已使用 `FOR UPDATE`）。
+2. 讀取推進前的 `active_turn_index`，找出該角色。
+3. 鎖定該角色 participant row 與其 active bind effect rows。
+4. 若目前角色是 effect 的目標，且 encounter round 與到期快照吻合，將該 effect 正式標記為結束。
+5. 再執行原本的下一位角色選擇、整輪 tick、AP 重置與 encounter 更新。
+6. 對 bind 的到期處理不得呼叫 `resist_character_control`；也不得觸發第二次掙脫骰。
+7. 專用掙脫 RPC 與回合推進必須採一致的鎖定順序（encounter → participant → effect），避免互相競態或死鎖。
+
+### 需要測試的邊界案例
+
+- 施法者先於目標行動：目標本輪回合結束才到期。
+- 施法者晚於目標行動：目標下一輪回合結束才到期。
+- 目標在到期前成功掙脫：回合推進不應再次結算。
+- 同一目標同時存在兩個來源不同的束縛：解除其中一個不能解除另一個。
+- 目標死亡、離開參戰名單或遭遇戰結束：不得留下可執行的束縛效果。
+- GM 重複推進或兩個請求競爭：同一效果只能結束一次，且 AP 只能扣除一次。
+
+本節是實作設計與風險盤點，並未修改 `advance_combat_turn` 或任何正式資料庫函式。水之鎖仍保持停用。
