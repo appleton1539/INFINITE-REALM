@@ -338,3 +338,31 @@ SQL patch：`supabase/patches/20261202_secure_dice_formula_runtime_and_preview.s
 - 尚未完成 Luck 與傷害預覽、施法者角色綁定及正式傷害結算整合。
 
 SQL patch：`supabase/patches/20261202_add_whole_expression_luck_preview.sql`。
+
+
+## 2026-12-02 Luck 正式擲骰交易入口盤點與回傳強化
+
+既有正式入口 `private.ir_adjust_instance_dice_with_luck(uuid,integer)` 已具備單一資料庫交易內的核心更新流程：
+1. 鎖定擲骰紀錄（`FOR UPDATE`），拒絕重複調整。
+2. 驗證副本仍 active、使用者／GM 權限及角色所有權。
+3. 鎖定角色資料列（`FOR UPDATE`）。
+4. 對整組公式最終總值套用調整值。
+5. 更新角色 `luck_reserve`、骰紀錄總值及正式檢定結果。
+6. 寫入唯一 `dice_roll_id` 的 `character_luck_logs`。
+
+本輪確認既有正式函式本來就是 B 方案（整組結果調整），並非逐顆骰子修改；混合骰種以最低面數骰種決定整組消耗倍率。已更新回傳 JSON，新增：
+- `cost_basis = lowest_die_type_across_expression`
+- `crosses_zero`：原儲備大於 0 且調整後小於或等於 0。
+- `is_negative_after`：調整後儲備小於 0。
+
+這些欄位只回報狀態，不會自動觸發未裁定的厄運事件。正式入口保留 SECURITY DEFINER、空 search_path；authenticated 可呼叫、anon 不可呼叫。每次操作仍需經函式內的 auth.uid、角色所有權與副本 GM 權限驗證。
+
+### 本輪驗證限制
+
+- 已驗證函式定義、SECURITY DEFINER、固定空 search_path、authenticated/anon EXECUTE 權限。
+- 目前 `instance_dice_rolls`、`instance_check_rolls`、`character_luck_logs` 都是 0 筆，因此沒有可用的真實資料列做正向交易測試。
+- 既有正式入口仍使用舊版 `normalized_expression` 解析格式；新 Damage Expression Runtime v1.1 的完整 postfix／骰值明細尚未持久化到此表，也尚未整合進正式 Luck 交易入口。
+- 尚未做並行重複請求、rollback、雙帳號瀏覽器 E2E。
+- 跨越 0 的事件規則尚未定義，因此目前只回傳 crossing flags，不建立厄運事件。
+
+SQL patch：`supabase/patches/20261202_update_luck_transaction_zero_crossing.sql`。
