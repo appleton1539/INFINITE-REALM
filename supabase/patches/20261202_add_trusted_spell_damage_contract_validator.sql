@@ -35,6 +35,7 @@ begin
     return jsonb_build_object('ready_for_execution',false,'blockers',jsonb_build_array('trusted_spell_spec_not_found'));
   end if;
 
+  v_blockers := v_blockers || jsonb_build_array('server_runtime_snapshot_missing');
   if v_spec.implementation_status <> 'implemented' then
     v_blockers := v_blockers || jsonb_build_array('spell_spec_not_implemented');
   end if;
@@ -100,7 +101,7 @@ begin
     'cast_log_id',p_cast_log_id,'spell_id',v_log.spell_id,
     'source_effect_spec_id',v_spec.id,'implementation_status',v_spec.implementation_status,
     'profiles',v_profiles,'blockers',v_blockers,
-    'note','Read-only validation only; no client-supplied damage values are accepted.'
+    'note','Read-only validation only. Server-side cast runtime snapshot is currently absent, so execution is blocked.'
   );
 end;
 $function$;
