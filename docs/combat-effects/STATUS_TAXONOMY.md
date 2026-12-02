@@ -92,10 +92,10 @@
 
 - 新增共用資料庫函式 `private.ir_assert_character_action_allowed(character_id, action_category)`，統一檢查角色目前所有 active control 效果的 `metadata.blocked_actions`。
 - 支援行動分類：`movement`、`attack`、`spellcasting`、`reactions`；`all` 代表封鎖全部上述分類。
-- 已接入伺服器端正式入口：角色移動、一般攻擊、主動防禦反應、施放法術。
+- 已接入伺服器端正式入口：角色移動、一般攻擊、反擊、玩家主動防禦反應、施放法術。
 - 冰霜新星的 `blocked_actions=["movement"]` 因此只會限制移動，不會封鎖攻擊、施法或反應；完全凍結的 `["all"]` 則會封鎖上述四種行動。
 - 此 helper 只統一執行已存在控制效果的封鎖欄位，不會自行推定睡眠、石化、失神等新狀態的 blocked_actions；新狀態仍需來源技能提供完整 runtime 並由對應套用流程建立 effect row。
-- 已以 transaction rollback 測試：移動封鎖會被拒絕；同一效果未封鎖的攻擊分類仍可通過。尚未進行雙帳號瀏覽器端到端測試。
+- 已以 transaction rollback 測試：移動封鎖會被拒絕；同一效果未封鎖的攻擊分類仍可通過。五種正式入口已確認改為呼叫共用 gate；尚未進行雙帳號瀏覽器端到端測試。
 
 ## 執行器現況與限制
 
