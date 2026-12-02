@@ -97,3 +97,15 @@
 - 不刪除 `character_techniques.proficiency`，不修改戰技攻擊／反擊函式。
 - 本次只清理一般屬性檢定／Check DSL 的熟練度依賴，沒有清除角色卡歷史 `known_skills`／`cskills` 展示資料。
 - 仍需以真實帳號做一次 GM／玩家正反向 RPC 測試，並做戰技攻擊／反擊回歸測試；在完成前不宣稱端到端測試通過。
+
+
+## 8. 正式屬性檢定執行器補強（2026-12-02）
+
+- 正式入口仍使用既有 `public.resolve_instance_attribute_check`，沒有另建第二套骰子執行器。
+- `private.ir_resolve_instance_attribute_check` 現在對所有檢定類型強制 `p_skill_bonus=0)，不再只限制玩家檢定；GM 也不能把一般技能熟練度當作加值。
+- GM 仍可使用既有 -100 至 +100 情境修正；玩家端仍不能自行指定非零情境修正。
+- 屬性修正公式維持 `floor((attribute_value-10)/2)`，以既有安全公式 Runtime 擲 D20 並記錄正式結果。
+- 檢定完成後前端已呼叫既有 Luck 調整介面；Luck 結算由資料庫函式驗證擲骰所有權、角色權限與單次調整限制。
+- ACL 查核：anon 無法呼叫 public RPC；authenticated 可呼叫 public RPC。private resolver 的 authenticated EXECUTE 仍存在，但 private schema 不作為一般 API schema 暴露；本次未更動其既有 ACL。
+- 靜態檢查確認強制零熟練度防護已部署。
+- 尚無 active instance、approved member 或檢定紀錄，故無法完成真實玩家／GM 正向 RPC 測試、Luck 扣點與戰技攻擊回歸測試。
