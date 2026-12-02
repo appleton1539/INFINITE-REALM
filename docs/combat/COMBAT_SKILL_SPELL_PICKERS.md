@@ -811,3 +811,29 @@ helper 必須鎖定遭遇戰、目標參戰資料及符合來源的 bind/Wet 狀
 - 在施法距離與中斷定義完成前，不得將水之鎖標記為可執行。
 
 Patch：`supabase/patches/20261202_define_water_lock_fixed_dc_escape_check.sql`
+
+
+## 水之鎖施法距離：固定 5 公尺（2026-12-02）
+
+### 已核准規則
+
+依使用者選擇 A，`SPELL-WAT-002` 水之鎖的最大施法距離為 **5 公尺**，以施法者與目標之間的距離計算。
+
+- `range_type=fixed_distance`
+- `distance_meters=5`
+- `measurement=maximum_distance_between_caster_and_target`
+- 本次決策只確認距離；沒有額外推定視線、遮蔽物或穿牆規則。
+
+### 資料庫規格更新
+
+- 已將 `mechanics.cast_range` 寫入上述 5 公尺規格。
+- 已從 `missing_fields` 移除 `cast_range`。
+- 規格版本由 v5 更新；目前資料庫回查為 **v7**（中間一次修正只移除未經核准的視線欄位）。
+- 目前唯一剩餘缺漏：`interrupt_definition`。
+- `implementation_status=needs_specification`、`execution_allowed=false) 仍維持不變。
+
+### 驗證與限制
+
+- Supabase 回查確認距離為 5 公尺，且 `missing_fields` 僅剩 `interrupt_definition`。
+- 沒有新增視線限制；沒有啟用法術或建立 runtime 施法距離檢查。
+- Patch：`supabase/patches/20261202_define_water_lock_cast_range_5m.sql`
