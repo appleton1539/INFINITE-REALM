@@ -173,3 +173,38 @@
 - 權限驗證：`authenticated_can_execute=false`、`anon_can_execute=false`；函式 `prosecdef=false`。
 - 本次尚未實作 server-side resistance resolver、未擲骰、未累積層數、未套用 freezing，也未改變 SPELL-ICE-007 的 `needs_specification`／`execution_allowed=false`。下一步需先補齊來源技能及完全凍結 runtime，再實作同一交易中的抵抗、累積與門檻效果套用。
 - SQL 補丁：`supabase/patches/20261202_add_accumulation_execution_contract_validator.sql`。
+
+
+## 元素交互規則與通用到期衍化契約（2026-12-02）
+
+### 元素交互登錄
+
+元素交互採資料驅動設計；效果範圍、數值、傷害、抵抗與目標選取仍由施放技能的來源規格提供。以下為已確認的規則方向：
+
+| 交互 key | 來源元素 → 目標元素 | 規則 | 狀態 |
+|---|---|---|---|
+| fire_clears_ice_seal | 火 → 冰封累積 | B 級（含 B-/B/B+）以上火焰法術清除全部冰封累積；低於 B 級清除 1 層 | 規則已登錄；尚無受信任執行器 |
+| water_clears_fire_effects | 水 → 火焰效果 | 水元素可清除火焰效果；實際作用範圍由水技能規格指定 | 待補技能作用範圍及執行器 |
+| ice_freezes_water | 冰 → 水 | 冰元素可使水凍結；是否形成冰面、移動危險或限制移動由技能／場景規格決定 | 待補水域／地形模型及執行器 |
+| lightning_conducts_through_water | 雷 → 水 | 雷元素可沿水域導電傳播；傳播路徑、範圍、目標數、傷害與抵抗由來源技能指定 | 待補導電路徑模型及執行器 |
+
+B 級門檻以階級本體判斷，階級 +/- 修飾不改變本體級別；因此 B-、B、B+ 均屬 B 級。低於 B 級的法術只移除一層冰封累積。此規則不代表火焰法術會自動移除完全凍結效果；目前明確裁定的目標是冰封累積。
+
+水清火目前登錄的候選效果包括 burning、scorch_mark、fire_zone，但水技能必須明確指定可清除的效果與範圍；不能因為「水元素」標籤便無條件清除所有火焰效果。冰凍水與雷電導水亦同：不自動推定整片水域皆凍結或所有水中目標皆受雷擊。
+
+### 資料庫登錄與安全狀態
+
+- 新增 private.elemental_interaction_rules，以 interaction key 保存元素來源／目標、交互類型、mechanics、缺漏欄位及執行狀態。
+- 四條交互規則已寫入資料庫；目前全部 execution_allowed=false。火清冰封累積規則標記為 specified，但仍缺少受信任元素交互執行器、法術階級驗證及交易式累積清除。
+- 該表位於 private schema，啟用 RLS，並撤銷 public／anon／authenticated 直接存取權限。
+
+### 通用到期衍化驗證器
+
+- 新增唯讀函式 private.ir_validate_post_expiry_contract(uuid,text)。
+- 驗證來源技能是否已 implemented、execution_allowed 是否開啟、來源 missing_fields 是否清空、到期效果元件是否完整，以及 runtime 是否提供 post_expiry_effect_key、post_expiry_parameters。
+- 驗證器會依衍生效果 definition 的 required_parameters 檢查衍生參數是否齊全。
+- 函式為 STABLE、SECURITY INVOKER、固定空 search_path，撤銷 public／anon／authenticated EXECUTE；不會更新效果、不會自動建立衍生效果。
+- 以 SPELL-ICE-007 的 freezing 元件測試，正確回報來源尚未 implemented、execution gate 關閉、來源缺漏欄位及到期元件缺漏，ready_for_execution=false。
+- 目前 tick／expiry 流程尚未接入此驗證器，也尚未建立 freezing 到期後的 frostbite；此輪完成的是規格登錄與唯讀驗證，不是到期衍化執行器。
+
+SQL 補丁：supabase/patches/20261202_add_elemental_interaction_registry_and_expiry_validator.sql。
