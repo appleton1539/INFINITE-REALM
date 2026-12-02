@@ -163,3 +163,25 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 ### 實作狀態
 
 本節是後端設計契約，不是已部署功能。尚未新增掙脫 RPC、尚未變更自動抵抗流程、尚未更改水之鎖規格；`SPELL-WAT-002` 仍保持 `needs_specification` 與 `execution_allowed=false`。在上述規則核定前，不可對玩家開放掙脫按鈕或啟用 bind。
+
+
+## 回合推進與束縛效果的整合風險（2026-12-02）
+
+### 正式函式盤點結果
+
+- `private.advance_combat_turn(uuid)` 在每輪結束時，會查詢該場遭遇戰所有 active 的角色效果。
+- 目前凡是 `effect_type='control'` 的效果，都會直接呼叫 `private.resist_character_control(effect_id, round_number, server_d20)`；沒有依 `effect_key` 分流。
+- `private.resist_character_control` 會讀取效果 metadata 的 `resistance_dc`、`resistance_attribute`，執行 D20 + 目標屬性修正 vs DC，成功便取消效果，失敗便扣減剩餘回合。
+- 這表示若未來只把 bind 寫入 `character_effects`，卻沒有調整回合推進，系統就會錯誤地將 bind 當成每輪自動抵抗效果。若其 metadata 沒有一般抵抗所需欄位，回合推進還可能因無效／空值判定而中斷。
+
+### 必須同步修改的流程
+
+1. `advance_combat_turn` 必須按 effect_key 或正式效果合約分流，不能再把所有 control 效果視為同一種抵抗模式。
+2. bind 應走專用生命週期處理：主動掙脫由專用解析器處理；自然到期由回合推進處理；不得呼叫一般自動抵抗函式。
+3. `resist_character_control` 應明確拒絕 bind，作為第二道防線，避免其他呼叫端誤用。
+4. 自然到期的回合邊界必須與法術持續時間定義一致，不能自行假設施法當下、施法者回合結束或目標回合結束哪一個才是到期點。
+5. 回合推進與掙脫 RPC 必須鎖定同一遭遇戰及效果資料列，避免同時發生時重複扣回合、重複解除或多次擲骰。
+
+### 實作狀態
+
+本次已完成正式資料庫函式唯讀檢查，未修改資料庫。尚未加入 bind 分流、自然到期或拒絕一般抵抗的程式碼，因為 1 回合的起訖定義與掙脫嘗試時機尚未核定。水之鎖仍維持 `needs_specification`、`execution_allowed=false`。
