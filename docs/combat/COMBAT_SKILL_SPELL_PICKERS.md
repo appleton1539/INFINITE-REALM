@@ -46,3 +46,11 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 - 前端使用隱藏欄位傳送所選 technique ID；既有 `resolve_combat_counter_attack_trusted` RPC 不變，仍由伺服器重新驗證戰技、熟練度、武器、目標防禦及 AP。
 - 反擊仍固定消耗 1 AP；此 UI 調整不更動既有戰技熟練度規則。
 - 前端 module JavaScript 語法解析：通過；尚未使用真實 GM／玩家帳號完成瀏覽器端反擊 E2E 測試。
+
+## 命中後傷害戰技選單（2026-12-02）
+
+- GM 在「待結算命中傷害」區塊選擇傷害戰技時，已改為按鈕式清單，不再使用原生下拉選單。
+- 清單只列出該次攻擊角色已學會、且正式戰技資料具有傷害骰式的戰技；顯示名稱、骰式與 MP 資訊。
+- 未選戰技時維持「一般攻擊／GM 特殊裁定」；選擇後才會呼叫既有 `resolve_combat_technique_damage`。
+- 武器傷害與一般 GM 自訂傷害路徑維持原狀；選擇戰技與武器同時存在時，仍由前端阻止並要求擇一。
+- 前端 module JavaScript 語法解析：通過；尚未以真實遭遇戰資料完成傷害結算 E2E 測試。
