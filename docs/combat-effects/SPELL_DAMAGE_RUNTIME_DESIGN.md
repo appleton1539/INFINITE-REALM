@@ -240,3 +240,58 @@ SQL patch：`supabase/patches/20261202_add_spell_damage_runtime_preview.sql`。
 - 目前 spell_cast_logs 為 0 筆，因此無法做有效 cast + active encounter + target 的正向整合測試；此入口的正向流程尚未經真實資料測試。
 
 SQL patch：`supabase/patches/20261202_add_trusted_cast_damage_preview.sql`。
+
+
+## 2026-12-02 實作補充：骰式與屬性公式 Runtime v1.1（唯讀預覽）
+
+本輪更新正式資料庫函式 `private.ir_evaluate_damage_expression(text,jsonb)`，並將其接入 `private.ir_preview_spell_damage_runtime(jsonb,jsonb)`。這一節取代前文「骰式／公式尚未實作」的舊狀態描述；舊段落保留作為當時的歷史紀錄。
+
+### 支援語法
+
+- 數字常數、括號、加減乘除。
+- 一元負號；一元正號可忽略。
+- STR／DEX／CON／INT／WIS／CHA／WIL／LUK 屬性。
+- 骰式 token，例如 `2d6`、`5d10`。
+- 使用 shunting-yard 轉換為 postfix，再以堆疊求值；不執行 eval、動態 SQL 或任意程式碼。
+
+### 伺服器骰務與限制
+
+- 使用 `extensions.gen_random_bytes(4)` 產生 32-bit 隨機值，並以 rejection sampling 取骰值，避免簡單取模造成的分布偏差。
+- 每組骰式 1–20 顆、每顆 2–1000 面；單一公式總骰數最多 50 顆。
+- 表達式最多 256 字元、最多 128 個 token、括號深度最多 16。
+- 限定八項角色屬性；未知識別字、非法 token、括號／運算元錯誤、除以零、超過數值上限均拒絕。
+- 回傳 postfix、每組骰式的逐顆結果與總值、公式結果及 resolver version。
+- 函式為 VOLATILE、SECURITY DEFINER、固定空 search_path；已撤銷 public／anon／authenticated EXECUTE。只供其他受信任 private 函式內部呼叫，不作為 client RPC。
+
+### 預覽器整合
+
+`ir_preview_spell_damage_runtime` 現在會：
+- 對 `dice` 與 `attribute_formula` amount mode 呼叫公式 Runtime。
+- 屬性由目標角色 JSON 的 attributes 取得，不接受 client 單獨提供屬性值。
+- 將公式結果作為 raw damage，交由既有 typed damage helper 預覽 physical／magic／true 與元素抗性。
+- 若公式結果為負值，該元件會列為 blocker，不會轉成負傷害或治療。
+
+預覽器更新為 VOLATILE、SECURITY DEFINER、空 search_path，並維持撤銷 public／anon／authenticated EXECUTE。
+
+### Fixture 測試結果
+
+使用固定角色屬性 INT=18：
+- `2d6`：成功回傳兩顆骰值、總和及結果。
+- `INT + 2d6 + 4`：成功解析，結果等於 18 + 骰值總和 + 4。
+- `(INT + 2d6) * 2`：括號優先序正確。
+- `-INT + 3`：一元負號正確。
+- 除以零、未允許識別字 `pg_sleep`、超過骰數限制、超過括號深度：均拒絕。
+- 組合預覽 fixture 同時包含 magic fire `2d6` 與 physical `INT + 2d6 + 4`，兩個元件均成功產生 typed damage preview，且保留逐顆骰值。
+- 權限查核：evaluator 與 preview helper 的 authenticated／anon EXECUTE 均為 false；兩者均為 SECURITY DEFINER、VOLATILE。
+
+### 尚未完成與限制
+
+- 這是安全受限的 postfix evaluator，不是持久化 AST；公式仍只供預覽，不代表正式傷害已可執行。
+- Luck 尚未接入骰值干涉與消耗；不得將本輪骰值解讀為已套用 Luck 的最終結果。
+- 小數傷害取整規則仍未裁定。
+- Physical preview 的護甲減免仍以 0 作為預覽輸入；裝備護甲彙整未完成。
+- 尚未接入護盾、HP、damage event、受傷後抵抗或狀態效果套用。
+- 正式法術規格目前仍沒有已 implemented 且含 damage_dsl 的項目，spell_cast_logs 仍無真實施法紀錄，因此沒有真實技能／遭遇正向 E2E。
+- 尚未進行統計隨機性檢驗、併發壓力測試或瀏覽器雙帳號測試。
+
+SQL patch：`supabase/patches/20261202_secure_dice_formula_runtime_and_preview.sql`。
