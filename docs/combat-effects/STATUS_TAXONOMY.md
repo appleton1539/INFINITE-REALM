@@ -129,3 +129,14 @@
 - 本 helper 只負責累積狀態儲存與門檻轉換訊號，不會自行施加凍結、清除累積或套用任何傷害。呼叫端必須在同一交易中處理 `triggered_now`，才能避免「達門檻但效果未套用」的半完成狀態。
 - 驗證結果：資料表已建立、RLS 已啟用、目前資料列為 0；authenticated 無 SELECT 權限，authenticated／anon 均無 helper EXECUTE 權限。由於目前沒有進行中的戰鬥及可用的成功施法紀錄，尚未完成真實遭遇中的疊加／門檻觸發整合測試。
 - 尚未接入 `resist_character_control`；因此零度扼殺目前仍不會在實戰中自動累積或於 3 層施加完全凍結。SPELL-ICE-007 仍維持 `needs_specification`。
+
+
+## 目前控制抵抗與到期流程的整合缺口（2026-12-02 追加盤點）
+
+- `private.ir_apply_control_effect_trusted` 目前在來源規格通過 execution gate 後，會於首次抵抗失敗時直接建立控制效果；其流程沒有讀取 `ice_seal_accumulation` 或共用累積表。
+- `private.resist_character_control` 目前只會執行單次 CON 等屬性抵抗、更新抵抗歷史與剩餘回合，並依成功／到期取消或結束效果；尚未呼叫累積 helper。
+- `private.ir_tick_encounter_effects_trusted` 目前只處理已註冊的 dot／hot runtime，並不會自動處理控制效果到期或 post-expiry 狀態轉換。
+- `private.tick_character_effect` 的目前實作亦只對 dot／hot 執行 HP 結算，並更新剩餘回合與狀態；沒有建立衍化效果的步驟。
+- 因此，僅新增累積表和 helper 不足以讓零度扼殺運作。後續必須在同一個受信任交易流程中：記錄每次抵抗失敗的累積、在第 3 層建立完全凍結、並確保不會在第 1 層就提前套用完全凍結。
+- 完全凍結到期轉化也必須從來源技能規格讀取 `post_expiry_effect_key` 及 `post_expiry_effect_params`，並確認參數完整後才建立衍化效果；若缺值或沒有 resolver，必須保持 fail-closed。
+- 上述是程式碼盤點結果，尚未修改現有抵抗／tick 函式；不會把「資料表已建立」誤報為「戰鬥功能已接通」。
