@@ -6,65 +6,70 @@
 
 元素抗性採固定階級百分比制：
 
-| 階級 | 資料鍵 | 抵抗比例 | 抵抗後傷害 |
+| 階級 | 資料鍵 | 抵抗比例 | 傷害承受倍率 |
 |---|---|---:|---:|
-| 弱抗 | weak | 25% | 75% |
-| 普通 | normal | 0% | 100% |
-| 抗性 | resistant | 50% | 50% |
-| 強抗 | strong | 75% | 25% |
-| 免疫 | immune | 100% | 0% |
+| 弱抗 | weak | 25% | 0.75 |
+| 普通 | normal | 0% | 1.00 |
+| 抗性 | resistant | 50% | 0.50 |
+| 強抗 | strong | 75% | 0.25 |
+| 免疫 | immune | 100% | 0.00 |
 
 傷害計算順序：技能傷害 → 元素抗性 → 護甲 → 護盾 → HP。
 
-DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施加效果時快照。角色裝備、被動或狀態改變抗性後，下一次 DOT tick 即依新階級計算。
+DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施加效果時快照。
+
+## 多來源抗性合併：相乘制
+
+種族／血脈、被動、裝備、狀態等來源分別提供抗性階級。每個來源先轉換為傷害承受倍率，再將倍率相乘：
+
+`最終傷害 = 原始傷害 × M₁ × M₂ × … × Mₙ`
+
+其中 `M = 1 - 抵抗比例`。
+
+例：種族弱抗與裝備強抗同時作用：
+`100 × 0.75 × 0.25 = 18.75`
+等效總抵抗為 81.25%。
+
+相乘後的等效抵抗百分比只用於顯示／紀錄，不再拿去和其他來源重複計算。普通階級倍率為 1，不改變結果；免疫倍率為 0，乘積結果為 0。
 
 ## 角色 JSON 契約
 
-標準欄位：
+每個元素以來源陣列保存：
 
 ```json
 {
   "resistances": {
     "elements": {
-      "fire": "strong",
-      "ice": "normal",
-      "water": "weak",
-      "lightning": "immune"
+      "fire": [
+        {"source": "race", "tier": "weak"},
+        {"source": "equipment", "tier": "strong"},
+        {"source": "passive:fire_ward", "tier": "resistant"}
+      ],
+      "ice": [
+        {"source": "race", "tier": "normal"}
+      ]
     }
   }
 }
 ```
 
-元素 key 使用小寫；階級只能是 weak、normal、resistant、strong、immune。未設定元素預設 normal（0%）。未知階級會拒絕計算，不靜默降級。
+每筆來源必須包含非空 `source` 與有效 `tier`。未設定元素代表沒有額外抗性，等同承受倍率 1。未知階級或格式錯誤會拒絕計算。舊版單一字串格式暫時相容，會視為一個 legacy source；新資料一律使用來源陣列。
 
-目前尚未批次寫入既有角色 JSON。種族／血脈、被動、裝備、狀態、環境等多來源抗性如何合併仍未裁定；不得自行推定加總、覆寫或優先順序。
+## 資料庫實作與驗證
 
-## 資料庫實作
-
-- `private.elemental_resistance_tiers`：保存五個固定階級、百分比及傷害倍率。
-- `private.ir_calculate_elemental_resistance(jsonb,text,numeric)`：讀取角色 JSON 的指定元素抗性並回傳抵抗後傷害。
-- helper 不扣 HP、不套護甲或護盾、不建立 damage event；僅為抗性計算基礎層。
-- 表啟用 RLS，撤銷 public／anon／authenticated 直接存取權限；helper 亦未授權客戶端角色執行。
-
-## 驗證
-
-以 100 點傷害測試：
-- 弱抗：抵抗 25，剩餘 75。
-- 抗性：抵抗 50，剩餘 50。
-- 強抗：抵抗 75，剩餘 25。
-- 免疫：抵抗 100，剩餘 0。
-- 未設定抗性：視為普通，剩餘 100。
-
-權限測試確認 authenticated／anon 均無法直接讀取階級表，也無法直接執行計算 helper。
+- `private.elemental_resistance_tiers` 保存五種階級、固定百分比及傷害承受倍率。
+- `private.ir_calculate_elemental_resistance(jsonb,text,numeric)` 已更新為解析多個來源並相乘，回傳來源明細、總倍率、等效抵抗比例及抵抗後傷害。
+- 測試：100 點傷害，弱抗 × 強抗 → 18.75；弱抗 × 抗性 × 強抗 → 9.375；單一強抗相容舊格式 → 25。
+- 已確認 authenticated／anon 無法直接讀取階級表或執行 helper。
 
 ## 尚未完成
 
 - 尚未將 helper 接入 `resolve_combat_damage`、法術直接傷害或 DOT tick。
-- 現有傷害入口尚缺一致可信的 damage type 來源與共同 damage profile。
-- 尚未定義抗性來源合併、傷害小數取整規則、弱點（負抗性）、吸收與反射。
-- 尚未批次為既有角色新增抗性設定。
-- 因此目前不可宣稱實戰傷害已套用元素抗性；frostbite 也尚未開放執行。
+- 尚未將現有種族、被動、裝備與效果資料自動轉換成來源陣列；來源蒐集與衝突處理尚未完成。
+- 尚未定義小數傷害最終取整規則、負抗性／弱點、吸收與反射。
+- 因此目前是資料契約與計算 helper 完成，實戰傷害仍未套用抗性。
 
 ## SQL 補丁
 
-`supabase/patches/20261202_add_elemental_resistance_tiers.sql`
+- `supabase/patches/20261202_add_elemental_resistance_tiers.sql`
+- `supabase/patches/20261202_multiplicative_elemental_resistance_sources.sql`
