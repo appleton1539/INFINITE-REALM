@@ -62,3 +62,38 @@
 5. 以回歸測試確認既有戰技攻擊／反擊熟練度加值完全不受影響。
 
 在上述清理與測試完成前，系統狀態應標示為「規則已取消；相關舊實作待清理」，不可宣稱已從程式與資料庫全面移除。
+
+
+## 7. 實際清理紀錄（2026-12-02）
+
+### 已同步至正式資料庫
+
+- `private.ir_validate_check_dsl(jsonb)` 不再接受 `proficiency` modifier source；使用時回傳 `proficiency_system_removed`。
+- `condition` 與 `environment` 仍可通過 DSL 結構驗證，但這不代表其可信修正值 resolver 已完成。
+- `private.ir_preview_check_inputs(...)` 保留原函式簽章以避免破壞相依呼叫，但一般檢定不再 JOIN `character_techniques`／`techniques`，不載入戰技熟練度；若傳入 `p_technique_id`，回傳 `technique_proficiency_not_used_by_general_checks` blocker。
+- Preview 繼續保持唯讀，固定 `ready_for_execution=false`、`preview_only=true`。
+- 兩個 private 函式維持不對 `public`、`anon`、`authenticated` 開放 EXECUTE。
+
+### 已同步至前端
+
+- 正式副本屬性檢定表單移除「技能／熟練加值」欄位。
+- 前端呼叫 `resolve_instance_attribute_check` 時固定傳送 `p_skill_bonus: 0`。
+- 檢定結果與近期紀錄不再顯示一般技能加值。
+- 保留情境修正欄位；玩家端是否可使用仍由資料庫既有權限規則限制。
+- 保留戰鬥測試器中的攻擊／防禦技能加值欄位及戰技熟練度相關顯示，因其不屬於一般技能熟練度系統。
+
+### 驗證結果
+
+- DSL 基本屬性檢定合約：`valid=true`。
+- DSL 使用 `proficiency` source：`valid=false`，blocker 為 `proficiency_system_removed`。
+- DSL 使用 `condition` source：結構驗證通過；實際可信來源解析仍未完成。
+- Validator 的 anon/authenticated EXECUTE 權限均為 false。
+- 前端檢查：一般屬性檢定欄位 `instanceCheckSkill` 已不存在；RPC 固定傳送零技能加值；戰鬥測試器仍保留原欄位。
+- Preview 尚未以登入玩家及 active instance 執行正向權限測試；目前沒有 active instance／approved member 可供正向測試。
+
+### 相容性與保留事項
+
+- 不刪除 `instance_check_rolls.skill_bonus` 歷史欄位，以免破壞舊紀錄及相容性；新的一般屬性檢定固定使用 0。
+- 不刪除 `character_techniques.proficiency`，不修改戰技攻擊／反擊函式。
+- 本次只清理一般屬性檢定／Check DSL 的熟練度依賴，沒有清除角色卡歷史 `known_skills`／`cskills` 展示資料。
+- 仍需以真實帳號做一次 GM／玩家正反向 RPC 測試，並做戰技攻擊／反擊回歸測試；在完成前不宣稱端到端測試通過。
