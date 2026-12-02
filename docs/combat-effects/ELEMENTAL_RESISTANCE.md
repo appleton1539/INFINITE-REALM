@@ -1,4 +1,4 @@
-# 元素抗性階級制與傷害計算契約
+# 元素抗性與傷害分類計算契約
 
 更新日期：2026-12-02
 
@@ -14,27 +14,34 @@
 | 強抗 | strong | 75% | 0.25 |
 | 免疫 | immune | 100% | 0.00 |
 
-傷害計算順序：技能傷害 → 元素抗性 → 護甲 → 護盾 → HP。
+多來源抗性採相乘制：最終傷害 = 原始傷害 × 各來源承受倍率。DOT 每次 tick 重新讀取當前抗性。
 
-DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施加效果時快照。
+## 五種傷害分類（最新裁定）
 
-## 多來源抗性合併：相乘制
+| 分類 | 規則 | 防禦處理 |
+|---|---|---|
+| 物理傷害 `physical` | 由物理攻擊造成 | 只套用平面護甲減傷，不套元素抗性 |
+| 魔法傷害 `magic` | 由魔法造成，必須指定元素或 `non_elemental` | 套用相應元素抗性百分比，不套物理護甲 |
+| 真實傷害 `true` | 無視防禦 | 無視護甲、抗性、護盾，直接扣 HP |
+| 百分比傷害 `percentage` | 依技能指定的目標數值基準及百分比計算 | 先由技能規格算出原始傷害，再依技能指定的底層傷害分類結算 |
+| 效果傷害 `effect` | 由異常狀態、持續區域或其他效果造成 | 必須指定底層傷害分類；例如燃燒可指定為魔法／火焰，之後套用相應防禦 |
 
-種族／血脈、被動、裝備、狀態等來源分別提供抗性階級。每個來源先轉換為傷害承受倍率，再將倍率相乘：
+「傷害分類」與「元素」是兩個維度。魔法傷害可為 fire、ice、lightning 等元素，也可為 non_elemental。效果傷害是傷害來源／觸發方式分類，不可因此繞過底層傷害的防禦規則。
 
-`最終傷害 = 原始傷害 × M₁ × M₂ × … × Mₙ`
+### 百分比傷害基準
 
-其中 `M = 1 - 抵抗比例`。
+使用者選擇由技能自行指定基準。已建立的計算 helper 目前允許：
+- `current_hp`
+- `max_hp`
+- `current_mp`
+- `max_mp`
+- `STR`、`DEX`、`CON`、`INT`、`WIS`、`CHA`、`WIL`、`LUK`
 
-例：種族弱抗與裝備強抗同時作用：
-`100 × 0.75 × 0.25 = 18.75`
-等效總抵抗為 81.25%。
+每個技能必須在可信技能規格中明確指定基準與百分比；不可由客戶端任意傳入。尚未定義小數傷害取整規則，因此 helper 保留 numeric 精度並標記 `rounding=unresolved`。
 
-相乘後的等效抵抗百分比只用於顯示／紀錄，不再拿去和其他來源重複計算。普通階級倍率為 1，不改變結果；免疫倍率為 0，乘積結果為 0。
+## 元素抗性來源資料
 
-## 角色 JSON 契約
-
-每個元素以來源陣列保存：
+角色 JSON 使用來源陣列，例如：
 
 ```json
 {
@@ -42,59 +49,45 @@ DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施�
     "elements": {
       "fire": [
         {"source": "race", "tier": "weak"},
-        {"source": "equipment", "tier": "strong"},
-        {"source": "passive:fire_ward", "tier": "resistant"}
-      ],
-      "ice": [
-        {"source": "race", "tier": "normal"}
+        {"source": "equipment", "tier": "strong"}
       ]
     }
   }
 }
 ```
 
-每筆來源必須包含非空 `source` 與有效 `tier`。未設定元素代表沒有額外抗性，等同承受倍率 1。未知階級或格式錯誤會拒絕計算。舊版單一字串格式暫時相容，會視為一個 legacy source；新資料一律使用來源陣列。
+各來源倍率相乘。未知階級或格式錯誤拒絕計算。
 
-## 資料庫實作與驗證
+## 資料庫計算核心
 
-- `private.elemental_resistance_tiers` 保存五種階級、固定百分比及傷害承受倍率。
-- `private.ir_calculate_elemental_resistance(jsonb,text,numeric)` 已更新為解析多個來源並相乘，回傳來源明細、總倍率、等效抵抗比例及抵抗後傷害。
-- 測試：100 點傷害，弱抗 × 強抗 → 18.75；弱抗 × 抗性 × 強抗 → 9.375；單一強抗相容舊格式 → 25。
-- 已確認 authenticated／anon 無法直接讀取階級表或執行 helper。
+- `private.elemental_resistance_tiers` 保存五種固定階級。
+- `private.ir_calculate_elemental_resistance(jsonb,text,numeric)` 計算多來源元素抗性。
+- 舊版 `private.ir_calculate_damage_mitigation` 保留相容舊入口，仍按舊 damage type 處理。
+- 新增 `private.ir_calculate_typed_damage(jsonb,text,text,numeric,numeric)`：
+  - physical：只套護甲。
+  - magic：只套元素抗性；non_elemental 不套元素抗性。
+  - true：回傳 `bypass_shield=true`，提示後續結算必須跳過護盾。
+  - effect 與 percentage 不允許直接以此 helper 結算，必須先解析底層分類或百分比基準。
+- 新增 `private.ir_resolve_percentage_damage(jsonb,text,numeric)`，依指定基準計算百分比原始傷害。
+- 兩個新 helper 均為 private SECURITY DEFINER，固定空 search_path，撤銷 public／anon／authenticated EXECUTE 權限。
 
-## 共用傷害減免計算核心（已建立，尚未接入正式結算）
+## 已執行測試
 
-新增 `private.ir_calculate_damage_mitigation(jsonb,text,numeric,numeric)`，將傷害減免順序統一為：
+- 物理 100、護甲 20 → 80。
+- 火焰魔法 100、弱抗 × 強抗 → 18.75；不套護甲。
+- 真實傷害 100 → 100，回傳 bypass_shield=true。
+- 最大 HP 120 的 25% → 30。
+- authenticated／anon 均無法直接執行新 helper。
 
-1. 元素傷害先套用角色當下的多來源元素抗性；物理／非元素傷害跳過元素抗性。
-2. 對抗性後傷害套用平面護甲減傷，最低為 0。
-3. 回傳各階段明細與 `post_armor_damage`，不直接扣除護盾或 HP。
+## 尚未完成與限制
 
-目前接受的傷害類型為 `physical`、`non_elemental`、`fire`、`ice`、`lightning`。其他類型會拒絕計算，待對應傷害類型正式定義後再擴充。
-
-此 helper 是純計算核心：不消耗護盾、不更新 HP、不建立 damage event，也不執行受傷後控制效果抵抗。已測試火焰 100 點、弱抗 × 強抗、護甲減傷 10，依序得到抗性後 18.75、護甲後 8.75；物理 100 點、護甲 10 得到 90。authenticated／anon 無直接 EXECUTE 權限。
-
-## 一般戰鬥傷害入口整合（已接入，尚未完成 E2E）
-
-`private.resolve_combat_damage` 已改為呼叫共用計算核心，並將 `damage_mitigation` 明細寫入 action log 的 `roll_data.damage_resolution` 與函式回傳值。
-
-- 一般攻擊目前按 `physical` 傷害類型進入共用核心。
-- 此入口的舊 `spellcasting` 分支暫以 `non_elemental` 進入共用核心，保留舊有護甲處理；真正法術元素類型仍須由來源法術規格決定，不能在此猜測。
-- 共用核心回傳的 `post_armor_damage` 仍交給原有護盾吸收、HP／死亡判定及 damage event／受傷後抵抗流程；這些後段流程未改寫。
-- 正式資料庫已驗證 `resolve_combat_damage` 內含共用核心呼叫及明細記錄，且仍為 SECURITY DEFINER。authenticated 可呼叫原本的結算入口（入口本身執行 GM／管理權限檢查），anon 不可呼叫。
-
-目前沒有可用的 `hit`／`hit_damage_applied` 戰鬥紀錄，因此尚未能做真實遭遇中的端到端扣血、護盾及重抵抗測試。
-
-## 尚未完成
-
-- 法術直接傷害與 DOT tick 尚未接入共用核心。
-- 尚未將現有種族、被動、裝備與效果資料自動轉換成來源陣列；來源蒐集與衝突處理尚未完成。
-- 尚未定義小數傷害最終取整規則、負抗性／弱點、吸收與反射。
-- 因此目前是資料契約與計算 helper 完成，實戰傷害仍未套用抗性。
+- 新 typed helper 尚未接入一般攻擊、法術直接傷害、DOT／效果傷害的正式扣血流程。
+- 真實傷害雖已標記必須跳過護盾，但尚未修改各結算入口實際跳過護盾。
+- 百分比傷害 helper 目前只計算原始傷害；技能可信規格解析、底層防禦類型、上限／最低值及取整規則尚未完成。
+- 效果傷害目前要求指定底層分類，尚未有完整效果 resolver 將 DOT、區域傷害接入 typed core。
+- 目前技能規格 137 筆：3 筆 gm_only、134 筆 needs_specification；沒有可直接開放執行的 implemented 規格。因此法術傷害入口仍保持 fail-closed。
+- 尚未完成真實遭遇 E2E、雙帳號及瀏覽器測試。
 
 ## SQL 補丁
 
-- `supabase/patches/20261202_add_elemental_resistance_tiers.sql`
-- `supabase/patches/20261202_multiplicative_elemental_resistance_sources.sql`
-- `supabase/patches/20261202_add_shared_damage_mitigation_core.sql`
-- `supabase/patches/20261202_route_combat_damage_through_shared_core.sql`
+- `supabase/patches/20261202_add_typed_damage_calculation.sql`
