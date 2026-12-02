@@ -155,3 +155,35 @@ amount mode 支援 fixed（非負 value）、dice（非空 expression）、attri
 - 驗證器不呼叫公式 evaluator，不擲骰、不計算傷害、不扣 HP。
 
 **限制：** 詞彙驗證不等於完整語法驗證；括號配對、運算元順序等仍由獨立 evaluator 在真正執行時檢查。正式技能資料尚未遷移到 DSL，未接入正式扣血。
+
+
+## 2026-12-02 實作補充：明確 DSL 契約解析器
+
+正式資料庫新增 `private.ir_extract_spell_damage_dsl_contract(jsonb)`。此函式只接受不可變 `spell_spec_snapshot` 中明確存在的 `mechanics.damage_dsl`，並交由 `ir_validate_damage_dsl` 驗證。
+
+### Fail-closed 條件
+- snapshot 必須具有 spell 身分、source_id 與 source_effect_spec_id。
+- implementation_status 必須是 `implemented`。
+- mechanics.execution_allowed 必須明確為 true。
+- mechanics.missing_fields 必須明確是空陣列。
+- mechanics.damage_dsl 必須是物件，並符合 DSL v1.0。
+- 舊版 effect_components、damage_components、damage_per_tick、confirmed_source_rules.damage_formula 等欄位不會被猜測、轉換或自動映射成 DSL。
+
+即使以上條件全部通過，解析器仍固定回傳 `ready_for_execution=false`，因為可信目標綁定、動態角色屬性讀取、runtime 持久化與正式傷害交易尚未完成。函式為 immutable、security invoker、空 search_path，已撤銷 public／anon／authenticated EXECUTE。
+
+### Fixture 測試
+- 完整且合法的明確 DSL：contract_valid=true，但 ready_for_execution=false。
+- 只有 legacy effect_components、沒有 damage_dsl：拒絕，不自動推斷。
+- implementation_status=needs_specification、execution_allowed=false、missing_fields 非空：拒絕。
+- 公式含未允許識別字 current_user：拒絕。
+- 測試只使用固定 JSON fixture，不新增真實法術、施法紀錄或角色資料。
+
+### 本次真實資料盤點
+- 法術規格：95 筆。
+- mechanics 非空：31 筆。
+- implementation_status=implemented：0 筆。
+- 明確 mechanics.damage_dsl：0 筆。
+- spell_cast_logs：0 筆，且沒有 target 欄位。
+- cast_character_spell 仍無目標參數。
+
+因此本輪只完成「快照 → 明確 DSL 驗證」的規格解析層，尚未建立每目標 Runtime，也未修改 GM damage batch、record_spell_effect 或正式扣血入口。
