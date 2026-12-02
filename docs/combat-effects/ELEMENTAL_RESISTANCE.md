@@ -72,11 +72,22 @@ DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施�
 
 目前接受的傷害類型為 `physical`、`non_elemental`、`fire`、`ice`、`lightning`。其他類型會拒絕計算，待對應傷害類型正式定義後再擴充。
 
-此 helper 是純計算核心：不消耗護盾、不更新 HP、不建立 damage event，也不執行受傷後控制效果抵抗。已測試火焰 100 點、弱抗 × 強抗、護甲減傷 10，依序得到抗性後 18.75、護甲後 8.75；物理 100 點、護甲 10 得到 90。authenticated／anon 無 EXECUTE 權限。
+此 helper 是純計算核心：不消耗護盾、不更新 HP、不建立 damage event，也不執行受傷後控制效果抵抗。已測試火焰 100 點、弱抗 × 強抗、護甲減傷 10，依序得到抗性後 18.75、護甲後 8.75；物理 100 點、護甲 10 得到 90。authenticated／anon 無直接 EXECUTE 權限。
+
+## 一般戰鬥傷害入口整合（已接入，尚未完成 E2E）
+
+`private.resolve_combat_damage` 已改為呼叫共用計算核心，並將 `damage_mitigation` 明細寫入 action log 的 `roll_data.damage_resolution` 與函式回傳值。
+
+- 一般攻擊目前按 `physical` 傷害類型進入共用核心。
+- 此入口的舊 `spellcasting` 分支暫以 `non_elemental` 進入共用核心，保留舊有護甲處理；真正法術元素類型仍須由來源法術規格決定，不能在此猜測。
+- 共用核心回傳的 `post_armor_damage` 仍交給原有護盾吸收、HP／死亡判定及 damage event／受傷後抵抗流程；這些後段流程未改寫。
+- 正式資料庫已驗證 `resolve_combat_damage` 內含共用核心呼叫及明細記錄，且仍為 SECURITY DEFINER。authenticated 可呼叫原本的結算入口（入口本身執行 GM／管理權限檢查），anon 不可呼叫。
+
+目前沒有可用的 `hit`／`hit_damage_applied` 戰鬥紀錄，因此尚未能做真實遭遇中的端到端扣血、護盾及重抵抗測試。
 
 ## 尚未完成
 
-- 尚未將共用核心接入 `resolve_combat_damage`、法術直接傷害或 DOT tick。
+- 法術直接傷害與 DOT tick 尚未接入共用核心。
 - 尚未將現有種族、被動、裝備與效果資料自動轉換成來源陣列；來源蒐集與衝突處理尚未完成。
 - 尚未定義小數傷害最終取整規則、負抗性／弱點、吸收與反射。
 - 因此目前是資料契約與計算 helper 完成，實戰傷害仍未套用抗性。
@@ -86,3 +97,4 @@ DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施�
 - `supabase/patches/20261202_add_elemental_resistance_tiers.sql`
 - `supabase/patches/20261202_multiplicative_elemental_resistance_sources.sql`
 - `supabase/patches/20261202_add_shared_damage_mitigation_core.sql`
+- `supabase/patches/20261202_route_combat_damage_through_shared_core.sql`
