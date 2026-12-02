@@ -648,3 +648,32 @@ Commit：`06429c9501a0ffd031f86f115efde18ce9297975`
 - 本修正不啟用水之鎖；`SPELL-WAT-002` 仍維持 `needs_specification` 與 `execution_allowed=false`。
 
 Patch：`supabase/patches/20261202_enforce_dodge_restriction_in_gm_attack_resolution.sql`
+
+
+## 水之鎖接入前的回合生命週期盤點（2026-12-02）
+
+### 實際資料庫流程
+
+- `private.advance_combat_turn(encounter_id)` 只在最後一名有效參戰者結束行動、即將切回第一名角色時，才增加 `round_number`。
+- 全場回合切換時，會掃描有效參戰角色身上的 active effects；`effect_type='control'` 一律呼叫 `private.resist_character_control`，其他類型呼叫 `private.tick_character_effect`。
+- 一般控制抵抗解析器會在每次全場回合推進時擲伺服器 D20，成功即 cancelled，失敗則扣除一回合；它不是「到期時直接解除」流程。
+- `private.ir_apply_control_effect_trusted` 目前只接受 `freezing`、`ice_nova_root`、`paralysis`、`stun`，而且新控制效果會將 `last_tick_round` 設為施放當前回合，`next_tick_round` 設為下一回合。
+- 水之鎖來源規格目前以 `effect_type='bind'` 描述束縛，`effect_key='control'` 是來源規格層級的分類；實際狀態資料表另有獨立 `effect_key` 欄位。尚未有核准的水之鎖 runtime key 或可寫入狀態的 RPC。
+
+### 對水之鎖的必要分流
+
+1. 水之鎖束縛不能進入一般 `resist_character_control`，否則會被額外擲骰，與目前已定義的固定一回合持續時間衝突。
+2. 水之鎖若以控制類狀態儲存，回合推進必須辨識其來源／專用 effect key，改走「到期」分支，而非一般抵抗分支。
+3. 到期更新必須具備冪等條件（仍為 active、尚未在該回合更新），避免重複推進或重試造成重複解除。
+4. 潮濕狀態仍是獨立的 `utility` 效果；必須與同一施法來源綁定，並與束縛使用相同的到期邊界。不能把所有 Wet 狀態一起清除。
+5. 控制檢查器目前讀取 active `effect_type='control'` 並依 `metadata.blocked_actions` 判斷；水之鎖 runtime 必須明確寫入 `movement`、`dodge`，保留 attack、spellcasting 可用。
+
+### 一回合到期的邊界限制
+
+目前戰鬥引擎的「回合」推進點是全場 round rollover（最後一名角色結束後，切回第一名角色），不是目標角色自己的 turn-end hook。若在一個全場回合中途施放，現有引擎的 1-round tick 會在下一次全場 rollover 結算。這是目前最接近既有回合制的到期定義，但尚未驗證它是否完全符合「束縛持續一回合」的桌規意圖；不得將它誤稱為「目標行動結束立即解除」。
+
+### 本次結論
+
+- 本次只完成資料庫流程盤點與整合規格記錄，沒有新增 RPC、沒有更改回合推進、沒有建立狀態、沒有啟用技能。
+- 水之鎖仍為 `implementation_status='needs_specification'`、`execution_allowed=false`。
+- 下一步先確認「一回合」到期邊界，再實作專用到期分流；之後才處理對抗公式、施法距離、interrupt、提前掙脫次數與重複施放。
