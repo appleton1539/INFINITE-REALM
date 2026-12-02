@@ -160,3 +160,16 @@
 - 解析器同時回報缺少的 runtime 欄位；目前實際結果為缺少 `resistance_dc` 與 `resistance_formula)，因此 `ready_for_execution=false`。這與技能目前缺少 CON 抵抗公式／DC 的裁定一致。
 - 此次完成的是規格正規化與 fail-closed 驗證層，不是實戰累積 resolver；尚未自動擲骰、更新累積表、建立完全凍結或處理凍傷衍化。SPELL-ICE-007 的 `needs_specification`／`execution_allowed=false` 不變。
 - SQL 補丁：`supabase/patches/20261202_add_generic_accumulation_contract_extractor.sql`。
+
+
+## 累積執行契約驗證器（2026-12-02）
+
+- 新增唯讀函式 `private.ir_validate_accumulation_execution_contract(uuid)`，供後續受信任抵抗／累積 resolver 在任何骰值或狀態寫入前檢查來源規格。
+- 驗證來源技能必須是已 implemented 的法術規格、`execution_allowed=true)、`missing_fields=[])，並要求共用累積契約完整。
+- 同時依照門檻效果的 `effect_key` 查找對應元件與共用 effect definition，檢查元件缺漏欄位、runtime 物件及 definition 的所有 required_parameters。
+- 回傳明確的 `blockers` 清單；驗證器不擲骰、不更新累積、不建立效果，也不接受 client 提供的抵抗結果或參數。
+- 函式為 `STABLE SECURITY INVOKER`、固定空 `search_path`，並撤銷 public／anon／authenticated EXECUTE；它不是可由客戶端呼叫的戰鬥 API。
+- 線上驗證 SPELL-ICE-007 正確 fail-closed，阻擋項目包括：技能尚未 implemented、execution gate 關閉、來源 missing_fields、CON 抵抗 DC／公式缺失、門檻效果元件缺漏，以及 freezing runtime 未提供。
+- 權限驗證：`authenticated_can_execute=false`、`anon_can_execute=false`；函式 `prosecdef=false`。
+- 本次尚未實作 server-side resistance resolver、未擲骰、未累積層數、未套用 freezing，也未改變 SPELL-ICE-007 的 `needs_specification`／`execution_allowed=false`。下一步需先補齊來源技能及完全凍結 runtime，再實作同一交易中的抵抗、累積與門檻效果套用。
+- SQL 補丁：`supabase/patches/20261202_add_accumulation_execution_contract_validator.sql`。
