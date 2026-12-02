@@ -252,3 +252,41 @@ SQL 補丁：`supabase/patches/20261202_capture_natural_control_expiry.sql`。
 5. 因此目前不建立可執行的 queue worker，不放寬 execution gate，也不為 SPELL-ICE-007 填入推測數值。後續應先完成來源技能規格、寒冷傷害 resolver 契約與測試，再實作同一交易內的衍生效果建立及 queue applied 更新。
 
 本輪僅完成 schema／resolver 盤點與文件更新；沒有修改資料庫 schema、沒有新增執行器、沒有建立 frostbite，也沒有進行實戰 encounter 或瀏覽器 E2E 測試。
+
+
+## 元素傷害與角色抗性模型盤點（2026-12-02）
+
+本輪檢查角色資料結構、一般傷害結算函式及既有 DOT tick；僅盤點與文件更新，沒有改動角色資料或戰鬥結算函式。
+
+### 角色資料現況
+
+- `characters.character_data` 使用 JSONB 儲存角色資料。
+- 目前角色屬性鍵包含 STR、DEX、CON、INT、WIS、CHA、LUK、WIL；衍生數值包含 HP／MP、目前值、最大值、死亡與失能狀態。
+- 目前資料列數為 2；兩筆角色都有 CON 與 WIL。
+- 目前沒有角色資料列使用 `resistances` 或 `elemental_resistances` 欄位。
+- `character_effects` 雖有 `resistance_attribute` 與 `resistance_dc`，但這是控制效果的抵抗判定欄位，不是元素傷害抗性。
+
+### 現有傷害結算現況
+
+- `private.resolve_combat_damage` 接受原始傷害與額外護甲減傷，計算裝備護甲、護盾吸收及 HP 實際損失；函式沒有 damage type 參數，也沒有元素抗性計算。
+- `private.tick_character_effect` 對 DOT 直接以 effect.amount 扣除 HP，再套用護盾吸收；目前沒有依來源 damage type 查詢抗性。
+- 目前 encounter DOT/HOT resolver 的標準 runtime 僅支援 `generic_non_elemental_dot_v1`，且要求 `damage_type='non_elemental'`。因此不能把 cold damage 填入此 resolver 假裝已完成元素傷害。
+- 一般護甲、護盾與元素抗性是不同層級；不能在沒有明確規則時把元素抗性併入 armor_reduction。
+
+### 實作前需要的系統決策
+
+目前尚未建立通用元素抗性模型。後續新增欄位／resolver 前，必須先決定並文件化：
+
+1. 抗性資料表示方式：固定數值減傷、百分比、階級／標籤，或允許多種模式並由來源技能指定。
+2. 抗性適用範圍：元素傷害類型（火、冰、水、雷等）與物理／非元素傷害是否共用同一資料結構。
+3. 抗性計算順序：原始傷害、技能加成、抗性、護甲、護盾及 HP 扣除之間的先後關係。
+4. 抗性下限／上限，以及弱點、免疫、吸收或反射是否屬於同一模型或獨立互動。
+5. 抗性來源：角色天生種族／被動、裝備、狀態效果、場景環境的加總與優先順序。
+6. DOT 是否在每次 tick 重新讀取當前抗性，或在施加時快照；裝備或狀態變動後如何處理。
+
+### 下一步技術方向
+
+- 先定義與驗證通用 damage profile，明確區分 `non_elemental`、`physical` 與元素 damage type；不把 damage type 交由客戶端任意指定。
+- 再設計共用傷害計算核心，讓直接傷害與 DOT 共用同一套抗性／護甲／護盾順序，並保留現有 damage event 與受傷後抵抗規則。
+- 元素抗性模型與計算順序尚未裁定前，不新增推測的角色抗性 JSON、不修改既有傷害公式，也不開放 frostbite 執行。
+- 本輪未修改資料庫 schema、角色 JSON、戰鬥函式或技能規格；未進行實戰傷害測試及瀏覽器 E2E。
