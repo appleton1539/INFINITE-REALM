@@ -73,9 +73,9 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
   - 正式攻擊判定：呼叫共用檢查器的 `attack` 分類；可信攻擊入口會進入此判定流程。
   - 移動：呼叫共用檢查器的 `movement` 分類。
   - 玩家角色施法及 GM NPC 施法：呼叫共用檢查器的 `spellcasting` 分類。
-  - 玩家防禦反應：呼叫共用檢查器的 `reactions` 分類。
+  - 玩家防禦反應：先呼叫共用檢查器的 `reactions` 分類；若選擇 dodge，再額外檢查 `dodge`。GM 直接攻擊判定亦採相同規則。
   - 反擊：可信反擊入口呼叫共用檢查器；舊版反擊結算入口亦直接檢查 `attack` 與 `reactions`。
-- 控制效果建立時會驗證 `blocked_actions` 必須為非空陣列，且只接受 `all`、`movement`、`attack`、`spellcasting`、`reactions`。來源規格控制效果由伺服器核對 runtime、抵抗屬性、DC、持續時間及來源施法紀錄。
+- 控制效果建立時會驗證 `blocked_actions` 必須為非空陣列，且只接受 `all`、`movement`、`attack`、`spellcasting`、`reactions`、`dodge`。來源規格控制效果由伺服器核對 runtime、抵抗屬性、DC、持續時間及來源施法紀錄。
 - 本輪沒有新增第二套行動限制表，也沒有更改現有 RPC；現有伺服器端限制已覆蓋目前正式行動入口。
 - 已執行交易回滾測試：對四種單項分類分別確認被封鎖行動會拒絕、不同分類仍允許；另確認 `all` 會封鎖四種分類。測試插入的狀態效果已 rollback，正式資料庫回查測試資料 0 筆、active effects 0 筆。
 - 戰鬥 HUD（玩家與 GM）新增控制效果的「限制」標籤，顯示全部行動、移動、攻擊、施法及防禦反應等封鎖內容。
