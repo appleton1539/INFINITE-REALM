@@ -295,3 +295,46 @@ SQL patch：`supabase/patches/20261202_add_trusted_cast_damage_preview.sql`。
 - 尚未進行統計隨機性檢驗、併發壓力測試或瀏覽器雙帳號測試。
 
 SQL patch：`supabase/patches/20261202_secure_dice_formula_runtime_and_preview.sql`。
+
+
+## 2026-12-02 Luck 整組公式調整（B 方案，唯讀預覽）
+
+使用者確認採 **B：整組調整**。Luck 不逐顆改骰，而是在整個公式（屬性、常數與所有骰式運算完成後）對最終結果加上／減去調整值。
+
+### 混合骰種消耗
+
+為保持舊版 Luck 規則相容，混合骰種仍以公式內**最低面數骰種**作為整組消耗倍率：
+- D4：每調整 1 點消耗 3 點 Luck。
+- D6／D8／D10：每調整 1 點消耗 2 點 Luck。
+- D12／D20：每調整 1 點消耗 1 點 Luck。
+- D100：每調整 5 點消耗 1 點 Luck，不足 5 點進位。
+
+例如 `2d6 + 1d20 + INT` 的混合骰組，整組使用 D6 倍率；調整 +3 消耗 6 點 Luck。整組調整不改變逐顆骰值，只改變公式最終結果。
+
+### 新增唯讀 helper
+
+`private.ir_preview_luck_adjustment(jsonb,integer,integer)`：
+- 輸入伺服器公式 Runtime 結果、角色當前 Luck 儲備與調整值。
+- 從 Runtime 的骰式明細計算最低骰面數；不接受 client 自行傳入骰種。
+- 回傳調整前後總結果、最低骰面數、消耗、調整後儲備、是否跨越 0，以及是否進入負 Luck。
+- 支援 Luck 儲備低於 0，不會將負值截斷為 0。
+- 對沒有骰子的純數值／純屬性公式拒絕 Luck 骰值調整。
+- IMMUTABLE、SECURITY INVOKER，已撤銷 public／anon／authenticated EXECUTE；目前僅供受信任 private 程式內部使用。
+- 此 helper 只計算預覽，不更新角色、不更新擲骰紀錄、不寫入 Luck log。
+
+### Fixture
+
+- `2d6 + 1d20 + INT`，INT=10，公式 Runtime 結果 20，Luck=20，調整 +3：最低骰種 D6，消耗 6，預覽儲備 14，總結果 23。
+- 同一骰組調整 -2：消耗 4，預覽儲備 16，總結果 18。
+- `1d20`，Luck=2，調整 -5：消耗 5，預覽儲備 -3，標記跨越 0 並進入負 Luck。
+- 無骰式公式與超過 100000 的單次調整均拒絕。
+- 權限查核：authenticated／anon EXECUTE=false。
+
+### 尚未完成
+
+- 本 helper 尚未連接真實角色資料列的 row lock、Luck reserve 更新與 `character_luck_logs` 寫入。
+- 尚未與 `instance_dice_rolls` 新版公式紀錄整合，也未將最終調整結果寫回正式檢定結果。
+- 跨越 0 的厄運事件尚未觸發；既有規則只確定歸零時「可能」觸發事件，事件條件與內容尚待完整裁定。
+- 尚未完成 Luck 與傷害預覽、施法者角色綁定及正式傷害結算整合。
+
+SQL patch：`supabase/patches/20261202_add_whole_expression_luck_preview.sql`。
