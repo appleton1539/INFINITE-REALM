@@ -33,6 +33,7 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 
 - 前端 module JavaScript 語法解析：通過。
 - NPC 施法 RPC ACL：anon 無 EXECUTE、authenticated 有 EXECUTE。
+- GM 讀取參戰角色法術的 RLS policy：已部署。
 - 私有 NPC 施法函式：SECURITY DEFINER、固定空 search_path。
 - Supabase advisors：目前可見警告包含既有 RLS／索引／密碼保護設定；未確認這些警告由本次改動引起。
 - 尚未進行登入瀏覽器端 E2E 施法測試；目前沒有可用測試 NPC／active encounter，因此未實際扣除任何角色 MP 或 AP。
