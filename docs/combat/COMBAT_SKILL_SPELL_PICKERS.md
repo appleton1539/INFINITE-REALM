@@ -779,3 +779,35 @@ helper 必須鎖定遭遇戰、目標參戰資料及符合來源的 bind/Wet 狀
 - 已寫入 `combat_effect_specs.mechanics.reapplication`，並將 `whether_bind_can_be_reapplied` 從缺漏欄位移除；規格版本由 3 升至 4。
 - `implementation_status` 仍為 `needs_specification`，`execution_allowed` 仍維持 false；尚未加入實際施法攔截程式或狀態寫入。
 - 目前剩餘待定：STR／INT 對抗骰與修正公式、施法距離、中斷效果。
+
+
+## 水之鎖掙脫判定公式：固定難度 D20（2026-12-02）
+
+### 已核准規則
+
+依使用者選擇 B，水之鎖的初始抵抗／每次行動前提前掙脫，統一採固定難度檢定：
+
+- 目標擲骰：`D20 + 目標 STR 調整值`。
+- 難度值：`DC = 10 + 施法者 INT 調整值`。
+- 目標總值 **大於或等於 DC**：成功。
+- 目標總值 **小於 DC**：失敗。
+- 固定 DC 不存在雙方骰點平手情況，因此不另設平手判定。
+- 提前掙脫仍遵守既有規則：每次新的目標行動開始前最多判定一次；成功立即解除本次水之鎖 bind 與同來源 Wet；失敗則束縛保留，原行動仍可繼續，但受 blocked-action 限制。
+
+### 資料庫規格更新
+
+- `mechanics.resistance.check_type=single_d20_vs_fixed_dc`
+- `mechanics.resistance.target_roll=D20 + target.STR_modifier`
+- `mechanics.resistance.difficulty_class=10 + caster.INT_modifier`
+- `mechanics.escape_attempts` 同步採用相同公式與成功／失敗門檻。
+- 規格版本由 4 升至 5。
+- 已從 `missing_fields` 移除 `opposed_check_dice_and_modifier_formula`；目前剩餘 `cast_range`、`interrupt_definition`。
+
+### 安全狀態與驗證
+
+- Supabase 更新回傳 `rule_version=5`，公式欄位符合上述規則。
+- `implementation_status` 仍為 `needs_specification`，`execution_allowed=false`。
+- 本次只更新來源規格；沒有實作骰子 RPC、沒有新增或移除角色狀態、沒有啟用水之鎖。
+- 在施法距離與中斷定義完成前，不得將水之鎖標記為可執行。
+
+Patch：`supabase/patches/20261202_define_water_lock_fixed_dc_escape_check.sql`
