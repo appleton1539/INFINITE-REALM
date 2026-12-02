@@ -756,3 +756,16 @@ helper 必須鎖定遭遇戰、目標參戰資料及符合來源的 bind/Wet 狀
 - 已唯讀檢查正式函式：`advance_combat_turn`、`ir_move_combat_unit`、`cast_character_spell`、`ir_cast_npc_combat_spell`、攻擊／反擊／防禦解析器、傷害結算器、`resolve_spell_cast`、`spend_combat_action_points`。
 - 本次只更新技術設計文件；沒有套用資料庫 migration、沒有新增函式或 trigger、沒有建立測試狀態。
 - 水之鎖仍為 `needs_specification`、`execution_allowed=false`，不可施放。
+
+
+## 水之鎖提前掙脫：每次行動前重試（2026-12-02）
+
+- 使用者選擇 B：目標每次準備採取行動前，都可進行一次 STR 對抗施法者 INT 的提前掙脫判定。
+- 已寫入 `combat_effect_specs` 的 `mechanics.escape_attempts`：
+  - `policy=before_each_target_action`、`attempt_frequency=once_per_action_start`。
+  - 判定成功：立即解除本次水之鎖 bind，以及與該次施法來源綁定的 Wet 狀態。
+  - 判定失敗：束縛維持；原本準備採取的行動仍可繼續，但仍受束縛的 blocked-action 規則限制（例如移動／閃避仍不可執行）。
+  - 後續每次新的行動開始前可再次嘗試；同一行動開始點不得重複擲骰。
+- 本次已將 `whether_early_escape_uses_repeated_check_or_one_attempt` 從 `missing_fields` 移除；規格版本由 2 升至 3。
+- 對抗骰式與屬性修正公式仍未核定，因此不能執行 STR vs INT 判定。
+- `implementation_status` 仍為 `needs_specification`；`execution_allowed` 仍維持 false。尚未新增掙脫 RPC、AP 扣除、狀態建立或回合流程修改。
