@@ -536,3 +536,56 @@ Commit：`baeb5f36aad67bda453cb1911bc10ab87c652137`
 更新後 Patch commit：`cdc39963a98cecee3fb6b6956375fdb4664cf9c2`。
 
 此修正未新增角色狀態、未啟用法術，也未開放驗證器給前端呼叫。
+
+
+## Wet 狀態資料模型與非戰鬥時間盤點（2026-12-02）
+
+本次直接檢查正式資料庫的 `character_effects` 欄位、限制、索引，以及四個 Wet 來源規格。只做讀取盤點，沒有建立測試狀態或修改資料表。
+
+### 既有資料模型可用欄位
+
+`public.character_effects` 已具備 Wet 所需的多數來源追蹤欄位：
+
+- `effect_key`：外鍵連到 `combat_effect_definitions`，可使用 canonical `wet`。
+- `effect_type`：允許 `utility`。
+- `source_spell_id`、`source_cast_log_id`、`source_effect_spec_id`：追蹤來源法術、施法紀錄及來源規格。
+- `source_character_id`、`source_instance_id`：可記錄來源角色與輪迴副本。
+- `remaining_rounds`、`last_tick_round`、`last_tick_at`：支援戰鬥回合到期。
+- `stack_policy`：已允許 `independent`，可表達不同來源各自存在；但實際寫入仍須由專用入口驗證。
+
+目前沒有 `expires_at` 或等價的世界時間欄位；資料庫也沒有找到世界時鐘／遊戲時間表。另需注意 `remaining_rounds` 的資料庫預設值是 1，未來 Wet 寫入入口必須明確傳入已核准的持續時間，不能依賴此預設值。
+
+### 通用 Tick 的邊界
+
+- `advance_combat_turn` 只在進入下一個完整 round 時處理狀態；每次只對有效參戰者、仍存活角色的有效狀態執行一次。
+- 非 `control` 狀態交給 `tick_character_effect`。對 `utility` 而言，它不改 HP，但會遞減 `remaining_rounds`，歸零時將狀態設為 `expired`。
+- 若狀態帶有 `source_cast_log_id`，Tick 會要求該施法紀錄存在、具有非 NULL 的 `encounter_id`，遭遇戰仍為 active，且目標仍是該場有效參戰者。
+- 因此，這條 Tick 路徑只適用於綁定有效遭遇戰的戰鬥狀態。不能直接拿它處理探索／非戰鬥 Wet；非戰鬥施法紀錄若沒有 encounter，會被既有 Tick 拒絕。
+- 戰鬥結束後沒有由本次盤點證實的通用清理流程；未來需要明確定義狀態在遭遇戰結束時是立即失效、保留至指定時間，或轉成世界狀態，不能默認沿用回合計時。
+
+### 對四個來源的實際影響
+
+| 來源 | 已有資料 | 尚缺的關鍵決策 |
+|---|---|---|
+| 水之鎖 `SPELL-WAT-002` | 1 回合 bind；潮濕時 MP -3，每次施法最多一次；成功施加 wet 與 bound | Wet 本身持續多久；精確抵抗公式、距離、打斷定義、提前掙脫與重複施加 |
+| 祈雨 `SPELL-WAT-004` | 半徑 5m、降雨 3 回合、範圍生物獲得 wet | 個體 Wet 持續時間；套用時機；離開／進入區域；刷新或獨立來源；雨停後是否保留 |
+| 驅水 `SPELL-WAT-010` | 單一角色，最多移除一個 wet 來源 | 多來源時如何選擇；距離、AP、是否判定；物件表面潮濕的資料模型 |
+| 結冰 `SPELL-ICE-004` | 水面結冰最多 5m²；Wet 目標移速與閃避修正 1 回合 | Wet 判定方式、減益適用範圍、抗性及地形期限 |
+
+### 實作決策（尚未啟用）
+
+1. 戰鬥 Wet 沿用 `character_effects`，每一來源各自一筆；只有在來源規格明確核准後，才選擇 `stack_policy='independent'` 或其他策略。
+2. 戰鬥 Wet 使用 `effect_type='utility'`，不得進入控制抵抗流程。
+3. 建立狀態時必須明確寫入來源 ID、施法紀錄、來源規格、目標、剩餘回合與場景；不能讓資料庫的 `remaining_rounds=1` 預設值替代規則。
+4. 非戰鬥 Wet 暫不實作。若要支援，需先決定採用世界時間戳、世界時鐘序號，或場景事件驅動；再補足來源施法紀錄與到期清理的授權流程。
+5. 在戰鬥結束、角色離場、死亡、來源施法紀錄刪除等情境下，必須明訂狀態如何終止或保留；目前不能把這些情境視為已完成。
+6. 本次沒有新增寫入／清除 RPC、沒有調整 Tick、沒有修改四個法術的 `implementation_status` 或 `execution_allowed`。
+
+### 本次資料庫盤點結果
+
+- `character_effects` 已有來源追蹤欄位、回合計時欄位及 `independent` stack policy。
+- `character_effects.remaining_rounds` 預設為 1，必須在未來寫入端避免誤用。
+- `character_effects` 沒有世界時間到期欄位。
+- 未找到世界時鐘／遊戲時間資料表。
+- 目前有效狀態總數為 0，Wet 有效狀態數為 0；本次沒有建立測試資料。
+- 四個來源仍為 `needs_specification`，且 `execution_allowed=false`。
