@@ -149,3 +149,11 @@ $function$;
 
 revoke all on function private.ir_add_effect_accumulation_stack_trusted(uuid,uuid,uuid,text,integer,integer,jsonb)
   from public, anon, authenticated;
+
+-- Cover all foreign keys used by the accumulation registry.
+create index if not exists idx_character_effect_accumulations_source_spec
+  on private.character_effect_accumulations(source_effect_spec_id);
+create index if not exists idx_character_effect_accumulations_source_cast
+  on private.character_effect_accumulations(source_cast_log_id);
+create index if not exists idx_character_effect_accumulations_created_by
+  on private.character_effect_accumulations(created_by);
