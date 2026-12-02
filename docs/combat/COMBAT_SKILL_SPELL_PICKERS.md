@@ -386,3 +386,32 @@ Commit：`60d4470441b573f92214c4e441d993b58bda8171`
 - 水之鎖專用掙脫、打斷與友軍命中加成。
 
 不得因為 canonical definition 已存在，就將任何來源規格改為 `implemented` 或 `execution_allowed=true`。
+
+
+## Wet 狀態唯讀 RPC（2026-12-02）
+
+### 已建立
+
+- `public.has_active_wet_status(character_id)`：查詢指定角色是否有至少一筆有效的 `effect_key='wet'`、`effect_type='utility'` 狀態。
+- `public.list_active_wet_status_sources(character_id)`：列出每筆有效潮濕來源的 effect ID、來源法術 ID、施法紀錄 ID、來源規格 ID、剩餘回合與建立時間，供後續驅水選擇單一來源。
+
+### 安全設計
+
+- 兩個函式均為 `SECURITY INVOKER`，不繞過 `character_effects` 的既有 RLS。
+- 僅允許 authenticated 執行；撤銷 `PUBLIC` 與 `anon` 的 EXECUTE。
+- 函式不寫入資料、不替玩家增加或清除狀態。
+- 查詢只認定 `effect_key='wet'` 且 `effect_type='utility'`、`status='active'`，避免將水之鎖的 control 狀態誤判為潮濕。
+
+### Patch 與驗證
+
+Patch：`supabase/patches/20261202_add_wet_status_read_api.sql`
+
+Commit：`e9dbfcbbd5eeaf62439c0013cf46a08fff6d97a8`
+
+已在資料庫建立函式，未登入情境的來源清單查詢回傳 0 筆。尚未以真實玩家 JWT 驗證角色擁有者／GM 的正向 RLS 查詢，也沒有建立臨時狀態或測試角色。
+
+Security advisors 本次回報既有項目：6 個 private schema 資料表啟用 RLS 但沒有 policy（符合僅由受控函式存取的既有設計，仍需另行審查），以及 Auth 的 leaked-password protection 尚未啟用；未回報本次新增 RPC 的專屬問題。
+
+### 尚未提供的寫入能力
+
+狀態新增、來源到期、刷新、清除仍未開放。必須等各來源法術明確定義持續時間、範圍、重複施加與移除規則，才能建立受規格約束的寫入入口。
