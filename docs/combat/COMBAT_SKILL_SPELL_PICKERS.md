@@ -54,3 +54,13 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 - 未選戰技時維持「一般攻擊／GM 特殊裁定」；選擇後才會呼叫既有 `resolve_combat_technique_damage`。
 - 武器傷害與一般 GM 自訂傷害路徑維持原狀；選擇戰技與武器同時存在時，仍由前端阻止並要求擇一。
 - 前端 module JavaScript 語法解析：通過；尚未以真實遭遇戰資料完成傷害結算 E2E 測試。
+
+## 戰鬥 HUD 顯示正式狀態效果（2026-12-02）
+
+- 玩家戰鬥狀態卡與 GM 戰鬥 HUD 現在直接讀取 `public.character_effects` 中 `status='active'` 的資料，不再只依賴 `characters.character_data.active_effects/status_effects` 敘事欄位。
+- 顯示狀態名稱、效果類型、剩餘回合；護盾顯示剩餘量，DoT／HoT 顯示每次結算數值，多層效果顯示層數，控制效果顯示抵抗屬性與 DC。
+- 若正式狀態資料為空，仍會顯示舊角色敘事欄位作為標示為「角色敘事資料」的備援，不會將敘事內容誤認為正式狀態效果。
+- 玩家查詢僅針對本人擁有的角色 ID；GM 查詢僅針對目前戰鬥參戰角色 ID，仍受 `character_effects` RLS 控制。
+- 即時同步原已訂閱 `character_effects`，此更新沿用現有即時刷新流程。
+- JavaScript module 語法解析：通過。
+- 正式資料庫目前 `character_effects` 總筆數 0、active 筆數 0；目前進行中遭遇戰 0。因此本次無法進行有實際效果資料的 HUD 顯示驗證，也沒有建立測試狀態或更動角色資料。
