@@ -485,3 +485,36 @@ Security advisors 本次回報既有項目：6 個 private schema 資料表啟�
 ### 執行狀態
 
 兩個來源目前均維持 `implementation_status='needs_specification'`、`execution_allowed=false`。這次只補來源規格資料，沒有建立 Wet 寫入／清除 API，也沒有更動戰鬥回合結算。
+
+
+## Wet 來源規格唯讀驗證器（2026-12-02）
+
+### 已建立
+
+- 私有函式：`private.ir_validate_wet_source_contract(text)`。
+- 函式依來源 ID 讀取 `combat_effect_specs`，並確認 canonical `wet` 定義存在且分類為 `utility`。
+- 回傳來源名稱、effect key、implementation status、missing_fields、execution_allowed、不可執行原因與 `can_execute`。
+- `can_execute` 只有在 Wet 定義有效、缺項清單為空、來源狀態為 `ready`，且來源明確設定 `execution_allowed=true` 時才可能為 true。
+- 查無來源時回傳 `source_spec_not_found`，並保持 `can_execute=false`。
+
+### 權限與副作用
+
+- 函式為 `STABLE SECURITY INVOKER`，固定空 `search_path`。
+- 已撤銷 `PUBLIC`、`anon`、`authenticated` 的直接 EXECUTE；作為內部驗證 helper，不是公開 API。
+- 函式只讀取規格與效果定義，不寫入角色狀態、不變更法術規格、不呼叫施法或效果套用流程。
+
+### 驗證結果
+
+已對水之鎖、祈雨、驅水、結冰及不存在的來源 ID 執行查詢：
+- 四個正式來源均回傳 `valid=true`、`can_execute=false)。
+- 四個來源均正確列出各自的 missing_fields，且原因包含規格未完成及未明確允許執行。
+- 不存在的來源回傳 `source_spec_not_found`、`can_execute=false`。
+- 查詢沒有建立測試角色、遭遇戰或 character_effects 資料。
+
+Patch：`supabase/patches/20261202_add_wet_source_contract_validator.sql`
+
+Commit：`baeb5f36aad67bda453cb1911bc10ab87c652137`
+
+### 限制
+
+這是唯讀規格檢查器，不會自動把來源改為 ready，也不代表法術 runtime 已完成。即使規格通過，仍須另行完成並測試可信施法入口、效果生命週期、權限及前端流程。
