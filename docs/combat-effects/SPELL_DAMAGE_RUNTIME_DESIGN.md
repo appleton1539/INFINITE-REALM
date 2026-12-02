@@ -454,3 +454,29 @@ SQL patch：`supabase/patches/20261202_integrate_attribute_checks_with_expressio
 
 
 補充：本次檢定屬性白名單維持 STR／DEX／CON／INT／WIS／CHA／WIL。雖然角色系統另有 LUK，但 `instance_check_rolls.attribute` 現有 CHECK constraint 尚未包含 LUK，因此本次沒有擅自擴充檢定資料表允許值；若未來要支援 LUK 檢定，需先獨立變更資料表 constraint 與規則文件。
+
+
+## 2026-12-02 技能判定前置盤點與玩家修正值防護
+
+### 資料盤點
+- `combat_effect_specs` 目前有 95 筆 `source_kind=spell`，42 筆 `source_kind=technique`；兩類目前 `implementation_status='implemented'` 均為 0。
+- 目前沒有 `source_kind='skill'` 的規格列，也沒有獨立的 skill/proficiency 資料表。
+- technique 規格包含低踢、回身斬、封鎖戰線等戰鬥招式，但多數缺少命中、DC、屬性、消耗、失敗與成功效果等完整執行契約；不可把 technique 自動等同於通用技能檢定。
+- `instance_check_rolls` 與 `instance_dice_rolls` 目前均為 0 筆，尚無真實檢定資料列可做正向端到端測試。
+
+### 發現的安全缺口
+既有 `private.ir_resolve_instance_attribute_check` 接受 client 傳入 `p_skill_bonus` 與 `p_situational_modifier`，且玩家檢定原本允許非零值。這會讓玩家自行放大／降低檢定結果，不能視為可信技能加值。
+
+### 本輪修正
+已更新 `private.ir_resolve_instance_attribute_check`：
+- `player_check` 必須將 `p_skill_bonus` 與 `p_situational_modifier` 設為 0；任何非零值均拒絕。
+- `gm_check` 維持原本 GM／管理員權限檢查，允許 GM 提供 -100 至 100 的兩種修正。
+- 屬性修正、D20 Runtime、檢定結果與紀錄欄位保持原樣。
+- public wrapper 名稱與參數未變，避免破壞既有前端 RPC 介面。
+
+### 驗證與限制
+- 正式資料庫函式定義已確認包含玩家修正值防護。
+- 函式仍為 SECURITY DEFINER，固定空 search_path；authenticated EXECUTE=true、anon EXECUTE=false。
+- 本輪沒有真實登入 session、active instance 與角色資料可做 player/GM 正向 RPC 測試；目前檢定紀錄仍為 0。
+- 這是安全防護，不代表技能判定系統已完成。尚未建立技能熟練度、技能等級、可信情境修正來源、通用技能 DC 契約或技能執行器。
+- 需要先定義 skill/proficiency 與 technique 的資料模型，再將加值從可信資料來源載入；在此之前玩家端非零加值會被拒絕。
