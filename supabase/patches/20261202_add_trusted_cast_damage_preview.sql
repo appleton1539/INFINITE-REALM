@@ -6,7 +6,7 @@ create or replace function private.ir_preview_cast_spell_damage(
   p_target_character_id uuid
 ) returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path = ''
 as $function$
