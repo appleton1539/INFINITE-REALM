@@ -107,3 +107,30 @@ amount mode 支援 fixed（非負 value）、dice（非空 expression）、attri
 即使 valid=true，ready_for_execution 仍固定為 false；不評估公式、不擲骰、不綁定目標、不計算傷害、不扣 HP。函式為 immutable、security invoker、空 search_path，已撤銷 public／anon／authenticated EXECUTE。
 
 測試：合法雙元件 fixture 通過；未知元素、client_value 百分比基準與 150% 的錯誤 fixture 被拒絕。authenticated／anon EXECUTE 均為 false；security_definer=false。正式法術資料仍未遷移到 DSL，沒有啟用法術傷害執行。
+
+
+## 2026-12-02 實作補充：受限公式／骰式解析器 v1
+
+正式資料庫新增 `private.ir_evaluate_damage_expression(text,jsonb)`。此函式使用 tokenization + shunting-yard/RPN 評估，不執行 SQL、PL/pgSQL 動態程式碼或 JavaScript。
+
+支援：
+- 數字常數、括號、加減乘除。
+- STR／DEX／CON／INT／WIS／CHA／WIL／LUK 屬性讀取。
+- 骰式 token，例如 `2d6`、`5d10`。
+- 伺服器端以 `extensions.gen_random_bytes(4)` 產生骰值，回傳每顆骰子的結果與總值。
+
+安全限制：
+- 表達式長度最多 256 字元、最多 64 個 token。
+- 每組骰式最多 20 顆、每顆 2–1000 面，單次總骰數最多 40。
+- 屬性必須由呼叫端可信角色資料 JSON 提供，僅接受八項既定屬性。
+- 除以零、未知屬性、非法字元、括號錯誤、結果超過上限均拒絕。
+- 函式為 VOLATILE、SECURITY INVOKER、空 search_path；已撤銷 public／anon／authenticated EXECUTE。
+
+### 本輪測試
+- `INT * 4 + 5d10`，INT=10：結果落在 45–90，且記錄 5 顆骰子。
+- `(STR + 2) * 3`，STR=8：結果 30。
+- SQL 注入樣式字串：拒絕。
+- 除以零：拒絕。
+- authenticated／anon EXECUTE 均為 false。
+
+**限制與未完成：** 這是受限算術表達式 evaluator，不是完整技能 Runtime。尚未接入 DSL validator、技能快照、目標選擇、傷害 mitigation、護盾、HP 或 damage events。尚未做統計隨機性／公平性檢驗、併發壓力測試或真實遭遇 E2E。呼叫端不得接受 client 提供的 attributes，必須從伺服器端鎖定的角色資料讀取。
