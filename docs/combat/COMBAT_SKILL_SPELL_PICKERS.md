@@ -111,3 +111,18 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 ### 本次盤點結論
 
 本次僅完成現有資料與 RPC 的唯讀盤點，未修改資料庫、未更改法術規格、未建立測試角色或遭遇戰。水之鎖仍不可自動施放控制效果；不能將 HUD 顯示或現有一般控制效果封鎖機制視為束縛已完成。
+
+
+## 獨立閃避限制分類（2026-12-02）
+
+- 新增行動分類 `dodge`，與 `reactions` 分開；共用檢查器現在可獨立檢查閃避。
+- 一般 GM 建立控制狀態的驗證器與可信來源控制效果 runtime 驗證器均接受 `dodge`，不代表任何尚未核定的束縛來源技能已可執行。
+- 玩家防禦 RPC 仍先檢查通用 `reactions` 限制；只有當玩家選擇 `dodge` 時，才額外檢查 `dodge`。因此只封鎖 dodge 的狀態不會連帶封鎖 block 或 counter。
+- 其他行動（attack、spellcasting）與 movement 仍由各自分類處理。此變更不會將 dodge 自動映射成所有 reactions。
+- 正式資料庫 migration：`add_dodge_as_separate_control_action`。
+- GitHub patch：`supabase/patches/20261202_add_dodge_control_action_category.sql`。
+- ACL 回查：上述 private functions 均非 anon 可執行；原有 authenticated 權限保持不變；共用 assertion helper 仍不對 anon/authenticated 開放直接執行。
+- 已使用既有角色資料進行交易回滾測試：控制狀態封鎖 `movement` 與 `dodge` 時，兩者均被拒絕；`attack`、`spellcasting`、`reactions` 仍可通過。測試交易已 rollback，未留下狀態效果。
+- 尚未有 active encounter，因此未能透過真實防禦請求完整測試 dodge、block、counter 三種 RPC 路徑；尚未進行瀏覽器 E2E。
+- 水之鎖（`SPELL-WAT-002`）仍是 `needs_specification` 且 `execution_allowed=false`。本次只完成通用底層分類，不啟用束縛，不決定雙方對抗骰公式，也未改動來源法術規格。
+- Security Advisor 本次可見項目為既有 private schema RLS 無 policy（INFO）及 Auth 外洩密碼防護停用（WARN）；未見本次新增的權限警告。
