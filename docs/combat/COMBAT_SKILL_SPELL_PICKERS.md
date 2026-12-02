@@ -769,3 +769,13 @@ helper 必須鎖定遭遇戰、目標參戰資料及符合來源的 bind/Wet 狀
 - 本次已將 `whether_early_escape_uses_repeated_check_or_one_attempt` 從 `missing_fields` 移除；規格版本由 2 升至 3。
 - 對抗骰式與屬性修正公式仍未核定，因此不能執行 STR vs INT 判定。
 - `implementation_status` 仍為 `needs_specification`；`execution_allowed` 仍維持 false。尚未新增掙脫 RPC、AP 扣除、狀態建立或回合流程修改。
+
+
+## 水之鎖重複施加規則（2026-12-02）
+
+- 使用者選擇 A：目標已存在有效的水之鎖束縛時，不允許再次施加水之鎖。
+- 規則只檢查同一目標身上由 `SPELL-WAT-002` 產生的有效 bind；不允許疊加，也不刷新既有束縛期限。
+- 再次施放的 MP／AP 是否扣除尚未定義；本規則不擅自決定施法成本處理。
+- 已寫入 `combat_effect_specs.mechanics.reapplication`，並將 `whether_bind_can_be_reapplied` 從缺漏欄位移除；規格版本由 3 升至 4。
+- `implementation_status` 仍為 `needs_specification`，`execution_allowed` 仍維持 false；尚未加入實際施法攔截程式或狀態寫入。
+- 目前剩餘待定：STR／INT 對抗骰與修正公式、施法距離、中斷效果。
