@@ -708,3 +708,51 @@ Patch：`supabase/patches/20261202_define_water_lock_target_next_action_expiry.s
 - 未建立角色效果、未建立遭遇戰、未新增行動紀錄。
 - 未新增 trigger／RPC，未變更回合推進或一般控制抵抗流程。
 - 水之鎖仍不可自動施放；其他尚缺規則（對抗公式、距離、interrupt、提前掙脫頻率、重複施加）仍待核定。
+
+
+## 水之鎖：目標行動完成事件盤點（2026-12-02）
+
+本節依正式資料庫函式定義逐一追蹤目前戰鬥行動寫入點。目的在於找出可安全觸發「目標下一次行動後解除」的唯一完成邊界；本次不建立 trigger、不新增 runtime bind，也不更動既有戰鬥流程。
+
+### 已確認的正式行動路徑
+
+| 行動路徑 | 目前紀錄狀態／完成點 | 是否可直接視為完成 |
+|---|---|---|
+| 移動 `ir_move_combat_unit` | 寫入 `action_type=movement,result=completed`，座標與 AP 同一交易更新 | 是，函式成功返回前已完成 |
+| GM 記錄 AP 行動 `spend_combat_action_points` | 寫入指定 action type，`result=completed` | 是，但 `other/item/technique` 的具體語意仍由 GM 備註提供 |
+| 玩家／GM 攻擊 | 攻擊判定可能進入 `pending_defense`、`hit`、`miss`、`defended` 或 `counter_opportunity`；命中後可能另有傷害結算 | 否，必須等防禦與傷害／反擊分支收斂 |
+| 玩家防禦反應 | `resolve_combat_player_defense` 成功後，寫入獨立 `action_type=defense` 紀錄，result 為 `success/failed`，並將原攻擊請求標記 resolved | 反應本身已完成；但若原攻擊仍待傷害或反擊處理，整個互動尚未完全收斂 |
+| 反擊 | 反擊機會先以 `counter_opportunity` 保留；正式反擊另寫攻擊紀錄，原機會加上 `counter_resolved=true` | 反擊動作在反擊 RPC 成功時完成；若反擊命中，仍待傷害結算 |
+| 玩家施法 | `cast_character_spell` 建立 `spellcasting/submitted` 與 spell_cast_logs；非傷害法術可能再由 GM 呼叫 `resolve_spell_cast`，直接傷害法術另走傷害結算 | 否，需依法術結果類型確認完成點；不能將 submitted 一律當完成 |
+| NPC 施法 | `ir_cast_npc_combat_spell` 建立施法與戰鬥紀錄；後續效果依法術流程處理 | 否，需與玩家施法採相同的結果收斂規則 |
+
+### 已排除的錯誤觸發方式
+
+1. 不可對 `combat_action_logs` 任意 INSERT 設 trigger：攻擊、施法與反擊紀錄可能只是待處理中間狀態。
+2. 不可只看 `action_type`：同一類型可能處於 submitted、pending_defense、hit 或已完成傷害等不同階段。
+3. 不可在防禦請求建立時解除：那只是攻擊者提交攻擊，並非目標完成自己的反應。
+4. 不可把被動承受攻擊、他人對目標施法或回合切換當成目標行動。
+5. 不可依 AP 是否減少推定行動完成：AP 扣除通常發生在判定／提交階段，可能早於傷害或後續效果結算。
+
+### 建議的統一完成事件契約（尚未部署）
+
+後續應由各正式 RPC 在其交易內，於所有必要分支完成後呼叫同一個私有 helper；helper 不應監聽原始 INSERT，而應接收已驗證的 encounter、actor、action log 與完成類別。建議規則：
+
+- `movement`：移動座標成功更新後立即完成。
+- `spellcasting`：需確認該法術的施放行動何時完成；不得因單純建立 submitted 紀錄就將尚待必要處理的施法標成完成。
+- `attack`：miss／defended 且無反擊待處理時完成；hit 必須等傷害結算；counter opportunity 必須等反擊機會明確解決或失效。
+- `defense`：若使用者核准「防禦反應也算一次行動」，則在防禦 RPC 成功寫入防禦結果後，將該反應視為目標的一次已完成行動；但不能因此提前完成原攻擊者的攻擊。
+- `counter`：反擊判定完成後算反擊者的一次行動；若命中仍須等反擊傷害結算。
+- GM 手動 `other/item/technique`：只有明確寫入 completed 的動作才可觸發；需保留操作者及 actor 權限驗證。
+
+helper 必須鎖定遭遇戰、目標參戰資料及符合來源的 bind/Wet 狀態；使用 effect row 的條件式 active → expired 更新，並只處理同一 `source_cast_log_id`／`source_effect_spec_id='SPELL-WAT-002'` 的狀態。多個 RPC 同時完成同一角色行動時，僅第一個符合條件的完成事件可消耗該束縛期限；重試不得重複解除或清除其他來源 Wet。
+
+### 仍需使用者核准的行動定義
+
+「防禦反應是否算目標完成一次行動」會直接改變束縛解除時點；另外，攻擊命中後的傷害結算是 GM 的後續程序，不是目標自己的行動。建議採上表契約：防禦反應算目標行動；目標主動攻擊／施法／移動則以該行動本身完成為準。此建議尚未獲使用者核准，因此 runtime 尚不可接線。
+
+### 本次狀態
+
+- 已唯讀檢查正式函式：`advance_combat_turn`、`ir_move_combat_unit`、`cast_character_spell`、`ir_cast_npc_combat_spell`、攻擊／反擊／防禦解析器、傷害結算器、`resolve_spell_cast`、`spend_combat_action_points`。
+- 本次只更新技術設計文件；沒有套用資料庫 migration、沒有新增函式或 trigger、沒有建立測試狀態。
+- 水之鎖仍為 `needs_specification`、`execution_allowed=false`，不可施放。
