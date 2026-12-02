@@ -350,3 +350,39 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 ### 本次實作狀態
 
 本次完成正式法術資料、效果規格、狀態定義與資料庫函式的唯讀盤點，未新增狀態資料、未修改 RPC、未改變 MP 成本或啟用水之鎖。這項共用 wet 狀態基礎應先於水之鎖、祈雨、結冰及驅水的自動化實作。
+
+
+## Wet 狀態定義註冊進度（2026-12-02）
+
+### 已完成：canonical registry definition
+
+已在 Supabase 的 `public.combat_effect_definitions` 新增 `effect_key='wet'`：
+- 名稱：潮濕
+- 分類：`utility`
+- 儲存型態預定使用既有 `character_effects.effect_type='utility'`
+- 來源策略：`independent_by_source`
+- 持續時間：必須由施加來源定義，不提供通用預設
+- 未定義完整來源參數時 fail-closed
+- 不附帶傷害、行動封鎖、導電或未定義元素弱點等副作用
+
+資料庫已查詢確認該定義存在且欄位符合預期。
+
+### Patch
+
+`supabase/patches/20261202_register_wet_effect_definition.sql`
+
+Commit：`60d4470441b573f92214c4e441d993b58bda8171`
+
+此 patch 使用 `ON CONFLICT DO NOTHING`，並在結尾驗證 canonical definition 存在。它只註冊效果字典，不會建立角色狀態，也不會啟用水系法術。
+
+### 尚未完成
+
+- wet 狀態新增／查詢／來源到期／清除 RPC。
+- 對同一角色的多來源 wet 獨立管理。
+- 祈雨範圍套用與三回合期限。
+- 水之鎖施法時的伺服器端 MP -3 判斷。
+- 驅水選擇並移除一個 wet 來源。
+- 結冰對 wet 目標的移速／閃避效果。
+- 水之鎖專用掙脫、打斷與友軍命中加成。
+
+不得因為 canonical definition 已存在，就將任何來源規格改為 `implemented` 或 `execution_allowed=true`。
