@@ -1,0 +1,38 @@
+# 戰鬥戰技／法術選單
+
+更新日期：2026-12-02
+
+## 使用方式
+
+在戰鬥頁面的「目前回合攻擊判定」（GM）或「直接發動攻擊」（玩家）區塊：
+
+1. 點「選擇戰技」展開目前行動角色已學會、仍有效且已發布的戰技。
+2. 點選一項戰技，選取名稱會顯示在按鈕旁。一般攻擊不選戰技即可。
+3. 點「擲骰並結算攻擊」發動攻擊；伺服器仍會重新驗證角色是否擁有戰技、戰技是否發布，以及屬性相容性。
+4. 點「選擇法術」展開目前角色已學會且已發布的法術，選取後再按「施放選定法術（2 AP）」。
+5. 施法時由伺服器驗證學習紀錄、法術發布狀態、固定 MP 消耗、MP 餘額、角色行動限制、回合及 AP，並建立正式施法紀錄。
+6. 直接傷害／範圍傷害法術會進入待結算法術傷害區塊；其他法術依現有 GM 法術效果審核流程處理。
+
+## 權限與資源
+
+- 玩家角色：使用 `cast_character_spell`，只能由角色持有者施放。
+- GM 管理 NPC：使用 `cast_npc_combat_spell`，僅允許此場戰鬥 GM 或管理員對 ownerless、`is_npc=true` 的有效參戰 NPC 施法。
+- GM 不會透過 NPC RPC 代替其他玩家施放玩家角色法術。
+- 預設施法消耗 2 AP；MP 成本從正式法術資料讀取。
+- MP 成本待核對或非固定數值的法術會在清單中標示為暫不可自動施放。
+- 展開選單與選取法術不會消耗 AP／MP；只有按下施放並經伺服器成功驗證後才扣除。
+
+## 後端 RPC
+
+- `public.cast_character_spell(uuid,text,integer)`
+- `public.cast_npc_combat_spell(uuid,uuid,text,integer)`
+
+NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式內再次驗證登入者、GM 權限、戰鬥狀態、NPC 身分、參戰資格、目前回合、控制狀態、已學法術與資源。函式固定空 search_path。
+
+## 驗證狀態
+
+- 前端 module JavaScript 語法解析：通過。
+- NPC 施法 RPC ACL：anon 無 EXECUTE、authenticated 有 EXECUTE。
+- 私有 NPC 施法函式：SECURITY DEFINER、固定空 search_path。
+- Supabase advisors：目前可見警告包含既有 RLS／索引／密碼保護設定；未確認這些警告由本次改動引起。
+- 尚未進行登入瀏覽器端 E2E 施法測試；目前沒有可用測試 NPC／active encounter，因此未實際扣除任何角色 MP 或 AP。
