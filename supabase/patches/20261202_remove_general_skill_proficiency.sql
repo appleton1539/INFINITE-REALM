@@ -1,0 +1,16 @@
+-- Production migration applied 2026-12-02 via Supabase apply_migration:
+-- remove_general_skill_proficiency
+--
+-- This migration updates:
+--   private.ir_validate_check_dsl(jsonb)
+--     * Removes proficiency from the accepted modifier_sources.
+--     * Returns proficiency_system_removed for legacy contracts.
+--   private.ir_preview_check_inputs(uuid,uuid,text,text,jsonb)
+--     * Preserves the old signature for compatibility.
+--     * No longer reads character_techniques or techniques.
+--     * Rejects non-NULL p_technique_id for general checks.
+--     * Keeps read-only preview semantics and private EXECUTE ACL.
+--
+-- The exact deployed definitions are recorded in Supabase migration history.
+-- The companion UI change is committed in index.html.
+-- This file is a deployment/change record, not a standalone schema bootstrap.
