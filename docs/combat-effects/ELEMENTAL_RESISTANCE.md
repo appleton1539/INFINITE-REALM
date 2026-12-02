@@ -76,3 +76,12 @@
 - `supabase/patches/20261202_add_trusted_spell_damage_contract_validator.sql`
 - `supabase/patches/20261202_add_spell_spec_snapshots.sql`
 - `supabase/patches/20261202_add_trusted_spell_damage_contract_validator.sql`
+
+
+## 2026-12-02：傷害 DSL v1.0 驗證器狀態
+
+已正式建立 private.ir_validate_damage_dsl(jsonb)，採用 schema_version: "1.0"／components[] 格式，驗證 fixed、dice、attribute_formula、percentage 四種 amount mode。驗證器只檢查結構，ready_for_execution 永遠為 false；不會評估公式、擲骰、選擇目標或套用傷害。
+
+測試結果：合法雙元件 fixture 通過；未知元素、client_value 百分比基準與 150% 的錯誤 fixture 被拒絕。函式為 SECURITY INVOKER，authenticated／anon 無 EXECUTE 權限。正式技能資料尚未遷移，亦未接入扣血入口。
+
+SQL patch：supabase/patches/20261202_add_damage_dsl_v1_validator.sql。
