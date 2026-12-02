@@ -126,3 +126,40 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 - 尚未有 active encounter，因此未能透過真實防禦請求完整測試 dodge、block、counter 三種 RPC 路徑；尚未進行瀏覽器 E2E。
 - 水之鎖（`SPELL-WAT-002`）仍是 `needs_specification` 且 `execution_allowed=false`。本次只完成通用底層分類，不啟用束縛，不決定雙方對抗骰公式，也未改動來源法術規格。
 - Security Advisor 本次可見項目為既有 private schema RLS 無 policy（INFO）及 Auth 外洩密碼防護停用（WARN）；未見本次新增的權限警告。
+
+
+## 束縛掙脫解析器設計界線（2026-12-02）
+
+### 為何不能沿用每回合控制抵抗
+
+- 現有 `private.advance_combat_turn` 在整輪推進時，會對 active control effect 呼叫 `private.resist_character_control`。
+- `resist_character_control` 是 GM 觸發的伺服器 D20 + 目標屬性修正 vs DC；每回合最多一次，成功即取消效果，失敗則扣減剩餘回合。
+- 這種「回合結束自動抵抗」與水之鎖記錄的「STR 對抗施法者 INT、成功代表掙脫」不是同一種規則。直接將 bind 放入一般控制抵抗流程，會錯把主動掙脫變成自動回合判定，且無法保留施法者 INT 作為對抗方參數。
+- 因此 bind 必須由專用掙脫解析入口處理；一般 `resist_character_control` 必須拒絕 bind，回合推進也不得對 bind 自動擲抵抗骰。
+
+### 專用解析器的必要驗證
+
+未來的 `resolve_bind_escape`（名稱暫定）應由伺服器權威執行，至少驗證：
+
+1. 登入者是被束縛角色本人，或該場 GM／管理員；不可讓其他玩家代替目標掙脫。
+2. 狀態仍為 active、effect_type 為 control、effect_key 為 bind，且來源規格、來源施法紀錄與來源角色一致。
+3. 來源施法紀錄屬於同一場仍 active 的 encounter；施法者與目標仍是有效參戰角色。
+4. 目標未死亡／失能，且符合正式回合及行動點規則；同一回合不得重複利用 RPC 重擲。
+5. 施法者 INT 必須從來源角色的正式角色資料讀取，目標 STR 必須從目標正式角色資料讀取；不得接受前端傳入屬性值、骰值或成功結果。
+6. 成功掙脫時，只解除該次來源綁定的 bind effect；不得誤解除其他來源的束縛或控制效果。
+7. 解析結果、骰值、雙方屬性快照、來源施法紀錄、回合、消耗資源與解除原因應寫入正式戰鬥紀錄，並以資料列鎖避免併發重擲。
+
+### 尚待核定、不可自行補值
+
+- 對抗骰：雙方是否各擲 D20、是否採固定骰式，或採其他對抗判定。
+- 屬性修正：STR／INT 是否使用既有 `floor((attribute-10)/2)`，以及是否另有技能／情境修正。
+- 掙脫時機：目標每回合可嘗試一次、每次行動可嘗試，或僅有一次初始對抗。
+- 行動成本：掙脫是否消耗 AP，以及消耗多少。
+- 失敗後果：是否僅維持束縛，或另有其他代價。
+- 持續時間：原規格寫 1 回合；需明確界定從施法成功時計算，還是到目標回合結束。
+- 打斷：潮濕目標觸發的 interrupt 究竟打斷何種行動、是否消耗對方 AP，以及觸發時點。
+- 重複施加：同一目標已有 bind 時，刷新、拒絕、替換或疊加何者適用。
+
+### 實作狀態
+
+本節是後端設計契約，不是已部署功能。尚未新增掙脫 RPC、尚未變更自動抵抗流程、尚未更改水之鎖規格；`SPELL-WAT-002` 仍保持 `needs_specification` 與 `execution_allowed=false`。在上述規則核定前，不可對玩家開放掙脫按鈕或啟用 bind。
