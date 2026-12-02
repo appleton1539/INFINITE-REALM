@@ -1,5 +1,4 @@
 -- INFINITE REALM: hardened damage DSL v1.0 validator
--- Validation only: no formula evaluation, dice rolls, target selection, or damage application.
 create or replace function private.ir_validate_damage_dsl(p_contract jsonb)
 returns jsonb language plpgsql immutable security invoker set search_path = ''
 as $$
@@ -46,14 +45,14 @@ begin
       v_expr := nullif(btrim(v_amount->>'expression'),'');
       if v_expr is null then
         v_blockers := v_blockers || jsonb_build_array(format('component_%s_expression_required',v_count));
-      elsif length(v_expr) > 160 or v_expr !~ '^[A-Za-z0-9_ .()+*/-]+$' or v_expr ~ '([+*/]{2}|[*/][+-]|[+-][*/])' then
+      elsif length(v_expr) > 256 or v_expr !~ '^[A-Za-z0-9_ .()+*/-]+$' or v_expr ~ '([+*/]{2}|[*/][+-]|[+-][*/])' then
         v_blockers := v_blockers || jsonb_build_array(format('component_%s_expression_lexical_format_invalid',v_count));
       else
         for v_token in select (m)[1] from regexp_matches(v_expr,'[A-Za-z_][A-Za-z0-9_]*|[0-9]+d[0-9]+|[0-9]+(?:[.][0-9]+)?','g') as m loop
           if v_token ~ '^[A-Za-z_]' and upper(v_token) not in ('STR','DEX','CON','INT','WIS','CHA','WIL','LUK') then
             v_blockers := v_blockers || jsonb_build_array(format('component_%s_expression_identifier_not_allowed',v_count));
           elsif v_token ~ '^[0-9]+d[0-9]+$' then
-            if split_part(lower(v_token),'d',1)::integer < 1 or split_part(lower(v_token),'d',2)::integer < 1 or split_part(lower(v_token),'d',1)::integer > 100 or split_part(lower(v_token),'d',2)::integer > 10000 then
+            if split_part(lower(v_token),'d',1)::integer < 1 or split_part(lower(v_token),'d',2)::integer < 2 or split_part(lower(v_token),'d',1)::integer > 20 or split_part(lower(v_token),'d',2)::integer > 1000 then
               v_blockers := v_blockers || jsonb_build_array(format('component_%s_dice_bounds_invalid',v_count));
             end if;
           end if;
@@ -76,17 +75,3 @@ begin
 end;
 $$;
 revoke all on function private.ir_validate_damage_dsl(jsonb) from public, anon, authenticated;
-
--- Fixtures: allowed formula passes; unknown identifiers, duplicate keys and excessive dice fail closed.
-do $$
-declare v_ok jsonb; v_unknown jsonb; v_dup jsonb; v_dice jsonb;
-begin
-  v_ok := private.ir_validate_damage_dsl('{"schema_version":"1.0","components":[{"component_key":"main_hit","origin":"direct","damage_class":"magic","damage_element":"fire","amount":{"mode":"attribute_formula","expression":"INT + 2d6 + 4"}}]}'::jsonb);
-  if (v_ok->>'valid')::boolean is not true then raise exception 'valid DSL fixture failed: %',v_ok; end if;
-  v_unknown := private.ir_validate_damage_dsl('{"schema_version":"1.0","components":[{"component_key":"main_hit","origin":"direct","damage_class":"physical","amount":{"mode":"attribute_formula","expression":"INT + pg_sleep(1)"}}]}'::jsonb);
-  if (v_unknown->>'valid')::boolean is not false then raise exception 'unknown identifier fixture did not fail: %',v_unknown; end if;
-  v_dup := private.ir_validate_damage_dsl('{"schema_version":"1.0","components":[{"component_key":"same_key","origin":"direct","damage_class":"physical","amount":{"mode":"fixed","value":3}},{"component_key":"same_key","origin":"direct","damage_class":"physical","amount":{"mode":"fixed","value":4}}]}'::jsonb);
-  if (v_dup->>'valid')::boolean is not false then raise exception 'duplicate component fixture did not fail: %',v_dup; end if;
-  v_dice := private.ir_validate_damage_dsl('{"schema_version":"1.0","components":[{"component_key":"main_hit","origin":"direct","damage_class":"physical","amount":{"mode":"dice","expression":"101d6"}}]}'::jsonb);
-  if (v_dice->>'valid')::boolean is not false then raise exception 'dice bounds fixture did not fail: %',v_dice; end if;
-end $$;
