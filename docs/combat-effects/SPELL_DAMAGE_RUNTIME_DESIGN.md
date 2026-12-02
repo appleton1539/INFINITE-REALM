@@ -555,3 +555,33 @@ Check DSL v1 將「技能檢定條件」與傷害 DSL 分離。它只描述檢�
 - lexical validation 不等於完整公式語法驗證；未來 runtime 必須呼叫既有安全 parser，不得自行使用 SQL eval 或動態 SQL。
 
 SQL patch：`supabase/patches/20261202_add_check_dsl_validator.sql`。
+
+
+## 2026-12-02 可信技能檢定輸入預覽
+
+正式資料庫新增 `private.ir_preview_check_inputs(uuid,uuid,text,text,jsonb)`，作為 Check DSL 與正式檢定 RPC 之間的唯讀資料邊界。
+
+### 可信資料來源
+- 角色屬性：從 `characters.character_data.attributes` 讀取，不接受 client 傳入屬性數值。
+- 屬性修正：沿用既有正式屬性檢定規則 `floor((attribute_value-10)/2)`。
+- 戰技熟練度：從 `character_techniques` 與 `techniques` JOIN 讀取 active 學習資料，回傳原始 proficiency，不轉換成加值。
+- 副本授權：要求登入、active instance、approved instance member、active character、角色 owner 與 member owner 一致；非 GM／admin 僅能查詢自己的角色。
+- 若 Check DSL 宣告 proficiency modifier，必須提供 technique_id；若找不到 active 學習紀錄則阻擋。即使讀到 proficiency，仍因換算規則未定而回傳 blocker。
+- 技能目錄不是 published 時也會阻擋。
+- condition／environment 修正目前只列出來源需求，不讀取或計算任何數值。
+
+### 執行邊界
+- 函式為 STABLE、SECURITY DEFINER、固定空 `search_path`，位於 private schema。
+- PUBLIC／anon／authenticated EXECUTE 全部撤銷；僅供受信任資料庫內部流程呼叫。
+- 固定 `ready_for_execution=false`、`preview_only=true`。
+- 不擲骰、不解析 DC、不套用 proficiency、不讀取場景修正、不扣資源、不寫入檢定紀錄、不套用效果。
+- 只回傳必要的角色屬性值／修正與戰技原始熟練度，不回傳完整角色 JSON。
+
+### 驗證與限制
+- DDL 已在正式資料庫建立成功；ACL 查核：SECURITY DEFINER、STABLE、固定空 search_path，PUBLIC／anon／authenticated EXECUTE 均為 false。
+- 正式資料目前沒有 active character_techniques 資料列；也沒有可用的真實 active instance／approved member 組合，因此無法完成正向授權資料預覽測試。
+- 尚未做真實登入 session 的正向／拒絕權限 E2E。
+- proficiency 如何換算檢定加值尚未裁定；condition／environment 的可信資料模型尚未建立。
+- 尚未接入正式屬性檢定 RPC 或任何戰技執行流程。
+
+SQL patch：`supabase/patches/20261202_add_trusted_check_input_preview.sql`。
