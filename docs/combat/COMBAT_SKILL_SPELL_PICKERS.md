@@ -589,3 +589,35 @@ Commit：`baeb5f36aad67bda453cb1911bc10ab87c652137`
 - 未找到世界時鐘／遊戲時間資料表。
 - 目前有效狀態總數為 0，Wet 有效狀態數為 0；本次沒有建立測試資料。
 - 四個來源仍為 `needs_specification`，且 `execution_allowed=false`。
+
+
+## 水之鎖 Wet 持續時間規則（2026-12-02）
+
+### 已核准規則
+
+依使用者選擇 A，`SPELL-WAT-002` 水之鎖成功施加時，目標同時獲得的 Wet 狀態與水之鎖束縛同為 **1 回合**：
+
+- 只有水之鎖成功套用時才新增 Wet。
+- Wet 使用 `effect_key='wet'`、`effect_type='utility'`。
+- Wet 來源綁定本次水之鎖施法紀錄。
+- Wet 不會在束縛結束後額外保留；與束縛於同一回合結束時到期。
+- 此規則只定義水之鎖施加的 Wet，不代表祈雨或其他來源的 Wet 也只有一回合。
+
+### 資料庫規格更新
+
+已更新 `combat_effect_specs` 中 `SPELL-WAT-002` 的 `mechanics.wet_status`：
+
+- `duration_rounds=1`
+- `application_timing=on_successful_water_lock_application`
+- `expiry_rule=expires_with_water_lock_bind_at_end_of_same_round`
+- `persists_after_bind=false`
+- `effect_type=utility`
+- `source_scoped=true`
+
+仍維持 `implementation_status='needs_specification'`、`execution_allowed=false`。唯讀驗證器確認 `can_execute=false`；尚缺束縛對抗公式、施法距離、打斷定義、提前掙脫頻率與重複施加規則。
+
+Patch：`supabase/patches/20261202_define_water_lock_wet_duration.sql`
+
+Commit：`06429c9501a0ffd031f86f115efde18ce9297975`
+
+本次只更新規則資料，沒有新增角色狀態、沒有啟用水之鎖，也沒有建立 Wet 寫入或清除 API。
