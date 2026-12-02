@@ -64,3 +64,19 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 - 即時同步原已訂閱 `character_effects`，此更新沿用現有即時刷新流程。
 - JavaScript module 語法解析：通過。
 - 正式資料庫目前 `character_effects` 總筆數 0、active 筆數 0；目前進行中遭遇戰 0。因此本次無法進行有實際效果資料的 HUD 顯示驗證，也沒有建立測試狀態或更動角色資料。
+
+## 控制效果的伺服器端行動限制（2026-12-02）
+
+- 共用檢查器：`private.ir_assert_character_action_allowed(character_id, action_category)`。僅接受 `movement`、`attack`、`spellcasting`、`reactions`；會讀取角色所有 active 的 control effects，若 `metadata.blocked_actions` 含指定類別或 `all` 即拒絕行動。
+- 已核對正式執行入口：
+  - 玩家攻擊申請：檢查 control effect 的 `blocked_actions`。
+  - 正式攻擊判定：呼叫共用檢查器的 `attack` 分類；可信攻擊入口會進入此判定流程。
+  - 移動：呼叫共用檢查器的 `movement` 分類。
+  - 玩家角色施法及 GM NPC 施法：呼叫共用檢查器的 `spellcasting` 分類。
+  - 玩家防禦反應：呼叫共用檢查器的 `reactions` 分類。
+  - 反擊：可信反擊入口呼叫共用檢查器；舊版反擊結算入口亦直接檢查 `attack` 與 `reactions`。
+- 控制效果建立時會驗證 `blocked_actions` 必須為非空陣列，且只接受 `all`、`movement`、`attack`、`spellcasting`、`reactions`。來源規格控制效果由伺服器核對 runtime、抵抗屬性、DC、持續時間及來源施法紀錄。
+- 本輪沒有新增第二套行動限制表，也沒有更改現有 RPC；現有伺服器端限制已覆蓋目前正式行動入口。
+- 已執行交易回滾測試：對四種單項分類分別確認被封鎖行動會拒絕、不同分類仍允許；另確認 `all` 會封鎖四種分類。測試插入的狀態效果已 rollback，正式資料庫回查測試資料 0 筆、active effects 0 筆。
+- 戰鬥 HUD（玩家與 GM）新增控制效果的「限制」標籤，顯示全部行動、移動、攻擊、施法及防禦反應等封鎖內容。
+- JavaScript module 語法解析：通過。尚未以真實遭遇戰與瀏覽器帳號完成端到端測試。
