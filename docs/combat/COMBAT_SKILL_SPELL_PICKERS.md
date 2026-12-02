@@ -518,3 +518,21 @@ Commit：`baeb5f36aad67bda453cb1911bc10ab87c652137`
 ### 限制
 
 這是唯讀規格檢查器，不會自動把來源改為 ready，也不代表法術 runtime 已完成。即使規格通過，仍須另行完成並測試可信施法入口、效果生命週期、權限及前端流程。
+
+
+### 驗證器強化（2026-12-02）
+
+後續複核發現初版檢查器只確認 Wet registry 存在，未確認來源規格本身是否真的引用 Wet；此外，初版以文字轉 boolean 的方式讀取 `execution_allowed`，對格式錯誤的 JSON 值可能拋出例外。
+
+已修正正式資料庫函式及 GitHub patch：
+- 確認 canonical definition 不只存在，還必須符合 `status_key='wet'`、`effect_type='utility'`、`source_scoped=true`。
+- 增加來源規格是否引用 Wet 的檢查，避免不相關法術被當成 Wet 來源。
+- 以 JSONB boolean 精確比較 `execution_allowed`，不再將任意字串轉型。
+- 將未通過原因分別回傳，便於後續除錯。
+- 仍要求缺項為空、狀態為 `ready` 且明確允許執行；任何一項不符都 fail-closed。
+
+重新測試水之鎖、祈雨、驅水、結冰四個來源，均確認 registry 正確、來源確實引用 Wet、缺項仍存在、狀態未 ready、執行未獲允許，因此全部 `can_execute=false`。不存在的來源仍回傳 `source_spec_not_found`。
+
+更新後 Patch commit：`cdc39963a98cecee3fb6b6956375fdb4664cf9c2`。
+
+此修正未新增角色狀態、未啟用法術，也未開放驗證器給前端呼叫。
