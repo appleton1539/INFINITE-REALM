@@ -51,7 +51,7 @@ begin
   if p_reaction='dodge' then
    perform private.ir_assert_character_action_allowed(p_target_character_id,'dodge');
   end if;
-  if p_reaction_action_point_cost is null or p_reaction_action_point_cost<1 or p_reaction_action_point_cost>20 then raise exception '防禦反應 AP 消耗必須介於 1 至 20。';end if; if v_target.current_action_points<p_reaction_action_point_cost then raise exception '防禦者行動點數不足，無法執行反應。';end if;
+  if p_reaction_action_point_cost is null or p_reaction_action_point_cost<1 or p_reaction_action_point_cost>20 then raise exception '防禦反應 AP 消耗必須介於 0 至 20。';end if; if v_target.current_action_points<p_reaction_action_point_cost then raise exception '防禦者行動點數不足，無法執行反應。';end if;
   if p_defense_attribute not in ('STR','DEX','CON','INT','WIS','CHA','WIL') or p_defense_skill_bonus is null or p_defense_situational_modifier is null then raise exception '主動防禦屬性或加值不合法。';end if;
   if p_reaction='dodge' and p_defense_attribute<>'DEX' then raise exception '閃避必須使用 DEX。';end if;
   if p_reaction='block' and p_defense_attribute<>'STR' then raise exception '格擋必須使用 STR。';end if;
