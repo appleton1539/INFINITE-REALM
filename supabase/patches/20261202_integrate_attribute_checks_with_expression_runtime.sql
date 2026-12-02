@@ -1,6 +1,7 @@
 -- INFINITE REALM: attribute checks use the expression Runtime v1.1
 -- Applied to Supabase project rblbxkupztphkehhzojr on 2026-12-02.
 -- The existing public wrapper remains SECURITY INVOKER and authenticated-only.
+-- Attribute allowlist intentionally matches instance_check_rolls CHECK constraint.
 
 CREATE OR REPLACE FUNCTION private.ir_resolve_instance_attribute_check(p_instance_id uuid, p_character_id uuid, p_attribute text, p_dc integer, p_skill_bonus integer DEFAULT 0, p_situational_modifier integer DEFAULT 0, p_roll_type text DEFAULT 'player_check'::text)
  RETURNS jsonb
@@ -28,7 +29,7 @@ declare
 begin
   if v_uid is null then raise exception '請先登入才能進行屬性檢定。'; end if;
   if p_instance_id is null or p_character_id is null then raise exception '缺少副本或角色。'; end if;
-  if p_attribute not in ('STR','DEX','CON','INT','WIS','CHA','WIL','LUK') then raise exception '不支援的檢定屬性。'; end if;
+  if p_attribute not in ('STR','DEX','CON','INT','WIS','CHA','WIL') then raise exception '不支援的檢定屬性。'; end if;
   if p_dc is null or p_dc < 1 or p_dc > 300 then raise exception 'DC 必須介於 1 至 300。'; end if;
   if coalesce(p_skill_bonus,0) not between -100 and 100
      or coalesce(p_situational_modifier,0) not between -100 and 100 then
