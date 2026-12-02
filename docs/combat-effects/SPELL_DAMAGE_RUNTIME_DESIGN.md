@@ -506,3 +506,52 @@ SQL patch：`supabase/patches/20261202_integrate_attribute_checks_with_expressio
 - authenticated 與 anon 均無 EXECUTE 權限。
 - 不修改角色、熟練度、技能資料或戰鬥紀錄。
 - 尚無真實 character_techniques rows，無法做正向已學會戰技測試；尚未接入戰鬥或非戰鬥技能執行器。
+
+
+## 2026-12-02 Check DSL v1（唯讀技能檢定契約）
+
+### 目的與邊界
+
+Check DSL v1 將「技能檢定條件」與傷害 DSL 分離。它只描述檢定契約，不會自行擲骰、計算 DC、套用熟練度、消耗 MP／Luck，或套用成功／失敗效果。現有 `techniques`、`character_techniques` 舊欄位不會被自動轉換，也不會因此將任何戰技標記為已實裝。
+
+### 契約欄位
+
+- `schema_version`: 固定 `1.0`。
+- `check_key`: 穩定且唯一的檢定識別字（小寫 snake_case）。
+- `attribute`: STR／DEX／CON／INT／WIS／CHA／WIL；目前不含 LUK，與正式屬性檢定資料表的既有限制一致。
+- `roll_expression`: 有界公式字串，必須含 `1d20`，可引用上述屬性；最多 256 字元。
+- `dc`: `{mode:"fixed",value:15}` 或 `{mode:"parameter",parameter_key:"target_defense"}`。參數模式只保存可信參數名稱，不接受 client 自行提供實際 DC。
+- `modifier_sources`: 來源清單，目前僅允許 `proficiency`、`condition`、`environment`，每項只有 `source` 與 `required`，不包含可由 client 注入的數值。
+- `success_rule`: v1 固定 `total_gte_dc`。
+- `on_success`／`on_failure`: 可選 effect key 陣列，只引用效果識別字，不在此定義效果內容。
+
+### 新增 Validator
+
+正式資料庫新增 `private.ir_validate_check_dsl(jsonb)`：
+- IMMUTABLE、SECURITY INVOKER、固定空 `search_path`。
+- 拒絕未知頂層欄位、未知 DC 欄位、非法屬性、未知公式識別字、非法骰式範圍、未知 modifier source、重複 modifier source、modifier 數值注入及超限 DC。
+- 公式目前採有界 lexical validation，不代表完整 AST 語法驗證；正式執行前必須再交由既有安全公式 parser 驗證，且由可信伺服器載入角色屬性。
+- 固定回傳 `ready_for_execution=false`、`preview_only=true`。
+- 不擲骰、不計算 DC、不讀取角色、不更新任何資料、不扣資源、不套用效果。
+- 已撤銷 PUBLIC／anon／authenticated 的 EXECUTE；目前僅供受信任資料庫內部流程使用。
+
+### Fixture 與 ACL 驗證
+
+- 合法 DEX 契約 `1d20+DEX`：valid=true，blockers=[]。
+- 缺少 attribute：拒絕。
+- 公式識別字 `pg_sleep`：拒絕。
+- 未支援屬性 LUK：拒絕。
+- modifier source 注入 `value:99`：拒絕未知欄位。
+- DC=99999：拒絕超出範圍。
+- 所有 fixture 的 `ready_for_execution` 均為 false。
+- 權限查核：IMMUTABLE（provolatile=i）、SECURITY INVOKER（prosecdef=false）、固定空 search_path；PUBLIC／anon／authenticated EXECUTE 均為 false。
+
+### 尚未完成
+
+- 尚未建立可信 modifier resolver；`character_techniques.proficiency` 如何換算成檢定加值尚未裁定。
+- 尚未建立技能通用熟練度資料模型、DC parameter resolver、狀態／環境修正資料來源。
+- 尚未把 Check DSL 寫入任何既有戰技規格；42 筆 technique specs 仍未有 implemented 項目。
+- 尚未接入正式檢定 RPC、戰鬥流程或非戰鬥技能流程。
+- lexical validation 不等於完整公式語法驗證；未來 runtime 必須呼叫既有安全 parser，不得自行使用 SQL eval 或動態 SQL。
+
+SQL patch：`supabase/patches/20261202_add_check_dsl_validator.sql`。
