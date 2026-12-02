@@ -621,3 +621,30 @@ Patch：`supabase/patches/20261202_define_water_lock_wet_duration.sql`
 Commit：`06429c9501a0ffd031f86f115efde18ce9297975`
 
 本次只更新規則資料，沒有新增角色狀態、沒有啟用水之鎖，也沒有建立 Wet 寫入或清除 API。
+
+
+## GM 直接攻擊路徑補上獨立閃避限制（2026-12-02）
+
+### 盤點發現
+
+- 玩家防禦 RPC `private.resolve_combat_player_defense` 已在 `reactions` 檢查之外，對 `p_reaction='dodge'` 額外檢查 `dodge`。
+- 但 GM 直接攻擊判定所使用的 `private.resolve_combat_attack` 原本只檢查 `reactions`，沒有額外檢查 `dodge`。
+- 因此，若角色只受到「封鎖 dodge」的控制效果，玩家防禦 RPC 會正確拒絕閃避，但 GM 直接攻擊路徑可能仍允許該角色選擇閃避。這是既有路徑不一致，不是新增水之鎖功能。
+
+### 已修正
+
+- 在 `private.resolve_combat_attack` 的 active defense 分支保留通用 `reactions` 檢查。
+- 僅當 `p_reaction='dodge'` 時，額外呼叫 `private.ir_assert_character_action_allowed(target_character_id,'dodge')`。
+- block 與 counter 仍只受 `reactions` 分類影響，不會因 dodge-only 限制而被連帶封鎖。
+- 移動仍使用 `movement`；攻擊仍使用 `attack`；施法仍使用 `spellcasting`。沒有把 dodge 合併進 reactions。
+
+### 驗證與限制
+
+- Supabase migration 已成功套用。
+- 回查函式定義：同時存在 reactions 與 dodge 兩層檢查。
+- 函式仍為 SECURITY DEFINER、固定空 `search_path`；private 函式不允許 anon 或 authenticated 直接 EXECUTE，仍由既有公開 RPC 間接呼叫。
+- Security Advisor 仍回報原有 6 個 private schema RLS no-policy INFO 與 Auth leaked-password protection WARN，未新增本次專屬項目。
+- 尚無 active encounter，未進行真實 GM 攻擊／閃避／格擋／反擊 E2E；本次為資料庫函式部署及定義回查，不宣稱完成實戰測試。
+- 本修正不啟用水之鎖；`SPELL-WAT-002` 仍維持 `needs_specification` 與 `execution_allowed=false`。
+
+Patch：`supabase/patches/20261202_enforce_dodge_restriction_in_gm_attack_resolution.sql`
