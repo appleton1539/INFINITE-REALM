@@ -413,3 +413,41 @@ SQL patch：`supabase/patches/20261202_update_luck_transaction_zero_crossing.sql
 - Luck 跨越 0 目前只回傳狀態旗標，不觸發厄運事件。
 
 SQL patch：`supabase/patches/20261202_integrate_expression_runtime_with_luck.sql`。
+
+
+## 2026-12-02 正式屬性檢定改接 Damage Expression Runtime v1.1
+
+已更新既有伺服器端入口 `private.ir_resolve_instance_attribute_check(uuid,uuid,text,integer,integer,integer,text)`，保留 public RPC 名稱與參數，避免前端 API 破壞。
+
+### 新檢定流程
+
+1. 仍由伺服器驗證登入、副本 active、核准成員、角色所有權、GM 身分、屬性與 DC。
+2. 伺服器讀取角色指定屬性，依既有公式計算屬性修正值 `floor((attribute-10)/2)`。
+3. 將屬性修正、技能加值與情境修正合併成一個伺服器端 modifier。
+4. 建立 `1d20+modifier` 或 `1d20-modifier` 公式，交由 `private.ir_roll_instance_expression` 擲骰與保存 Runtime。
+5. 從 Runtime 取得 D20 原始點數與最終檢定結果。
+6. 寫入 `instance_check_rolls`，保留 DC、屬性值、屬性修正、技能加值與情境修正。
+
+玩家檢定仍只能使用自己在該副本登記的角色；GM 檢定仍需 GM／管理員權限，且目標角色必須是該副本核准成員。對外 `public.resolve_instance_attribute_check` 保持 SECURITY INVOKER；內部 resolver SECURITY DEFINER 並自行驗證 auth.uid 與權限。
+
+### Luck 相容性
+
+檢定現在建立的 `instance_dice_rolls.breakdown` 含有 Runtime v1.1 和 `rolls` 骰式明細，因此既有 `private.ir_adjust_instance_dice_with_luck` 能辨識 D20 並套用整組調整。Luck 交易更新 `instance_check_rolls.total/outcome` 的既有流程不變，故調整後會依同一筆 DC 重新判定成功／失敗。
+
+### Fixture 與驗證
+
+- Runtime 正向修正公式 `1d20+7` 可解析。
+- Runtime 負向修正公式 `1d20-4` 可解析。
+- Runtime 零修正公式 `1d20+0` 可解析。
+- 權限檢查：public wrapper authenticated EXECUTE=true、anon=false；wrapper SECURITY INVOKER；private resolver SECURITY DEFINER、固定空 search_path。
+- Luck 結算器 authenticated EXECUTE=true、anon=false。
+- 正式 `instance_dice_rolls`、`instance_check_rolls`、`character_luck_logs` 目前仍為空，尚未進行真實資料列交易測試。
+
+### 未完成
+
+- 尚未在前端接入／驗證新流程。
+- 尚未完成真實玩家與 GM 帳號的端到端檢定、Luck 調整、重複提交、併發及 rollback 測試。
+- 屬性修正算法仍沿用既有 D20 規則；尚未重新平衡屬性與 DC。
+- Luck 歸零／負值厄運事件仍未定義或執行。
+
+SQL patch：`supabase/patches/20261202_integrate_attribute_checks_with_expression_runtime.sql`。
