@@ -366,3 +366,50 @@ SQL patch：`supabase/patches/20261202_add_whole_expression_luck_preview.sql`。
 - 跨越 0 的事件規則尚未定義，因此目前只回傳 crossing flags，不建立厄運事件。
 
 SQL patch：`supabase/patches/20261202_update_luck_transaction_zero_crossing.sql`。
+
+
+## 2026-12-02 新公式 Runtime 正式擲骰入口與 Luck 整合
+
+新增正式擲骰入口：
+- Public RPC：`public.roll_instance_expression(uuid,text,uuid,text)`（SECURITY INVOKER）。
+- 內部 resolver：`private.ir_roll_instance_expression(uuid,text,uuid,text)`（SECURITY DEFINER、固定空 search_path）。
+- Public RPC 僅授權 authenticated；anon 不可執行。內部 resolver 另有 authenticated EXECUTE，並自行驗證 `auth.uid()`、副本狀態、玩家／GM 權限、核准成員、角色所有權。
+
+### 新入口流程
+
+1. 玩家或 GM 指定副本、角色與公式。
+2. 從資料庫載入角色屬性，不接受 client 傳入屬性 JSON。
+3. 呼叫 `private.ir_evaluate_damage_expression`，由 PostgreSQL pgcrypto rejection sampling 產生骰值。
+4. 驗證公式結果為整數且在正式紀錄可儲存範圍內；小數結果因取整規則未裁定而拒絕。
+5. 將 Runtime、骰式明細、postfix 與 resolver version 保存至 `instance_dice_rolls.breakdown`。
+6. 回傳正式擲骰 ID、公式結果及 Runtime 明細。
+
+舊版 `roll_instance_dice` 與 `roll_instance_dice_mode` 保留，不覆蓋、不改變舊格式。
+
+### Luck 結算器相容更新
+
+`private.ir_adjust_instance_dice_with_luck(uuid,integer)` 現在先檢查擲骰紀錄是否包含新 Runtime：
+- 新格式：從 `breakdown.runtime.rolls` 讀取每組骰式，找出最低面數骰種，依 B 方案整組計價。
+- 舊格式：仍使用既有 `normalized_expression` parser。
+- 兩種格式最後都在同一正式交易中更新 Luck reserve、擲骰總值、檢定結果（若有）及 Luck log。
+- 不改動任何單顆骰值；只調整公式最終總值。
+
+### Fixture 與權限驗證
+
+- `INT + 2d6 + 1d20 + 4`，INT=18：Runtime 成功回傳兩組骰式及總結果 40。
+- 將該 Runtime 傳入 Luck 預覽，Luck=20、調整 +3：最低骰種 D6，消耗 6，預覽儲備 14，最終結果 43。
+- Public RPC：authenticated EXECUTE=true、anon=false。
+- 內部 resolver：SECURITY DEFINER；public wrapper 為 SECURITY INVOKER。
+- authenticated 可執行 Luck 結算入口。
+- 目前正式 `instance_dice_rolls` 與 `character_luck_logs` 仍為 0 筆，故尚無真實資料列正向交易測試。
+
+### 尚未完成與限制
+
+- 本輪建立了資料庫 RPC，但尚未修改前端呼叫流程或 UI；瀏覽器尚未使用新入口。
+- 新入口要求綁定角色；不支援無角色的純骰式擲骰。
+- 公式結果若為小數會 fail-closed，等待全系統取整規則裁定。
+- 新入口產生的通用公式擲骰紀錄不會自動建立 `instance_check_rolls`；正式屬性檢定目前仍走既有 D20 檢定入口。
+- 尚未完成真實帳號下的角色權限、Luck 消耗、重複提交、交易 rollback、併發及雙帳號瀏覽器 E2E。
+- Luck 跨越 0 目前只回傳狀態旗標，不觸發厄運事件。
+
+SQL patch：`supabase/patches/20261202_integrate_expression_runtime_with_luck.sql`。
