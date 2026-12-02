@@ -415,3 +415,32 @@ Security advisors 本次回報既有項目：6 個 private schema 資料表啟�
 ### 尚未提供的寫入能力
 
 狀態新增、來源到期、刷新、清除仍未開放。必須等各來源法術明確定義持續時間、範圍、重複施加與移除規則，才能建立受規格約束的寫入入口。
+
+
+## Wet 狀態生命週期與通用 Tick 相容性盤點（2026-12-02）
+
+### 已確認的既有回合流程
+
+- `private.advance_combat_turn(encounter_id)` 只在回合序列完成、進入新 round 時掃描有效效果。
+- `effect_type='control'` 會呼叫 `private.resist_character_control`，因此 Wet 不得使用 control 類型。
+- 其他效果類型會呼叫 `private.tick_character_effect`。
+- `private.tick_character_effect` 對 dot/hot 執行 HP 結算；對其他類型不執行 HP 變動，但仍會更新 `last_tick_round`、遞減 `remaining_rounds`，並在剩餘回合到 0 時設為 `expired`。
+- 該 tick 函式要求登入 GM/管理員，且若狀態帶有 `source_cast_log_id`，來源施法紀錄必須綁定有效遭遇；目標也必須仍是該遭遇的有效參戰者。
+
+### 對 Wet 的結論
+
+1. 戰鬥內、由已成功施法紀錄建立的 Wet utility 狀態，可以沿用既有 round tick 到期機制；不需要另造第二套計時器。
+2. Wet 必須保持 `effect_type='utility'`，避免進入控制抵抗流程。
+3. Wet 的 `remaining_rounds` 必須來自已核准的來源規格，不能自行給預設值。
+4. 祈雨的「降雨區域持續三回合」不等於已定義「個別角色潮濕三回合」；兩者需在規格中明確關聯。
+5. 非戰鬥場景沒有可直接沿用的遭遇 round tick；若未來要支援野外／探索狀態，需要獨立的世界時間到期設計，不能把 encounter rounds 當成現實時間。
+
+### 寫入入口安全檢查
+
+- `private.ir_apply_effect_component_trusted` 目前只允許 dot/hot resolver；Wet 不會因為有 canonical definition 就自動進入此入口。
+- 一般 `create_character_effect` 可建立多種 effect_type，但不會自動寫入 canonical `effect_key='wet'`，不能拿它當 Wet 專用 API。
+- 在四個水／冰來源規格補齊前，不建立通用 Wet 寫入 RPC、不開放前端直接 INSERT，也不修改通用 tick 函式。
+
+### 下一步安全界線
+
+先補齊來源法術的 duration、targeting、refresh、removal 與場景範圍，再新增受來源規格驗證的專用套用／清除入口。這可避免把探索場景、區域降雨與戰鬥個體狀態混成同一種計時語意。
