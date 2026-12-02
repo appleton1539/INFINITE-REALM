@@ -585,3 +585,45 @@ SQL patch：`supabase/patches/20261202_add_check_dsl_validator.sql`。
 - 尚未接入正式屬性檢定 RPC 或任何戰技執行流程。
 
 SQL patch：`supabase/patches/20261202_add_trusted_check_input_preview.sql`。
+
+
+## 2026-12-02 可信檢定輸入盤點補充：戰技熟練度與情境來源
+
+### 熟練度規則：已有戰鬥攻擊規則，但沒有通用技能檢定換算
+
+本輪檢查正式資料庫 private.resolve_combat_attack_trusted(...) 與 private.resolve_combat_counter_attack_trusted(...)，確認現有戰鬥攻擊流程已有明確規則：
+
+- 使用戰技時，伺服器從 public.character_techniques.proficiency 讀取該角色對應已學、active 戰技的整數熟練度。
+- 戰技熟練度直接加入攻擊檢定加值；目前程式沒有額外級距、除數或倍率換算。
+- 攻擊總加值中的 skill bonus = 戰技熟練度 + 已裝備武器攻擊加值；situational modifier 固定傳入 0。
+- 反擊流程同樣將熟練度與武器攻擊加值相加。
+- 戰技的 primary_attribute 若有設定，必須與玩家選擇的攻擊屬性一致。
+- 沒有選戰技時，戰技熟練度為 0。
+
+因此，現有可證實的規則是「戰鬥攻擊／反擊中，每 1 點戰技熟練度直接提供 +1 攻擊檢定加值」。這個規則目前只適用於已存在的戰技攻擊與反擊流程，不能擴大解讀為一般 STR／DEX／INT 等非戰鬥技能檢定的通用熟練度規則。一般屬性檢定目前沒有通用技能熟練度資料表，也沒有可確認的熟練度轉換規則。
+
+前端 index.html 已有戰技清單顯示熟練度、GM 管理角色戰技時設定熟練度（0–100）、玩家戰鬥介面選擇已學戰技，以及顯示伺服器回傳的戰技熟練度。前端沒有找到熟練度提升、訓練或自動成長規則；目前看到的是管理員授予／更新整數值。
+
+### condition／environment 來源盤點
+
+- techniques.action_condition 是戰技目錄上的文字條件描述，不是可直接計算的數值修正來源。
+- character_effects 已有 active effect、amount、metadata、stack policy、duration、resistance 欄位等，可描述角色身上的效果；但這些欄位本身沒有定義通用檢定 modifier 的來源優先序、加值／減值規則或疊加方式。
+- private.character_effect_accumulations 儲存累積狀態的 stack_count、threshold、accumulation_key 與 metadata；它是狀態累積資料，不是一般情境修正表。
+- combat_effect_specs.mechanics 是技能效果規格 JSON，可保存來源技能機制；目前盤點的規格尚不能作為已實作的通用 condition modifier resolver。
+- combat_encounters 目前有格距、回合與時間等戰鬥資訊，但沒有可確認的通用地形／環境檢定修正欄位或場景修正資料表。
+- 本次 schema 搜尋只找到 techniques.action_condition 這個條件文字欄位；未找到明確命名為 condition、environment、terrain 或 scene 的通用檢定修正欄位／資料表。
+
+### 對 Check DSL v1 的接入決策
+
+1. proficiency modifier source 可在「使用已學戰技的戰鬥攻擊／反擊」沿用既有 +1／點規則；不可直接把此規則套用到通用技能檢定。
+2. 一般技能檢定的 proficiency 應維持 blocker，直到通用技能熟練度模型與成長規則有正式決議。
+3. condition 與 environment 目前只保留來源需求，不自行讀取 character_effects.amount 或 action_condition 文字來推算修正。
+4. 本輪不新增資料表、不修改熟練度值、不改變既有攻擊流程；避免重複建模或引入未裁定的數值規則。
+
+### 驗證與限制
+
+- 前端已檢查 index.html：角色戰技清單、管理員授予熟練度、玩家攻擊／反擊選擇戰技及伺服器結果顯示皆存在。
+- 資料庫函式已直接檢查：戰技熟練度直接加入 attack skill bonus，反擊流程亦相同。
+- character_techniques 有非負整數 constraint，管理員前端輸入範圍為 0–100；沒有資料庫定義的熟練度成長公式。
+- 目前 character_techniques 為 0 筆，active encounter／approved instance member 也沒有可用資料，因此沒有真實角色／戰鬥正向 E2E。
+- 本輪為 schema、程式碼與函式定義盤點，沒有新增或修改正式資料庫 schema。
