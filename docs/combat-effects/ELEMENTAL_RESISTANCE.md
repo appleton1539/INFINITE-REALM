@@ -64,6 +64,12 @@
 - 法術傷害入口目前仍未開放新 typed damage 執行：目前 0 筆已實裝法術規格，且尚未建立每次施法的動態數值解析器。快照只凍結施法當下的技能規格版本，不代表已算出本次傷害。不得以 client input 代替。
 - 尚未完成真實遭遇 E2E、雙帳號及瀏覽器測試。
 
+## 動態傷害 Runtime 盤點
+
+已另行盤點 95 筆法術 mechanics、施法紀錄欄位及 GM 結算入口。現況是施法紀錄沒有目標欄位，目標目前由 GM 結算階段提供；技能傷害 JSON 也存在多種不同格式。現有 GM 傷害批次入口仍接收 GM 提供的 amount，尚未從技能快照自動計算。基於此，本輪沒有建立 runtime table 或修改扣血入口。
+
+詳見 [法術動態傷害 Runtime：現況盤點與設計限制](./SPELL_DAMAGE_RUNTIME_DESIGN.md)。
+
 ## SQL 補丁
 
 - `supabase/patches/20261202_add_typed_damage_calculation.sql`
