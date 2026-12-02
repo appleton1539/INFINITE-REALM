@@ -134,3 +134,24 @@ amount mode 支援 fixed（非負 value）、dice（非空 expression）、attri
 - authenticated／anon EXECUTE 均為 false。
 
 **限制與未完成：** 這是受限算術表達式 evaluator，不是完整技能 Runtime。尚未接入 DSL validator、技能快照、目標選擇、傷害 mitigation、護盾、HP 或 damage events。尚未做統計隨機性／公平性檢驗、併發壓力測試或真實遭遇 E2E。呼叫端不得接受 client 提供的 attributes，必須從伺服器端鎖定的角色資料讀取。
+
+
+## 2026-12-02 DSL v1.0 強化補充
+
+已更新 `private.ir_validate_damage_dsl(jsonb)`，維持唯讀與 `ready_for_execution=false`，本次補強：
+- `component_key` 必須符合小寫 snake_case 格式且長度受限。
+- 同一份 DSL 的 `component_key` 不可重複。
+- direct 元件不可附帶 effect_key；effect 元件必須提供 effect_key。
+- 公式只允許八項角色屬性識別字、數字、骰式 token 與基本算術符號；未知識別字（例如 `pg_sleep`）拒絕。
+- 公式字串最多 256 字元；骰式限制與現有 evaluator 對齊：每組 1–20 顆、每顆 2–1000 面。
+- 回傳 `expression_validation=lexical_only_not_ast_or_evaluation`，明確表示這仍不是 AST 語法驗證或公式執行。
+
+### 強化測試結果
+- `INT + 2d6 + 4`：通過。
+- `INT + pg_sleep(1)`：拒絕未知識別字。
+- 重複 component_key：拒絕。
+- `101d6`：拒絕超出骰數上限。
+- authenticated／anon EXECUTE 均為 false；函式仍為 SECURITY INVOKER。
+- 驗證器不呼叫公式 evaluator，不擲骰、不計算傷害、不扣 HP。
+
+**限制：** 詞彙驗證不等於完整語法驗證；括號配對、運算元順序等仍由獨立 evaluator 在真正執行時檢查。正式技能資料尚未遷移到 DSL，未接入正式扣血。
