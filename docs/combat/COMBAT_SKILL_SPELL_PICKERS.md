@@ -677,3 +677,34 @@ Patch：`supabase/patches/20261202_enforce_dodge_restriction_in_gm_attack_resolu
 - 本次只完成資料庫流程盤點與整合規格記錄，沒有新增 RPC、沒有更改回合推進、沒有建立狀態、沒有啟用技能。
 - 水之鎖仍為 `implementation_status='needs_specification'`、`execution_allowed=false`。
 - 下一步先確認「一回合」到期邊界，再實作專用到期分流；之後才處理對抗公式、施法距離、interrupt、提前掙脫次數與重複施放。
+
+
+## 水之鎖目標下一次行動後到期（2026-12-02）
+
+### 已核准的時間邊界
+
+依使用者選擇 B，水之鎖束縛在目標完成施放成功後的下一次行動時解除；不等待整場遭遇戰 round rollover，也不在施法者回合結束時解除。與該次水之鎖來源綁定的 Wet 狀態同步解除，不會在 bind 結束後繼續存在。
+
+這是「目標完成下一次行動」而不是「目標下一回合結束」：目標若在自己的回合中執行多個獨立行動，生命週期必須以第一個符合規則的已完成行動為觸發點，而不是等待回合結束。
+
+### 規格資料已更新
+
+- `mechanics.duration.expiry_rule=after_target_completes_next_action`
+- `mechanics.wet_status.expiry_rule=expires_with_water_lock_bind_after_target_completes_next_action`
+- 原有 Wet 規則仍保持：只在水之鎖成功套用時建立、來源綁定、utility 類型、不在 bind 後持續。
+- `implementation_status` 仍為 `needs_specification`，`execution_allowed=false`。
+
+Patch：`supabase/patches/20261202_define_water_lock_target_next_action_expiry.sql`
+
+### 尚未實作的 runtime 工作
+
+本次只更新規格與文件，尚未接上行動完成事件。正式 runtime 必須以目標角色為 actor，並以伺服器確認的「已完成行動」紀錄作為觸發；不得因待處理攻擊、被動承受攻擊、他人對目標施法或單純回合切換而提前解除。觸發需同時鎖定 encounter、目標角色與該來源 bind/Wet，採條件式更新確保冪等，且不得清除其他來源的 Wet。
+
+現有 `combat_action_logs` 有多種行動紀錄路徑（攻擊、防禦、反擊、移動、施法與 GM 手動 AP 行動），各路徑的「完成」時點並不完全相同。下一階段需先統一可觸發的完成事件，尤其要處理攻擊待防禦／待傷害結算與反擊機會等中間狀態；不能只對任意 action log INSERT 設觸發器。
+
+### 驗證與安全狀態
+
+- Supabase migration 已成功套用；回查規格值與執行禁用條件通過。
+- 未建立角色效果、未建立遭遇戰、未新增行動紀錄。
+- 未新增 trigger／RPC，未變更回合推進或一般控制抵抗流程。
+- 水之鎖仍不可自動施放；其他尚缺規則（對抗公式、距離、interrupt、提前掙脫頻率、重複施加）仍待核定。
