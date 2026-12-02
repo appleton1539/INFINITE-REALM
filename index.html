@@ -444,7 +444,7 @@ footer .wrap{line-height:1.9}
    <div class="field"><label for="instanceCheckCharacter">檢定角色</label><select id="instanceCheckCharacter"><option value="">請先選擇副本</option></select></div>
    <div class="field"><label for="instanceCheckAttribute">檢定屬性</label><select id="instanceCheckAttribute"><option value="STR">STR 力量</option><option value="DEX">DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
    <div class="field"><label for="instanceCheckDC">難度 DC</label><input id="instanceCheckDC" type="number" min="1" max="300" value="15"></div>
-   <div class="field"><label for="instanceCheckSkill">技能／熟練加值</label><input id="instanceCheckSkill" type="number" min="-100" max="100" value="0"></div>
+   
    <div class="field"><label for="instanceCheckModifier">情境修正值</label><input id="instanceCheckModifier" type="number" min="-100" max="100" value="0"></div>
    <div class="field"><label for="instanceCheckType">檢定類型</label><select id="instanceCheckType"><option value="player_check">玩家角色檢定</option><option value="gm_check">GM 正式檢定</option></select><small id="instanceCheckTypeHint" class="muted">玩家只能替自己在此副本登記的角色檢定。</small></div>
   </div>
@@ -1290,23 +1290,23 @@ function updateInstanceCheckOptions(){
 async function resolveInstanceAttributeCheck(){
  const instanceId=el('instanceDiceInstance')?.value,characterId=el('instanceCheckCharacter')?.value;
  const attribute=el('instanceCheckAttribute')?.value,dc=Number(el('instanceCheckDC')?.value);
- const skill=Number(el('instanceCheckSkill')?.value||0),modifier=Number(el('instanceCheckModifier')?.value||0);
+ const modifier=Number(el('instanceCheckModifier')?.value||0);
  const rollType=el('instanceCheckType')?.value||'player_check',button=el('resolveInstanceCheckBtn'),result=el('instanceCheckResult');
  if(!instanceId||!characterId){if(result)result.textContent='請選擇副本與檢定角色。';return;}
- if(!Number.isInteger(dc)||dc<1||dc>300||![skill,modifier].every(Number.isInteger)||skill< -100||skill>100||modifier< -100||modifier>100){if(result)result.textContent='DC 必須為 1–300 的整數；技能與情境修正值必須為 -100 至 100 的整數。';return;}
+ if(!Number.isInteger(dc)||dc<1||dc>300||!Number.isInteger(modifier)||modifier< -100||modifier>100){if(result)result.textContent='DC 必須為 1–300 的整數；情境修正值必須為 -100 至 100 的整數。';return;}
  if(button){button.disabled=true;button.textContent='判定中…';}
  if(result)result.textContent='正在擲出 D20 並計算屬性修正…';
  const stage=el('instanceDiceStage');
  if(stage){stage.className='dice-stage is-rolling';stage.innerHTML='<div class="ir-die-wrap rolling"><div class="ir-die side-20"><span class="ir-die-value">✦</span><span class="ir-die-kind">D20</span></div></div><div class="dice-stage-caption">ATTRIBUTE CHECK</div>';}
  try{
-  const {data,error}=await db.rpc('resolve_instance_attribute_check',{p_instance_id:instanceId,p_character_id:characterId,p_attribute:attribute,p_dc:dc,p_skill_bonus:skill,p_situational_modifier:modifier,p_roll_type:rollType});
+  const {data,error}=await db.rpc('resolve_instance_attribute_check',{p_instance_id:instanceId,p_character_id:characterId,p_attribute:attribute,p_dc:dc,p_skill_bonus:0,p_situational_modifier:modifier,p_roll_type:rollType});
   if(error)throw error;
   const p=data||{};
   await new Promise(resolve=>setTimeout(resolve,650));
   renderInstanceDiceVisual([{type:'dice',count:1,sides:20,rolls:[p.die_result]}],false);
   const signed=n=>(n>=0?'+':'')+n;
   const outcome=p.outcome==='success'?'檢定成功':'檢定失敗';
-  if(result)result.innerHTML='<div class="dice-result-total">'+outcome+'｜總計 '+safe(p.total)+' / DC '+safe(p.dc)+'</div><p>D20 '+safe(p.die_result)+' '+signed(p.attribute_modifier)+'（'+safe(p.attribute)+' 屬性修正） '+signed(p.skill_bonus)+'（技能） '+signed(p.situational_modifier)+'（情境）</p><small class="muted">屬性值 '+safe(p.attribute_value)+'｜'+(p.roll_type==='gm_check'?'GM 正式檢定':'玩家角色檢定')+'｜紀錄 ID：'+safe(p.id)+'</small><div id="instanceCheckLuckControl"></div>';
+  if(result)result.innerHTML='<div class="dice-result-total">'+outcome+'｜總計 '+safe(p.total)+' / DC '+safe(p.dc)+'</div><p>D20 '+safe(p.die_result)+' '+signed(p.attribute_modifier)+'（'+safe(p.attribute)+' 屬性修正） '+signed(p.situational_modifier)+'（情境）</p><small class="muted">屬性值 '+safe(p.attribute_value)+'｜'+(p.roll_type==='gm_check'?'GM 正式檢定':'玩家角色檢定')+'｜紀錄 ID：'+safe(p.id)+'</small><div id="instanceCheckLuckControl"></div>';
   await renderLuckAdjustmentControl('instanceCheckLuckControl',p.dice_roll_id,instanceId,characterId,rollType,20);
   await loadInstanceDiceHistory(instanceId);
  }catch(e){if(result)result.textContent='檢定失敗：'+(e?.message||String(e));if(stage){stage.className='dice-stage';stage.innerHTML='<div class="dice-stage-caption">THE CHECK WAS INTERRUPTED</div>';}}
@@ -1360,7 +1360,7 @@ async function loadInstanceDiceHistory(instanceId){
   const cids=[...new Set(checks.map(x=>x.character_id))];
   const {data:chars}=await db.from('characters').select('id,character_data').in('id',cids);
   const charNames=new Map((chars||[]).map(c=>[c.id,c.character_data?.name||c.character_data?.cname||'未命名角色']));
-  const checkHtml=checks.map(x=>'<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b>'+safe(charNames.get(x.character_id)||'角色')+'｜'+safe(x.attribute)+'</b><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><strong class="'+(x.outcome==='success'?'gold':'')+'">'+(x.outcome==='success'?'成功':'失敗')+'｜'+safe(x.total)+' / DC '+safe(x.dc)+'</strong></div><small class="muted">D20 '+safe(x.die_result)+'，屬性 '+safe(x.attribute_value)+'（修正 '+safe(x.attribute_modifier)+'），技能 '+safe(x.skill_bonus)+'，情境 '+safe(x.situational_modifier)+'｜'+(x.roll_type==='gm_check'?'GM 正式檢定':'玩家檢定')+'</small></article>').join('');
+  const checkHtml=checks.map(x=>'<article style="border-top:1px solid var(--line);padding:10px 0"><div class="row" style="justify-content:space-between;gap:8px"><b>'+safe(charNames.get(x.character_id)||'角色')+'｜'+safe(x.attribute)+'</b><small class="muted">'+safe(new Date(x.created_at).toLocaleString('zh-TW'))+'</small></div><div><strong class="'+(x.outcome==='success'?'gold':'')+'">'+(x.outcome==='success'?'成功':'失敗')+'｜'+safe(x.total)+' / DC '+safe(x.dc)+'</strong></div><small class="muted">D20 '+safe(x.die_result)+'，屬性 '+safe(x.attribute_value)+'（修正 '+safe(x.attribute_modifier)+'），情境 '+safe(x.situational_modifier)+'｜'+(x.roll_type==='gm_check'?'GM 正式檢定':'玩家檢定')+'</small></article>').join('');
   target.innerHTML+='<h5 style="margin-top:18px">正式屬性檢定紀錄</h5>'+checkHtml;
  }
 }
