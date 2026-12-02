@@ -45,7 +45,8 @@ begin
 end;
 $function$;
 
-revoke all on function private.ir_get_instance_character_luck_reserve(uuid,uuid) from public,anon,authenticated;
+revoke all on function private.ir_get_instance_character_luck_reserve(uuid,uuid) from public,anon;
+grant execute on function private.ir_get_instance_character_luck_reserve(uuid,uuid) to authenticated;
 
 create or replace function public.get_instance_character_luck_reserve(uuid,uuid)
 returns jsonb language sql security invoker set search_path = ''
