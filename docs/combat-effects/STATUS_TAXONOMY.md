@@ -125,7 +125,7 @@
 - 新增私有資料表 `private.character_effect_accumulations`，以角色、來源施法紀錄與 accumulation key 唯一識別一次累積狀態。
 - 欄位保存目前層數、門檻、狀態（active／triggered／cleared／expired）、來源技能與時間戳；可供不同技能重用，不把冰封規則寫死在資料表。
 - 新增受信任函式 `private.ir_add_effect_accumulation_stack_trusted(...)`：驗證 GM 身分、本場戰鬥、成功施法、來源技能與有效參戰目標；使用 row lock 保護併發疊加，層數不超過門檻，達門檻時只回報一次 `triggered_now=true`。
-- 資料表啟用 RLS，並撤銷 public／anon／authenticated 的直接表權限；helper 不授權給客戶端角色執行，只供後續受信任的伺服器端 resolver 呼叫。
+- 資料表啟用 RLS，並撤銷 public／anon／authenticated 的直接表權限；helper 不授權給客戶端角色執行，只供後續受信任的伺服器端 resolver 呼叫。三個外鍵欄位均已建立索引。
 - 本 helper 只負責累積狀態儲存與門檻轉換訊號，不會自行施加凍結、清除累積或套用任何傷害。呼叫端必須在同一交易中處理 `triggered_now`，才能避免「達門檻但效果未套用」的半完成狀態。
 - 驗證結果：資料表已建立、RLS 已啟用、目前資料列為 0；authenticated 無 SELECT 權限，authenticated／anon 均無 helper EXECUTE 權限。由於目前沒有進行中的戰鬥及可用的成功施法紀錄，尚未完成真實遭遇中的疊加／門檻觸發整合測試。
 - 尚未接入 `resist_character_control`；因此零度扼殺目前仍不會在實戰中自動累積或於 3 層施加完全凍結。SPELL-ICE-007 仍維持 `needs_specification`。
