@@ -223,3 +223,32 @@ SQL 補丁：supabase/patches/20261202_add_elemental_interaction_registry_and_ex
 - 尚未完成實際 active encounter 的觸發器整合測試；尚未實作佇列 worker／衍生效果套用器，因此不能宣稱完全凍結到期後已自動施加凍傷。
 
 SQL 補丁：`supabase/patches/20261202_capture_natural_control_expiry.sql`。
+
+
+## 衍化佇列 Worker 開發前置盤點（2026-12-02）
+
+本輪先檢查 `public.character_effects` schema、既有控制效果建立流程及 DOT tick resolver；尚未建立 worker，也未修改正式戰鬥函式。
+
+### 已確認的資料契約
+
+- `character_effects` 已具備衍生效果可用的欄位：`effect_key`、`source_effect_spec_id`、`source_cast_log_id`、`source_character_id`、`source_instance_id`、`amount`、`remaining_rounds`、`stack_count`、`stack_policy`、`tick_timing`、`next_tick_round`、`metadata` 等。
+- 現有控制效果建立流程會從來源技能元件讀取 runtime，檢查 definition.required_parameters，並將來源 runtime snapshot 與抵抗資料寫入效果列；不能以 client 傳入值取代來源技能規格。
+- 現有 encounter DOT/HOT tick resolver 會重新驗證來源技能必須為 implemented、execution_allowed=true、missing_fields 清空，並核對元件 runtime、amount、tick_timing、effect_type 與 definition.required_parameters。
+- 目前 DOT resolver 僅接受 `generic_non_elemental_dot_v1` 且 damage_type 必須為 `non_elemental`；不能直接把 frostbite 的 cold damage 填入既有一般 DOT 路徑。
+
+### 線上資料盤點
+
+- `combat_effect_specs` 共 137 筆；目前 `implementation_status='implemented'` 為 0 筆。
+- 目前沒有任何技能元件以 `effect_key='frostbite'` 登錄；有 1 個 `freezing` 元件。
+- 目前 active control effects 為 0 筆；衍化佇列 pending 為 0 筆、blocked 為 0 筆。
+- `frostbite` definition 的 required_parameters 為：`damage_per_tick_or_formula`、`tick_timing`、`duration_or_max_ticks`、`movement_speed_penalty_or_formula`、`stack_policy`、`cold_resistance_interaction`、`cleanse_conditions`、`source_skill_id`。
+
+### Worker 尚不可安全實作的原因
+
+1. SPELL-ICE-007 仍為 `needs_specification`，且 `execution_allowed=false`；目前缺少 CON 抵抗公式／DC 與火焰法術清除冰封累積的範圍。
+2. 該技能目前沒有完整的 `freezing.runtime`，也沒有 `post_expiry_effect_key='frostbite'` 及完整的 `post_expiry_parameters`。
+3. frostbite 尚未有來源技能元件，也沒有提供完整 required parameters 所需的傷害、持續、減速、疊加、寒冷抗性及解除資料。
+4. 現有 DOT resolver 不支援 cold damage；在未建立並驗證寒冷傷害 resolver／抗性互動前，直接建立 frostbite row 會造成效果存在但無法依契約結算的狀態。
+5. 因此目前不建立可執行的 queue worker，不放寬 execution gate，也不為 SPELL-ICE-007 填入推測數值。後續應先完成來源技能規格、寒冷傷害 resolver 契約與測試，再實作同一交易內的衍生效果建立及 queue applied 更新。
+
+本輪僅完成 schema／resolver 盤點與文件更新；沒有修改資料庫 schema、沒有新增執行器、沒有建立 frostbite，也沒有進行實戰 encounter 或瀏覽器 E2E 測試。
