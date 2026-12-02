@@ -62,9 +62,21 @@ DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施�
 - 測試：100 點傷害，弱抗 × 強抗 → 18.75；弱抗 × 抗性 × 強抗 → 9.375；單一強抗相容舊格式 → 25。
 - 已確認 authenticated／anon 無法直接讀取階級表或執行 helper。
 
+## 共用傷害減免計算核心（已建立，尚未接入正式結算）
+
+新增 `private.ir_calculate_damage_mitigation(jsonb,text,numeric,numeric)`，將傷害減免順序統一為：
+
+1. 元素傷害先套用角色當下的多來源元素抗性；物理／非元素傷害跳過元素抗性。
+2. 對抗性後傷害套用平面護甲減傷，最低為 0。
+3. 回傳各階段明細與 `post_armor_damage`，不直接扣除護盾或 HP。
+
+目前接受的傷害類型為 `physical`、`non_elemental`、`fire`、`ice`、`lightning`。其他類型會拒絕計算，待對應傷害類型正式定義後再擴充。
+
+此 helper 是純計算核心：不消耗護盾、不更新 HP、不建立 damage event，也不執行受傷後控制效果抵抗。已測試火焰 100 點、弱抗 × 強抗、護甲減傷 10，依序得到抗性後 18.75、護甲後 8.75；物理 100 點、護甲 10 得到 90。authenticated／anon 無 EXECUTE 權限。
+
 ## 尚未完成
 
-- 尚未將 helper 接入 `resolve_combat_damage`、法術直接傷害或 DOT tick。
+- 尚未將共用核心接入 `resolve_combat_damage`、法術直接傷害或 DOT tick。
 - 尚未將現有種族、被動、裝備與效果資料自動轉換成來源陣列；來源蒐集與衝突處理尚未完成。
 - 尚未定義小數傷害最終取整規則、負抗性／弱點、吸收與反射。
 - 因此目前是資料契約與計算 helper 完成，實戰傷害仍未套用抗性。
@@ -73,3 +85,4 @@ DOT 每次 tick 都重新讀取目標角色當下的元素抗性，不採用施�
 
 - `supabase/patches/20261202_add_elemental_resistance_tiers.sql`
 - `supabase/patches/20261202_multiplicative_elemental_resistance_sources.sql`
+- `supabase/patches/20261202_add_shared_damage_mitigation_core.sql`
