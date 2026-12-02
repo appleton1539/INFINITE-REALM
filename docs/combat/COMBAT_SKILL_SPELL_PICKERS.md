@@ -37,3 +37,12 @@ NPC RPC 使用 SECURITY DEFINER，但只允許 authenticated 呼叫，且函式�
 - 私有 NPC 施法函式：SECURITY DEFINER、固定空 search_path。
 - Supabase advisors：目前可見警告包含既有 RLS／索引／密碼保護設定；未確認這些警告由本次改動引起。
 - 尚未進行登入瀏覽器端 E2E 施法測試；目前沒有可用測試 NPC／active encounter，因此未實際扣除任何角色 MP 或 AP。
+
+## 反擊戰技選單（2026-12-02）
+
+- GM 與玩家的「取得反擊機會」區塊，已統一改為按鈕式戰技選單。
+- 點「選擇反擊戰技」展開該反擊角色已學會、有效且已發布的戰技；點選後顯示戰技名稱與熟練度。
+- 不選擇戰技時維持一般反擊。
+- 前端使用隱藏欄位傳送所選 technique ID；既有 `resolve_combat_counter_attack_trusted` RPC 不變，仍由伺服器重新驗證戰技、熟練度、武器、目標防禦及 AP。
+- 反擊仍固定消耗 1 AP；此 UI 調整不更動既有戰技熟練度規則。
+- 前端 module JavaScript 語法解析：通過；尚未使用真實 GM／玩家帳號完成瀏覽器端反擊 E2E 測試。
