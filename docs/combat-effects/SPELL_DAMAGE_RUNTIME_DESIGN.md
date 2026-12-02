@@ -217,3 +217,26 @@ amount mode 支援 fixed（非負 value）、dice（非空 expression）、attri
 - 正式資料庫查核：函式存在、SECURITY DEFINER、authenticated／anon EXECUTE 均為 false。
 
 SQL patch：`supabase/patches/20261202_add_spell_damage_runtime_preview.sql`。
+
+
+## 2026-12-02 實作補充：可信施法與目標綁定預覽入口
+
+正式資料庫新增 `private.ir_preview_cast_spell_damage(uuid,uuid)`。此入口以 cast log ID 與目標角色 ID 查詢正式資料，不接受 Client 傳入角色屬性、技能快照、傷害數值或 Runtime。
+
+### 伺服器端檢查
+- 必須登入，且 profiles.role 為 gm／admin／super_admin。
+- 施法紀錄必須存在、resolution_status=success，並綁定 encounter。
+- encounter 必須仍為 active。
+- 一般 GM 必須是該場 encounter 的 gm_id；admin／super_admin 可管理。
+- 施法者與目標都必須是該場 active combat_participants。
+- 目標角色必須存在且未正式死亡。
+- 取出資料庫中的不可變 spell_spec_snapshot 與目標 character_data，再交由唯讀預覽器處理。
+
+### 安全限制與驗證
+- 位於 private schema，SECURITY DEFINER、固定空 search_path。
+- 已撤銷 public／anon／authenticated EXECUTE。
+- 函式只讀，不扣 HP、不消耗護盾、不寫入施法結果或傷害事件。
+- 已確認函式存在、SECURITY DEFINER、空 search_path，authenticated／anon EXECUTE 均為 false。
+- 目前 spell_cast_logs 為 0 筆，因此無法做有效 cast + active encounter + target 的正向整合測試；此入口的正向流程尚未經真實資料測試。
+
+SQL patch：`supabase/patches/20261202_add_trusted_cast_damage_preview.sql`。
