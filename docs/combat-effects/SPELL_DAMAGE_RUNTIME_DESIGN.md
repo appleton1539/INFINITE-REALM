@@ -480,3 +480,29 @@ SQL patch：`supabase/patches/20261202_integrate_attribute_checks_with_expressio
 - 本輪沒有真實登入 session、active instance 與角色資料可做 player/GM 正向 RPC 測試；目前檢定紀錄仍為 0。
 - 這是安全防護，不代表技能判定系統已完成。尚未建立技能熟練度、技能等級、可信情境修正來源、通用技能 DC 契約或技能執行器。
 - 需要先定義 skill/proficiency 與 technique 的資料模型，再將加值從可信資料來源載入；在此之前玩家端非零加值會被拒絕。
+
+
+## 2026-12-02 技能／戰技 Runtime 前置驗證器
+
+### 現有資料模型盤點
+- 專案並非完全沒有角色技能進度表：已有 `public.techniques` 技戰目錄與 `public.character_techniques` 角色已學戰技表。
+- `character_techniques` 欄位包含 `character_id`、`technique_id`、`proficiency`（非負整數）、`acquisition_method`、`status`（active/forgotten）、`learned_at`、`granted_by`、`notes`；目前資料列 0。
+- `techniques` 目錄有 rank、primary_attribute、attribute_coefficient、mp_cost、damage_dice 等舊制欄位。
+- `combat_effect_specs` 有 42 筆 technique 規格，已實裝 0 筆；MAR-002「低踢」仍為 needs_specification，缺少失衡影響、數值、持續時間、抵抗與恢復規則。
+- 因此先前「沒有任何角色技能資料表」的描述不正確；正確說法是已有戰技學習／熟練度模型，但尚無獨立通用非戰鬥技能熟練度模型。
+
+### 本輪新增
+新增唯讀 helper `private.ir_validate_character_technique_runtime(uuid,text)`：
+- 確認角色已學會且戰技 active。
+- 確認舊戰技目錄項目已 published。
+- 尋找對應 `combat_effect_specs` 最新 rule_version。
+- 驗證規格 implementation_status、execution_allowed、missing_fields。
+- 要求未來明確提供 `mechanics.check_dsl`，不會把舊版傷害骰欄位猜成新版檢定契約。
+- 回傳 blocker 清單與舊目錄欄位快照；固定 `ready_for_execution=false` 除非所有檢查通過。
+- SECURITY INVOKER、STABLE、固定空 search_path；撤銷 public/anon/authenticated EXECUTE。此 helper 目前只供受信任伺服器端內部流程使用。
+
+### 驗證
+- Fixture 使用既有 MAR-002 與不存在的角色 UUID，成功回傳未學會、規格未實裝、execution gate 關閉、missing fields 未清空、缺 check_dsl 等 blockers。
+- authenticated 與 anon 均無 EXECUTE 權限。
+- 不修改角色、熟練度、技能資料或戰鬥紀錄。
+- 尚無真實 character_techniques rows，無法做正向已學會戰技測試；尚未接入戰鬥或非戰鬥技能執行器。
