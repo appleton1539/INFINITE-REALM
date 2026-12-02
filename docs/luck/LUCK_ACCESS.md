@@ -20,3 +20,13 @@
 
 ## 狀態
 資料庫函式與前端呼叫已部署到正式專案及 GitHub。需待建立測試副本並核准成員後，驗證 GM 可讀取副本成員儲備、玩家僅能讀取本人儲備，以及非成員／非 GM 被拒絕。
+
+
+## 運氣結算角色歸屬驗證（2026-12-02）
+
+- 更新 `private.ir_adjust_instance_dice_with_luck(uuid, integer)`：每次扣除 Luck 前，強制確認目標角色以角色擁有者身分存在於該擲骰所屬副本的 `instance_members`，且狀態為 `approved`。
+- 玩家端除原有「骰子由本人擲出」限制外，另確認角色擁有者與登入者一致。
+- GM／管理員仍可調整副本內已核准成員角色的 GM 正式檢定骰，但不能替未加入或未核准角色扣除 Luck。
+- 不改變整組調整、最低骰種倍率、負 Luck、單次調整限制與 Luck log 寫入行為。
+- 驗證：正式函式定義已確認包含成員核准檢查；anon EXECUTE=false、authenticated EXECUTE=true；Security Advisor 沒有新增 finding。
+- 尚無 active instance／approved member 測試資料，未完成正向 GM／玩家端到端測試；本次未寫入任何角色 Luck 或骰子紀錄。
