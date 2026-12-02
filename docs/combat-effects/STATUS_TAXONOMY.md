@@ -208,3 +208,18 @@ B 級門檻以階級本體判斷，階級 +/- 修飾不改變本體級別；因�
 - 目前 tick／expiry 流程尚未接入此驗證器，也尚未建立 freezing 到期後的 frostbite；此輪完成的是規格登錄與唯讀驗證，不是到期衍化執行器。
 
 SQL 補丁：supabase/patches/20261202_add_elemental_interaction_registry_and_expiry_validator.sql。
+
+
+## 自然到期衍化佇列（2026-12-02）
+
+- 新增私有表 `private.character_effect_derivation_queue`，保存來源效果、來源技能、來源 effect key、目標衍生效果與參數、佇列狀態及阻擋原因。
+- 新增 `private.ir_capture_natural_control_expiry()` 觸發函式，掛接 `public.character_effects` 的 active → expired 狀態轉換。
+- 只有 control 效果、具有來源技能與 effect key，且最後一次重抵抗明確失敗並使剩餘回合歸零時，才會建立衍化佇列項目。
+- 抵抗成功導致的 cancelled 不會進入佇列；一般淨化／取消亦不會進入。其他未帶有明確失敗重抵抗紀錄的 expired 更新會被忽略，採 fail-closed。
+- 觸發器在原本 UPDATE 的同一交易中寫入佇列；唯一約束 source_effect_id 避免同一來源效果重複排程。
+- 佇列只記錄待處理／阻擋狀態，不會直接建立 frostbite 或其他效果。只有到期契約驗證成功才標記 pending；缺規格則標記 blocked 並保留 blockers。
+- 線上驗證：觸發器存在且只有一個；佇列表 RLS 已啟用；authenticated 無 SELECT 權限；觸發函式無 authenticated EXECUTE 權限；目前佇列為 0 筆。
+- SPELL-ICE-007 的 freezing 到期契約仍正確 blocked：來源尚未 implemented、execution gate 關閉、來源缺漏欄位、到期元件不完整。這是預期結果，不會因此建立凍傷。
+- 尚未完成實際 active encounter 的觸發器整合測試；尚未實作佇列 worker／衍生效果套用器，因此不能宣稱完全凍結到期後已自動施加凍傷。
+
+SQL 補丁：`supabase/patches/20261202_capture_natural_control_expiry.sql`。
