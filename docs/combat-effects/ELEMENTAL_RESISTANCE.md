@@ -42,7 +42,8 @@
   - true：回傳 `bypass_shield=true`。
   - effect／percentage：必須先解析底層分類或百分比基準。
 - `private.ir_resolve_percentage_damage(jsonb,text,numeric)` 依指定基準計算百分比原始傷害。
-- 新增唯讀驗證器 `private.ir_get_trusted_spell_damage_contract(uuid)`：依成功施法紀錄找到可信技能規格，檢查 source_kind、implementation_status、execution_allowed、missing_fields、元件狀態、傷害分類、元素、百分比基準及 runtime 格式。它不接受客戶端傷害值、不扣血、不消耗護盾、不建立傷害事件。由於 `spell_cast_logs` 目前沒有伺服器端施法 runtime snapshot 欄位，驗證器固定加入 `server_runtime_snapshot_missing` blocker，絕不把技能規格預設值冒充本次施法快照。
+- `spell_cast_logs.spell_spec_snapshot`：由 INSERT trigger 在資料庫端擷取當時最新的技能規格快照，包含 spec ID、來源、階級、規則版本、implementation 狀態、mechanics 與時間戳；客戶端不能指定快照，建立後不可修改。沒有對應技能規格時保留 NULL。
+- 新增唯讀驗證器 `private.ir_get_trusted_spell_damage_contract(uuid)`：依成功施法紀錄讀取不可變的伺服器端技能規格快照，檢查來源、implementation_status、execution_allowed、missing_fields、元件狀態、傷害分類、元素、百分比基準及 runtime 格式。它不接受客戶端傷害值、不扣血、不消耗護盾、不建立傷害事件。這是技能規格快照，尚不是已解析的動態傷害 runtime。
 - 新增驗證器與計算 helper 均位於 private schema，撤銷 public／anon／authenticated EXECUTE 權限，供受信任伺服器端函式內部呼叫。
 
 ## 已執行測試
@@ -60,10 +61,12 @@
 - 真實傷害尚未在正式入口實際跳過護盾。
 - 百分比傷害尚未接入可信技能規格的正式執行器；上限／最低值及取整規則未定。
 - 效果傷害尚未接入完整效果 resolver。
-- 法術傷害入口目前仍未開放新 typed damage 執行，因為沒有已實裝技能規格，也沒有施法 runtime snapshot 欄位。驗證器刻意 fail-closed；不得以 client input 或技能靜態預設值代替施法快照。
+- 法術傷害入口目前仍未開放新 typed damage 執行：目前 0 筆已實裝法術規格，且尚未建立每次施法的動態數值解析器。快照只凍結施法當下的技能規格版本，不代表已算出本次傷害。不得以 client input 代替。
 - 尚未完成真實遭遇 E2E、雙帳號及瀏覽器測試。
 
 ## SQL 補丁
 
 - `supabase/patches/20261202_add_typed_damage_calculation.sql`
+- `supabase/patches/20261202_add_trusted_spell_damage_contract_validator.sql`
+- `supabase/patches/20261202_add_spell_spec_snapshots.sql`
 - `supabase/patches/20261202_add_trusted_spell_damage_contract_validator.sql`
