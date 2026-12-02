@@ -109,3 +109,6 @@
 - ACL 查核：anon 無法呼叫 public RPC；authenticated 可呼叫 public RPC。private resolver 的 authenticated EXECUTE 仍存在，但 private schema 不作為一般 API schema 暴露；本次未更動其既有 ACL。
 - 靜態檢查確認強制零熟練度防護已部署。
 - 尚無 active instance、approved member 或檢定紀錄，故無法完成真實玩家／GM 正向 RPC 測試、Luck 扣點與戰技攻擊回歸測試。
+
+- 前端正式屬性檢定歷史查詢已不再 SELECT 舊欄位 `skill_bonus`；資料庫歷史欄位仍保留供舊紀錄相容。
+- 以模擬 authenticated JWT 的唯讀驗證區塊確認：GM 檢定傳入非零熟練度時被拒絕；GM 情境修正超出 -100 至 +100 時仍被拒絕。未建立副本或寫入擲骰資料。
