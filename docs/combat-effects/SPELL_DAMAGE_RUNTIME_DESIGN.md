@@ -187,3 +187,33 @@ amount mode 支援 fixed（非負 value）、dice（非空 expression）、attri
 - cast_character_spell 仍無目標參數。
 
 因此本輪只完成「快照 → 明確 DSL 驗證」的規格解析層，尚未建立每目標 Runtime，也未修改 GM damage batch、record_spell_effect 或正式扣血入口。
+
+
+## 2026-12-02 實作補充：唯讀法術傷害 Runtime 預覽器
+
+正式資料庫新增 `private.ir_preview_spell_damage_runtime(jsonb,jsonb)`。輸入為伺服器捕捉的技能規格快照及目標角色資料，先呼叫 DSL 契約解析器，再逐元件產生預覽。此函式不是正式結算器，固定回傳 `preview_only=true`、`ready_for_execution=false`，不更新任何遊戲資料。
+
+### 目前可預覽的 amount mode
+- `fixed`：讀取 DSL 明確提供的固定數值。
+- `percentage`：呼叫 `ir_resolve_percentage_damage`，依技能規格指定的 basis_key 讀取目標資料並產生原始傷害。
+- `dice`：回傳 `dice_runtime_not_implemented`，不擲骰。
+- `attribute_formula`：回傳 `formula_ast_evaluator_not_implemented`，不執行公式。
+
+固定值與百分比元件會呼叫 `ir_calculate_typed_damage` 預覽 physical／magic／true 的分類效果。這仍不是完整減傷結算：目前 physical 預覽的護甲減免輸入固定為 0，尚未接入角色裝備護甲彙整；true damage 只回報 bypass_shield 標記，並未進入護盾／HP 結算。
+
+### 安全與限制
+- 函式位於 private schema，SECURITY DEFINER、固定空 search_path。
+- 已撤銷 public、anon、authenticated 的 EXECUTE 權限。
+- 只讀技能快照與呼叫端提供的目標 JSON；尚未自行從 cast log 綁定真實目標，因此目前只能用於受控 fixture／內部預覽。
+- 不擲骰、不扣 HP、不消耗護盾、不建立 damage event、不執行受傷後抵抗、不套用狀態效果。
+- 即使 DSL 合法，仍固定禁止執行；global blockers 明確列出護甲彙整、傷害取整、可信目標綁定、Runtime 持久化及正式傷害套用尚未完成。
+
+### Fixture 測試
+使用虛構目標資料（max HP 120、current HP 80）：
+- Magic fire 固定傷害 40：產生 typed damage 預覽。
+- Physical 25% max HP：解析原始傷害 30。
+- True damage 2d6：不擲骰，回報 dice runtime 尚未實作。
+- 整體回傳 preview_only=true、ready_for_execution=false，三個元件均保留於結果，並只有骰式元件列為 blocker。
+- 正式資料庫查核：函式存在、SECURITY DEFINER、authenticated／anon EXECUTE 均為 false。
+
+SQL patch：`supabase/patches/20261202_add_spell_damage_runtime_preview.sql`。
