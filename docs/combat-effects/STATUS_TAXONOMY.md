@@ -140,3 +140,12 @@
 - 因此，僅新增累積表和 helper 不足以讓零度扼殺運作。後續必須在同一個受信任交易流程中：記錄每次抵抗失敗的累積、在第 3 層建立完全凍結、並確保不會在第 1 層就提前套用完全凍結。
 - 完全凍結到期轉化也必須從來源技能規格讀取 `post_expiry_effect_key` 及 `post_expiry_effect_params`，並確認參數完整後才建立衍化效果；若缺值或沒有 resolver，必須保持 fail-closed。
 - 上述是程式碼盤點結果，尚未修改現有抵抗／tick 函式；不會把「資料表已建立」誤報為「戰鬥功能已接通」。
+
+
+## 累積門檻技能的 fail-closed 防繞過保護（2026-12-02）
+
+- 已在正式資料庫的 `private.ir_apply_control_effect_trusted` 加入防護：若來源技能 mechanics 含 `ice_seal_rule`，或任一 effect component 含 `ice_seal_accumulation`，一般直接套用控制效果入口會拒絕執行，避免首次抵抗失敗就跳過累積門檻建立完全凍結。
+- 已在 `private.resist_character_control` 加入對應防護：來源技能屬於累積門檻技能時，一般控制重抵抗入口會拒絕執行，避免未更新累積層數便繼續沿用普通控制流程。
+- 線上驗證：兩個函式定義均確認包含防護字串；`SPELL-ICE-007` 仍為 `needs_specification`、`execution_allowed=false)，缺少 `fire_spell_stack_removal_scope` 與 `CON_resistance_formula_and_DC`；累積 helper 仍未授權 authenticated 執行。
+- 此變更是防止錯誤路徑繞過門檻的安全保護，不是零度扼殺的完整執行器。尚未完成抵抗失敗時自動累積、第三層自動施加完全凍結、完全凍結到期衍化凍傷，也未完成真實遭遇或瀏覽器端到端測試。
+- 可重放 SQL 補丁：`supabase/patches/20261202_fail_closed_accumulation_control_guards.sql`。補丁使用既有函式定義的明確錨點；若未找到錨點會中止，不會靜默覆寫不相符的函式版本。
