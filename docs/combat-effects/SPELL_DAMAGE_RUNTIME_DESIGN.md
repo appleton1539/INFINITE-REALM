@@ -96,3 +96,91 @@ effect_components 常見鍵包括：
 ## 相關文件
 
 - [元素抗性與傷害分類計算契約](./ELEMENTAL_RESISTANCE.md)
+
+
+## 統一傷害 DSL v1.0（結構契約，尚未成為技能執行規格）
+
+本輪依照現有資料庫真實 mechanics 欄位盤點，新增一個正規化的傷害 DSL 契約。它是**新技能規格應採用的標準格式**，不是把舊有 95 筆法術自動轉換後的結果。
+
+### 頂層結構
+
+```json
+{
+  "schema_version": "1.0",
+  "components": [
+    {
+      "component_key": "fire_bolt_hit",
+      "trigger": "on_hit",
+      "origin": "direct",
+      "damage_class": "magic",
+      "damage_element": "fire",
+      "amount": { "mode": "fixed", "value": 18 }
+    }
+  ]
+}
+```
+
+### 欄位規則
+
+- `component_key`：同一技能內穩定且唯一的元件識別碼；後續 runtime 以它區分多段傷害。
+- `trigger`：觸發時機標籤，例如 `on_hit`、`each_round`。目前只做非空檢查，實際觸發語義需由對應 resolver 支援。
+- `origin`：`direct` 或 `effect`。這是傷害來源分類，不是防禦分類。
+- `damage_class`：必須是 `physical`、`magic`、`true` 其中之一。百分比與效果傷害不得作為底層防禦分類。
+- `damage_element`：僅 magic 必須指定；目前 validator 接受 non_elemental、fire、ice、lightning、water、earth、wind、light、dark、holy、shadow。非 magic 不得指定元素。
+- `effect_key`：當 origin=effect 時必填，用於連結來源狀態／效果。
+- `amount.mode`：`fixed`、`dice`、`attribute_formula` 或 `percentage`。
+  - fixed：`value` 為非負數值。
+  - dice：`expression` 為骰式描述；目前不解析、不擲骰。
+  - attribute_formula：`expression` 為受限公式描述；目前不解析、不執行。
+  - percentage：必須由技能指定 `basis_key` 與 0–100 的 `percentage`。允許基準為 current_hp、max_hp、current_mp、max_mp、STR/DEX/CON/INT/WIS/CHA/WIL/LUK 對應的小寫 key。
+- 真實傷害依既定規則略過護甲、抗性與護盾；正式 runtime 必須將此防禦路徑明確傳遞至後段結算，不可由 client 決定。
+
+### 範例：持續燃燒效果
+
+```json
+{
+  "schema_version": "1.0",
+  "components": [
+    {
+      "component_key": "burn_tick",
+      "trigger": "each_round",
+      "origin": "effect",
+      "effect_key": "burning",
+      "damage_class": "magic",
+      "damage_element": "fire",
+      "amount": {
+        "mode": "percentage",
+        "basis_key": "max_hp",
+        "percentage": 5
+      }
+    }
+  ]
+}
+```
+
+此範例只展示結構，不代表燃燒效果的實際規則或數值已被裁定。
+
+### 資料庫驗證器
+
+已新增 `private.ir_validate_damage_dsl(jsonb)`：
+- immutable、security invoker、固定空 search_path。
+- 驗證 schema version、components、origin、底層 damage_class、元素欄位、effect_key、amount mode、百分比基準與範圍。
+- 回傳 valid 與 blockers。
+- **即使 valid=true，ready_for_execution 仍固定為 false**。這個函式只做結構驗證，不代表技能已實裝。
+- 不解析任意公式、不擲骰、不選目標、不算傷害、不扣 HP。
+- execute 權限已撤銷 public／anon／authenticated；僅供受信任後續流程呼叫。
+
+### 本輪 fixture 測試
+
+1. 固定火焰魔法傷害格式：valid=true、blockers=[]。
+2. 燃燒效果以 max_hp 5% 作為基準：valid=true、blockers=[]。
+3. 錯誤 damage_class、未允許的 client_value 百分比基準、150%：valid=false，正確回報三項 blockers。
+4. 權限檢查：authenticated_can_execute=false、anon_can_execute=false；prosecdef=false、provolatile=immutable。
+
+### 尚未完成
+
+- 尚未將舊技能資料遷移至 DSL v1.0。
+- 尚未建立公式 parser／骰式 resolver。
+- 尚未定義小數傷害取整政策。
+- 尚未建立每次施法、每個目標、每個元件的 runtime snapshot。
+- 尚未接入正式扣血、護盾與 damage event pipeline。
