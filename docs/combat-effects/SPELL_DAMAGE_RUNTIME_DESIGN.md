@@ -451,3 +451,6 @@ SQL patch：`supabase/patches/20261202_integrate_expression_runtime_with_luck.sq
 - Luck 歸零／負值厄運事件仍未定義或執行。
 
 SQL patch：`supabase/patches/20261202_integrate_attribute_checks_with_expression_runtime.sql`。
+
+
+補充：本次檢定屬性白名單維持 STR／DEX／CON／INT／WIS／CHA／WIL。雖然角色系統另有 LUK，但 `instance_check_rolls.attribute` 現有 CHECK constraint 尚未包含 LUK，因此本次沒有擅自擴充檢定資料表允許值；若未來要支援 LUK 檢定，需先獨立變更資料表 constraint 與規則文件。
