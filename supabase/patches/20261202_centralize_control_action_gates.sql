@@ -18,8 +18,8 @@ begin
   if p_character_id is null then
     raise exception '缺少角色 ID，無法檢查行動限制。';
   end if;
-  if p_action_category not in ('movement','attack','spellcasting','reactions') then
-    raise exception '不支援的行動分類：%',p_action_category;
+  if p_action_category is null or p_action_category not in ('movement','attack','spellcasting','reactions') then
+    raise exception '不支援的行動分類：%',coalesce(p_action_category,'(null)');
   end if;
 
   select ce.effect_key,ce.effect_name,ce.metadata->'blocked_actions' as blocked_actions
