@@ -149,3 +149,14 @@
 - 線上驗證：兩個函式定義均確認包含防護字串；`SPELL-ICE-007` 仍為 `needs_specification`、`execution_allowed=false)，缺少 `fire_spell_stack_removal_scope` 與 `CON_resistance_formula_and_DC`；累積 helper 仍未授權 authenticated 執行。
 - 此變更是防止錯誤路徑繞過門檻的安全保護，不是零度扼殺的完整執行器。尚未完成抵抗失敗時自動累積、第三層自動施加完全凍結、完全凍結到期衍化凍傷，也未完成真實遭遇或瀏覽器端到端測試。
 - 可重放 SQL 補丁：`supabase/patches/20261202_fail_closed_accumulation_control_guards.sql`。補丁使用既有函式定義的明確錨點；若未找到錨點會中止，不會靜默覆寫不相符的函式版本。
+
+
+## 共用累積規格解析器（2026-12-02）
+
+- 新增唯讀函式 `private.ir_extract_accumulation_contract(jsonb)`，將來源技能 mechanics 中的累積規則正規化為統一契約：累積 key、門檻、失敗增加層數、門檻效果、抵抗屬性與抵抗 runtime。
+- 支援通用 `accumulation_rule`／元件 `accumulation` 欄位，同時相容目前已登錄的 `ice_seal_rule`／`ice_seal_accumulation` 格式，避免把冰封邏輯寫死於後續執行器。
+- 此函式不接受 client 傳入的層數、門檻、骰值或效果參數；只解析技能來源資料。函式為 immutable、security invoker、固定空 search_path，並撤銷 public／anon／authenticated EXECUTE。
+- 已對固定 JSON fixture 執行驗證，並直接解析線上 SPELL-ICE-007 mechanics。回傳值正確包含 `ice_seal`、門檻 3、失敗增加 1 層、門檻效果 `freezing`。
+- 解析器同時回報缺少的 runtime 欄位；目前實際結果為缺少 `resistance_dc` 與 `resistance_formula)，因此 `ready_for_execution=false`。這與技能目前缺少 CON 抵抗公式／DC 的裁定一致。
+- 此次完成的是規格正規化與 fail-closed 驗證層，不是實戰累積 resolver；尚未自動擲骰、更新累積表、建立完全凍結或處理凍傷衍化。SPELL-ICE-007 的 `needs_specification`／`execution_allowed=false` 不變。
+- SQL 補丁：`supabase/patches/20261202_add_generic_accumulation_contract_extractor.sql`。
