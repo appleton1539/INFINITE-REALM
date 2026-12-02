@@ -34,9 +34,9 @@ on conflict (effect_key) do update set
  definition_version=public.combat_effect_definitions.definition_version+1,updated_at=now();
 
 update public.combat_effect_definitions
-set definition='一般冰凍是完全凍結型強控制狀態，與冰霜新星的移動封鎖型冰凍、減速、寒冷傷害及冰面地形分開。完全凍結期間封鎖移動、攻擊、施法及反應；結束後轉化為凍傷。實際持續時間、抵抗與免疫依來源規格。',
+set definition='一般冰凍是完全凍結型強控制狀態，與冰霜新星的移動封鎖型冰凍、減速、寒冷傷害及冰面地形分開。完全凍結期間封鎖所有行動；結束後轉化為凍傷。實際持續時間、抵抗與免疫依來源規格。',
  mechanics=mechanics||jsonb_build_object('control_tier','hard_control',
-   'blocked_actions',jsonb_build_array('movement','attack','spellcasting','reactions'),
+   'blocked_actions',jsonb_build_array('all'),
    'transformation_required',true,'transforms_on_natural_expiry_to','frostbite',
    'execution_allowed_only_if_source_spec_complete',true),
  required_parameters=array['duration_rounds','resistance_attribute','resistance_formula','retest_triggers',
