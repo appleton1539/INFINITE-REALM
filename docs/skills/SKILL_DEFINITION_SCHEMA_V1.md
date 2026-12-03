@@ -400,3 +400,15 @@ supabase.rpc('apply_skill_effect_component', {
 - trigger function 位於 private schema、SECURITY DEFINER、固定空 `search_path`，並撤銷 PUBLIC／anon／authenticated 直接 EXECUTE；客戶端不能直接呼叫。
 - 已部署並以交易內合成 CON Debuff 測試：將效果取消後，死亡門檻由效果期間的 -8 還原為基礎有效 CON 對應的 -11；測試最後 rollback，沒有留下測試效果或角色資料變更。
 - 尚未有核准可執行技能與實際遭遇，故此為資料庫觸發器層級測試，不代表已完成遊戲中的淨化／回合端到端測試。
+
+
+## 正式死亡的持續效果與召喚物處理（第八階段）
+
+- 角色第一次進入 `derived_stats.dead=true` 時，既有死亡 trigger 立即將角色身上所有 active 持續效果改為 `expired`，包含 Buff、Debuff、DOT、HOT、控制、護盾及其他持續效果；保留歷史紀錄並寫入 `termination_reason='character_death'`。
+- 若某個持續效果屬於召喚效果（`effect_type='summon'` 或其共用定義 family 為 `summon`），且明確宣告 `metadata.persist_after_source_death=true`（JSON boolean，不接受字串），則不因角色死亡而取消。
+- 角色死亡時，另會尋找 `source_character_id` 指向該角色的 active 召喚效果。除非該召喚效果明確設定上述例外，否則立即改為 `expired`，寫入 `termination_reason='summoner_death'`，代表召喚物消失。
+- 未設定例外時，召喚物一律隨召喚者死亡消失；只有技能規格明確記載「召喚者死亡後仍持續」並由可信任執行器將布林值寫入效果 metadata，才可保留。
+- 角色死亡後，其 active encounter 的 AP 歸零，沿用既有行為。
+- 本階段只處理既有 `character_effects` 中的召喚效果關係。召喚物實體生成／角色實體生命週期的通用執行器尚未完成，因此不宣稱已完成召喚 NPC 實體刪除或場景移除；未來召喚系統必須將召喚實體與此效果關係連結，並在召喚效果過期時同步移除實體。
+- 已部署並以交易內測試驗證：一般持續效果死亡時過期、一般召喚效果死亡時過期、明確設置 `persist_after_source_death=true` 的召喚效果保留；測試交易已 rollback。
+- 函式維持 SECURITY DEFINER、固定空 `search_path`，撤銷 PUBLIC／anon／authenticated 直接 EXECUTE。Security Advisor 未新增發現。
