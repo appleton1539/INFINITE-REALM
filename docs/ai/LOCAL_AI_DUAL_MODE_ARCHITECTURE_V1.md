@@ -45,6 +45,10 @@ The AI must not write character, combat, or instance state directly.
 Implemented in the frontend:
 
 - Provider profile choices for Ollama local and LM Studio local in room and training settings.
+- Training Center local inference adapter using the OpenAI-compatible `POST /v1/chat/completions` request format (`stream:false`).
+- Local training chat UI with in-memory conversation history (up to 10 previous messages sent per request; last 20 message entries retained locally).
+- Local endpoint validation restricts local profiles to `localhost`, `127.0.0.1`, or `::1`; requests time out after 90 seconds.
+- Clear error messages cover missing model ID, HTTP errors, CORS/connection failures, and timeout.
 - Default local endpoints are prefilled when a local provider is selected.
 - Local profiles can be enabled without an API key.
 - Provider settings and any cloud API key remain memory-only; no credentials are written to Supabase, localStorage, sessionStorage, cookies, or character data.
@@ -52,16 +56,17 @@ Implemented in the frontend:
 
 Not implemented:
 
-- No Ollama or LM Studio inference request is sent.
-- No connection test, model discovery, CORS diagnostic, streaming response, or response normalization exists.
+- No standalone connection-test button or model discovery exists; the first chat message is the practical connection test.
+- Streaming responses are not implemented.
+- Cloud provider inference adapters are not implemented.
 - No GM-hosted relay, shared session ownership, or remote player transport exists.
 - No AI output is yet connected to the existing server-authoritative command executor.
 
-Therefore, enabling a provider in the current UI only saves a local configuration/mode flag. It does not mean an AI GM is connected or operational.
+Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Enabling a provider in a room still only saves a local configuration/mode flag; shared GM inference is not implemented.
 
 ## Recommended next stages
 
-1. Implement and test an OpenAI-compatible local adapter for Ollama and LM Studio.
+1. Add model discovery and an explicit connection-test button for Ollama and LM Studio.
 2. Add a user-triggered connection test and safe error reporting without logging credentials.
 3. Normalize model output into a strict action-proposal schema.
 4. Route proposals through `execute_ai_combat_command`; never allow direct model writes to game tables.
