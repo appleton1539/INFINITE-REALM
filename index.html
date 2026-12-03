@@ -1215,12 +1215,12 @@ function irProviderNeedsKey(settings){return !['ollama-local','lmstudio-local'].
 function irProviderLabel(protocol){return protocol==='ollama-local'?'Ollama 本地模型':protocol==='lmstudio-local'?'LM Studio 本地模型':protocol==='anthropic'?'Anthropic Messages':protocol==='gemini'?'Google Gemini':protocol==='custom'?'自訂協定':'OpenAI 相容 API';}
 const irTrainingAiMessages=[];
 async function irCallLocalModel(settings,messages){
- const base=String(settings?.baseUrl||'').trim().replace(/\\/+$/,'');
+ let base=String(settings?.baseUrl||'').trim();while(base.endsWith('/'))base=base.slice(0,-1);
  const model=String(settings?.model||'').trim();
  if(!model)throw new Error('請先填入本地模型 ID。');
  let url;try{url=new URL(base);}catch{throw new Error('本地模型端點格式不正確。');}
  if(!['http:','https:'].includes(url.protocol)||!['localhost','127.0.0.1','[::1]','::1'].includes(url.hostname))throw new Error('本地模式僅允許 localhost、127.0.0.1 或 ::1，避免誤連遠端主機。');
- const endpoint=base.replace(/\\/+$/,'')+'/chat/completions';
+ const endpoint=base+'/chat/completions';
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages,stream:false}),signal:controller.signal});
