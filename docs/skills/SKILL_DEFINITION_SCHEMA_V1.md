@@ -379,3 +379,12 @@ supabase.rpc('apply_skill_effect_component', {
 - 基礎屬性不會被修改。沒有抵抗規則的技能不會由執行器自行推測抵抗；命中與抵抗仍需由技能規格及既有施法流程明確定義。
 - 權限：public dispatcher 為 SECURITY INVOKER，authenticated 可執行、anon 不可；private resolver 為 SECURITY DEFINER、固定空 search_path，撤銷 PUBLIC／anon／authenticated 直接 EXECUTE，只能由受控分派器內部呼叫。
 - 已完成資料庫函式與 ACL 檢查；目前沒有任何核准可執行的 Buff／Debuff 法術規格，因此尚未完成正向施加、回合到期與有效屬性變化的端到端測試。
+
+### CON 修正到期後的 HP／死亡門檻同步（第六階段）
+
+- `private.tick_character_effect` 在屬性 Buff／Debuff 因本次回合結算而到期時，若該效果包含 CON 修正，會先將效果標記為 `expired`，再讀取到期後的有效 CON。
+- 重新同步 `derived_stats.death_threshold`、`incapacitated` 與 `dead`。HP 小於或等於新死亡門檻時標記死亡；HP 小於或等於 0 但高於死亡門檻時標記失能。
+- 死亡採不可逆原則：若角色原本已標記 `dead=true`，此同步不會因 CON 修正到期而自動復活。復活仍須走獨立復活流程。
+- 僅在 CON 修正效果真正到期時執行；STR／DEX／INT 等其他屬性到期不會觸碰 HP 狀態。
+- 沿用既有角色資料與 `ir.allow_character_resource_change` 保護機制，不修改基礎屬性。
+- 已部署並確認函式可正常建立，SECURITY DEFINER 與原 EXECUTE ACL 保留；Security Advisor 無新增項目。尚未有核准 Buff／Debuff 技能及可用測試遭遇，因此尚未完成正向回合推進 E2E。
