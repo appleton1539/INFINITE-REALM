@@ -132,7 +132,7 @@ supabase.rpc('apply_skill_effect_component', {
 | 控制效果 | 已接上既有控制執行器 | `apply_combat_control_effect` |
 | 持續傷害 DOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
 | 持續治療 HOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
-| 瞬間傷害 | 尚未接入 | 待接入既有 typed damage 與護甲／護盾／傷害事件流程 |
+| 瞬間傷害 | 已接入整數固定值 v1 | `private.ir_apply_instant_damage_trusted`；共用 typed damage、裝備護甲、護盾、HP／死亡與傷害事件流程 |
 | 瞬間治療 | 已接入固定數值模式 | `private.record_spell_effect`；有來源快照驗證與元件級重複呼叫防護 |
 | 護盾 | 已接入通用執行器 | `apply_combat_shield_effect`；沿用 `character_effects` 與既有傷害吸收流程 |
 | 狀態移除／淨化 | 尚未接入 | 保留 GM 狀態解除流程 |
@@ -140,7 +140,7 @@ supabase.rpc('apply_skill_effect_component', {
 
 執行入口會先檢查來源規格已標記為 `implemented`、`execution_allowed=true)、`missing_fields=[])，並確認來源元件確實存在。未知或未支援的效果類型一律拒絕，不會由 AI 猜測後執行。
 
-目前資料庫尚無 `implementation_status='implemented'` 且允許執行的技能規格，因此通用效果執行器仍無法進行任何技能的正向端到端測試。已完成的是執行入口、護盾分派與固定數值瞬間治療分派；不得因此將尚未審核的技能標記為可執行。
+目前資料庫尚無 `implementation_status='implemented'` 且允許執行的技能規格，因此通用效果執行器仍無法進行任何技能的正向端到端測試。已完成的是執行入口、護盾、固定數值瞬間治療與整數固定值瞬間傷害分派；不得因此將尚未審核的技能標記為可執行。
 
 ### 安全與權限
 
@@ -213,3 +213,39 @@ supabase.rpc('apply_skill_effect_component', {
 - 尚未支援骰式、屬性公式、百分比治療或非戰鬥場景。
 
 瞬間傷害目前不會被錯誤地轉接至舊版直接扣 HP 路徑。下一步必須將通用 damage 元件接到既有 typed damage 管線，完整保留傷害類別、元素抗性、護甲、護盾吸收、死亡判定與傷害事件；在完成前保持未支援。
+
+
+## 瞬間傷害效果契約（v1）
+
+目前的通用傷害元件只接受整數固定傷害，避免在未核准取整規則前執行骰式、屬性公式或百分比傷害：
+
+```json
+{
+  "component_key": "direct_damage",
+  "effect_key": "damage",
+  "runtime": {
+    "source_id": "SPELL-XXX-001",
+    "effect_type": "damage",
+    "amount": 18,
+    "damage_class": "magic",
+    "damage_element": "fire"
+  }
+}
+```
+
+- `amount` 必須是 0 至 1,000,000 的整數；小數、骰式、屬性公式與百分比模式暫不執行。
+- `damage_class` 只接受 `physical`、`magic`、`true`。
+- `magic` 必須明確提供元素；非魔法傷害不得附帶元素。
+- 物理傷害沿用已裝備且有效物品的 `armor_reduction` 總和。
+- 魔法傷害沿用既有元素抗性表；此版本不額外套用物理護甲。
+- 真實傷害沿用 typed damage 定義，忽略元素抗性、護甲與護盾。
+- 非真實傷害沿用舊至新的獨立護盾吸收順序。
+- HP、瀕死、死亡門檻與傷害後控制效果抵抗，沿用既有角色資料及 `private.combat_damage_events` 流程。
+- 每個施法紀錄、目標與元件只會套用一次；重試回傳 `already_applied`。
+- AI 不得提交護甲減傷值，也不能自行指定忽略護甲／護盾；只有 `true` 傷害類別依既有規則略過。
+
+### 目前限制與後續工作
+
+- 目前施法紀錄 `spell_cast_logs` 尚未儲存施法當下的技能規格快照；執行器以施法紀錄的 `spell_id` 對照目前已審核的技能規格與已發布法術，不假設快照存在。後續應補上施法時快照，避免技能規格更新影響舊施法紀錄。
+- 既有傷害公式解析器會回傳 `rounding='unresolved'`；在正式決定小數傷害取整方式前，不開放骰式、屬性公式與百分比傷害。
+- 目前沒有已標記 implemented 且 execution_allowed=true 的技能規格，因此只完成資料庫執行器、純函式 typed damage 測試及未核准來源拒絕測試；尚未完成實際戰鬥中的正向施放／傷害 E2E。
