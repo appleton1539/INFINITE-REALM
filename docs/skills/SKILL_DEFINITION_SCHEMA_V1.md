@@ -329,7 +329,7 @@ supabase.rpc('apply_skill_effect_component', {
 
 - 已建立內部計算器 `private.ir_get_effective_character_attribute(uuid,text)`，不授權客戶端直接呼叫。
 - 已接入副本一般屬性檢定 `private.ir_resolve_instance_attribute_check`。
-- 尚未接入戰鬥攻擊、主動防禦、控制抵抗、法術傷害公式、死亡門檻與 DOT／HOT 計算；這些流程目前仍有直接讀取基礎屬性的程式碼，故不得宣稱 Buff／Debuff 已全域生效。
+- 已接入一般副本屬性檢定、一般攻擊解析、GM／伺服器攻擊入口、玩家對玩家攻擊、反擊（含反擊目標固定防禦 DEX）、玩家主動防禦，以及主動防禦的攻擊者／防禦者屬性來源。
 - 通用效果分派器尚未新增 `modify_attribute` 路由；此契約目前僅供後續執行器與技能規格審核使用。不得將任何 Buff／Debuff 技能標記為可自動執行。
 - 資料庫目前沒有已核准可執行技能規格，故無法完成實際技能施加的正向端到端測試。
 
@@ -338,3 +338,12 @@ supabase.rpc('apply_skill_effect_component', {
 - 計算器位於 `private` schema，使用固定空 `search_path`，撤銷 PUBLIC、anon、authenticated 的直接 EXECUTE。
 - 計算器只讀取角色與有效狀態，不修改基礎屬性，也不執行任何狀態施加。
 - 目前 patch 僅改動一般副本屬性檢定的屬性來源；其他戰鬥入口須逐一遷移，不能只因計算器存在就視為已整合。
+
+
+### 戰鬥攻防整合（第二階段）
+
+- 六個既有戰鬥入口已改用同一個有效屬性計算器：`resolve_combat_attack`、`resolve_combat_attack_trusted`、`resolve_combat_counter_attack`、`resolve_combat_counter_attack_trusted`、`resolve_combat_player_defense`、`submit_combat_pvp_attack`。
+- 攻擊者的攻擊屬性、主動防禦者的指定屬性、反擊者的攻擊屬性，以及計算固定防禦所需的目標 DEX，均會納入有效 Buff／Debuff。
+- 有效屬性仍先以基礎值加上有效效果修正，再依既有公式 `floor((attribute - 10) / 2)` 計算屬性調整值；本次不更動戰技熟練度、武器攻擊加值、裝備防禦加值、AP、骰子、控制效果與閃避限制。
+- 已部署至 Supabase，並以資料庫函式定義檢查六個入口均引用有效屬性計算器、未再直接從角色 JSON 讀取攻防基礎屬性；SECURITY DEFINER 與既有 EXECUTE 權限維持原狀，anon 均無直接執行權限。
+- 尚未完成實際遭遇中的正向端到端攻擊／防禦測試；目前沒有足以安全執行完整戰鬥流程的測試遭遇與核准技能規格。法術傷害、控制抵抗、死亡門檻、DOT／HOT 尚未接入，故仍不可宣稱 Buff／Debuff 已全域生效。
