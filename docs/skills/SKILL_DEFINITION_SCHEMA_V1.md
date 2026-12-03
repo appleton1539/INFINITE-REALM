@@ -246,6 +246,6 @@ supabase.rpc('apply_skill_effect_component', {
 
 ### 目前限制與後續工作
 
-- 目前施法紀錄 `spell_cast_logs` 尚未儲存施法當下的技能規格快照；執行器以施法紀錄的 `spell_id` 對照目前已審核的技能規格與已發布法術，不假設快照存在。後續應補上施法時快照，避免技能規格更新影響舊施法紀錄。
+- `spell_cast_logs` 的 BEFORE INSERT trigger `private.ir_capture_spell_spec_snapshot()` 會自動保存施法當下的技能規格快照；傷害與治療執行器會比對來源規格 ID、source_id、rule_version、implementation_status 與 mechanics。若施法後規格遭修改，快照不一致即拒絕執行。快照建立後另有 trigger 禁止修改。
 - 既有傷害公式解析器會回傳 `rounding='unresolved'`；在正式決定小數傷害取整方式前，不開放骰式、屬性公式與百分比傷害。
 - 目前沒有已標記 implemented 且 execution_allowed=true 的技能規格，因此只完成資料庫執行器、純函式 typed damage 測試及未核准來源拒絕測試；尚未完成實際戰鬥中的正向施放／傷害 E2E。
