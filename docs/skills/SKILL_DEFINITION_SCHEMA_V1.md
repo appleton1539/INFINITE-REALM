@@ -233,7 +233,7 @@ supabase.rpc('apply_skill_effect_component', {
 }
 ```
 
-- `amount` 與 `expression` 必須且只能擇一。固定 `amount` 為 0 至 1,000,000 的數值；`expression` 使用安全傷害公式解析器，支援骰式、四則運算、括號及 STR／DEX／CON／INT／WIS／CHA／WIL／LUK 屬性。
+- `amount` 與 `expression` 必須且只能擇一。固定 `amount` 為 0 至 1,000,000 的數值；`expression` 使用安全傷害公式解析器，支援骰式、四則運算、括號及 STR／DEX／CON／INT／WIS／CHA／WIL／LUK 屬性。公式屬性值取施法者角色資料。
 - `damage_class` 只接受 `physical`、`magic`、`true`。
 - `magic` 必須明確提供元素；非魔法傷害不得附帶元素。
 - 物理傷害沿用已裝備且有效物品的 `armor_reduction` 總和。
