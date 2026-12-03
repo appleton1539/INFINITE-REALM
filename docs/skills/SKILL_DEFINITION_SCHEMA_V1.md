@@ -86,6 +86,7 @@ supabase.rpc('get_skill_context', { p_skill_id: 'SPELL-WAT-002' })
 
 - `execution.ai_readable=true)：表示已登入使用者可讀取已發布技能的規則。
 - `execution.auto_executable=true)：只有在 `implementation_status='implemented'`、`mechanics.execution_allowed=true)，且 `missing_fields=[]` 時才成立。
+- 若 `missing_fields` 欄位不存在或不是陣列，讀取介面會以 `missing_fields_not_declared` 視為缺漏，採 fail-closed，不會誤判為可執行。
 - AI 不能因為規則看起來完整，就自行把技能標記為可執行。
 - 實際施放仍由既有伺服器 RPC 驗證角色所有權、學習狀態、回合、MP、AP、目標與狀態變更。
 - 讀取介面只回傳規則，不會施放技能或修改任何遊戲資料。
