@@ -749,7 +749,7 @@ helper 必須鎖定遭遇戰、目標參戰資料及符合來源的 bind/Wet 狀
 
 ### 仍需使用者核准的行動定義
 
-「防禦反應是否算目標完成一次行動」會直接改變束縛解除時點；另外，攻擊命中後的傷害結算是 GM 的後續程序，不是目標自己的行動。建議採上表契約：防禦反應算目標行動；目標主動攻擊／施法／移動則以該行動本身完成為準。此建議尚未獲使用者核准，因此 runtime 尚不可接線。
+使用者已核准選擇 B：格擋、閃避、反擊等防禦反應不算目標完成下一個主動行動；只有移動、攻擊、施法等主動行動在正式結算完成後才符合期限條件。攻擊命中後若仍等待傷害結算或反擊處理，不得提前視為完成。
 
 ### 本次狀態
 
@@ -886,3 +886,17 @@ Patch：`supabase/patches/20261203_define_water_lock_control_effect_interruption
 - 尚未完成 Water Lock bind/Wet 的正式建立函式，也尚未接入「目標完成下一個行動後」的解除事件；本次不代表水之鎖已可施放。
 
 Patch：`supabase/patches/20261203_add_water_lock_escape_action_gate.sql`
+
+
+## 架構簡化修正（2026-12-03）
+
+為避免每個技能都產生專用 SQL，已調整方向：
+
+- 已移除 `private.ir_attempt_water_lock_escape_before_action(uuid,text)`，並從共用行動限制檢查移除水之鎖專屬呼叫。一般控制效果的 blocked-actions 驗證保留。
+- 水之鎖的掙脫、期限、潮濕與中斷規則保留在 `combat_effect_specs.mechanics` 作為 AI 可讀規格；目前不宣稱已可自動執行。
+- 新增唯讀 RPC `public.get_skill_context(text)`，統一回傳技能基本資料、成本、目標、距離、持續時間、檢定、效果、條件、執行狀態及原始規則。
+- 技能讀取與自動執行分離：已登入使用者可讀取已發布技能；只有實作狀態為 implemented、execution_allowed=true 且 missing_fields 為空時，回傳的 auto_executable 才會是 true。
+- 沒有刪除歷史 patch 檔案，避免破壞部署與稽核軌跡；新增的後續 patch 會撤銷過早加入的水之鎖專用 runtime hook。
+
+通用格式文件：`docs/skills/SKILL_DEFINITION_SCHEMA_V1.md`
+後續修正 patch：`supabase/patches/20261203_unify_skill_context_and_remove_water_lock_hook.sql`
