@@ -294,3 +294,47 @@ supabase.rpc('apply_skill_effect_component', {
 
 
 目前狀態移除執行器已部署，但資料庫沒有任何符合 `implemented + execution_allowed=true + missing_fields=[]` 的技能規格，也沒有進行中的遭遇或有效狀態列。因此已完成函式建立、權限檢查、同遭遇與精確 effect_key 條件檢查，以及未核准來源的 fail-closed 測試；尚未完成實際狀態移除的正向端到端測試。不得將尚未審核的淨化法術標記為可執行。
+
+
+## 臨時屬性修正契約（v1，第一階段）
+
+屬性 Buff／Debuff 不得直接覆寫 `characters.character_data.attributes`。有效屬性由基礎屬性與所有有效臨時修正即時計算：
+
+```json
+{
+  "component_key": "strength_up",
+  "effect_key": "modify_attribute",
+  "runtime": {
+    "effect_type": "buff",
+    "attribute_modifiers": {
+      "STR": 2,
+      "CON": 1
+    },
+    "stack_policy": "independent",
+    "duration_rounds": 2
+  }
+}
+```
+
+### 計算規則
+
+- 基礎值來源為 `characters.character_data.attributes`，不做寫入或反向還原。
+- 目前資料計算器讀取 `character_effects` 中 `status='active'` 且 `effect_type` 為 `buff` 或 `debuff` 的列。
+- 每列使用 `metadata.attribute_modifiers` 保存屬性修正；格式為屬性代碼對應數值，例如 `{"STR":2,"INT":-1}`。
+- 有效屬性 = 基礎屬性 + 所有有效效果的同屬性修正總和。獨立效果因此自然相加；效果到期、取消或失效後即不再計入。
+- 單一效果對單一屬性的修正絕對值不得超過 100；格式錯誤的有效修正會使計算拒絕執行，不會靜默忽略。
+- 此階段不支援百分比、乘算、覆蓋基礎值、屬性上限或下限。公式採加法，最終屬性值在屬性檢定入口四捨五入為整數後計算調整值。
+
+### 已接入與尚未接入
+
+- 已建立內部計算器 `private.ir_get_effective_character_attribute(uuid,text)`，不授權客戶端直接呼叫。
+- 已接入副本一般屬性檢定 `private.ir_resolve_instance_attribute_check`。
+- 尚未接入戰鬥攻擊、主動防禦、控制抵抗、法術傷害公式、死亡門檻與 DOT／HOT 計算；這些流程目前仍有直接讀取基礎屬性的程式碼，故不得宣稱 Buff／Debuff 已全域生效。
+- 通用效果分派器尚未新增 `modify_attribute` 路由；此契約目前僅供後續執行器與技能規格審核使用。不得將任何 Buff／Debuff 技能標記為可自動執行。
+- 資料庫目前沒有已核准可執行技能規格，故無法完成實際技能施加的正向端到端測試。
+
+### 權限與安全
+
+- 計算器位於 `private` schema，使用固定空 `search_path`，撤銷 PUBLIC、anon、authenticated 的直接 EXECUTE。
+- 計算器只讀取角色與有效狀態，不修改基礎屬性，也不執行任何狀態施加。
+- 目前 patch 僅改動一般副本屬性檢定的屬性來源；其他戰鬥入口須逐一遷移，不能只因計算器存在就視為已整合。
