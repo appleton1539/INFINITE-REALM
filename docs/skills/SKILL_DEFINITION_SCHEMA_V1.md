@@ -424,3 +424,16 @@ supabase.rpc('apply_skill_effect_component', {
 - 函式 SECURITY DEFINER、固定空 `search_path`，直接 EXECUTE 權限撤銷 PUBLIC／anon／authenticated。
 - 測試：交易內建立合成召喚效果並結束效果，確認效果狀態正常更新；無效 UUID 被安全忽略，測試 rollback。資料庫目前 NPC character 數量為 0、active encounter 數量為 0、active summon effect 數量為 0，因此無法進行真實 NPC 參戰紀錄移除的正向 E2E。
 - Security Advisor 沒有新增發現；既有 6 項 private schema RLS INFO 與 1 項 Auth leaked-password WARN 仍存在。
+
+
+## 召喚物登記與戰鬥參戰管理（第十階段）
+
+- 新增私有資料表 `private.summoned_entities`，保存來源效果、施法紀錄、技能規格、召喚者、召喚 NPC、遭遇戰、元件、陣營及生命週期狀態。
+- 資料表啟用 RLS，沒有 authenticated／anon 存取權；僅由資料庫內部可信任函式操作。
+- 新增 `private.ir_register_summoned_npc(...)`，作為未來召喚生成器的登記接口。它驗證有效召喚效果、成功施法紀錄、技能規格已實作且允許執行、施法時規格快照一致、GM 權限、召喚者仍在同一場戰鬥，以及目標為存活、active、無 owner 的 NPC。
+- 登記成功後，NPC 自動加入同一場戰鬥，依最大 turn_order + 1 排序，AP 使用 encounter.action_points_per_turn；同時寫入私有召喚登記表及效果 metadata 的 summoned_character_ids。
+- 同一效果重複登記同一 NPC 具冪等回應；同一 NPC 不可在同一戰鬥重複加入。
+- 召喚效果結束時，另一個 trigger 將私有登記狀態更新為 dismissed；前一階段 trigger 會依 metadata 將 NPC 從戰鬥參戰清單停用。
+- 目前尚未建立 NPC 生成器，也尚未將 `apply_skill_effect_component` 的 summon 分支接到此接口；因此本階段是已部署的資料關係與安全登記接口，不代表已能透過玩家施法直接生成 NPC。
+- 目前資料庫 NPC 角色、active encounter、召喚登記皆為 0，無法做正向戰鬥 E2E。已確認函式 SECURITY DEFINER、空 search_path、anon/authenticated 不能直接 EXECUTE。
+- Security Advisor 新增一項 private schema RLS no-policy INFO（summoned_entities），屬刻意封閉的內部資料表；既有六項 INFO 與 Auth leaked-password WARN 仍存在。
