@@ -357,3 +357,11 @@ supabase.rpc('apply_skill_effect_component', {
 - 一般控制狀態抵抗依狀態 metadata 指定的 `resistance_attribute` 讀取目標有效屬性，保留伺服器端 D20、技能加值、情境修正、DC、持續回合及成功後取消狀態的原流程。
 - 已部署並檢查上述三個函式均引用有效屬性計算器，仍為 SECURITY DEFINER、固定空 search_path，anon 無直接 EXECUTE 權限；Security Advisor 沒有新增項目。
 - 尚未完成實際施法與控制抵抗的正向端到端測試；資料庫目前沒有核准可執行的技能規格與可用測試遭遇。預覽用法術傷害函式仍是 preview-only，不代表可執行；DOT／HOT 與其他控制專用抵抗流程尚未全部接入。
+
+
+### DOT／HOT 與傷害死亡門檻整合（第四階段）
+
+- 統一遭遇效果回合結算 `ir_tick_encounter_effects_trusted` 與舊版單一狀態結算 `tick_character_effect`，均改以目標有效 CON 計算 DOT 後的 HP 下限、失能狀態及死亡門檻；HOT 的 HP 上限與恢復規則不變。
+- 一般攻擊傷害 `resolve_combat_damage`、舊版批次法術傷害 `record_spell_damage_batch`、舊版法術效果 `record_spell_effect`，均改用有效 CON。
+- 角色死亡事件 trigger `ir_record_character_death` 在 AFTER UPDATE 階段讀取更新後角色的有效 CON，並將該值寫入死亡事件稽核紀錄。
+- 已部署並確認函式替換成功；尚未進行真實遭遇中的 DOT／HOT、死亡及復活正向端到端測試。CON Buff／Debuff 到期後，HP 與死亡門檻的動態重算時機仍需另行規格化，不能只依賴本階段的傷害結算整合。
