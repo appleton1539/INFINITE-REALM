@@ -388,3 +388,15 @@ supabase.rpc('apply_skill_effect_component', {
 - 僅在 CON 修正效果真正到期時執行；STR／DEX／INT 等其他屬性到期不會觸碰 HP 狀態。
 - 沿用既有角色資料與 `ir.allow_character_resource_change` 保護機制，不修改基礎屬性。
 - 已部署並確認函式可正常建立，SECURITY DEFINER 與原 EXECUTE ACL 保留；Security Advisor 無新增項目。尚未有核准 Buff／Debuff 技能及可用測試遭遇，因此尚未完成正向回合推進 E2E。
+
+
+### CON 修正取消／到期統一同步（第七階段）
+
+- 新增 `private.ir_reconcile_con_after_effect_end()`，由 `character_effects` 的 AFTER UPDATE trigger 呼叫。
+- 當 `buff`／`debuff` 效果由 `active` 轉為 `cancelled` 或 `expired`，且原效果包含 `metadata.attribute_modifiers.CON` 時，重新讀取效果結束後的有效 CON。
+- 依新 CON 同步 `derived_stats.death_threshold`、`incapacitated` 與 `dead`。即使是淨化／解除效果造成的取消，也不會留下舊 CON 門檻。
+- 正式死亡不可逆：原本 `dead=true` 會保持死亡；若目前 HP 已低於或等於新門檻，則標記死亡。
+- 不影響其他屬性效果、不修改基礎屬性，也不新增狀態表。既有回合到期同步仍保留，trigger 同時涵蓋非回合流程的狀態取消。
+- trigger function 位於 private schema、SECURITY DEFINER、固定空 `search_path`，並撤銷 PUBLIC／anon／authenticated 直接 EXECUTE；客戶端不能直接呼叫。
+- 已部署並以交易內合成 CON Debuff 測試：將效果取消後，死亡門檻由效果期間的 -8 還原為基礎有效 CON 對應的 -11；測試最後 rollback，沒有留下測試效果或角色資料變更。
+- 尚未有核准可執行技能與實際遭遇，故此為資料庫觸發器層級測試，不代表已完成遊戲中的淨化／回合端到端測試。
