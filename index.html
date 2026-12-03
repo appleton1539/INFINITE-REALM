@@ -1275,10 +1275,12 @@ el('instanceLobbyList')?.addEventListener('input',event=>{
 });
 el('instanceLobbyList')?.addEventListener('change',event=>{
  const protocol=event.target.closest('[data-ai-room-protocol]');if(!protocol)return;
- const id=protocol.dataset.aiRoomProtocol,root=protocol.closest('article');
+ const id=protocol.dataset.aiRoomProtocol,root=protocol.closest('article'),base=root?.querySelector('[data-ai-room-base-url="'+CSS.escape(id)+'"]');
+ const defaults={'ollama-local':'http://localhost:11434/v1','lmstudio-local':'http://localhost:1234/v1'};
+ if(base&&defaults[protocol.value]&&(!base.value.trim()||base.value.includes('api.example.com')))base.value=defaults[protocol.value];
  window.irAIKeys.setRoomProvider(id,{
   protocol:protocol.value,
-  baseUrl:root?.querySelector('[data-ai-room-base-url="'+CSS.escape(id)+'"]')?.value||'',
+  baseUrl:base?.value||'',
   model:root?.querySelector('[data-ai-room-model="'+CSS.escape(id)+'"]')?.value||''
  });
 });
