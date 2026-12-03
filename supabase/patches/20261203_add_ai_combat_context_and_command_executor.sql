@@ -82,11 +82,11 @@ begin
     'is_npc',c.is_npc,
     'side',cp.side,
     'x',pos.x,'y',pos.y,
-    'ap_remaining',cp.current_action_points,
-    'ap_max',cp.max_action_points,
+    'ap_remaining',case when v_is_gm or c.owner_id=v_user then cp.current_action_points else null end,
+    'ap_max',case when v_is_gm or c.owner_id=v_user then cp.max_action_points else null end,
     'is_active_turn',cp.turn_order=v_enc.active_turn_index,
     'is_alive',not coalesce((c.character_data#>>'{derived_stats,dead}')::boolean,false),
-    'effects',coalesce((
+    'effects',case when v_is_gm or c.owner_id=v_user then coalesce((
       select jsonb_agg(jsonb_build_object(
         'name',e.effect_name,'type',e.effect_type,'key',e.effect_key,
         'remaining_rounds',e.remaining_rounds,
@@ -94,7 +94,7 @@ begin
       ) order by e.created_at)
       from public.character_effects e
       where e.character_id=c.id and e.status='active'
-    ),'[]'::jsonb)
+      ),'[]'::jsonb) else '[]'::jsonb end
   ) order by cp.turn_order),'[]'::jsonb)
   into v_participants
   from public.combat_participants cp
