@@ -21,8 +21,7 @@ begin
   end if;
   return new;
 end;
-$function$
-
+$function$;
 
 drop trigger if exists ir_character_public_profile_sync on public.characters;
 create trigger ir_character_public_profile_sync
@@ -305,8 +304,7 @@ begin
     'template_name',v_template.title
   );
 end;
-$function$
-
+$function$;
 
 revoke all on function private.ir_create_summoned_npc_from_template(uuid,uuid,text,integer) from public, anon, authenticated;
 grant execute on function private.ir_create_summoned_npc_from_template(uuid,uuid,text,integer) to authenticated;
