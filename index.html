@@ -1351,7 +1351,7 @@ el('trainingAiEnableBtn')?.addEventListener('click',()=>{
  const input=el('trainingAiApiKey');if(input?.value.trim())window.irAIKeys.setTrainingKey(input.value);
  if(!window.irAIKeys.enableTraining()){el('trainingAiKeyStatus').textContent='目前選擇的是雲端服務，請先輸入 API Key；本地 Ollama／LM Studio 可不填金鑰。';return;}
  if(input)input.value='';
- el('trainingAiKeyStatus').textContent='已啟用訓練場 AI 模式設定（'+irProviderLabel(irTrainingAiProvider.protocol)+'）。'+(irProviderNeedsKey(irTrainingAiProvider)?'金鑰僅暫存於目前頁面。':'本地模型模式不要求 API Key。')+'模型服務尚未串接，現階段仍需手動操作。';
+ el('trainingAiKeyStatus').textContent='已啟用訓練場 AI 模式設定（'+irProviderLabel(irTrainingAiProvider.protocol)+'）。'+(irProviderNeedsKey(irTrainingAiProvider)?'金鑰僅暫存於目前頁面。':'本地模型模式不要求 API Key。')+(['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol)?'可在下方對話區測試本地模型。':'此 Provider 的推論 Adapter 尚未實作，請使用手動模式。');
 });
 el('trainingAiDisableBtn')?.addEventListener('click',()=>{
  window.irAIKeys.disableTraining();if(el('trainingAiApiKey'))el('trainingAiApiKey').value='';
