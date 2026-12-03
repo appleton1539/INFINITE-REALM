@@ -8,7 +8,10 @@ Implemented in the GitHub Pages frontend as a memory-only configuration layer. T
 
 The room-level AI GM panel and the independent training-center panel allow the user to configure:
 
-- Protocol profile: OpenAI-compatible, Anthropic Messages, Gemini, or Custom.
+- Protocol profile: OpenAI-compatible, Anthropic Messages, Gemini, Custom, Ollama local, or LM Studio local.
+- Ollama local profile defaults to `http://localhost:11434/v1`.
+- LM Studio local profile defaults to `http://localhost:1234/v1`.
+- Local profiles do not require an API key by default; the endpoint and model ID still need to match the local server configuration.
 - Base URL / endpoint.
 - Model ID.
 - User-supplied API key.
@@ -27,9 +30,11 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 ## Important limitations
 
 - Selecting a protocol currently saves a configuration choice only. No fetch request is sent to any AI provider.
+- Ollama and LM Studio are currently UI configuration profiles only; no local inference request, connection test, model discovery, or CORS diagnostic is implemented.
 - Custom protocol is a placeholder; arbitrary request schemas and authentication headers are not implemented.
 - No automatic model discovery or universal connection test is implemented.
-- Provider CORS policies may prevent direct browser calls even when credentials and endpoint are correct.
+- Provider CORS policies may prevent direct browser calls even when credentials and endpoint are correct. A browser-hosted GitHub Pages app calling `localhost` reaches the local machine running that browser, not a remote GM's computer.
+- A shared GM-hosted local model cannot be reached by remote players through `localhost`. Shared mode will require a deliberate secure relay or authenticated network endpoint; do not expose Ollama or LM Studio directly to the public internet.
 - Some services do not expose an API, and consumer subscriptions or login tokens are not necessarily API keys.
 - Supporting a provider requires implementing and testing its request format, authentication, response parsing, error handling, and structured-output behavior.
 - Never place a provider key in frontend source code or Supabase records.
@@ -37,12 +42,13 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 
 ## Next implementation stages
 
-1. Implement protocol-specific request adapters for OpenAI-compatible, Anthropic Messages, and Gemini.
+1. Implement protocol-specific request adapters for OpenAI-compatible, Anthropic Messages, Gemini, Ollama, and LM Studio (the latter two can use OpenAI-compatible chat completions where supported).
 2. Add explicit user-triggered connection tests, with no key transmission until the user initiates the test or AI action.
 3. Normalize provider responses into a strict AI GM action proposal schema.
 4. Validate action proposals in the frontend and execute only through the existing server-authoritative `execute_ai_combat_command` RPC.
 5. Keep AP, MP, movement, turn ownership, spell knowledge, target legality, and other game rules authoritative on the server.
 6. Add per-provider CORS and error diagnostics without logging API keys or Authorization headers.
+7. Implement two distinct local-AI use cases: personal local AI in each user's browser session, and a single GM-hosted model as the authoritative shared GM. Keep the GM-hosted connection behind an authenticated relay or other controlled transport.
 
 ## Related implementation
 
