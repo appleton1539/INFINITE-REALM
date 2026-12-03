@@ -437,3 +437,73 @@ supabase.rpc('apply_skill_effect_component', {
 - 目前尚未建立 NPC 生成器，也尚未將 `apply_skill_effect_component` 的 summon 分支接到此接口；因此本階段是已部署的資料關係與安全登記接口，不代表已能透過玩家施法直接生成 NPC。
 - 目前資料庫 NPC 角色、active encounter、召喚登記皆為 0，無法做正向戰鬥 E2E。已確認函式 SECURITY DEFINER、空 search_path、anon/authenticated 不能直接 EXECUTE。
 - Security Advisor 新增一項 private schema RLS no-policy INFO（summoned_entities），屬刻意封閉的內部資料表；既有六項 INFO 與 Auth leaked-password WARN 仍存在。
+
+
+## NPC 模板與召喚實體建立（第一階段）
+
+### NPC 模板資料契約 v1
+
+NPC 模板使用既有內容資料庫，不新增第二套 NPC 模板表：
+
+- \`entries.category='npcs'\`
+- 至少一個 \`entry_versions.status='published'\`
+- \`entry_versions.structured_data.npc_template\` 必須是以下格式：
+
+\`\`\`json
+{
+  "npc_template": {
+    "version": 1,
+    "character_data": {
+      "cname": "守墓骷髏",
+      "crace": "不死生物",
+      "cclass": "近戰召喚物",
+      "attributes": {
+        "STR": 10,
+        "DEX": 8,
+        "CON": 10,
+        "INT": 3,
+        "WIS": 5,
+        "CHA": 2,
+        "WIL": 6,
+        "LUK": 5
+      },
+      "known_skills": [],
+      "spells": [],
+      "passives": [],
+      "known_techniques": []
+    }
+  }
+}
+\`\`\`
+
+八項基礎屬性都必須是 1 至 100 的 JSON 數字；HP／MP 不由模板覆寫，而由角色資料庫觸發器依 CON／INT 計算。NPC 建立時會初始化 LUK 儲備、設為存活、沒有玩家 owner，並以獨立的 entries／entry_versions 草稿記錄作為 characters.source_entry_id。模板來源與召喚來源會寫入角色資料及版本快照。
+
+### 召喚元件契約
+
+\`\`\`json
+{
+  "component_key": "summon_guard",
+  "effect_key": "summon",
+  "runtime": {
+    "effect_type": "summon",
+    "effect_key": "summon",
+    "source_id": "SPELL-XXX-001",
+    "template_entry_id": "已發布 NPC 模板 entry UUID",
+    "max_summons": 1,
+    "side": "ally"
+  }
+}
+\`\`\`
+
+- 模板 UUID 必須與技能規格固定值相同，不接受 AI 或前端臨時替換模板。
+- max_summons 必須明確為 1 至 20 的整數；side 必須明確為 ally、enemy 或 neutral。
+- 每個 summon effect、component_key、spawn_index 只建立一個實體；重試回傳既有登記結果。
+- 建立流程要求已成功施法、不可變技能快照相符、來源規格已核准執行、召喚者在 active encounter 參戰，且呼叫者是該場 GM 或管理員。
+- NPC 加入 combat_participants 後沿用既有回合順序與 AP；召喚登記寫入 private.summoned_entities。
+- NPC 不應出現在玩家公開角色清單；角色公開資料同步觸發器已排除 is_npc=true 的角色。
+
+### 目前實作邊界
+
+已部署 \`private.ir_create_summoned_npc_from_template(...)\`，負責驗證模板、建立獨立 NPC character、加入遭遇並登記召喚來源。 \`summoned_entities.spawn_index\` 已建立，供單次召喚多個實體時做冪等識別。
+
+**尚未完成：** 通用 \`apply_skill_effect_component\` 尚未加入 summon 分支；目前沒有已發布 NPC 模板、已核准可執行的 summon 技能規格，也沒有 active encounter，因此尚未完成正向召喚 E2E。此函式是後端建立器，不代表玩家已能在網站上施放召喚技能。下一階段需建立 NPC 模板管理流程，再把 summon 元件接入通用分派器。
