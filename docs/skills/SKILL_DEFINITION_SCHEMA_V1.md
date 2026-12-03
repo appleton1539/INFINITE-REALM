@@ -412,3 +412,15 @@ supabase.rpc('apply_skill_effect_component', {
 - 本階段只處理既有 `character_effects` 中的召喚效果關係。召喚物實體生成／角色實體生命週期的通用執行器尚未完成，因此不宣稱已完成召喚 NPC 實體刪除或場景移除；未來召喚系統必須將召喚實體與此效果關係連結，並在召喚效果過期時同步移除實體。
 - 已部署並以交易內測試驗證：一般持續效果死亡時過期、一般召喚效果死亡時過期、明確設置 `persist_after_source_death=true` 的召喚效果保留；測試交易已 rollback。
 - 函式維持 SECURITY DEFINER、固定空 `search_path`，撤銷 PUBLIC／anon／authenticated 直接 EXECUTE。Security Advisor 未新增發現。
+
+
+## 召喚效果結束時移除戰鬥中的召喚 NPC（第九階段）
+
+- 新增 `private.ir_dismiss_summoned_npcs_on_effect_end()`，由 `character_effects` 的 AFTER UPDATE trigger 呼叫。
+- 召喚效果從 `active` 轉為 `expired` 或 `cancelled` 時，讀取效果 metadata 的 `summoned_character_ids` UUID 陣列。
+- 只會將同一個 active encounter 中、召喚者也在場且仍 active 的 NPC 參戰紀錄設為 `is_active=false`、AP 歸零；不會將玩家角色移出戰鬥。若效果有 `source_instance_id`，還要求 encounter 的 `instance_id` 相符。
+- 召喚效果的可信任執行器未來必須將建立的 NPC character UUID 寫入 `metadata.summoned_character_ids`，並填妥 `source_character_id`／`source_instance_id`。目前尚未有通用召喚 NPC 生成器，不能只靠此 trigger 自動建立或刪除 NPC 資料列。
+- 目前 schema 沒有獨立的世界場景 NPC 實體表，因此本階段能確實處理的是戰鬥參戰清單；非戰鬥場景的實體移除仍待場景實體系統建立後接通。
+- 函式 SECURITY DEFINER、固定空 `search_path`，直接 EXECUTE 權限撤銷 PUBLIC／anon／authenticated。
+- 測試：交易內建立合成召喚效果並結束效果，確認效果狀態正常更新；無效 UUID 被安全忽略，測試 rollback。資料庫目前 NPC character 數量為 0、active encounter 數量為 0、active summon effect 數量為 0，因此無法進行真實 NPC 參戰紀錄移除的正向 E2E。
+- Security Advisor 沒有新增發現；既有 6 項 private schema RLS INFO 與 1 項 Auth leaked-password WARN 仍存在。
