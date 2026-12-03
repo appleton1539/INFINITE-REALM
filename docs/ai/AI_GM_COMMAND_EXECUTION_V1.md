@@ -101,7 +101,7 @@
 
 ## 已完成與未完成
 
-### 已完成（資料庫）
+### 已完成（資料庫與前端橋接）
 
 - AI 戰鬥上下文讀取 RPC
 - 結構化 AI 動作執行 RPC
@@ -110,6 +110,7 @@
 - 伺服器端 AP／MP／回合／控制效果／技能學習驗證
 - 多動作交易式全成或全敗
 - request_id 冪等紀錄
+- 前端已暴露 `window.irAICombat.getContext(...)`、`window.irAICombat.execute(...)` 與 `createRequestId()`，供未來 AI 對話服務呼叫
 
 ### 尚未完成
 
