@@ -1219,7 +1219,7 @@ window.irAIKeys={
  getTrainingProvider(){return {...irTrainingAiProvider};},
  enableTraining(){if(!irTrainingAiKey)return false;irTrainingAiMode=true;return true;},
  disableTraining(){irTrainingAiMode=false;irTrainingAiKey='';irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};return true;},
- clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};}
+ clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key]').forEach(input=>input.value='');['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 金鑰；目前為手動訓練模式。';}
 };
 async function loadInstanceLobby(){
  const list=el('instanceLobbyList'),tools=el('instanceGmTools'),notice=el('instancePlayerNotice');
