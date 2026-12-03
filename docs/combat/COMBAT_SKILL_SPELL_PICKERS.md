@@ -864,3 +864,25 @@ Patch：`supabase/patches/20261202_define_water_lock_fixed_dc_escape_check.sql`
 - 水之鎖仍不可自動施放；需先完成 bind/Wet 狀態建立、施法距離驗證、施法中斷檢查及後續生命週期的伺服器端實作與測試。
 
 Patch：`supabase/patches/20261203_define_water_lock_control_effect_interruptions.sql`
+
+
+## 水之鎖：行動開始時提前掙脫判定入口（2026-12-03）
+
+### 本次實作
+
+- 新增私有函式 `private.ir_attempt_water_lock_escape_before_action(character_id, action_category)`。
+- 將此判定接入共用 `private.ir_assert_character_action_allowed`，因此目前已呼叫該共用檢查的正式行動入口（移動、攻擊、角色施法、NPC 施法、玩家防禦／反擊等）會先檢查是否存在來源為 `SPELL-WAT-002` 的有效 `bind`。
+- 判定使用伺服器 D20：`D20 + 目標 STR 調整值)，對抗 `DC = 10 + 施法者 INT 調整值)。
+- 成功時只解除同一施法紀錄、同一來源規格的 Water Lock bind 與 Wet；失敗時保留束縛，後續仍由既有 blocked-actions 閘門決定該行動能否繼續。
+- 函式會驗證施法紀錄、戰鬥參與者、來源規格完整性，並要求來源規格已標記 implemented 且 execution_allowed=true；目前規格未啟用，因此 fail-closed。
+- 私有函式不授予 anon/authenticated 直接執行權限。
+
+### 驗證結果與限制
+
+- Supabase 函式建立成功；`search_path` 固定為空字串。
+- 使用現有角色在交易中測試「沒有 Water Lock bind」的共用行動閘門，通過且已 rollback，沒有建立或修改角色狀態。
+- ACL 回查：兩個私有函式對 anon/authenticated 的直接 EXECUTE 均為 false。
+- 本次資料庫沒有有效 bind 或 Wet 狀態，因此尚未進行正向掙脫骰測試。
+- 尚未完成 Water Lock bind/Wet 的正式建立函式，也尚未接入「目標完成下一個行動後」的解除事件；本次不代表水之鎖已可施放。
+
+Patch：`supabase/patches/20261203_add_water_lock_escape_action_gate.sql`
