@@ -23,7 +23,8 @@ updated_at=now(),
 rule_version=rule_version+1
 where source_id='SPELL-WAT-002'
   and implementation_status='needs_specification'
-  and coalesce(mechanics->'execution_allowed','false'::jsonb)='false'::jsonb;
+  and coalesce(mechanics->'execution_allowed','false'::jsonb)='false'::jsonb
+  and mechanics->'target_action_completion' is null;
 
 create or replace function private.ir_assert_character_action_allowed(
   p_character_id uuid,
