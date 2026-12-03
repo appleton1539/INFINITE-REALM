@@ -2829,6 +2829,31 @@ window.addEventListener('ir-submit-script',async event=>{
  }catch(e){el('submsg').textContent='雲端投稿失敗：'+(e?.message||String(e));}
  finally{button.disabled=false;button.textContent='送交管理員審核';}
 });
+// AI GM combat bridge: context retrieval and server-authoritative action submission.
+window.irAICombat={
+ async getContext(encounterId,characterId){
+  if(!currentUser)throw new Error('請先登入才能讀取 AI 戰鬥上下文。');
+  if(!encounterId||!characterId)throw new Error('缺少戰鬥或角色 ID。');
+  const {data,error}=await db.rpc('get_ai_combat_context',{
+   p_encounter_id:encounterId,p_character_id:characterId
+  });
+  if(error)throw error;
+  return data;
+ },
+ async execute({encounterId,characterId,actions,requestId}={}){
+  if(!currentUser)throw new Error('請先登入才能執行 AI 戰鬥指令。');
+  if(!encounterId||!characterId)throw new Error('缺少戰鬥或角色 ID。');
+  if(!Array.isArray(actions)||actions.length<1||actions.length>5)throw new Error('一次必須提交 1 至 5 個動作。');
+  const id=requestId||crypto.randomUUID();
+  const {data,error}=await db.rpc('execute_ai_combat_command',{
+   p_request_id:id,p_encounter_id:encounterId,
+   p_character_id:characterId,p_actions:actions
+  });
+  if(error)throw error;
+  return data;
+ },
+ createRequestId(){return crypto.randomUUID();}
+};
 try{
  await refreshAccount();
  await loadPublicScripts();
