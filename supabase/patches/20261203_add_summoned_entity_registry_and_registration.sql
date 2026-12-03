@@ -44,7 +44,7 @@ declare
 begin
   if v_user is null then raise exception '請先登入。'; end if;
   if p_source_effect_id is null or p_summoned_character_id is null
-     or p_side not in ('ally','enemy','neutral')
+     or p_side is null or p_side not in ('ally','enemy','neutral')
      or nullif(btrim(p_component_key),'') is null then raise exception '召喚物登記參數不完整。'; end if;
   select role::text into v_role from public.profiles where id=v_user;
   select * into v_effect from public.character_effects where id=p_source_effect_id for update;
