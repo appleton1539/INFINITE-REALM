@@ -217,7 +217,7 @@ supabase.rpc('apply_skill_effect_component', {
 
 ## 瞬間傷害效果契約（v1）
 
-目前的通用傷害元件只接受整數固定傷害，避免在未核准取整規則前執行骰式、屬性公式或百分比傷害：
+目前的通用傷害元件接受整數固定傷害，或使用安全公式解析器的骰式／屬性公式傷害。公式完整計算後，於進入護甲、元素抗性及護盾流程前統一四捨五入：
 
 ```json
 {
@@ -226,14 +226,14 @@ supabase.rpc('apply_skill_effect_component', {
   "runtime": {
     "source_id": "SPELL-XXX-001",
     "effect_type": "damage",
-    "amount": 18,
+    "expression": "2d6 + INT",
     "damage_class": "magic",
     "damage_element": "fire"
   }
 }
 ```
 
-- `amount` 必須是 0 至 1,000,000 的整數；小數、骰式、屬性公式與百分比模式暫不執行。
+- `amount` 與 `expression` 必須且只能擇一。固定 `amount` 為 0 至 1,000,000 的數值；`expression` 使用安全傷害公式解析器，支援骰式、四則運算、括號及 STR／DEX／CON／INT／WIS／CHA／WIL／LUK 屬性。
 - `damage_class` 只接受 `physical`、`magic`、`true`。
 - `magic` 必須明確提供元素；非魔法傷害不得附帶元素。
 - 物理傷害沿用已裝備且有效物品的 `armor_reduction` 總和。
@@ -249,3 +249,13 @@ supabase.rpc('apply_skill_effect_component', {
 - `spell_cast_logs` 的 BEFORE INSERT trigger `private.ir_capture_spell_spec_snapshot()` 會自動保存施法當下的技能規格快照；傷害與治療執行器會比對來源規格 ID、source_id、rule_version、implementation_status 與 mechanics。若施法後規格遭修改，快照不一致即拒絕執行。快照建立後另有 trigger 禁止修改。
 - 既有傷害公式解析器會回傳 `rounding='unresolved'`；在正式決定小數傷害取整方式前，不開放骰式、屬性公式與百分比傷害。
 - 目前沒有已標記 implemented 且 execution_allowed=true 的技能規格，因此只完成資料庫執行器、純函式 typed damage 測試及未核准來源拒絕測試；尚未完成實際戰鬥中的正向施放／傷害 E2E。
+
+
+### 傷害四捨五入規則（已核准）
+
+- 公式先完成全部骰值、屬性與四則運算，再進行一次四捨五入。
+- 使用 PostgreSQL `round(numeric)`：對非負傷害，恰好 .5 時向上進位（例如 12.5 → 13）。
+- 取整發生於護甲、元素抗性、護盾吸收之前。
+- 固定數值 `amount` 也會經過同一個取整步驟；整數結果不變。
+- 公式結果小於 0 或超過 1,000,000 時拒絕執行。
+- 回傳資料保留 `unrounded_amount`、`rounded_damage`、`rounding='nearest_half_up'` 及公式骰值紀錄。
