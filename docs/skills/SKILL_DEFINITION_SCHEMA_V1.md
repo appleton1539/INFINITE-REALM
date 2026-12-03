@@ -109,7 +109,7 @@ supabase.rpc('get_skill_context', { p_skill_id: 'SPELL-WAT-002' })
 
 ## v1 範圍與非目標
 
-已建立通用讀取 envelope；尚未建立通用效果執行器，也沒有將既有技能逐一改寫成完全一致的 JSON。v1 不變更既有傷害、治療、狀態效果或施法結算流程。
+已建立通用讀取 envelope 與效果分派入口，並逐步將效果類型接入既有可信任結算流程。技能資料仍須逐一完成規格審核；沒有通過審核的技能不會因執行器存在而自動啟用。
 
 
 ## 通用效果執行器 v1（第一階段）
@@ -132,15 +132,15 @@ supabase.rpc('apply_skill_effect_component', {
 | 控制效果 | 已接上既有控制執行器 | `apply_combat_control_effect` |
 | 持續傷害 DOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
 | 持續治療 HOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
-| 瞬間傷害 | 已接入整數固定值 v1 | `private.ir_apply_instant_damage_trusted`；共用 typed damage、裝備護甲、護盾、HP／死亡與傷害事件流程 |
+| 瞬間傷害 | 已接入固定值與公式 v1 | `private.ir_apply_instant_damage_trusted`；共用 typed damage、裝備護甲、護盾、HP／死亡與傷害事件流程 |
 | 瞬間治療 | 已接入固定數值模式 | `private.record_spell_effect`；有來源快照驗證與元件級重複呼叫防護 |
 | 護盾 | 已接入通用執行器 | `apply_combat_shield_effect`；沿用 `character_effects` 與既有傷害吸收流程 |
 | 狀態移除／淨化 | 尚未接入 | 保留 GM 狀態解除流程 |
 | 屬性修正、召喚、位移、資源轉移 | 尚未接入 | 需要各自明確的通用資料契約 |
 
-執行入口會先檢查來源規格已標記為 `implemented`、`execution_allowed=true)、`missing_fields=[])，並確認來源元件確實存在。未知或未支援的效果類型一律拒絕，不會由 AI 猜測後執行。
+執行入口會先檢查來源規格已標記為 `implemented`、`execution_allowed=true`、`missing_fields=[]`，並確認來源元件確實存在。未知或未支援的效果類型一律拒絕，不會由 AI 猜測後執行。
 
-目前資料庫尚無 `implementation_status='implemented'` 且允許執行的技能規格，因此通用效果執行器仍無法進行任何技能的正向端到端測試。已完成的是執行入口、護盾、固定數值瞬間治療與整數固定值瞬間傷害分派；不得因此將尚未審核的技能標記為可執行。
+目前資料庫尚無 `implementation_status='implemented'` 且允許執行的技能規格，因此通用效果執行器仍無法進行任何技能的正向端到端測試。已完成的是執行入口、護盾、固定數值瞬間治療，以及支援公式與四捨五入的瞬間傷害分派；不得因此將尚未審核的技能標記為可執行。
 
 ### 安全與權限
 
@@ -191,7 +191,7 @@ supabase.rpc('apply_skill_effect_component', {
 
 ## 瞬間治療效果契約（v1）
 
-目前只接受固定數值，避免混入尚未定義的治療骰式或百分比取整規則：
+目前只接受固定數值；治療骰式、屬性公式與百分比模式尚未接入：
 
 ```json
 {
@@ -212,12 +212,12 @@ supabase.rpc('apply_skill_effect_component', {
 - 同一施法紀錄、目標與元件的重試會回傳 `already_applied`，不會重複增加 HP。
 - 尚未支援骰式、屬性公式、百分比治療或非戰鬥場景。
 
-瞬間傷害目前不會被錯誤地轉接至舊版直接扣 HP 路徑。下一步必須將通用 damage 元件接到既有 typed damage 管線，完整保留傷害類別、元素抗性、護甲、護盾吸收、死亡判定與傷害事件；在完成前保持未支援。
+瞬間傷害已接入既有 typed damage 管線，保留傷害類別、元素抗性、護甲、護盾吸收、死亡判定與傷害事件。
 
 
 ## 瞬間傷害效果契約（v1）
 
-目前的通用傷害元件接受整數固定傷害，或使用安全公式解析器的骰式／屬性公式傷害。公式完整計算後，於進入護甲、元素抗性及護盾流程前統一四捨五入：
+通用傷害元件接受固定數值，或使用安全公式解析器的骰式／屬性公式傷害。公式完整計算後，於進入護甲、元素抗性及護盾流程前統一四捨五入：
 
 ```json
 {
@@ -247,8 +247,8 @@ supabase.rpc('apply_skill_effect_component', {
 ### 目前限制與後續工作
 
 - `spell_cast_logs` 的 BEFORE INSERT trigger `private.ir_capture_spell_spec_snapshot()` 會自動保存施法當下的技能規格快照；傷害與治療執行器會比對來源規格 ID、source_id、rule_version、implementation_status 與 mechanics。若施法後規格遭修改，快照不一致即拒絕執行。快照建立後另有 trigger 禁止修改。
-- 既有傷害公式解析器會回傳 `rounding='unresolved'`；在正式決定小數傷害取整方式前，不開放骰式、屬性公式與百分比傷害。
-- 目前沒有已標記 implemented 且 execution_allowed=true 的技能規格，因此只完成資料庫執行器、純函式 typed damage 測試及未核准來源拒絕測試；尚未完成實際戰鬥中的正向施放／傷害 E2E。
+- 傷害公式解析器本身保留未取整的精確結果；傷害執行器在完整公式計算後統一取整。百分比傷害仍未接入。
+- 目前沒有已標記 implemented 且 execution_allowed=true 的技能規格，因此尚未完成實際戰鬥中的正向施放／傷害 E2E；不得將此狀態描述為已完成實戰測試。
 
 
 ### 傷害四捨五入規則（已核准）
