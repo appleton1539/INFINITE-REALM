@@ -110,3 +110,41 @@ supabase.rpc('get_skill_context', { p_skill_id: 'SPELL-WAT-002' })
 ## v1 範圍與非目標
 
 已建立通用讀取 envelope；尚未建立通用效果執行器，也沒有將既有技能逐一改寫成完全一致的 JSON。v1 不變更既有傷害、治療、狀態效果或施法結算流程。
+
+
+## 通用效果執行器 v1（第一階段）
+
+新增統一 RPC：
+
+```ts
+supabase.rpc('apply_skill_effect_component', {
+  p_source_effect_spec_id: '<combat_effect_specs.id>',
+  p_cast_log_id: '<spell_cast_logs.id>',
+  p_target_character_id: '<characters.id>',
+  p_effect_key: 'burning'
+})
+```
+
+此 RPC 是效果分派入口，不重寫既有結算邏輯，而是呼叫既有可信任執行器：
+
+| 效果類型 | v1 狀態 | 後端 |
+|---|---|---|
+| 控制效果 | 已接上既有控制執行器 | `apply_combat_control_effect` |
+| 持續傷害 DOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
+| 持續治療 HOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
+| 瞬間傷害 | 尚未接入 | 保留既有傷害結算 RPC |
+| 瞬間治療 | 尚未接入 | 尚無統一通用結算器 |
+| 護盾 | 尚未接入 | 保留既有護盾吸收與狀態流程 |
+| 狀態移除／淨化 | 尚未接入 | 保留 GM 狀態解除流程 |
+| 屬性修正、召喚、位移、資源轉移 | 尚未接入 | 需要各自明確的通用資料契約 |
+
+執行入口會先檢查來源規格已標記為 `implemented`、`execution_allowed=true)、`missing_fields=[])，並確認來源元件確實存在。未知或未支援的效果類型一律拒絕，不會由 AI 猜測後執行。
+
+此版本尚未有可正向執行的技能資料：目前資料庫尚無 `implementation_status='implemented'` 的技能規格，因此只能驗證拒絕路徑與權限，不能宣稱 DOT／HOT／控制效果已完成端到端遊戲測試。
+
+### 安全與權限
+
+- RPC 使用 `SECURITY INVOKER`、空 `search_path`。
+- 只授權 authenticated，撤銷 PUBLIC 與 anon。
+- 實際效果仍由既有後端檢查 GM 身分、遭遇、施法紀錄、目標參戰狀態與來源規格。
+- 不接受 AI 直接提交 HP、MP、傷害總值或任意狀態欄位。
