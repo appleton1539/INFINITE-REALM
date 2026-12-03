@@ -29,8 +29,10 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 
 ## Important limitations
 
-- Selecting a protocol currently saves a configuration choice only. No fetch request is sent to any AI provider.
-- Ollama and LM Studio are currently UI configuration profiles only; no local inference request, connection test, model discovery, or CORS diagnostic is implemented.
+- Cloud protocol selections currently save configuration only; cloud inference adapters are not implemented.
+- Ollama and LM Studio local inference is implemented in the Training Center using OpenAI-compatible `POST /v1/chat/completions` requests. Room-level profiles still only save configuration and do not invoke a model.
+- No model discovery or standalone connection-test button is implemented; sending the first training message is the connection test.
+- Local endpoints are restricted client-side to localhost/loopback addresses; browser CORS settings may still block requests.
 - Custom protocol is a placeholder; arbitrary request schemas and authentication headers are not implemented.
 - No automatic model discovery or universal connection test is implemented.
 - Provider CORS policies may prevent direct browser calls even when credentials and endpoint are correct. A browser-hosted GitHub Pages app calling `localhost` reaches the local machine running that browser, not a remote GM's computer.
@@ -42,8 +44,8 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 
 ## Next implementation stages
 
-1. Implement protocol-specific request adapters for OpenAI-compatible, Anthropic Messages, Gemini, Ollama, and LM Studio (the latter two can use OpenAI-compatible chat completions where supported).
-2. Add explicit user-triggered connection tests, with no key transmission until the user initiates the test or AI action.
+1. Add model discovery and explicit user-triggered connection tests for Ollama and LM Studio.
+2. Implement cloud protocol adapters for OpenAI-compatible, Anthropic Messages, and Gemini.
 3. Normalize provider responses into a strict AI GM action proposal schema.
 4. Validate action proposals in the frontend and execute only through the existing server-authoritative `execute_ai_combat_command` RPC.
 5. Keep AP, MP, movement, turn ownership, spell knowledge, target legality, and other game rules authoritative on the server.
