@@ -490,13 +490,14 @@ NPC 模板使用既有內容資料庫，不新增第二套 NPC 模板表：
     "source_id": "SPELL-XXX-001",
     "template_entry_id": "已發布 NPC 模板 entry UUID",
     "max_summons": 1,
+    "duration_rounds": 3,
     "side": "ally"
   }
 }
 ```
 
 - 模板 UUID 必須與技能規格固定值相同，不接受 AI 或前端臨時替換模板。
-- max_summons 必須明確為 1 至 20 的整數；side 必須明確為 ally、enemy 或 neutral。
+- max_summons 必須明確為 1 至 20 的整數；duration_rounds 必須明確為 1 至 1000 的整數；side 必須明確為 ally、enemy 或 neutral。
 - 每個 summon effect、component_key、spawn_index 只建立一個實體；重試回傳既有登記結果。
 - 建立流程要求已成功施法、不可變技能快照相符、來源規格已核准執行、召喚者在 active encounter 參戰，且呼叫者是該場 GM 或管理員。
 - NPC 加入 combat_participants 後沿用既有回合順序與 AP；召喚登記寫入 private.summoned_entities。
