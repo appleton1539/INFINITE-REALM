@@ -122,3 +122,17 @@
 - 完整的有效戰鬥端到端測試（目前沒有 active encounter）
 
 因此，目前已完成的是 AI GM 的「資料上下文與安全執行底座」，還不是已能理解自然語言的完整 AI GM。
+
+
+## 測試紀錄（2026-12-03）
+
+以下測試使用交易內的臨時戰鬥資料，結束時全部 rollback，沒有留下測試遭遇或角色資源變更：
+
+- **移動成功：** 從 (1,1) 移動至 (2,1)，距離 1 公尺，伺服器扣除 1 AP，剩餘 2 AP。
+- **冪等性：** 使用相同 request_id 再送一次相同指令，回傳 already_executed，不會再次移動或扣除 AP。
+- **AP 不足整批回滾：** 先提交需要 3 AP 的移動，再提交第二次移動；第二步因 AP 不足失敗後，第一步的位置與 AP 扣除均回滾，角色回到原座標且保留 3 AP。
+- **玩家資料隔離：** 玩家可讀取自己角色 AP，但同場其他角色的 AP 與狀態效果會隱藏。
+- **權限與函式設定：** anon EXECUTE=false、authenticated EXECUTE=true；公開 RPC 為 SECURITY INVOKER，內部資料存取／執行函式為 SECURITY DEFINER 且固定空 search_path。
+- **前端橋接語法：** Node.js syntax check 通過。
+
+目前沒有 active encounter，也沒有任何已學且已發布法術，因此尚未進行真實施法動作的端到端測試。Security Advisor 仍有 8 個 private schema 的 RLS 無 policy INFO（均為刻意不授權前端直接存取的內部資料表）及 1 個 Auth leaked-password protection WARN；沒有因本次 RPC 新增其他 Advisor 發現。
