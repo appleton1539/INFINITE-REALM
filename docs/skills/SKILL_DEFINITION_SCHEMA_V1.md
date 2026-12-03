@@ -507,6 +507,6 @@ NPC 模板使用既有內容資料庫，不新增第二套 NPC 模板表：
 
 已部署 `private.ir_create_summoned_npc_from_template(...)`，負責驗證模板、建立獨立 NPC character、加入遭遇並登記召喚來源。 `summoned_entities.spawn_index` 已建立，供單次召喚多個實體時做冪等識別。
 
-通用 `apply_skill_effect_component` 已新增 summon 分支，並由 `private.ir_apply_summon_component_trusted(...)` 建立召喚效果、按規格數量逐一建立 NPC、寫入召喚登記。召喚效果掛在施法者身上，依 `duration_rounds` 在回合輪替時遞減；效果到期或取消時，既有退場觸發器會將召喚 NPC 從參戰名單停用。施法紀錄、技能快照、模板發布狀態、GM 權限、參戰狀態與 spawn_index 冪等性均由資料庫驗證。
+通用 `apply_skill_effect_component` 已新增 summon 分支，並由 `private.ir_apply_summon_component_trusted(...)` 建立召喚效果、按規格數量逐一建立 NPC、寫入召喚登記。召喚效果掛在施法者身上，依 `duration_rounds` 在回合輪替時遞減；效果到期或取消時，既有退場觸發器會將召喚 NPC 從參戰名單停用；召喚 NPC 正式死亡時，登記狀態會獨立標記為 dead，不會與 GM 主動解除召喚的 dismissed 混淆。施法紀錄、技能快照、模板發布狀態、GM 權限、參戰狀態與 spawn_index 冪等性均由資料庫驗證。
 
 **尚未完成：** 目前沒有已發布 NPC 模板、已核准可執行的 summon 技能規格，也沒有 active encounter，因此尚未完成正向召喚 E2E。網站尚未提供 NPC 模板管理介面；需先建立並發布符合 v1 契約的 NPC 模板，再完成一個實際召喚技能規格，才能進行真實戰鬥測試。
