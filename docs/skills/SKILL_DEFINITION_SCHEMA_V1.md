@@ -330,7 +330,7 @@ supabase.rpc('apply_skill_effect_component', {
 - 已建立內部計算器 `private.ir_get_effective_character_attribute(uuid,text)`，不授權客戶端直接呼叫。
 - 已接入副本一般屬性檢定 `private.ir_resolve_instance_attribute_check`。
 - 已接入一般副本屬性檢定、一般攻擊解析、GM／伺服器攻擊入口、玩家對玩家攻擊、反擊（含反擊目標固定防禦 DEX）、玩家主動防禦，以及主動防禦的攻擊者／防禦者屬性來源。
-- 通用效果分派器尚未新增 `modify_attribute` 路由；此契約目前僅供後續執行器與技能規格審核使用。不得將任何 Buff／Debuff 技能標記為可自動執行。
+- 通用效果分派器已新增 `modify_attribute` 路由，並由 private schema 的可信任 resolver 建立效果紀錄。仍不得將未完成規格審核的 Buff／Debuff 技能標記為可自動執行。
 - 資料庫目前沒有已核准可執行技能規格，故無法完成實際技能施加的正向端到端測試。
 
 ### 權限與安全
@@ -365,3 +365,17 @@ supabase.rpc('apply_skill_effect_component', {
 - 一般攻擊傷害 `resolve_combat_damage`、舊版批次法術傷害 `record_spell_damage_batch`、舊版法術效果 `record_spell_effect`，均改用有效 CON。
 - 角色死亡事件 trigger `ir_record_character_death` 在 AFTER UPDATE 階段讀取更新後角色的有效 CON，並將該值寫入死亡事件稽核紀錄。
 - 已部署並確認函式替換成功；尚未進行真實遭遇中的 DOT／HOT、死亡及復活正向端到端測試。CON Buff／Debuff 到期後，HP 與死亡門檻的動態重算時機仍需另行規格化，不能只依賴本階段的傷害結算整合。
+
+
+### 屬性修正執行器（第五階段）
+
+- 新增共用定義 `combat_effect_definitions.effect_key='modify_attribute'`，family 為 `attribute_modifier`。
+- 通用分派器 `apply_skill_effect_component` 已將 `modify_attribute` 導向 `private.ir_apply_attribute_modifier_trusted`。
+- runtime 必須包含 `source_id`、`effect_type`（`buff`／`debuff`）、`attribute_modifiers`、`duration_rounds`、`stack_policy`；`source_id` 必須與來源規格一致。
+- `attribute_modifiers` 必須是 1 至 8 項正式屬性（STR／DEX／CON／INT／WIS／CHA／WIL／LUK），每項為非零數值且絕對值不超過 100；不接受未知屬性、字串或空物件。
+- `duration_rounds` 為 1 至 1000 的整數；第一版只接受 `stack_policy='independent'`。每次施加建立獨立 `character_effects` 紀錄，修正值寫入 `metadata.attribute_modifiers`。
+- 執行器只接受已成功施放、來源規格已標記 implemented 且 execution_allowed、missing_fields 為空陣列的法術規格；只允許本場 GM／管理員，且施法者與目標均須為有效參戰角色。正式死亡目標拒絕套用。
+- 效果持續時間沿用既有回合推進與 `tick_character_effect`；效果到期後狀態轉為 expired，既有有效屬性計算器便不再納入該修正。
+- 基礎屬性不會被修改。沒有抵抗規則的技能不會由執行器自行推測抵抗；命中與抵抗仍需由技能規格及既有施法流程明確定義。
+- 權限：public dispatcher 為 SECURITY INVOKER，authenticated 可執行、anon 不可；private resolver 為 SECURITY DEFINER、固定空 search_path，撤銷 PUBLIC／anon／authenticated 直接 EXECUTE，只能由受控分派器內部呼叫。
+- 已完成資料庫函式與 ACL 檢查；目前沒有任何核准可執行的 Buff／Debuff 法術規格，因此尚未完成正向施加、回合到期與有效屬性變化的端到端測試。
