@@ -147,7 +147,9 @@ begin
       'mp',jsonb_build_object('current',v_mp,'max',v_max_mp),
       'attributes',v_attr,
       'position',case when v_pos.character_id is null then null else jsonb_build_object('x',v_pos.x,'y',v_pos.y) end,
-      'active_effects',v_effects
+      'active_effects',v_effects,
+      'known_skills',coalesce(v_actor.character_data->'known_skills',v_actor.character_data->'cskills','[]'::jsonb),
+      'passives',coalesce(v_actor.character_data->'passives','[]'::jsonb)
     ),
     'participants',v_participants,
     'known_spells',v_spells,
@@ -246,6 +248,7 @@ begin
         v_result:=private.ir_cast_npc_combat_spell(p_encounter_id,p_character_id,v_action->>'spell_id',2);
       else
         v_result:=private.cast_character_spell(p_character_id,v_action->>'spell_id',2);
+        if v_result->>'encounter_id' is distinct from p_encounter_id::text then raise exception '施法回傳的戰鬥與 AI 指令指定戰鬥不一致，已取消整批動作。'; end if;
       end if;
     elsif v_type='attack' then
       if nullif(v_action->>'target_character_id','') is null or nullif(v_action->>'attribute','') is null then
