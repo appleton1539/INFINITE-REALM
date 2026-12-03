@@ -1,6 +1,6 @@
 -- Unified instant damage v1.
 -- Damage is resolved through the existing typed-damage, shield, HP/death and event pipeline.
--- This version intentionally accepts integer fixed damage only; formula rounding is not approved.
+-- Formula and fixed damage both use nearest-half-up rounding before typed damage resolution.
 
 insert into public.combat_effect_definitions
 (effect_key,effect_name,effect_family,definition,mechanics,required_parameters,prohibited_interpretations,definition_version)
@@ -393,7 +393,7 @@ begin
  if private.character_is_dead(p_target_character_id) then perform set_config('ir.allow_lethal_spell_resolution','on',true); end if;
  v_hp_damage:=greatest(0,v_hp_before-v_hp_after);
  v_event:=private.ir_record_damage_event_and_retest(p_target_character_id,v_enc.id,'spell',v_cast.combat_action_log_id,p_cast_log_id,null,
-   v_raw_amount,v_post_armor,v_absorbed,v_hp_damage,v_hp_before,v_hp_after);
+   v_amount,v_post_armor,v_absorbed,v_hp_damage,v_hp_before,v_hp_after);
  insert into public.spell_effect_resolutions(cast_log_id,spell_id,target_character_id,effect_type,amount,effect_note,applied_by)
  values(p_cast_log_id,v_cast.spell_id,p_target_character_id,'damage',v_amount,v_marker,v_user);
  return jsonb_build_object('success',true,'already_applied',false,'effect_type','damage','component_key',p_component_key,
