@@ -1211,6 +1211,28 @@ function irNormalizeProviderSettings(value={}){
 }
 function irProviderNeedsKey(settings){return !['ollama-local','lmstudio-local'].includes(settings?.protocol);}
 function irProviderLabel(protocol){return protocol==='ollama-local'?'Ollama 本地模型':protocol==='lmstudio-local'?'LM Studio 本地模型':protocol==='anthropic'?'Anthropic Messages':protocol==='gemini'?'Google Gemini':protocol==='custom'?'自訂協定':'OpenAI 相容 API';}
+const irTrainingAiMessages=[];
+async function irCallLocalModel(settings,messages){
+ const base=String(settings?.baseUrl||'').trim().replace(/\\/+$/,'');
+ const model=String(settings?.model||'').trim();
+ if(!model)throw new Error('請先填入本地模型 ID。');
+ let url;try{url=new URL(base);}catch{throw new Error('本地模型端點格式不正確。');}
+ if(!['http:','https:'].includes(url.protocol)||!['localhost','127.0.0.1','[::1]','::1'].includes(url.hostname))throw new Error('本地模式僅允許 localhost、127.0.0.1 或 ::1，避免誤連遠端主機。');
+ const endpoint=base.replace(/\\/+$/,'')+'/chat/completions';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+ try{
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages,stream:false}),signal:controller.signal});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload?.error?.message||('本地模型回應 HTTP '+response.status));
+  const answer=payload?.choices?.[0]?.message?.content;
+  if(typeof answer!=='string'||!answer.trim())throw new Error('模型回傳格式不符合 Chat Completions 規格，或沒有文字內容。');
+  return answer.trim();
+ }catch(error){
+  if(error?.name==='AbortError')throw new Error('本地模型連線逾時（90 秒）。請檢查模型是否已載入。');
+  if(error instanceof TypeError)throw new Error('無法連線本地模型。請確認服務已啟動，並允許瀏覽器來源的 CORS 請求。');
+  throw error;
+ }finally{clearTimeout(timeout);}
+}
 window.irAIKeys={
  setRoomKey(id,key){if(!id)return false;const value=String(key||'').trim();if(value)irAiRoomKeys.set(id,value);else irAiRoomKeys.delete(id);return Boolean(value);},
  setRoomProvider(id,settings){if(!id)return false;irAiRoomProviders.set(id,irNormalizeProviderSettings(settings));return true;},
@@ -1220,9 +1242,20 @@ window.irAIKeys={
  setTrainingKey(key){irTrainingAiKey=String(key||'').trim();return Boolean(irTrainingAiKey);},
  setTrainingProvider(settings){irTrainingAiProvider=irNormalizeProviderSettings(settings);return true;},
  getTrainingProvider(){return {...irTrainingAiProvider};},
+ async askTraining(prompt){
+  if(!irTrainingAiMode)throw new Error('請先啟用訓練場 AI 模式。');
+  if(!['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol))throw new Error('目前第一階段只實作 Ollama／LM Studio 本地模型連線。');
+  const userText=String(prompt||'').trim();if(!userText)throw new Error('請輸入問題。');
+  const messages=[{role:'system',content:'你是 INFINITE REALM 無限輪迴的訓練助理。請以繁體中文回答，清楚區分已知規則、推測與建議。不要聲稱能讀取遊戲資料庫、修改角色或執行副本行動；你只能根據使用者提供的內容協助理解規則、設計角色、檢查戰術與整理想法。若資訊不足，明確指出。' },...irTrainingAiMessages.slice(-10),{role:'user',content:userText}];
+  const answer=await irCallLocalModel(irTrainingAiProvider,messages);
+  irTrainingAiMessages.push({role:'user',content:userText},{role:'assistant',content:answer});
+  if(irTrainingAiMessages.length>20)irTrainingAiMessages.splice(0,irTrainingAiMessages.length-20);
+  return answer;
+ },
+ clearTrainingConversation(){irTrainingAiMessages.length=0;return true;},
  enableTraining(){if(irProviderNeedsKey(irTrainingAiProvider)&&!irTrainingAiKey)return false;irTrainingAiMode=true;return true;},
- disableTraining(){irTrainingAiMode=false;irTrainingAiKey='';irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};return true;},
- clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key]').forEach(input=>input.value='');['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 金鑰；目前為手動訓練模式。';}
+ disableTraining(){irTrainingAiMode=false;irTrainingAiKey='';irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};irTrainingAiMessages.length=0;return true;},
+ clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiMessages.length=0;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key]').forEach(input=>input.value='');['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 金鑰；目前為手動訓練模式。';}
 };
 async function loadInstanceLobby(){
  const list=el('instanceLobbyList'),tools=el('instanceGmTools'),notice=el('instancePlayerNotice');
