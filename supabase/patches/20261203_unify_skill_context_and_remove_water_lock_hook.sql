@@ -89,12 +89,12 @@ begin
   v_missing := case
     when jsonb_typeof(v_mechanics->'missing_fields')='array'
       then v_mechanics->'missing_fields'
-    else '[]'::jsonb
+    else jsonb_build_array('missing_fields_not_declared')
   end;
 
   v_auto_executable :=
-    v_spec.implementation_status='implemented'
-    and v_mechanics->'execution_allowed'='true'::jsonb
+    coalesce(v_spec.implementation_status='implemented',false)
+    and coalesce(v_mechanics->'execution_allowed'='true'::jsonb,false)
     and jsonb_array_length(v_missing)=0;
 
   return jsonb_strip_nulls(jsonb_build_object(
