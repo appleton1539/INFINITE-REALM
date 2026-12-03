@@ -131,7 +131,7 @@ grant execute on function public.apply_combat_shield_effect(uuid,uuid,uuid,text)
 
 create or replace function public.apply_skill_effect_component(
  p_source_effect_spec_id uuid,p_cast_log_id uuid,p_target_character_id uuid,p_effect_key text
-) returns jsonb language plpgsql set search_path=''
+) returns jsonb language plpgsql security invoker set search_path=''
 as $function$
 declare
  v_spec public.combat_effect_specs%rowtype; v_component jsonb;
@@ -142,7 +142,7 @@ begin
     or p_effect_key is null or length(btrim(p_effect_key))=0 then
    raise exception '技能來源、施法紀錄、目標與效果識別碼皆為必要欄位。';
  end if;
- select * into v_spec from public.combat_effect_specs where id=p_source_effect_spec_id for share;
+ select * into v_spec from public.combat_effect_specs where id=p_source_effect_spec_id;
  if not found then raise exception '找不到技能效果來源規格。'; end if;
  if v_spec.implementation_status is distinct from 'implemented'
     or v_spec.mechanics->>'execution_allowed' is distinct from 'true'
