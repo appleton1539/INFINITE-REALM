@@ -110,10 +110,11 @@ begin
       'mp',case when v_has_spell then v_spell.mp_cost else null end,
       'ap',v_mechanics->'ap_cost'
     ),
-    'targeting',v_mechanics->'targeting',
-    'range',v_mechanics->'cast_range',
-    'duration',v_mechanics->'duration',
+    'targeting',coalesce(v_mechanics->'targeting',v_mechanics#>'{source_contract,targeting}',v_mechanics#>'{source_contract,area}'),
+    'range',coalesce(v_mechanics->'cast_range',v_mechanics#>'{source_contract,range}'),
+    'duration',coalesce(v_mechanics->'duration',v_mechanics#>'{source_contract,duration}'),
     'checks',jsonb_build_object(
+      'hit',v_mechanics->'hit_check',
       'resistance',v_mechanics->'resistance',
       'escape',v_mechanics->'escape_attempts'
     ),
@@ -121,6 +122,7 @@ begin
       'type',v_mechanics->'effect_type',
       'key',v_spec.effect_key,
       'components',v_mechanics->'effect_components',
+      'source_contract',v_mechanics->'source_contract',
       'statuses_applied',v_mechanics->'status_applied',
       'allowed_actions',v_mechanics->'allowed_actions',
       'blocked_actions',v_mechanics->'blocked_actions'
