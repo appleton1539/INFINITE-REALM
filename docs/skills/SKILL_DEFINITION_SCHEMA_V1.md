@@ -134,13 +134,13 @@ supabase.rpc('apply_skill_effect_component', {
 | 持續治療 HOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
 | 瞬間傷害 | 尚未接入 | 保留既有傷害結算 RPC |
 | 瞬間治療 | 尚未接入 | 尚無統一通用結算器 |
-| 護盾 | 尚未接入 | 保留既有護盾吸收與狀態流程 |
+| 護盾 | 已接入通用執行器 | `apply_combat_shield_effect`；沿用 `character_effects` 與既有傷害吸收流程 |
 | 狀態移除／淨化 | 尚未接入 | 保留 GM 狀態解除流程 |
 | 屬性修正、召喚、位移、資源轉移 | 尚未接入 | 需要各自明確的通用資料契約 |
 
 執行入口會先檢查來源規格已標記為 `implemented`、`execution_allowed=true)、`missing_fields=[])，並確認來源元件確實存在。未知或未支援的效果類型一律拒絕，不會由 AI 猜測後執行。
 
-此版本尚未有可正向執行的技能資料：目前資料庫尚無 `implementation_status='implemented'` 的技能規格，因此只能驗證拒絕路徑與權限，不能宣稱 DOT／HOT／控制效果已完成端到端遊戲測試。
+目前資料庫尚無 `implementation_status='implemented'` 且允許執行的技能規格，因此通用效果執行器仍無法進行任何技能的正向端到端測試。已完成的是執行入口與護盾分派程式；不得因此將尚未審核的技能標記為可執行。
 
 ### 安全與權限
 
@@ -148,3 +148,40 @@ supabase.rpc('apply_skill_effect_component', {
 - 只授權 authenticated，撤銷 PUBLIC 與 anon。
 - 實際效果仍由既有後端檢查 GM 身分、遭遇、施法紀錄、目標參戰狀態與來源規格。
 - 不接受 AI 直接提交 HP、MP、傷害總值或任意狀態欄位。
+
+
+## 護盾效果契約（v1）
+
+共用效果定義使用 `effect_key='shield'`，資料仍儲存在既有 `public.character_effects`，不另建護盾表。
+
+標準元件範例：
+
+```json
+{
+  "effect_key": "shield",
+  "runtime": {
+    "source_id": "SPELL-XXX-001",
+    "effect_type": "shield",
+    "amount": 20,
+    "duration_rounds": 2,
+    "tick_timing": "end_of_round",
+    "stack_policy": "independent",
+    "absorption_order": "oldest_active_shield_first"
+  }
+}
+```
+
+- `amount` 是護盾目前可吸收的傷害容量，不是 HP 治療量。
+- 每次成功施加都建立獨立護盾列；不同來源不合併、不覆蓋、不刷新。
+- 受到傷害時沿用既有傷害結算器，依 `created_at, id` 由舊至新消耗護盾。
+- 容量歸零即失效；持續時間由既有回合效果排程器遞減。
+- runtime 必須明確提供 source_id、amount、duration_rounds、effect_type、tick_timing、stack_policy、absorption_order；不完整即拒絕執行。
+- 目前僅支援戰鬥遭遇內、成功施法後由本場 GM 套用；目標與施法者都必須是有效參戰角色。
+- 執行器不修改 HP、不自行計算傷害、不提供未定義的抗性或元素效果。
+- `stack_policy` 目前只接受 `independent`；refresh、replace 與 stack 不允許由 AI 自行選擇。
+
+新增資料庫介面：
+- `apply_combat_shield_effect`：護盾專用可信任執行器入口。
+- `apply_skill_effect_component`：將 shield 元件分派至上述入口。
+
+此功能已部署資料庫並提交 patch；尚無任何已啟用的技能規格可供正向測試，因此不宣稱已完成實際戰鬥中的施加／吸收 E2E。
