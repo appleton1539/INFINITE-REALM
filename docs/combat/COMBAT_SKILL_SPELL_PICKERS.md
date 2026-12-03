@@ -837,3 +837,30 @@ Patch：`supabase/patches/20261202_define_water_lock_fixed_dc_escape_check.sql`
 - Supabase 回查確認距離為 5 公尺，且 `missing_fields` 僅剩 `interrupt_definition`。
 - 沒有新增視線限制；沒有啟用法術或建立 runtime 施法距離檢查。
 - Patch：`supabase/patches/20261202_define_water_lock_cast_range_5m.sql`
+
+
+## 水之鎖施法中斷條件：指定控制效果（2026-12-03）
+
+### 已核准規則
+
+依使用者選擇 C，水之鎖施法期間，只有指定的控制效果會中斷施法：
+
+- 施法者在水之鎖施法進行中受到以下控制效果時，該次施法可被中斷：`stun`、`silence`、`bind`。
+- 一般傷害本身不會中斷水之鎖施法。
+- 未列入上述清單的其他效果不會因本規則而中斷施法。
+- 此規則僅適用於水之鎖施法期間，不延伸為通用施法中斷規則。
+
+### 資料庫規格更新
+
+- 已寫入 `mechanics.interrupt_definition`，明確記錄觸發時機、控制效果清單與排除條件。
+- 已從 `mechanics.missing_fields` 移除 `interrupt_definition`。
+- 規格版本由 v7 升至 **v8**。
+- Supabase 回查確認 `missing_fields=[]`，但 `implementation_status=needs_specification`、`execution_allowed=false) 仍維持不變。
+
+### 實作界線
+
+- 這是來源規格核定，不代表 `silence` 或 `bind` 已有正式 runtime 狀態鍵或中斷處理器。
+- 尚未新增施法中斷 RPC、施法流程 hook、狀態效果寫入或自動取消施法。
+- 水之鎖仍不可自動施放；需先完成 bind/Wet 狀態建立、施法距離驗證、施法中斷檢查及後續生命週期的伺服器端實作與測試。
+
+Patch：`supabase/patches/20261203_define_water_lock_control_effect_interruptions.sql`
