@@ -87,8 +87,15 @@ begin
  if not found or v_cast.resolution_status<>'success' or v_cast.spell_id<>v_spec.source_id then
    raise exception '施法紀錄未成功，或與目前技能來源不符。';
  end if;
- -- spell_cast_logs currently has no cast-time skill-spec snapshot. Bind to cast spell_id
- -- and the current reviewed spec; do not assume a snapshot exists.
+ if jsonb_typeof(v_cast.spell_spec_snapshot) is distinct from 'object'
+    or v_cast.spell_spec_snapshot->>'source_effect_spec_id' is distinct from v_spec.id::text
+    or v_cast.spell_spec_snapshot->>'source_kind' is distinct from 'spell'
+    or v_cast.spell_spec_snapshot->>'source_id' is distinct from v_spec.source_id
+    or v_cast.spell_spec_snapshot->>'rule_version' is distinct from v_spec.rule_version::text
+    or v_cast.spell_spec_snapshot->>'implementation_status' is distinct from v_spec.implementation_status
+    or v_cast.spell_spec_snapshot->'mechanics' is distinct from v_spec.mechanics then
+   raise exception '施法時技能規格快照與目前已審核規格不一致，拒絕套用。';
+ end if;
  if not exists(select 1 from public.spells s where s.id=v_spec.source_id and s.status='published') then
    raise exception '來源法術未發布或已失效。';
  end if;
@@ -163,8 +170,8 @@ $function$;
 revoke all on function private.ir_apply_instant_damage_trusted(uuid,uuid,uuid,text) from public,anon;
 grant execute on function private.ir_apply_instant_damage_trusted(uuid,uuid,uuid,text) to authenticated;
 
--- Heal also uses the existing spell resolver, but spell_cast_logs does not currently
--- persist a cast-time spec snapshot. Validate by cast spell_id and current published spec.
+-- Heal and damage both require the immutable cast-time snapshot created by
+-- private.ir_capture_spell_spec_snapshot().
 create or replace function private.ir_apply_instant_heal_trusted(
  p_source_effect_spec_id uuid,p_cast_log_id uuid,p_target_character_id uuid,p_component_key text
 ) returns jsonb language plpgsql security definer set search_path=''
@@ -198,6 +205,15 @@ begin
  select * into v_cast from public.spell_cast_logs where id=p_cast_log_id for update;
  if not found or v_cast.resolution_status<>'success' or v_cast.spell_id<>v_spec.source_id then
    raise exception '施法紀錄未成功，或與目前技能來源不符。'; end if;
+ if jsonb_typeof(v_cast.spell_spec_snapshot) is distinct from 'object'
+    or v_cast.spell_spec_snapshot->>'source_effect_spec_id' is distinct from v_spec.id::text
+    or v_cast.spell_spec_snapshot->>'source_kind' is distinct from 'spell'
+    or v_cast.spell_spec_snapshot->>'source_id' is distinct from v_spec.source_id
+    or v_cast.spell_spec_snapshot->>'rule_version' is distinct from v_spec.rule_version::text
+    or v_cast.spell_spec_snapshot->>'implementation_status' is distinct from v_spec.implementation_status
+    or v_cast.spell_spec_snapshot->'mechanics' is distinct from v_spec.mechanics then
+   raise exception '施法時技能規格快照與目前已審核規格不一致，拒絕套用。';
+ end if;
  if not exists(select 1 from public.spells s where s.id=v_spec.source_id and s.status='published') then
    raise exception '來源法術未發布或已失效。'; end if;
  if exists(select 1 from public.spell_effect_resolutions r where r.cast_log_id=p_cast_log_id
