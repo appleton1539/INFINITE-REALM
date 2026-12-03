@@ -144,8 +144,9 @@ supabase.rpc('apply_skill_effect_component', {
 
 ### 安全與權限
 
-- RPC 使用 `SECURITY INVOKER`、空 `search_path`。
-- 只授權 authenticated，撤銷 PUBLIC 與 anon。
+- 通用分派入口 `apply_skill_effect_component` 使用 `SECURITY DEFINER`、空 `search_path`，並在函式內強制 `auth.uid()`；原因是來源規格表未直接授予 authenticated SELECT。
+- 護盾專用 public wrapper 使用 `SECURITY INVOKER`；內部可信任護盾 resolver 位於 private schema，並限制 authenticated EXECUTE。
+- 所有公開入口只授權 authenticated，撤銷 PUBLIC 與 anon。
 - 實際效果仍由既有後端檢查 GM 身分、遭遇、施法紀錄、目標參戰狀態與來源規格。
 - 不接受 AI 直接提交 HP、MP、傷害總值或任意狀態欄位。
 
