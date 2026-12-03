@@ -25,10 +25,14 @@ The AI must not write character, combat, or instance state directly.
 ## Personal local mode
 
 - Each browser connects to the local model service on that same user's computer.
+- The Training Center now sends non-streaming OpenAI-compatible chat completion requests to the configured local endpoint. The configured model identifier must match a model available in the local server.
 - Default Ollama OpenAI-compatible endpoint: `http://localhost:11434/v1`.
 - Default LM Studio OpenAI-compatible endpoint: `http://localhost:1234/v1`.
 - Local profiles do not require an API key by default.
 - A browser request to `localhost` addresses the computer running that browser. It does not address another player's or GM's computer.
+- The GitHub Pages origin may need explicit CORS permission. Ollama supports additional origins through `OLLAMA_ORIGINS`; add only the exact trusted website origin (for this project: `https://appleton1539.github.io`) and restart the Ollama service. See the [Ollama FAQ](https://github.com/ollama/ollama/blob/main/docs/faq.mdx).
+- In LM Studio, enable **Enable CORS** in Developer / Server settings, or start the CLI server with `lms server start --cors`. Keep the server bound to localhost; do not enable network serving for this personal mode. See [LM Studio server settings](https://lmstudio.ai/docs/developer/core/server/settings) and [CLI server options](https://lmstudio.ai/docs/cli/serve/server-start).
+- The current local adapter does not send an Authorization header. Leave local-server authentication disabled unless a later adapter adds support for its token scheme.
 - This mode is suitable for training and private assistance. It must not independently execute authoritative actions in a shared encounter.
 
 ## Shared GM-hosted mode
