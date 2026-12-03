@@ -144,7 +144,8 @@ supabase.rpc('apply_skill_effect_component', {
 
 ### 安全與權限
 
-- 通用分派入口 `apply_skill_effect_component` 使用 `SECURITY DEFINER`、空 `search_path`，並在函式內強制 `auth.uid()`；原因是來源規格表未直接授予 authenticated SELECT。
+- 通用分派入口 `apply_skill_effect_component` 使用 `SECURITY INVOKER`、空 `search_path`，並強制 `auth.uid()`。
+- `combat_effect_specs` 與 `combat_effect_definitions` 僅授予 authenticated SELECT，沿用既有 RLS read policy；分派器不使用 `FOR SHARE`，避免要求額外 UPDATE 權限。
 - 護盾專用 public wrapper 使用 `SECURITY INVOKER`；內部可信任護盾 resolver 位於 private schema，並限制 authenticated EXECUTE。
 - 所有公開入口只授權 authenticated，撤銷 PUBLIC 與 anon。
 - 實際效果仍由既有後端檢查 GM 身分、遭遇、施法紀錄、目標參戰狀態與來源規格。
