@@ -132,15 +132,15 @@ supabase.rpc('apply_skill_effect_component', {
 | 控制效果 | 已接上既有控制執行器 | `apply_combat_control_effect` |
 | 持續傷害 DOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
 | 持續治療 HOT | 已接上既有週期效果執行器 | `apply_combat_effect_component` |
-| 瞬間傷害 | 尚未接入 | 保留既有傷害結算 RPC |
-| 瞬間治療 | 尚未接入 | 尚無統一通用結算器 |
+| 瞬間傷害 | 尚未接入 | 待接入既有 typed damage 與護甲／護盾／傷害事件流程 |
+| 瞬間治療 | 已接入固定數值模式 | `private.record_spell_effect`；有來源快照驗證與元件級重複呼叫防護 |
 | 護盾 | 已接入通用執行器 | `apply_combat_shield_effect`；沿用 `character_effects` 與既有傷害吸收流程 |
 | 狀態移除／淨化 | 尚未接入 | 保留 GM 狀態解除流程 |
 | 屬性修正、召喚、位移、資源轉移 | 尚未接入 | 需要各自明確的通用資料契約 |
 
 執行入口會先檢查來源規格已標記為 `implemented`、`execution_allowed=true)、`missing_fields=[])，並確認來源元件確實存在。未知或未支援的效果類型一律拒絕，不會由 AI 猜測後執行。
 
-目前資料庫尚無 `implementation_status='implemented'` 且允許執行的技能規格，因此通用效果執行器仍無法進行任何技能的正向端到端測試。已完成的是執行入口與護盾分派程式；不得因此將尚未審核的技能標記為可執行。
+目前資料庫尚無 `implementation_status='implemented'` 且允許執行的技能規格，因此通用效果執行器仍無法進行任何技能的正向端到端測試。已完成的是執行入口、護盾分派與固定數值瞬間治療分派；不得因此將尚未審核的技能標記為可執行。
 
 ### 安全與權限
 
@@ -187,3 +187,29 @@ supabase.rpc('apply_skill_effect_component', {
 - `apply_skill_effect_component`：將 shield 元件分派至上述入口。
 
 此功能已部署資料庫並提交 patch；尚無任何已啟用的技能規格可供正向測試，因此不宣稱已完成實際戰鬥中的施加／吸收 E2E。
+
+
+## 瞬間治療效果契約（v1）
+
+目前只接受固定數值，避免混入尚未定義的治療骰式或百分比取整規則：
+
+```json
+{
+  "component_key": "restore_hp",
+  "effect_key": "heal",
+  "runtime": {
+    "source_id": "SPELL-XXX-001",
+    "effect_type": "heal",
+    "amount": 12
+  }
+}
+```
+
+- amount 必須大於 0 且不超過 10000。
+- 只允許成功施法的伺服器快照與目前來源規格完全相符時執行。
+- 目標、遭遇、GM 權限、死亡狀態、最大 HP 上限與 HP／瀕死狀態更新沿用既有 `private.record_spell_effect`。
+- 治療不能復活正式死亡角色；復活仍須走獨立復活流程。
+- 同一施法紀錄、目標與元件的重試會回傳 `already_applied`，不會重複增加 HP。
+- 尚未支援骰式、屬性公式、百分比治療或非戰鬥場景。
+
+瞬間傷害目前不會被錯誤地轉接至舊版直接扣 HP 路徑。下一步必須將通用 damage 元件接到既有 typed damage 管線，完整保留傷害類別、元素抗性、護甲、護盾吸收、死亡判定與傷害事件；在完成前保持未支援。
