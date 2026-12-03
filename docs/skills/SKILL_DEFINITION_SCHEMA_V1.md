@@ -135,7 +135,7 @@ supabase.rpc('apply_skill_effect_component', {
 | 瞬間傷害 | 已接入固定值與公式 v1 | `private.ir_apply_instant_damage_trusted`；共用 typed damage、裝備護甲、護盾、HP／死亡與傷害事件流程 |
 | 瞬間治療 | 已接入固定數值模式 | `private.record_spell_effect`；有來源快照驗證與元件級重複呼叫防護 |
 | 護盾 | 已接入通用執行器 | `apply_combat_shield_effect`；沿用 `character_effects` 與既有傷害吸收流程 |
-| 狀態移除／淨化 | 尚未接入 | 保留 GM 狀態解除流程 |
+| 狀態移除／淨化 | 已接入通用執行器 | `private.ir_remove_status_effects_trusted`；依明確 effect_key 清單及來源範圍移除同遭遇狀態 |
 | 屬性修正、召喚、位移、資源轉移 | 尚未接入 | 需要各自明確的通用資料契約 |
 
 執行入口會先檢查來源規格已標記為 `implemented`、`execution_allowed=true`、`missing_fields=[]`，並確認來源元件確實存在。未知或未支援的效果類型一律拒絕，不會由 AI 猜測後執行。
@@ -259,3 +259,34 @@ supabase.rpc('apply_skill_effect_component', {
 - 固定數值 `amount` 也會經過同一個取整步驟；整數結果不變。
 - 公式結果小於 0 或超過 1,000,000 時拒絕執行。
 - 回傳資料保留 `unrounded_amount`、`rounded_damage`、`rounding='nearest_half_up'` 及公式骰值紀錄。
+
+
+## 狀態移除／淨化效果契約（v1）
+
+狀態移除使用 `effect_key='remove_status'`，不建立新的狀態資料表，也不讓 AI 直接更新 `character_effects`。
+
+標準元件範例：
+
+```json
+{
+  "component_key": "cleanse",
+  "effect_key": "remove_status",
+  "runtime": {
+    "source_id": "SPELL-XXX-001",
+    "effect_type": "remove_status",
+    "effect_keys": ["poisoned", "burning"],
+    "source_scope": "any_source"
+  }
+}
+```
+
+- `effect_keys` 必須明確列出 1 至 20 個不重複的小寫狀態鍵；只做完全相符，不使用模糊比對。
+- `source_scope='any_source'`：移除同一場戰鬥中，目標身上所有來源所施加、且 effect_key 符合清單的有效狀態。
+- `source_scope='same_caster'`：只移除同一施法者在本場戰鬥施加的符合狀態。
+- 只處理同一遭遇內、具有有效施法來源紀錄的狀態，不跨遭遇清除，也不處理其他角色。
+- 成功移除時，狀態由 `active` 轉為 `cancelled`，保留原紀錄並附加移除來源、施法紀錄與時間。
+- 沒有符合狀態時，仍記錄一次成功的 0 移除結果，避免重試時改變結果。
+- 同一施法紀錄、目標與元件只能執行一次；重試回傳 `already_applied`。
+- 執行器要求成功施法紀錄、不可變技能快照與目前規格一致、技能已發布、GM 權限及施法者／目標均為有效參戰角色。
+- AI 不得自動推斷「負面狀態」；若技能沒有明確列出某個 effect_key，就不能移除該狀態。
+- 這個通用版本不判斷狀態是否可被特定淨化技能移除；可移除清單必須由技能規格明確定義。後續若要加入不可驅散或抗驅散規則，應在狀態定義層建立正式欄位，再納入驗證。
