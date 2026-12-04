@@ -30,13 +30,13 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 ## Important limitations
 
 - Cloud protocol selections currently save configuration only; cloud inference adapters are not implemented.
-- Ollama and LM Studio local inference is implemented in the Training Center using OpenAI-compatible `POST /v1/chat/completions` requests. Room-level profiles still only save configuration and do not invoke a model.
+- Ollama and LM Studio local inference is implemented in the Training Center using OpenAI-compatible `POST /v1/chat/completions` requests. The room-level personal Provider profile still only saves configuration; a separate GM Relay panel now sends messages to the GM-hosted local model.
 - No model discovery or standalone connection-test button is implemented; sending the first training message is the connection test.
 - Local endpoints are restricted client-side to localhost/loopback addresses; browser CORS settings may still block requests.
 - Custom protocol is a placeholder; arbitrary request schemas and authentication headers are not implemented.
 - No automatic model discovery or universal connection test is implemented.
 - Provider CORS policies may prevent direct browser calls even when credentials and endpoint are correct. A browser-hosted GitHub Pages app calling `localhost` reaches the local machine running that browser, not a remote GM's computer.
-- A standalone GM-hosted relay prototype exists in `gm-ai-relay/`. It validates Supabase access tokens through Auth and checks GM ownership (`instances.gm_id`, active instance) or approved player membership using the caller's JWT and existing RLS. It also requires a shared `X-IR-Relay-Token`; this is not a per-player revocable credential. It is not yet wired into room settings or the AI command executor. Never expose Ollama or LM Studio directly to the public internet.
+- A standalone GM-hosted relay prototype exists in `gm-ai-relay/` and is wired to the room UI. It validates Supabase access tokens through Auth and checks GM ownership (`instances.gm_id`, active instance) or approved player membership using the caller's JWT and existing RLS. It also requires a shared `X-IR-Relay-Token`; this is not a per-player revocable credential. The Relay maintains one in-memory conversation shared by authorized members, but it is not connected to AI combat context or the authoritative command executor. Never expose Ollama or LM Studio directly to the public internet.
 - Some services do not expose an API, and consumer subscriptions or login tokens are not necessarily API keys.
 - Supporting a provider requires implementing and testing its request format, authentication, response parsing, error handling, and structured-output behavior.
 - Never place a provider key in frontend source code or Supabase records.
@@ -50,7 +50,7 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 4. Validate action proposals in the frontend and execute only through the existing server-authoritative `execute_ai_combat_command` RPC.
 5. Keep AP, MP, movement, turn ownership, spell knowledge, target legality, and other game rules authoritative on the server.
 6. Add per-provider CORS and error diagnostics without logging API keys or Authorization headers.
-7. Add per-player revocable relay sessions, connect room settings to the authenticated GM relay, and route only validated action proposals to the server-authoritative executor.
+7. Add per-player revocable relay sessions and GM lifecycle controls; then connect authoritative AI combat context and route only validated action proposals to the server-authoritative executor.
 
 ## Related implementation
 
