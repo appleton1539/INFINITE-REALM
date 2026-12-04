@@ -62,13 +62,14 @@ Implemented in the standalone GM relay prototype (`gm-ai-relay/`):
 - Validates each Supabase access token against the Auth `/auth/v1/user` endpoint.
 - Uses the caller's own JWT and existing RLS to authorize access. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` `instance_members` row with `member_role='player'`.
 - Requires a shared second-factor token (`X-IR-Relay-Token`) distributed by the GM. This is not a per-player revocable credential.
+- Maintains one in-memory conversation shared by all authorized members, accepts one plain-text player message per request, and only allows the authenticated GM to reset the history. One model generation at a time preserves message ordering; history is lost when the relay restarts.
 
 Not implemented:
 
 - No standalone connection-test button or model discovery exists for personal local training; the first chat message is the practical connection test.
 - Streaming responses and cloud provider inference adapters are not implemented.
 - The room UI is not yet connected to the GM relay; room provider settings remain browser-local.
-- Per-player relay sessions/token revocation, GM start/pause/reconnect/stop controls, AI combat context integration, and command executor integration are not implemented.
+- Per-player relay token revocation, GM start/pause/reconnect/stop controls, AI combat context integration, and command executor integration are not implemented. Shared conversation history is volatile and not persisted.
 - No AI output is yet connected to the existing server-authoritative command executor.
 
 Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Enabling a provider in a room still only saves a local configuration/mode flag; shared GM inference is not implemented.
