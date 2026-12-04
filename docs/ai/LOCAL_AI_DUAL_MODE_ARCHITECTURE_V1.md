@@ -75,7 +75,8 @@ Therefore, enabling Ollama or LM Studio in the Training Center allows actual loc
 2. Add a user-triggered connection test and safe error reporting without logging credentials.
 3. Normalize model output into a strict action-proposal schema.
 4. Route proposals through `execute_ai_combat_command`; never allow direct model writes to game tables.
-5. Implement the GM-hosted relay as a separate service with authenticated instance-bound sessions.
-6. Add GM controls for start, pause, reconnect, and stop; reject proposals from non-authoritative AI sessions.
-7. Test personal training mode and shared multi-browser GM mode separately.
+5. Upgrade the relay prototype with Supabase JWT verification, per-player tokens, and server-side instance participant / GM authorization. The current shared bearer token is not sufficient for production.
+6. Connect the room UI to the authenticated relay without persisting the relay token; add GM start, pause, reconnect, and stop controls.
+7. Feed only validated AI proposals into the existing server-authoritative command executor; never execute model output directly.
+8. Test personal training mode and shared multi-browser GM mode separately, including token rotation, revoked membership, and relay disconnects.
 
