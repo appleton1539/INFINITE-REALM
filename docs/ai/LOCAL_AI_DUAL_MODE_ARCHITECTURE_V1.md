@@ -64,7 +64,8 @@ Not implemented:
 - Streaming responses are not implemented.
 - Cloud provider inference adapters are not implemented.
 - A standalone Node.js GM AI Relay prototype now exists in `gm-ai-relay/`. It binds to loopback, forwards only to a fixed loopback Ollama/LM Studio `/v1/chat/completions` endpoint, requires a shared bearer token, checks an exact origin allowlist, binds requests to one configured instance UUID, and applies body/concurrency/rate/timeout limits.
-- The relay is transport-only and is not yet integrated with Supabase JWT validation, participant/GM authorization, the room UI, AI combat context, or the authoritative command executor. Its shared bearer token is a prototype access gate, not per-player identity.
+- The relay validates each Supabase access token against the Auth `/auth/v1/user` endpoint, then checks the configured instance using the caller's own JWT and existing RLS. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` `instance_members` row with `member_role='player'`.
+- The relay still uses a shared second-factor token (`X-IR-Relay-Token`) distributed by the GM. This is not a per-player revocable credential. The relay is not yet integrated with the room UI, AI combat context, or authoritative command executor.
 - No AI output is yet connected to the existing server-authoritative command executor.
 
 Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Enabling a provider in a room still only saves a local configuration/mode flag; shared GM inference is not implemented.
@@ -75,8 +76,8 @@ Therefore, enabling Ollama or LM Studio in the Training Center allows actual loc
 2. Add a user-triggered connection test and safe error reporting without logging credentials.
 3. Normalize model output into a strict action-proposal schema.
 4. Route proposals through `execute_ai_combat_command`; never allow direct model writes to game tables.
-5. Upgrade the relay prototype with Supabase JWT verification, per-player tokens, and server-side instance participant / GM authorization. The current shared bearer token is not sufficient for production.
-6. Connect the room UI to the authenticated relay without persisting the relay token; add GM start, pause, reconnect, and stop controls.
+5. Add per-player revocable relay sessions or short-lived relay credentials; the current shared relay token remains a shared second factor.
+6. Connect the room UI to the authenticated relay without persisting either credential; add GM start, pause, reconnect, and stop controls.
 7. Feed only validated AI proposals into the existing server-authoritative command executor; never execute model output directly.
 8. Test personal training mode and shared multi-browser GM mode separately, including token rotation, revoked membership, and relay disconnects.
 
