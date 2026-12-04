@@ -36,7 +36,7 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 - Custom protocol is a placeholder; arbitrary request schemas and authentication headers are not implemented.
 - No automatic model discovery or universal connection test is implemented.
 - Provider CORS policies may prevent direct browser calls even when credentials and endpoint are correct. A browser-hosted GitHub Pages app calling `localhost` reaches the local machine running that browser, not a remote GM's computer.
-- A shared GM-hosted local model cannot be reached by remote players through `localhost`. Shared mode will require a deliberate secure relay or authenticated network endpoint; do not expose Ollama or LM Studio directly to the public internet.
+- A standalone GM-hosted relay prototype exists in `gm-ai-relay/`. It validates Supabase access tokens through Auth and checks GM ownership (`instances.gm_id`, active instance) or approved player membership using the caller's JWT and existing RLS. It also requires a shared `X-IR-Relay-Token`; this is not a per-player revocable credential. It is not yet wired into room settings or the AI command executor. Never expose Ollama or LM Studio directly to the public internet.
 - Some services do not expose an API, and consumer subscriptions or login tokens are not necessarily API keys.
 - Supporting a provider requires implementing and testing its request format, authentication, response parsing, error handling, and structured-output behavior.
 - Never place a provider key in frontend source code or Supabase records.
@@ -50,7 +50,7 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 4. Validate action proposals in the frontend and execute only through the existing server-authoritative `execute_ai_combat_command` RPC.
 5. Keep AP, MP, movement, turn ownership, spell knowledge, target legality, and other game rules authoritative on the server.
 6. Add per-provider CORS and error diagnostics without logging API keys or Authorization headers.
-7. Implement two distinct local-AI use cases: personal local AI in each user's browser session, and a single GM-hosted model as the authoritative shared GM. Keep the GM-hosted connection behind an authenticated relay or other controlled transport.
+7. Add per-player revocable relay sessions, connect room settings to the authenticated GM relay, and route only validated action proposals to the server-authoritative executor.
 
 ## Related implementation
 
