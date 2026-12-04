@@ -53,19 +53,22 @@ Implemented in the frontend:
 - Local training chat UI with in-memory conversation history (up to 10 previous messages sent per request; last 20 message entries retained locally).
 - Local endpoint validation restricts local profiles to `localhost`, `127.0.0.1`, or `::1`; requests time out after 90 seconds.
 - Clear error messages cover missing model ID, HTTP errors, CORS/connection failures, and timeout.
-- Default local endpoints are prefilled when a local provider is selected.
-- Local profiles can be enabled without an API key.
 - Provider settings and any cloud API key remain memory-only; no credentials are written to Supabase, localStorage, sessionStorage, cookies, or character data.
-- The room UI explains that its current settings are browser-local and are not yet shared with other players.
+
+Implemented in the standalone GM relay prototype (`gm-ai-relay/`):
+
+- Binds to loopback and forwards only to a fixed loopback Ollama/LM Studio `/v1/chat/completions` endpoint.
+- Uses an exact browser-origin allowlist, one configured instance UUID, request/body/response limits, concurrency limits, and per-user rate limits.
+- Validates each Supabase access token against the Auth `/auth/v1/user` endpoint.
+- Uses the caller's own JWT and existing RLS to authorize access. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` `instance_members` row with `member_role='player'`.
+- Requires a shared second-factor token (`X-IR-Relay-Token`) distributed by the GM. This is not a per-player revocable credential.
 
 Not implemented:
 
-- No standalone connection-test button or model discovery exists; the first chat message is the practical connection test.
-- Streaming responses are not implemented.
-- Cloud provider inference adapters are not implemented.
-- A standalone Node.js GM AI Relay prototype now exists in `gm-ai-relay/`. It binds to loopback, forwards only to a fixed loopback Ollama/LM Studio `/v1/chat/completions` endpoint, requires a shared bearer token, checks an exact origin allowlist, binds requests to one configured instance UUID, and applies body/concurrency/rate/timeout limits.
-- The relay validates each Supabase access token against the Auth `/auth/v1/user` endpoint, then checks the configured instance using the caller's own JWT and existing RLS. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` `instance_members` row with `member_role='player'`.
-- The relay still uses a shared second-factor token (`X-IR-Relay-Token`) distributed by the GM. This is not a per-player revocable credential. The relay is not yet integrated with the room UI, AI combat context, or authoritative command executor.
+- No standalone connection-test button or model discovery exists for personal local training; the first chat message is the practical connection test.
+- Streaming responses and cloud provider inference adapters are not implemented.
+- The room UI is not yet connected to the GM relay; room provider settings remain browser-local.
+- Per-player relay sessions/token revocation, GM start/pause/reconnect/stop controls, AI combat context integration, and command executor integration are not implemented.
 - No AI output is yet connected to the existing server-authoritative command executor.
 
 Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Enabling a provider in a room still only saves a local configuration/mode flag; shared GM inference is not implemented.
