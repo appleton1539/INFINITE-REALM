@@ -63,7 +63,8 @@ Not implemented:
 - No standalone connection-test button or model discovery exists; the first chat message is the practical connection test.
 - Streaming responses are not implemented.
 - Cloud provider inference adapters are not implemented.
-- No GM-hosted relay, shared session ownership, or remote player transport exists.
+- A standalone Node.js GM AI Relay prototype now exists in `gm-ai-relay/`. It binds to loopback, forwards only to a fixed loopback Ollama/LM Studio `/v1/chat/completions` endpoint, requires a shared bearer token, checks an exact origin allowlist, binds requests to one configured instance UUID, and applies body/concurrency/rate/timeout limits.
+- The relay is transport-only and is not yet integrated with Supabase JWT validation, participant/GM authorization, the room UI, AI combat context, or the authoritative command executor. Its shared bearer token is a prototype access gate, not per-player identity.
 - No AI output is yet connected to the existing server-authoritative command executor.
 
 Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Enabling a provider in a room still only saves a local configuration/mode flag; shared GM inference is not implemented.
