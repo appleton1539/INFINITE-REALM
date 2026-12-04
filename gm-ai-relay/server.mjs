@@ -214,10 +214,15 @@ export function createRelayServer(config) {
       return json(res, status, { error: status === 401 ? "Supabase sign-in required" : status === 503 ? "Identity service unavailable" : "Not an approved member of this active instance" }, cors);
     }
 
-    const ip = req.socket.remoteAddress || "unknown";
     const now = Date.now();
     const windowStart = now - 60000;
-    const rateKey = `${identity.userId}:${ip}`;
+    const rateKey = identity.userId;
+    if (rate.size >= 5000 && !rate.has(rateKey)) {
+      for (const [key, values] of rate) {
+        if (!values.some((t) => t > windowStart)) rate.delete(key);
+        if (rate.size < 4500) break;
+      }
+    }
     if (!rate.has(rateKey) && rate.size >= 5000) return json(res, 503, { error: "Relay rate-limit capacity reached" }, cors);
     const timestamps = (rate.get(rateKey) || []).filter((t) => t > windowStart);
     if (timestamps.length >= config.maxRequests) return json(res, 429, { error: "Rate limit exceeded" }, cors);
