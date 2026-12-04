@@ -68,7 +68,7 @@ Not implemented:
 
 - No standalone connection-test button or model discovery exists for personal local training; the first chat message is the practical connection test.
 - Streaming responses and cloud provider inference adapters are not implemented.
-- The room UI is not yet connected to the GM relay; room provider settings remain browser-local.
+- The room UI now has GM Relay URL/token inputs, a shared chat panel, and a GM-only reset control. Relay URL/token and the visible local transcript remain in browser memory only; the server-side shared conversation lives in relay memory.
 - Per-player relay token revocation, GM start/pause/reconnect/stop controls, AI combat context integration, and command executor integration are not implemented. Shared conversation history is volatile and not persisted.
 - No AI output is yet connected to the existing server-authoritative command executor.
 
@@ -81,7 +81,7 @@ Therefore, enabling Ollama or LM Studio in the Training Center allows actual loc
 3. Normalize model output into a strict action-proposal schema.
 4. Route proposals through `execute_ai_combat_command`; never allow direct model writes to game tables.
 5. Add per-player revocable relay sessions or short-lived relay credentials; the current shared relay token remains a shared second factor.
-6. Connect the room UI to the authenticated relay without persisting either credential; add GM start, pause, reconnect, and stop controls.
-7. Feed only validated AI proposals into the existing server-authoritative command executor; never execute model output directly.
-8. Test personal training mode and shared multi-browser GM mode separately, including token rotation, revoked membership, and relay disconnects.
+6. Add GM start, pause, reconnect, and stop controls, plus per-player revocable relay credentials.
+7. Add authoritative AI context and strict action proposal parsing; feed only validated proposals into the existing server-authoritative command executor.
+8. Test personal training mode and shared multi-browser GM mode separately, including token rotation, revoked membership, relay disconnects, and shared-history ordering.
 
