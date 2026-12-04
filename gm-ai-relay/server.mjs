@@ -125,6 +125,7 @@ export function createRelayServer(config) {
     const ip = req.socket.remoteAddress || "unknown";
     const now = Date.now();
     const windowStart = now - 60000;
+    if (!rate.has(ip) && rate.size >= 5000) return json(res, 503, { error: "Relay rate-limit capacity reached" }, cors);
     const timestamps = (rate.get(ip) || []).filter((t) => t > windowStart);
     if (timestamps.length >= config.maxRequests) return json(res, 429, { error: "Rate limit exceeded" }, cors);
     timestamps.push(now);
@@ -154,6 +155,7 @@ export function createRelayServer(config) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
       let upstream;
+      let text;
       try {
         upstream = await fetch(config.modelUrl, {
           method: "POST",
@@ -161,10 +163,10 @@ export function createRelayServer(config) {
           body: JSON.stringify({ model: config.model, messages, stream: false }),
           signal: controller.signal,
         });
+        text = await readLimited(upstream, config.maxResponseBytes);
       } finally {
         clearTimeout(timeout);
       }
-      const text = await readLimited(upstream, config.maxResponseBytes);
       if (!upstream.ok) return json(res, 502, { error: "Local model request failed", upstream_status: upstream.status }, cors);
       let payload;
       try { payload = JSON.parse(text); } catch { return json(res, 502, { error: "Local model returned invalid JSON" }, cors); }
