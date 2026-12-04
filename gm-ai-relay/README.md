@@ -4,7 +4,7 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 
 ## Status and security boundary
 
-- Prototype transport layer only. Supabase Auth identity validation and RLS-backed instance authorization are implemented, but the relay is **not yet integrated with the room UI, AI combat context, or the authoritative command executor**.
+- Prototype transport layer. Supabase Auth identity validation, RLS-backed instance authorization, shared in-memory conversation, and the room UI connection are implemented. The relay is **not yet integrated with AI combat context or the authoritative command executor**.
 - One relay token is shared by clients as a second factor. Every request also needs the caller's own Supabase access JWT and a current authorization check. Anyone with the relay token still cannot bypass Supabase sign-in or membership checks.
 - The relay binds to `127.0.0.1`, accepts one configured instance UUID, and forwards only to a fixed loopback model endpoint. It does not accept arbitrary model URLs or arbitrary paths. It verifies the supplied Supabase access JWT through the project's Auth `/auth/v1/user` endpoint. It then uses the same user JWT and publishable key to query the configured instance under existing RLS: the GM must match `instances.gm_id` and the instance must be active, or the caller must have an approved `instance_members` row with `member_role='player'`.
 - It never exposes the Ollama/LM Studio port, logs prompts, or stores credentials.
