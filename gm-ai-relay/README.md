@@ -6,7 +6,7 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 
 - Prototype transport layer only. It is **not yet integrated with the room UI, Supabase membership/GM authorization, AI combat context, or the authoritative command executor**.
 - One bearer token is shared by clients of this relay. Anyone holding it can use the configured model until the GM rotates it. Do not treat it as per-player identity or a production membership system.
-- The relay binds to `127.0.0.1`, accepts one configured instance UUID, and forwards only to a fixed loopback model endpoint. It does not accept arbitrary model URLs or arbitrary paths.
+- The relay binds to `127.0.0.1`, accepts one configured instance UUID, and forwards only to a fixed loopback model endpoint. It does not accept arbitrary model URLs or arbitrary paths. It verifies the supplied Supabase access JWT through the project's Auth `/auth/v1/user` endpoint. It then uses the same user JWT and publishable key to query the configured instance under existing RLS: the GM must match `instances.gm_id` and the instance must be active, or the caller must have an approved `instance_members` row with `member_role='player'`.
 - It never exposes the Ollama/LM Studio port, logs prompts, or stores credentials.
 - It accepts non-streaming plain-text messages only. No tool calls or structured action execution.
 - Keep the relay token private. Use HTTPS through a controlled tunnel for remote players. Do not expose the relay with a raw port-forward.
@@ -28,7 +28,9 @@ openssl rand -hex 32
 
 Set:
 - `IR_RELAY_INSTANCE_ID`: UUID of the instance this relay serves.
-- `IR_RELAY_ACCESS_TOKEN`: generated random token, at least 32 characters.
+- `IR_RELAY_ACCESS_TOKEN`: generated random token, at least 32 characters. Clients send it in `X-IR-Relay-Token`.
+- `IR_SUPABASE_URL`: project URL, e.g. `https://<project-ref>.supabase.co`.
+- `IR_SUPABASE_PUBLISHABLE_KEY`: Supabase publishable key (or legacy anon key). Never use a service-role/secret key here.
 - `IR_MODEL_ID`: exact local model identifier.
 - `IR_MODEL_BASE_URL`: Ollama `http://127.0.0.1:11434/v1` or LM Studio `http://127.0.0.1:1234/v1`.
 - `IR_ALLOWED_ORIGINS`: comma-separated exact browser origins. Default is `https://appleton1539.github.io`.
@@ -50,7 +52,8 @@ curl http://127.0.0.1:8787/health
 `POST /v1/chat/completions`
 
 Headers:
-- `Authorization: Bearer <IR_RELAY_ACCESS_TOKEN>`
+- `X-IR-Relay-Token: <IR_RELAY_ACCESS_TOKEN>` (shared relay gate)
+- `Authorization: Bearer <Supabase user access JWT>` (verified against Supabase Auth for every request)
 - `Content-Type: application/json`
 - Browser requests must originate from one of `IR_ALLOWED_ORIGINS`.
 
@@ -75,8 +78,9 @@ A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 1143
 ## Known limitations
 
 - Shared bearer token; no per-player revocation except rotating the token.
-- No Supabase JWT validation, role checks, instance participant checks, or GM ownership checks yet.
+- Supabase Auth user validation and RLS-backed active-instance authorization are implemented. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` membership row.
+- The shared relay token is still a shared second factor, not a per-player revocable credential. Rotate it to revoke all clients at once.
 - No streaming, queue, reconnect, presence, or multi-instance support.
-- The relay returns model text only; it does not execute game actions.
+- The relay returns model text only; it does not execute game actions. It rechecks Supabase identity and membership for each request.
 - CORS is not authentication. The bearer token is the request credential.
 - This is a prototype, not production-ready shared GM infrastructure.
