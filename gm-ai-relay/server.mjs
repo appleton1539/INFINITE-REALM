@@ -1,5 +1,6 @@
 import http from "node:http";
 import crypto from "node:crypto";
+import { pathToFileURL } from "node:url";
 
 const json = (res, status, payload, extra = {}) => {
   const body = JSON.stringify(payload);
@@ -184,7 +185,7 @@ export function createRelayServer(config) {
   return server;
 }
 
-if (import.meta.url === new URL(process.argv[1] || "", "file:").href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const config = loadConfig();
     const server = createRelayServer(config);
