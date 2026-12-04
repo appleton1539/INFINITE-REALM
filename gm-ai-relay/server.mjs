@@ -15,16 +15,16 @@ const json = (res, status, payload, extra = {}) => {
 };
 
 const isLoopback = (hostname) =>
-  hostname === "localhost" ||
-  hostname === "127.0.0.1" ||
-  hostname === "::1" ||
-  hostname === "[::1]";
+  hostname === "localhost" || hostname === "127.0.0.1" ||
+  hostname === "::1" || hostname === "[::1]";
 
 function loadConfig(env = process.env) {
   const instanceId = env.IR_RELAY_INSTANCE_ID || "";
   const accessToken = env.IR_RELAY_ACCESS_TOKEN || "";
   const model = env.IR_MODEL_ID || "";
   const baseUrl = env.IR_MODEL_BASE_URL || "http://127.0.0.1:11434/v1";
+  const supabaseUrl = env.IR_SUPABASE_URL || "";
+  const supabaseKey = env.IR_SUPABASE_PUBLISHABLE_KEY || "";
   const origins = (env.IR_ALLOWED_ORIGINS || "https://appleton1539.github.io")
     .split(",").map((x) => x.trim()).filter(Boolean);
   let parsed;
@@ -33,6 +33,15 @@ function loadConfig(env = process.env) {
       parsed.username || parsed.password || parsed.search || parsed.hash ||
       !["/v1", "/v1/"].includes(parsed.pathname)) {
     throw new Error("Model URL must be HTTP loopback with the exact /v1 path");
+  }
+  let supabase;
+  try { supabase = new URL(supabaseUrl); } catch { throw new Error("IR_SUPABASE_URL must be a valid HTTPS URL"); }
+  if (supabase.protocol !== "https:" || supabase.username || supabase.password ||
+      supabase.search || supabase.hash || supabase.pathname !== "/") {
+    throw new Error("IR_SUPABASE_URL must be the project's HTTPS origin");
+  }
+  if (!supabaseKey.startsWith("sb_publishable_") && !supabaseKey.startsWith("eyJ")) {
+    throw new Error("IR_SUPABASE_PUBLISHABLE_KEY must be a publishable or legacy anon key");
   }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(instanceId)) {
     throw new Error("IR_RELAY_INSTANCE_ID must be a UUID");
@@ -44,18 +53,19 @@ function loadConfig(env = process.env) {
     catch { return true; }
   })) throw new Error("IR_ALLOWED_ORIGINS must contain exact origins");
   const port = Number(env.IR_RELAY_PORT || 8787);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid IR_RELAY_PORT");
   const maxRequests = Number(env.IR_RELAY_MAX_REQUESTS_PER_MINUTE || 20);
   const maxConcurrent = Number(env.IR_RELAY_MAX_CONCURRENT || 2);
   const timeoutMs = Number(env.IR_RELAY_TIMEOUT_MS || 90000);
-  if (![maxRequests, maxConcurrent, timeoutMs].every(Number.isInteger) ||
-      maxRequests < 1 || maxConcurrent < 1 || timeoutMs < 1000) throw new Error("Invalid relay limits");
+  if (!Number.isInteger(port) || port < 1 || port > 65535 ||
+      ![maxRequests, maxConcurrent, timeoutMs].every(Number.isInteger) ||
+      maxRequests < 1 || maxConcurrent < 1 || timeoutMs < 1000) {
+    throw new Error("Invalid relay limits");
+  }
   return {
-    instanceId, accessToken, model,
+    instanceId, accessToken, model, supabaseUrl: supabase.origin, supabaseKey,
     modelUrl: new URL("chat/completions", parsed.href.endsWith("/") ? parsed : new URL(parsed.href + "/")).href,
     origins, port, maxRequests, maxConcurrent, timeoutMs,
-    maxBodyBytes: 65536,
-    maxResponseBytes: 1048576,
+    authTimeoutMs: 10000, maxBodyBytes: 65536, maxResponseBytes: 1048576,
   };
 }
 
@@ -64,6 +74,79 @@ function tokenMatches(candidate, expected) {
   const a = crypto.createHash("sha256").update(candidate).digest();
   const b = crypto.createHash("sha256").update(expected).digest();
   return crypto.timingSafeEqual(a, b);
+}
+
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try { return await fetch(url, { ...options, signal: controller.signal }); }
+  finally { clearTimeout(timeout); }
+}
+
+async function authenticateAndAuthorize(config, accessJwt) {
+  if (!accessJwt || accessJwt.length > 8192) return { ok: false, status: 401 };
+  const headers = {
+    apikey: config.supabaseKey,
+    authorization: `Bearer ${accessJwt}`,
+    accept: "application/json",
+  };
+  let authResponse;
+  try {
+    authResponse = await fetchWithTimeout(
+      `${config.supabaseUrl}/auth/v1/user`,
+      { method: "GET", headers },
+      config.authTimeoutMs
+    );
+  } catch {
+    return { ok: false, status: 503 };
+  }
+  if (!authResponse.ok) return { ok: false, status: 401 };
+  let user;
+  try { user = await authResponse.json(); } catch { return { ok: false, status: 401 }; }
+  if (!user?.id || typeof user.id !== "string") return { ok: false, status: 401 };
+
+  const instanceUrl = new URL(`${config.supabaseUrl}/rest/v1/instances`);
+  instanceUrl.search = new URLSearchParams({
+    select: "id,gm_id,status",
+    id: `eq.${config.instanceId}`,
+    limit: "1",
+  }).toString();
+  let instanceResponse;
+  try {
+    instanceResponse = await fetchWithTimeout(instanceUrl, { method: "GET", headers }, config.authTimeoutMs);
+  } catch {
+    return { ok: false, status: 503 };
+  }
+  if (!instanceResponse.ok) return { ok: false, status: 503 };
+  let instances;
+  try { instances = await instanceResponse.json(); } catch { return { ok: false, status: 503 }; }
+  const instance = Array.isArray(instances) ? instances[0] : null;
+  if (instance?.gm_id === user.id && instance.status === "active") {
+    return { ok: true, userId: user.id, memberRole: "gm" };
+  }
+
+  const memberUrl = new URL(`${config.supabaseUrl}/rest/v1/instance_members`);
+  memberUrl.search = new URLSearchParams({
+    select: "id,member_role,status",
+    instance_id: `eq.${config.instanceId}`,
+    user_id: `eq.${user.id}`,
+    status: "eq.approved",
+    limit: "1",
+  }).toString();
+  let memberResponse;
+  try {
+    memberResponse = await fetchWithTimeout(memberUrl, { method: "GET", headers }, config.authTimeoutMs);
+  } catch {
+    return { ok: false, status: 503 };
+  }
+  if (!memberResponse.ok) return { ok: false, status: 503 };
+  let members;
+  try { members = await memberResponse.json(); } catch { return { ok: false, status: 503 }; }
+  const member = Array.isArray(members) ? members[0] : null;
+  if (member?.status === "approved" && member.member_role === "player") {
+    return { ok: true, userId: user.id, memberRole: "player" };
+  }
+  return { ok: false, status: 403 };
 }
 
 async function readJson(req, maxBytes) {
@@ -106,13 +189,10 @@ export function createRelayServer(config) {
       "access-control-allow-origin": origin,
       "vary": "Origin",
       "access-control-allow-methods": "POST, GET, OPTIONS",
-      "access-control-allow-headers": "Authorization, Content-Type",
+      "access-control-allow-headers": "Authorization, Content-Type, X-IR-Relay-Token",
       "access-control-max-age": "600",
     } : {};
-    if (req.method === "OPTIONS") {
-      res.writeHead(204, cors);
-      return res.end();
-    }
+    if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
     const path = new URL(req.url, "http://relay.local").pathname;
     if (req.method === "GET" && path === "/health") {
       return json(res, 200, { ok: true, instance_id: config.instanceId }, cors);
@@ -120,21 +200,31 @@ export function createRelayServer(config) {
     if (req.method !== "POST" || path !== "/v1/chat/completions") {
       return json(res, 404, { error: "Not found" }, cors);
     }
-    const authorization = req.headers.authorization || "";
-    const candidate = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-    if (!tokenMatches(candidate, config.accessToken)) return json(res, 401, { error: "Unauthorized" }, cors);
-    const ip = req.socket.remoteAddress || "unknown";
-    const now = Date.now();
-    const windowStart = now - 60000;
-    if (!rate.has(ip) && rate.size >= 5000) return json(res, 503, { error: "Relay rate-limit capacity reached" }, cors);
-    const timestamps = (rate.get(ip) || []).filter((t) => t > windowStart);
-    if (timestamps.length >= config.maxRequests) return json(res, 429, { error: "Rate limit exceeded" }, cors);
-    timestamps.push(now);
-    rate.set(ip, timestamps);
-    if (active >= config.maxConcurrent) return json(res, 503, { error: "Relay is busy; retry shortly" }, cors);
+    if (!tokenMatches(req.headers["x-ir-relay-token"], config.accessToken)) {
+      return json(res, 401, { error: "Relay access denied" }, cors);
+    }
     if (Number(req.headers["content-length"] || 0) > config.maxBodyBytes) {
       return json(res, 413, { error: "Request body too large" }, cors);
     }
+    const authorization = req.headers.authorization || "";
+    const accessJwt = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+    const identity = await authenticateAndAuthorize(config, accessJwt);
+    if (!identity.ok) {
+      const status = identity.status || 403;
+      return json(res, status, { error: status === 401 ? "Supabase sign-in required" : status === 503 ? "Identity service unavailable" : "Not an approved member of this active instance" }, cors);
+    }
+
+    const ip = req.socket.remoteAddress || "unknown";
+    const now = Date.now();
+    const windowStart = now - 60000;
+    const rateKey = `${identity.userId}:${ip}`;
+    if (!rate.has(rateKey) && rate.size >= 5000) return json(res, 503, { error: "Relay rate-limit capacity reached" }, cors);
+    const timestamps = (rate.get(rateKey) || []).filter((t) => t > windowStart);
+    if (timestamps.length >= config.maxRequests) return json(res, 429, { error: "Rate limit exceeded" }, cors);
+    timestamps.push(now);
+    rate.set(rateKey, timestamps);
+    if (active >= config.maxConcurrent) return json(res, 503, { error: "Relay is busy; retry shortly" }, cors);
+
     active++;
     try {
       const input = await readJson(req, config.maxBodyBytes);
@@ -165,9 +255,7 @@ export function createRelayServer(config) {
           signal: controller.signal,
         });
         text = await readLimited(upstream, config.maxResponseBytes);
-      } finally {
-        clearTimeout(timeout);
-      }
+      } finally { clearTimeout(timeout); }
       if (!upstream.ok) return json(res, 502, { error: "Local model request failed", upstream_status: upstream.status }, cors);
       let payload;
       try { payload = JSON.parse(text); } catch { return json(res, 502, { error: "Local model returned invalid JSON" }, cors); }
@@ -178,9 +266,7 @@ export function createRelayServer(config) {
     } catch (error) {
       const status = error?.status || (error?.name === "AbortError" ? 504 : 502);
       return json(res, status, { error: status === 504 ? "Local model timed out" : status === 400 || status === 413 ? error.message : "Relay could not reach the local model" }, cors);
-    } finally {
-      active--;
-    }
+    } finally { active--; }
   });
   return server;
 }
@@ -191,7 +277,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const server = createRelayServer(config);
     server.listen(config.port, "127.0.0.1", () => {
       console.log(`INFINITE REALM GM AI Relay listening on 127.0.0.1:${config.port} for instance ${config.instanceId}`);
-      console.log("Only the relay port is intended for tunnel access; never expose the model server port.");
+      console.log("Expose only the relay through a controlled HTTPS tunnel; never expose the model server port.");
     });
   } catch (error) {
     console.error(error.message);
