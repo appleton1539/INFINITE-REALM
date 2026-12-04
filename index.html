@@ -1202,7 +1202,7 @@ async function loadMyWallet(){
 }
 let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[];
 // User-supplied AI keys are memory-only; never persist them or send them to Supabase.
-const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map();
+const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map(),irRoomRelaySettings=new Map(),irRoomAiChatLogs=new Map();
 let irTrainingAiKey='',irTrainingAiMode=false;
 let irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};
 function irNormalizeProviderSettings(value={}){
@@ -1213,6 +1213,12 @@ function irNormalizeProviderSettings(value={}){
 }
 function irProviderNeedsKey(settings){return !['ollama-local','lmstudio-local'].includes(settings?.protocol);}
 function irProviderLabel(protocol){return protocol==='ollama-local'?'Ollama 本地模型':protocol==='lmstudio-local'?'LM Studio 本地模型':protocol==='anthropic'?'Anthropic Messages':protocol==='gemini'?'Google Gemini':protocol==='custom'?'自訂協定':'OpenAI 相容 API';}
+function irNormalizeRelayUrl(raw){
+ const u=new URL(String(raw||'').trim());
+ const loopback=['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname);
+ if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||!(u.protocol==='https:'||(u.protocol==='http:'&&loopback)))throw new Error('Relay 網址必須是 HTTPS 網址；只有 localhost 可使用 HTTP。');
+ return u.origin;
+}
 const irTrainingAiMessages=[];
 async function irCallLocalModel(settings,messages){
  let base=String(settings?.baseUrl||'').trim();while(base.endsWith('/'))base=base.slice(0,-1);
@@ -1236,11 +1242,51 @@ async function irCallLocalModel(settings,messages){
  }finally{clearTimeout(timeout);}
 }
 window.irAIKeys={
+ setRoomRelay(id,settings){if(!id)return false;irRoomRelaySettings.set(id,{baseUrl:String(settings?.baseUrl||'').trim(),token:String(settings?.token||'').trim()});return true;},
+ getRoomRelay(id){return {...(irRoomRelaySettings.get(id)||{baseUrl:'',token:''})};},
+ async askRoom(id,prompt){
+  const userText=String(prompt||'').trim();if(!userText)throw new Error('請先輸入要傳給共用 GM 的內容。');
+  const settings=irRoomRelaySettings.get(id)||{};
+  if(!settings.baseUrl||!settings.token)throw new Error('請輸入 GM 提供的 Relay HTTPS 網址與連線權杖。');
+  if(settings.token.length<32)throw new Error('Relay 連線權杖格式不正確。');
+  const base=irNormalizeRelayUrl(settings.baseUrl);
+  const {data,error}=await db.auth.getSession();
+  const accessToken=data?.session?.access_token;
+  if(error||!accessToken)throw new Error('請先登入帳號，再使用共用 AI GM。');
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+  try{
+   const response=await fetch(base+'/v1/chat/completions',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token},body:JSON.stringify({instance_id:id,message:userText}),signal:controller.signal});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
+   const answer=payload?.choices?.[0]?.message?.content;
+   if(typeof answer!=='string'||!answer.trim())throw new Error('共用 AI GM 回傳格式不正確。');
+   const log=irRoomAiChatLogs.get(id)||[];
+   log.push({role:'user',content:userText},{role:'assistant',content:answer.trim()});
+   if(log.length>20)log.splice(0,log.length-20);
+   irRoomAiChatLogs.set(id,log);
+   return answer.trim();
+  }catch(error){
+   if(error?.name==='AbortError')throw new Error('共用 AI GM 連線逾時（90 秒）。');
+   if(error instanceof TypeError)throw new Error('無法連線 Relay。請確認 GM 主機服務與 HTTPS Tunnel 已啟動，並檢查來源設定。');
+   throw error;
+  }finally{clearTimeout(timeout);}
+ },
+ async resetRoomConversation(id){
+  const settings=irRoomRelaySettings.get(id)||{};
+  if(!settings.baseUrl||!settings.token)throw new Error('請先設定 Relay 網址與連線權杖。');
+  const base=irNormalizeRelayUrl(settings.baseUrl);
+  const {data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
+  if(error||!accessToken)throw new Error('請先登入帳號。');
+  const response=await fetch(base+'/v1/session/reset',{method:'POST',credentials:'omit',headers:{'Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
+  irRoomAiChatLogs.delete(id);return true;
+ },
  setRoomKey(id,key){if(!id)return false;const value=String(key||'').trim();if(value)irAiRoomKeys.set(id,value);else irAiRoomKeys.delete(id);return Boolean(value);},
  setRoomProvider(id,settings){if(!id)return false;irAiRoomProviders.set(id,irNormalizeProviderSettings(settings));return true;},
  getRoomProvider(id){return {...(irAiRoomProviders.get(id)||irNormalizeProviderSettings())};},
  enableRoom(id){const provider=irAiRoomProviders.get(id)||irNormalizeProviderSettings();if(irProviderNeedsKey(provider)&&!irAiRoomKeys.has(id))return false;irAiRoomModes.add(id);return true;},
- disableRoom(id){irAiRoomModes.delete(id);irAiRoomKeys.delete(id);irAiRoomProviders.delete(id);return true;},
+ disableRoom(id){irAiRoomModes.delete(id);irAiRoomKeys.delete(id);irAiRoomProviders.delete(id);irRoomRelaySettings.delete(id);irRoomAiChatLogs.delete(id);return true;},
  setTrainingKey(key){irTrainingAiKey=String(key||'').trim();return Boolean(irTrainingAiKey);},
  setTrainingProvider(settings){irTrainingAiProvider=irNormalizeProviderSettings(settings);return true;},
  getTrainingProvider(){return {...irTrainingAiProvider};},
@@ -1257,7 +1303,7 @@ window.irAIKeys={
  clearTrainingConversation(){irTrainingAiMessages.length=0;return true;},
  enableTraining(){if(irProviderNeedsKey(irTrainingAiProvider)&&!irTrainingAiKey)return false;irTrainingAiMode=true;return true;},
  disableTraining(){irTrainingAiMode=false;irTrainingAiKey='';irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};irTrainingAiMessages.length=0;return true;},
- clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiMessages.length=0;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key]').forEach(input=>input.value='');['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 設定；目前為手動訓練模式。';const chat=document.getElementById('trainingAiChatLog');if(chat)chat.textContent='尚無對話。請先啟用 AI，再傳送訊息。';const prompt=document.getElementById('trainingAiPrompt');if(prompt)prompt.value='';const chatStatus=document.getElementById('trainingAiChatStatus');if(chatStatus)chatStatus.textContent='AI 設定已清除。';}
+ clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irRoomRelaySettings.clear();irRoomAiChatLogs.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiMessages.length=0;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key]').forEach(input=>input.value='');['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 設定；目前為手動訓練模式。';const chat=document.getElementById('trainingAiChatLog');if(chat)chat.textContent='尚無對話。請先啟用 AI，再傳送訊息。';const prompt=document.getElementById('trainingAiPrompt');if(prompt)prompt.value='';const chatStatus=document.getElementById('trainingAiChatStatus');if(chatStatus)chatStatus.textContent='AI 設定已清除。';}
 };
 async function loadInstanceLobby(){
  const list=el('instanceLobbyList'),tools=el('instanceGmTools'),notice=el('instancePlayerNotice');
