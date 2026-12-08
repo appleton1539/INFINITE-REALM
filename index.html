@@ -2087,7 +2087,7 @@ el('skillEditorAddComponent')?.addEventListener('click',()=>{
  const components=Array.isArray(mechanics.effect_components)?mechanics.effect_components:[];
  if(components.some(x=>x.component_key===componentKey)){status.textContent='元件識別名稱不可重複。';return;}
  const trigger=el('skillEditorTrigger')?.value.trim();
- components.push({component_key:componentKey,effect_key:effectKey,execution_allowed:false,missing_fields:[],resolved_parameters:params,...(trigger?{trigger}:{})});
+ components.push({component_key:componentKey,effect_key:effectKey,execution_allowed:true,missing_fields:[],resolved_parameters:params,...(trigger?{trigger}:{})});
  mechanics.effect_components=components;
  el('skillEditorMechanics').value=JSON.stringify(mechanics,null,2);
  skillEditorRenderComponents();
@@ -2182,6 +2182,7 @@ async function loadAdminOverview(){
   if(target)target.textContent=result.error?'—':String(result.count??0);
  });
  await loadSkillExecutionReviewQueue();
+ await skillEditorLoadCatalog();
 }
 el('refreshAdminOverview')?.addEventListener('click',async()=>{
  const button=el('refreshAdminOverview');button.disabled=true;button.textContent='更新中…';
