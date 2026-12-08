@@ -2177,7 +2177,10 @@ el('skillBatchAiDraft')?.addEventListener('click',async()=>{
   }
   results.innerHTML='<h4>AI 批次草稿（逐筆人工檢查）</h4>'+generated.map(r=>'<div class="stat"><span><b>'+safe(r.name)+'</b><small class="muted" style="display:block">'+(r.kind==='spell'?'法術':'戰技')+' · 待確認 '+r.unresolved.length+' 項 · 假設 '+r.assumptions.length+' 項</small></span><button type="button" class="secondary" data-skill-batch-apply="'+safe(r.id)+'">載入至編輯器</button></div>').join('')+'<p class="muted">AI 草稿尚未儲存；載入後仍需人工核對並手動儲存。</p>';
   status.textContent='已完成 '+generated.length+' 筆 AI 草稿。沒有任何技能被寫入資料庫。';
- }catch(e){status.textContent='批次 AI 處理中止：'+e.message+'。已完成的草稿仍保留在本頁記憶體中。';}
+ }catch(e){
+  if(generated.length)results.innerHTML='<h4>已完成的部分草稿</h4>'+generated.map(r=>'<div class="stat"><span><b>'+safe(r.name)+'</b><small class="muted" style="display:block">待確認 '+r.unresolved.length+' 項 · 假設 '+r.assumptions.length+' 項</small></span><button type="button" class="secondary" data-skill-batch-apply="'+safe(r.id)+'">載入至編輯器</button></div>').join('');
+  status.textContent='批次 AI 處理中止：'+e.message+'。已完成的草稿仍保留在本頁記憶體中。';
+ }
  finally{button.disabled=false;}
 });
 el('skillBatchResults')?.addEventListener('click',event=>{
@@ -2200,6 +2203,7 @@ async function skillEditorLoadCatalog(){
  const effect=el('skillEditorEffectSelect');
  effect.innerHTML='<option value="">選擇共用效果類型</option>'+skillEditorCatalog.effects.map(x=>'<option value="'+safe(x.effect_key)+'">'+safe(x.effect_name)+' · '+safe(x.effect_family)+'</option>').join('');
  if(status)status.textContent='已載入 '+skillEditorCatalog.specs.length+' 筆技能規格與 '+skillEditorCatalog.effects.length+' 種共用效果。';
+ skillBatchRender();
 }
 function skillEditorSelectSpec(){
  const id=el('skillEditorSelect')?.value;
