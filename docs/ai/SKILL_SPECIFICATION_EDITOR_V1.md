@@ -169,3 +169,40 @@ Scope limitation:
 - These are direct database-function regression checks, not an authenticated browser-to-PostgREST end-to-end test.
 - No approved executable skill currently exists in the catalogue, so the full spell preview path still cannot demonstrate a live approved skill.
 - Damage calculation output is not the same as full damage settlement: equipment armor aggregation, shield consumption, HP/death updates, event logging, and effect scheduling remain in the trusted runtime executor and were not invoked by these tests.
+
+
+## First spell and technique calculation integration pass
+
+The current catalogue and runtime were audited before implementing more skills.
+
+Catalogue status at the time of this pass:
+- Spell specifications: 95 total (3 GM-only, 92 needs specification).
+- Technique specifications: 42 total (all needs specification).
+- No spec currently has `execution_allowed=true`; none is marked implemented.
+- The published legacy technique catalogue contains 36 entries, including both damage and non-damage techniques.
+
+An important mismatch was found between the technique calculator UI and the trusted production resolver:
+- The UI previously calculated `B + floor(A × M) + dice`.
+- The trusted server resolver `private.resolve_combat_technique_damage` calls `private.resolve_combat_damage_roll` with the published damage dice and fixed bonus. Its source note explicitly states that the primary-attribute coefficient is used for the attack check, not the damage calculation.
+- The preview calculator was corrected to match the server rule: `D = B + damage dice`. The attribute and coefficient remain displayed as attack-check information, but no longer inflate the damage preview.
+
+A separate spell formula calculator was added:
+- Reads published spell data already loaded from Supabase.
+- Uses the published formula fields `base_damage_bonus + INT × int_coefficient + damage_dice`.
+- Displays the spell type so a number representing healing or shield strength is not mislabeled as damage.
+- Rejects spells with no directly calculable fixed value, coefficient, or dice pool.
+- Clearly labels itself as a formula preview only. It does not cast spells, deduct MP/AP, resolve targets, apply elemental resistance, armor, shields, status effects, or write combat logs.
+
+The actual technique damage settlement RPC already exists and is server-authoritative: it checks a successful hit log, learned technique, published technique record, MP, and duplicate settlement; it rolls the damage dice server-side and applies armor, shield absorption, HP loss, incapacitation/death thresholds, and a damage event. The frontend exposes this GM damage settlement flow. This pass aligned the calculator with that production behavior rather than creating a competing damage formula.
+
+Spell execution is not yet equivalent to technique execution:
+- `cast_character_spell` currently deducts fixed MP/AP and creates cast/action logs.
+- The separate spell damage runtime currently only previews DSL calculations; it does not apply typed damage to targets.
+- A trusted spell target-resolution and typed damage settlement path is still required before direct-damage spells can be called fully implemented.
+- Complex multi-element, multi-target, continuous, shield, healing, control, summon, and utility spells need their own validated runtime components; no such skill is automatically approved by this pass.
+
+Verification:
+- The three JavaScript script blocks in `index.html` passed syntax parsing after these changes.
+- The code was inspected against the actual database function definitions and catalogue records.
+- No live browser, authenticated GM, or active encounter E2E test was run.
+- No spell, technique, character, combat log, HP, MP, or AP records were modified by the calculator update.
