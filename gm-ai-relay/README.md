@@ -4,13 +4,13 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 
 ## Status and security boundary
 
-- Prototype transport layer. Supabase Auth identity validation, RLS-backed instance authorization, shared in-memory conversation, and the room UI connection are implemented. The relay is **not yet integrated with AI combat context or the authoritative command executor**.
+- Prototype transport layer. Supabase Auth identity validation, database-enforced per-user session authorization, shared in-memory conversation, and the room UI connection are implemented. The relay is **not yet integrated with AI combat context or the authoritative command executor**.
 - Every member has an individual revocable Relay session credential bound to their Supabase user and this instance. Each request also requires the caller's own Supabase access JWT; the database validates the token hash, expiry, revocation, active instance, and current GM/approved-player status on every request.
 - The relay binds to `127.0.0.1`, accepts one configured instance UUID, and forwards only to a fixed loopback model endpoint. It does not accept arbitrary model URLs or arbitrary paths. It verifies the supplied Supabase access JWT through the project's Auth `/auth/v1/user` endpoint. It then calls the narrowly scoped `validate_ai_relay_session` RPC with the same user JWT and publishable key. The private database table stores only SHA-256 token hashes. A token is bound to one user and instance, expires after 1–168 hours, and can be individually revoked by the instance GM.
 - It never exposes the Ollama/LM Studio port, logs prompts, or stores credentials.
 - It accepts one plain-text player message per request and maintains up to 10 recent exchanges in memory. User-provided system/assistant messages are rejected by design. Only the GM can reset shared conversation memory with `POST /v1/session/reset`. No tool calls or structured action execution.
 - The GM issues a separate session token to each approved player in the room UI. The raw token is displayed only once; deliver it privately. Use HTTPS through a controlled tunnel for remote players. Do not expose the relay with a raw port-forward.
-- The next production steps are per-player revocable relay sessions, room UI integration, and connection to the existing server-authoritative AI command executor.
+- The next major implementation step is to provide the AI GM with authorized instance/character context and route approved structured actions through the existing server-authoritative command executor.
 
 ## Requirements
 
@@ -75,6 +75,6 @@ A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 1143
 
 - Supabase Auth user validation and RLS-backed active-instance authorization are implemented. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` membership row.
 - No streaming, durable conversation storage, queue, reconnect, presence, or multi-instance support.
-- The relay returns model text only; it does not execute game actions. It rechecks Supabase identity and membership for each request.
+- The relay returns model text only; it does not execute game actions. It rechecks Supabase identity, session validity, and current membership for each request.
 - CORS is not authentication. Both an individual session token and a valid Supabase user access JWT are required.
 - This is a prototype, not production-ready shared GM infrastructure.
