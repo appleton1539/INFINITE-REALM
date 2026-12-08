@@ -1290,7 +1290,8 @@ window.irAIKeys={
   if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
   irRoomPendingActions.delete(id);
   const log=irRoomAiChatLogs.get(id)||[];
-  log.push({role:'assistant',content:'【伺服器執行結果】\n'+JSON.stringify(payload.result||payload,null,2)});
+  const executionNarration=typeof payload.narration==='string'&&payload.narration.trim()?payload.narration.trim():'【AI GM 暫時無法敘述執行結果】';
+  log.push({role:'assistant',content:executionNarration+'\n\n【權威執行紀錄】\n'+JSON.stringify(payload.result||payload,null,2)});
   if(log.length>20)log.splice(0,log.length-20);
   irRoomAiChatLogs.set(id,log);
   return payload.result||payload;
