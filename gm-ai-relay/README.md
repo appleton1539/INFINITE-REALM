@@ -28,7 +28,7 @@ openssl rand -hex 32
 
 Set:
 - `IR_RELAY_INSTANCE_ID`: UUID of the instance this relay serves.
-- `IR_RELAY_ACCESS_TOKEN`: generated random token, at least 32 characters. Clients send it in `X-IR-Relay-Token`.
+- No shared relay secret is required. The GM issues per-user 64-character hexadecimal session credentials from the active instance's AI Relay panel. Each user sends their own credential in `X-IR-Relay-Token`.
 - `IR_SUPABASE_URL`: project URL, e.g. `https://<project-ref>.supabase.co`.
 - `IR_SUPABASE_PUBLISHABLE_KEY`: Supabase publishable key (or legacy anon key). Never use a service-role/secret key here.
 - `IR_MODEL_ID`: exact local model identifier.
@@ -73,9 +73,7 @@ A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 1143
 
 ## Known limitations
 
-- Shared relay second-factor token; no per-player revocation of this token except rotating it.
 - Supabase Auth user validation and RLS-backed active-instance authorization are implemented. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` membership row.
-- The shared relay token is still a shared second factor, not a per-player revocable credential. Rotate it to revoke all clients at once.
 - No streaming, durable conversation storage, queue, reconnect, presence, or multi-instance support.
 - The relay returns model text only; it does not execute game actions. It rechecks Supabase identity and membership for each request.
 - CORS is not authentication. Both an individual session token and a valid Supabase user access JWT are required.
