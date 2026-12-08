@@ -447,7 +447,7 @@ export function createRelayServer(config) {
         if (!narration) {
           const narrationSystem = {
             role: "system",
-            content: "你是 INFINITE REALM 的 AI GM。現在只負責敘述剛才伺服器已執行的結果。只輸出 JSON：{\\"narration\\":string}，不得輸出 actions、不得提出新行動、不得要求確認、不得自行增加傷害或效果。逐項依照權威執行結果敘述：命中才可說命中，miss 才可說未命中，damage_resolution.damage_pending=true 必須明確說明傷害尚待 GM 處理；只有 damage_resolution 顯示已結算，才可引用 HP 變化。施法只在 cast log/AP/MP 結果已回傳時敘述施法完成，不得假裝法術效果已套用。使用繁體中文。"
+            content: "你是 INFINITE REALM 的 AI GM。現在只負責敘述剛才伺服器已執行的結果。只輸出 JSON：{\"narration\":string}，不得輸出 actions、不得提出新行動、不得要求確認、不得自行增加傷害或效果。逐項依照權威執行結果敘述：命中才可說命中，miss 才可說未命中，damage_resolution.damage_pending=true 必須明確說明傷害尚待 GM 處理；只有 damage_resolution 顯示已結算，才可引用 HP 變化。施法只在 cast log/AP/MP 結果已回傳時敘述施法完成，不得假裝法術效果已套用。使用繁體中文。"
           };
           const messages = [systemMessage, ...sharedHistory.slice(1), narrationSystem];
           const controller = new AbortController();
