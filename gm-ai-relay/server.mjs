@@ -199,7 +199,10 @@ async function getCurrentCombatContext(config, accessJwt, identity) {
       `characters?select=id,is_npc&id=in.${idFilter}&status=eq.active`
     );
     const characterRows = Array.isArray(characters) ? characters : [];
-    const preferred = characterRows.find((row) => row.is_npc) || characterRows[0];
+    const activeTurnNpc = characterRows.find((row) => row.is_npc &&
+      selected.participants.some((participant) => participant.character_id === row.id &&
+        Number(participant.turn_order) === Number(selected.encounter.active_turn_index)));
+    const preferred = activeTurnNpc || characterRows.find((row) => row.is_npc) || characterRows[0];
     actorCharacterId = preferred?.id || null;
   }
   if (!actorCharacterId) return { status: "no_active_actor", context: null };
@@ -450,14 +453,16 @@ export function createRelayServer(config) {
       const message = status === 401
         ? "Supabase sign-in expired or is invalid"
         : status === 403
-          ? "You are not authorized to read this encounter context"
-          : status === 503 && error?.message === "Supabase context request failed"
-            ? "Supabase game context is temporarily unavailable"
-            : status === 504
-              ? "Local model timed out"
-              : status === 400 || status === 413
-                ? error.message
-                : "Relay could not reach the local model";
+          ? "You are not authorized to read or execute this encounter action"
+          : status === 409
+            ? error.message || "The encounter changed; request a new action proposal"
+            : status === 503 && error?.message === "Supabase context request failed"
+              ? "Supabase game context is temporarily unavailable"
+              : status === 504
+                ? "Local model timed out"
+                : status === 400 || status === 413
+                  ? error.message
+                  : "Relay could not complete the game action request";
       return json(res, status, { error: message }, cors);
     } finally { active--; }
   });
