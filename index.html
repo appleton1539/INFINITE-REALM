@@ -1314,7 +1314,7 @@ window.irAIKeys={
   const response=await fetch(base+'/v1/session/reset',{method:'POST',credentials:'omit',headers:{'Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token}});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
-  irRoomAiChatLogs.delete(id);return true;
+  irRoomAiChatLogs.delete(id);irRoomPendingActions.delete(id);return true;
  },
  setRoomKey(id,key){if(!id)return false;const value=String(key||'').trim();if(value)irAiRoomKeys.set(id,value);else irAiRoomKeys.delete(id);return Boolean(value);},
  setRoomProvider(id,settings){if(!id)return false;irAiRoomProviders.set(id,irNormalizeProviderSettings(settings));return true;},
