@@ -134,3 +134,38 @@ Verification:
 - All three JavaScript script blocks passed syntax parsing.
 - Static inspection confirmed the preview handler contains no database RPC, table write, or fetch calls.
 - No approved live skill was available for end-to-end preview validation; no browser session was run.
+
+
+## Production damage-rule regression checks and expression resolver v1.2
+
+A database regression pass was run against the existing pure rule functions before extending the browser preview. It confirmed these current server-side calculation behaviors:
+
+| Case | Input | Verified result |
+|---|---|---|
+| Physical damage | Raw 25, armor reduction 8 | Post-armor damage 17 |
+| Elemental magic | Fire raw 25, no fire resistance sources | Post-resistance damage 25; no physical armor applied |
+| Non-elemental magic | Raw 25 | Post-resistance damage 25; no physical armor applied |
+| True damage | Raw 25, armor reduction 8 | Damage remains 25; shield bypass flag true |
+| Percentage damage | 25% of current HP 30 | Raw damage 7.5 |
+| Percentage damage | 50% of max MP 20 | Raw damage 10 |
+| Attribute formula | STR*2+CON/2 with STR 10 and CON 12 | Result 26 |
+| Luck preview | 2d20 total 18, reserve 20, adjustment +3 | Total 21, cost 3, reserve after 17; preview only |
+
+The test uncovered a real compatibility defect in `private.ir_evaluate_damage_expression`: persisted character sheets store attribute keys in uppercase (STR, DEX, CON, INT, WIS, CHA, WIL, LUK), while the expression parser normalizes formula identifiers to lowercase before reading JSON keys. The instant-damage executor already builds a lowercase effective-attribute object, but the instance expression-roll path passes the stored uppercase object directly.
+
+Fix applied to the shared database parser:
+- Normalize incoming attribute-object keys to lowercase once after input validation.
+- Preserve scalar and nested `{"value": ...}` attribute representations.
+- Bump the returned resolver marker from `damage_expr_v1.1` to `damage_expr_v1.2`.
+- The parser remains server-side; random dice generation remains server-side and unchanged.
+
+Post-fix verification:
+- Uppercase scalar attributes, lowercase scalar attributes, and uppercase nested-value attributes all resolved `STR*2+CON/2` to 26.
+- Both existing character records with an attributes object successfully resolved `STR+CON`; both returned resolver marker `damage_expr_v1.2`.
+- No character, encounter, dice-roll record, cast log, or effect row was written by these regression SELECTs.
+- Migration records applied in Supabase: `normalize_damage_expression_attribute_keys` and `bump_damage_expression_resolver_v1_2`.
+
+Scope limitation:
+- These are direct database-function regression checks, not an authenticated browser-to-PostgREST end-to-end test.
+- No approved executable skill currently exists in the catalogue, so the full spell preview path still cannot demonstrate a live approved skill.
+- Damage calculation output is not the same as full damage settlement: equipment armor aggregation, shield consumption, HP/death updates, event logging, and effect scheduling remain in the trusted runtime executor and were not invoked by these tests.
