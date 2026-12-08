@@ -206,3 +206,37 @@ Verification:
 - The code was inspected against the actual database function definitions and catalogue records.
 - No live browser, authenticated GM, or active encounter E2E test was run.
 - No spell, technique, character, combat log, HP, MP, or AP records were modified by the calculator update.
+
+## First production spell-damage settlement pass (2026-12-08)
+
+The existing `private.resolve_combat_spell_damage` runtime was replaced with an approved-spec, typed-damage settlement path. The existing public RPC name and arguments are preserved, so the current GM frontend call does not need a new endpoint.
+
+Execution contract:
+- The cast must have a pending `spell_cast_logs` row linked to a submitted `spellcasting` action log in the same active encounter.
+- Only the encounter GM or an admin/super_admin can resolve it, and the target must be an active participant.
+- The cast-time `spell_spec_snapshot` must identify a live `combat_effect_specs` spell row. The current row must still be marked `implemented`, have `mechanics.execution_allowed=true`, have no missing fields, and exactly match the snapshot mechanics. A later edit/revocation blocks stale casts.
+- The approved DSL must validate and contain exactly one direct component with `trigger=on_hit`. Multi-component, effect-origin, multi-target, and ongoing spells fail closed and remain GM-resolved.
+- Amount modes supported in this first runtime: fixed, dice/attribute formula, and percentage. Attribute formulas use the caster's effective attributes; percentage bases resolve against the target.
+- Damage classes supported: physical, magic (with an explicit element, including non_elemental), and true damage.
+- Physical damage applies equipment and GM-supplied armor reduction. Magic damage applies the target's elemental resistance and does not apply physical armor. True damage bypasses resistance, armor, and shields.
+- Non-true damage consumes active shield effects in creation order, then applies HP loss, incapacitation/death thresholds, and damage-event logging. Damage-triggered control retests continue through the existing damage-event helper.
+- The cast log is marked successful and the action log is marked `hit_damage_applied` in the same database transaction. Duplicate settlement is rejected by the existing pending/submitted state checks and the action log transition.
+
+Security:
+- Internal resolver remains SECURITY DEFINER with an empty fixed search_path.
+- EXECUTE on the private resolver is revoked from PUBLIC/anon and granted to authenticated.
+- Existing public wrapper remains SECURITY INVOKER. Database privilege checks confirmed authenticated can execute the public/private functions and anon cannot.
+- No new table or paid service was introduced.
+
+Verification performed:
+- Supabase migration applied: `upgrade_spell_damage_runtime_to_approved_typed_dsl`.
+- Synthetic DSL contract test passed for a one-component fire-magic hit formula (`INT*2+2d6`).
+- Server expression evaluator test passed with INT=12 and a server-generated 2d6 result of 11, producing 35.
+- Typed-damage function checks returned fire magic 20 with no resistance, non-elemental magic 20, and true damage 20 with shield bypass enabled.
+- Function security/EXECUTE checks passed: authenticated=true, anon=false for both public and private resolver.
+- Existing security advisor output showed unrelated pre-existing notices: private tables with RLS but no policies (INFO) and leaked-password protection disabled (WARN).
+
+Important current limitation:
+- The live catalogue still has 95 spell specs and 42 technique specs, with zero approved executable specs. Therefore this resolver is installed but deliberately cannot execute any existing spell until a specification is completed and independently approved.
+- No authenticated browser-to-database combat encounter E2E was run. The tests above verify the DSL, formula, typed-damage helpers, function privileges, and fail-closed configuration; they do not claim a live spell cast was completed.
+- The first runtime intentionally does not auto-implement or approve any spell. The next implementation passes are multi-component/area targeting, periodic damage, healing, shields, control, summons, and non-damage techniques.
