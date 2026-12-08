@@ -214,6 +214,96 @@ async function getCurrentCombatContext(config, accessJwt, identity) {
   return { status: "combat_context_loaded", context };
 }
 
+
+function parseAndValidateActionPlan(raw, context, contextStatus) {
+  let plan;
+  try { plan = JSON.parse(raw); }
+  catch { throw Object.assign(new Error("Model response was not valid JSON"), { status: 502 }); }
+  const exactKeys = ["actions", "clarification_question", "needs_clarification", "narration"];
+  if (!plan || typeof plan !== "object" || Array.isArray(plan) ||
+      Object.keys(plan).sort().join("|") !== exactKeys.join("|") ||
+      typeof plan.narration !== "string" || plan.narration.length > 6000 ||
+      typeof plan.needs_clarification !== "boolean" ||
+      !(plan.clarification_question === null || typeof plan.clarification_question === "string") ||
+      !Array.isArray(plan.actions) || plan.actions.length > 5) {
+    throw Object.assign(new Error("Model response did not match the action-plan schema"), { status: 502 });
+  }
+  if (plan.needs_clarification && (!plan.clarification_question || !plan.clarification_question.trim() || plan.actions.length)) {
+    throw Object.assign(new Error("Clarification plans must contain a question and no actions"), { status: 502 });
+  }
+  if (contextStatus !== "combat_context_loaded" && plan.actions.length) {
+    throw Object.assign(new Error("Actions require a valid active combat context"), { status: 502 });
+  }
+  if (plan.actions.length && context?.actor?.is_active_turn !== true) {
+    throw Object.assign(new Error("The actor is not currently allowed to take a turn"), { status: 502 });
+  }
+  const bounds = context?.encounter?.map_bounds || { min_x: 0, max_x: 9, min_y: 0, max_y: 7 };
+  const participantIds = new Set((context?.participants || []).map((p) => p.character_id));
+  const aliveTargets = new Set((context?.participants || []).filter((p) => p.is_alive).map((p) => p.character_id));
+  const spellIds = new Set((context?.known_spells || []).map((spell) => spell.id));
+  const techniqueIds = new Set((context?.known_techniques || []).map((technique) => technique.id));
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  for (let index = 0; index < plan.actions.length; index++) {
+    const action = plan.actions[index];
+    if (!action || typeof action !== "object" || Array.isArray(action) || typeof action.type !== "string") {
+      throw Object.assign(new Error("Invalid action proposal at position " + (index + 1)), { status: 502 });
+    }
+    const keys = Object.keys(action).sort();
+    if (action.type === "move") {
+      if (keys.join("|") !== "type|x|y" || !Number.isInteger(action.x) || !Number.isInteger(action.y) ||
+          action.x < bounds.min_x || action.x > bounds.max_x ||
+          action.y < bounds.min_y || action.y > bounds.max_y) {
+        throw Object.assign(new Error("Invalid move proposal at position " + (index + 1)), { status: 502 });
+      }
+    } else if (action.type === "cast_spell") {
+      if (keys.join("|") !== "spell_id|type" || typeof action.spell_id !== "string" || !spellIds.has(action.spell_id)) {
+        throw Object.assign(new Error("Spell is not in the actor's known published spell list"), { status: 502 });
+      }
+    } else if (action.type === "attack") {
+      const allowedKeys = ["attribute|target_character_id|type", "attribute|target_character_id|technique_id|type"];
+      if (!allowedKeys.includes(keys.join("|")) ||
+          typeof action.target_character_id !== "string" || !uuidPattern.test(action.target_character_id) ||
+          action.target_character_id === context.actor.id || !participantIds.has(action.target_character_id) ||
+          !aliveTargets.has(action.target_character_id) ||
+          !["STR", "DEX", "CON", "INT", "WIS", "CHA", "WIL"].includes(action.attribute) ||
+          (action.technique_id !== undefined && (typeof action.technique_id !== "string" || !techniqueIds.has(action.technique_id)))) {
+        throw Object.assign(new Error("Attack proposal contains an invalid target, attribute, or unknown technique"), { status: 502 });
+      }
+    } else {
+      throw Object.assign(new Error("Unsupported action type at position " + (index + 1)), { status: 502 });
+    }
+  }
+  return plan;
+}
+
+async function executeAuthorizedActions(config, accessJwt, identity, input) {
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (!input || input.instance_id !== config.instanceId ||
+      typeof input.request_id !== "string" || !uuidPattern.test(input.request_id) ||
+      typeof input.encounter_id !== "string" || !uuidPattern.test(input.encounter_id) ||
+      typeof input.actor_character_id !== "string" || !uuidPattern.test(input.actor_character_id) ||
+      !Array.isArray(input.actions) || input.actions.length < 1 || input.actions.length > 5) {
+    throw Object.assign(new Error("Invalid action execution request"), { status: 400 });
+  }
+  const fresh = await getCurrentCombatContext(config, accessJwt, identity);
+  if (fresh.status !== "combat_context_loaded" ||
+      fresh.context.encounter.id !== input.encounter_id ||
+      fresh.context.actor.id !== input.actor_character_id) {
+    throw Object.assign(new Error("The encounter or actor changed; request a new AI proposal"), { status: 409 });
+  }
+  const plan = { narration: "", actions: input.actions, needs_clarification: false, clarification_question: null };
+  parseAndValidateActionPlan(JSON.stringify(plan), fresh.context, fresh.status);
+  return await supabaseRequest(config, accessJwt, "rpc/execute_ai_combat_command", {
+    method: "POST",
+    body: {
+      p_request_id: input.request_id,
+      p_encounter_id: input.encounter_id,
+      p_character_id: input.actor_character_id,
+      p_actions: input.actions,
+    },
+  });
+}
+
 async function readJson(req, maxBytes) {
   const chunks = [];
   let size = 0;
@@ -267,7 +357,7 @@ export function createRelayServer(config) {
     if (req.method === "GET" && path === "/health") {
       return json(res, 200, { ok: true, instance_id: config.instanceId }, cors);
     }
-    if (req.method !== "POST" || !["/v1/chat/completions", "/v1/session/reset"].includes(path)) {
+    if (req.method !== "POST" || !["/v1/chat/completions", "/v1/session/reset", "/v1/actions/execute"].includes(path)) {
       return json(res, 404, { error: "Not found" }, cors);
     }
     if (Number(req.headers["content-length"] || 0) > config.maxBodyBytes) {
@@ -303,6 +393,11 @@ export function createRelayServer(config) {
         if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can reset shared AI memory" }, cors);
         sharedHistory.splice(0, sharedHistory.length, systemMessage);
         return json(res, 200, { ok: true, message: "Shared AI conversation reset" }, cors);
+      }
+      if (path === "/v1/actions/execute") {
+        const input = await readJson(req, config.maxBodyBytes);
+        const result = await executeAuthorizedActions(config, accessJwt, identity, input);
+        return json(res, 200, { ok: true, result }, cors);
       }
       const input = await readJson(req, config.maxBodyBytes);
       if (!input || input.instance_id !== config.instanceId ||
