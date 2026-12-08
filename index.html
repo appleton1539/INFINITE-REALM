@@ -2254,7 +2254,7 @@ el('skillBatchSandbox')?.addEventListener('click',async()=>{
     add('未核准元件會被拒絕',disabledComponent.some(x=>x.includes('元件 execution_allowed')),'注入 component execution_allowed=false');
     const first=components[0],definition=defs.find(d=>d.effect_key===first.effect_key),required=(definition?.required_parameters||[])[0];
     if(required){
-     const missingParam=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{delete m.effect_components[0].resolved_parameters[required];}),defs);
+     const missingParam=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{m.effect_components[0].resolved_parameters={...(m.effect_components[0].resolved_parameters||{})};delete m.effect_components[0].resolved_parameters[required];}),defs);
      add('缺少必要參數會被拒絕',missingParam.some(x=>x.includes('缺少必要參數 '+required)),'移除必要參數 '+required);
     }
     if(definition&&definition.effect_family!=='control'&&!['shield','modify_attribute','remove_status','summon'].includes(first.effect_key)){
