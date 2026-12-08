@@ -151,6 +151,7 @@ begin
      or v_spec.implementation_status <> 'implemented'
      or coalesce((v_spec.mechanics->>'execution_allowed')::boolean,false) is not true
      or private.ir_jsonb_array_has_items_or_missing(v_spec.mechanics->'missing_fields')
+     or v_spec.rule_version is distinct from nullif(v_snapshot->>'rule_version','')::integer
      or v_spec.mechanics is distinct from v_snapshot->'mechanics' then
     raise exception '法術規格尚未核准、已被修改或已撤銷執行權限。';
   end if;
