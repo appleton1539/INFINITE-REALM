@@ -3229,7 +3229,7 @@ const pendingSpellHtml=actionRows.filter(a=>a.encounter_id===e.id&&a.action_type
  if(!cast||!spell)return '';
  const actor=ps.find(p=>p.character_id===a.actor_character_id),an=actor?.characters?.character_data?.cname||actor?.characters?.character_data?.name||a.actor_character_id;
  const snapshot=cast.spell_spec_snapshot||{},mechanics=snapshot.mechanics||{};
- const approved=snapshot.source_kind==='spell'&&snapshot.source_id===cast.spell_id&&snapshot.implementation_status==='implemented'&&mechanics.execution_allowed===true&&Array.isArray(mechanics.missing_fields)&&mechanics.missing_fields.length===0&&mechanics.damage_dsl&&['直接傷害','範圍傷害'].includes(spell.spell_type);
+ const approved=snapshot.source_kind==='spell'&&snapshot.source_id===cast.spell_id&&snapshot.implementation_status==='implemented'&&mechanics.execution_allowed===true&&Array.isArray(mechanics.missing_fields)&&mechanics.missing_fields.length===0&&mechanics.damage_dsl&&spell.spell_type==='直接傷害';
  const targetOptionsForSpell=ps.filter(p=>p.is_active&&p.characters?.character_data?.derived_stats?.dead!==true).map(p=>'<option value="'+safe(p.character_id)+'">'+safe(p.characters?.character_data?.cname||p.characters?.character_data?.name||p.character_id)+'</option>').join('');
  if(!approved)return '<div class="card"><h5>待 GM 裁定的法術</h5><p>'+safe(an)+'｜'+safe(spell.name||cast.spell_id)+'</p><p class="muted">此法術目前沒有完整且核准的自動執行規格。系統不會自動擲傷害或扣除目標 HP，請 GM 依副本規則人工裁定。</p><span class="tag">自動結算鎖定</span></div>';
  return '<div class="card"><h5>待結算法術傷害</h5><p>'+safe(an)+'｜'+safe(spell.name)+'（'+safe(spell.spell_type)+'）</p><p class="muted">已通過審核的單一直接傷害規格。傷害公式、屬性、骰點、抗性、護甲、護盾與 HP 由伺服器依施法時快照結算；每名目標分別處理。</p><div class="fields"><div class="field"><label>傷害目標</label><select data-spell-target="'+safe(a.id)+'">'+targetOptionsForSpell+'</select></div><div class="field"><label>額外護甲減傷</label><input type="number" data-spell-armor="'+safe(a.id)+'" value="0" min="0" step="1"></div><div class="field wide"><label>傷害備註</label><input type="text" data-spell-note="'+safe(a.id)+'" maxlength="180" placeholder="例如：冰霜傷害"></div></div><button type="button" data-combat-settle-spell="'+safe(a.id)+'">擲法術傷害並結算 HP</button></div>';
@@ -3489,7 +3489,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
    armor=Number(document.querySelector('[data-spell-armor="'+logId+'"]').value),
    note=document.querySelector('[data-spell-note="'+logId+'"]').value.trim();
   if(!targetId||!Number.isFinite(armor)||armor<0){alert('請選擇有效目標，且護甲減傷不可小於 0。');return;}
-  if(!confirm('確認結算法術傷害？系統將依正式法術資料讀取 INT 係數與骰式，伺服器擲骰並扣除目標 HP。'))return;
+  if(!confirm('確認結算法術傷害？系統只接受施法當下快照中已核准的單一直接傷害規格；公式、伺服器骰點、元素抗性、護甲、護盾與 HP 由資料庫結算。'))return;
   spellDamage.disabled=true;
   result=await db.rpc('resolve_combat_spell_damage',{p_action_log_id:logId,p_target_character_id:targetId,p_armor_reduction:armor,p_damage_note:note||null});
   if(result.error){alert('法術傷害結算失敗：'+result.error.message);spellDamage.disabled=false;return;}
