@@ -186,3 +186,16 @@ The proposal is never auto-executed. The room UI renders the actions and require
 The UI retains the same request UUID when retrying a failed/uncertain confirmation request, so a lost response does not cause duplicate execution. If the encounter has changed or the actor is no longer authorized, the database rejects the action. The Relay's encounter scoping query intentionally does not require the encounter to remain active before an idempotent retry; the database executor checks active status for new commands and returns prior results for completed request IDs.
 
 The Relay does not yet automatically resolve attack damage or spell effects. A successful attack result means hit/miss resolution only; a successful spell action means cast record plus AP/MP costs, not that spell effects have been applied.
+
+
+## Structured action proposal tests（2026-12-08）
+
+The Relay validator was exercised with mocked context data:
+
+- Accepted move, cast-spell, attack, and mixed action batches.
+- Rejected unknown spell IDs, out-of-bounds movement, dead/unknown targets, inactive-turn actors, absent combat context, clarification plans containing actions, GM proposals for player characters, and player proposals for NPCs.
+- Mocked execution-route checks accepted a player-owned PC and GM-controlled NPC, rejected GM control of a PC through the AI route, rejected NPC actions from player sessions, and rejected encounters outside the configured Relay instance.
+- The execution route forwards the caller JWT, original request UUID, encounter, actor, and action array to `execute_ai_combat_command`; it does not write game tables directly.
+- Frontend and Relay syntax checks passed.
+
+These are isolated parser/mock tests, not live local-model, browser, tunnel, or active-encounter end-to-end tests. The database currently has no active encounter, so no real action was executed in this stage.
