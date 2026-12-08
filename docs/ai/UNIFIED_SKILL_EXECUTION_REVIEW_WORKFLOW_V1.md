@@ -47,7 +47,7 @@ A submitted spec changing before decision becomes `stale` and must be resubmitte
 
 ## Required reviewer checklist
 
-Every approval must explicitly attest all eight fields as boolean true:
+The reviewer must independently attest all eight fields as boolean true. These are stored separately from the submitter's checklist; the submitter cannot pre-check approval on the reviewer's behalf:
 
 - `source_rules_confirmed`
 - `action_costs_confirmed`
@@ -82,9 +82,9 @@ A skill with no secondary effect components can still be reviewed when its base 
 - `validate_skill_execution_spec(p_spec_id uuid)` — read-only validation report.
 - `submit_skill_execution_review(p_spec_id uuid, p_checklist jsonb)` — create a pending review and snapshot.
 - `list_skill_execution_reviews(p_status text)` — list queue; statuses: pending, approved, changes_requested, rejected, stale, all.
-- `decide_skill_execution_review(p_review_id uuid, p_decision text, p_notes text)` — approve, request changes, or reject.
+- `decide_skill_execution_review(p_review_id uuid, p_decision text, p_notes text, p_reviewer_checklist jsonb)` — approve, request changes, or reject. The independent reviewer checklist is mandatory for approval.
 
-The review table is in the private schema, has RLS enabled, and has no direct grants to public roles. Public wrappers are SECURITY INVOKER. Private privileged functions use a fixed empty search_path and require authenticated profile roles.
+The review table is in the private schema, has RLS enabled, and has no direct grants to public roles. Submitter and reviewer checklists are stored separately. Public wrappers are SECURITY INVOKER. Private privileged functions use a fixed empty search_path and require authenticated profile roles.
 
 ## What this removes from future work
 
