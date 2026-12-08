@@ -29,7 +29,7 @@
 - 角色已知技能資料、被動能力、目前有效狀態效果
 - 所有有效參戰者的名稱、陣營、座標與存活狀態；其他角色的 AP 與狀態效果僅對該場 GM／管理員或角色本人顯示
 - 已學且已發布的法術、MP 消耗、固定 AP 成本、技能上下文及自動執行狀態
-- 已學且已發布的戰技、適用屬性、熟練度、傷害骰與 AP 成本
+- 已學且已發布的戰技、適用屬性、熟練度、傷害骰與 AP 成本；以及角色當前已裝備的武器清單
 - 動作成本規則及伺服器權威驗證說明
 
 呼叫端必須是角色擁有者、該場 GM 或管理員；玩家不可讀取其他玩家角色或 NPC 的 GM 操作上下文。
@@ -76,7 +76,7 @@
 - `technique_id` 可省略；提供時，資料庫會驗證角色已學會且戰技已發布。
 - 攻擊固定消耗 2 AP；武器加值、戰技熟練度與目標防禦由伺服器計算。
 - 目前此動作採固定防禦模式；玩家不能透過 AI 指令替目標選擇主動防禦。
-- 攻擊判定 RPC 只完成命中／未命中判定，不會自動結算傷害。
+- 命中後會自動結算直接傷害：若使用已學且具有效傷害骰的戰技，依戰技資料扣除 MP 並擲骰；若使用普通攻擊且僅裝備一把武器，伺服器自動選擇該武器。裝備多把武器時可指定上下文中的 `weapon_inventory_item_id`。沒有武器或戰技非直接傷害型時，回傳待人工處理原因，不會虛構徒手傷害或其他效果。
 
 ## AP／MP 安全規則
 
@@ -98,7 +98,7 @@
 4. 若玩家的目標、方向、座標或技能不明確，先詢問，不得猜測。
 5. 不得自填 AP 成本；只能規劃動作，成本由伺服器驗證。
 6. 一次最多提交 5 個動作；需要更長的行動鏈時，先完成一批、重新取得上下文，再規劃下一批。
-7. 只根據 `execute_ai_combat_command` 回傳結果敘述成功或失敗。攻擊 RPC 回傳命中不代表傷害已套用；施法紀錄建立不代表法術效果已結算。
+7. 只根據 `execute_ai_combat_command` 回傳結果敘述成功或失敗。攻擊命中後若 `damage_resolution` 顯示已結算，才能敘述實際傷害；若標示 `damage_pending`，必須告知尚待處理。施法紀錄建立不代表法術效果已結算。
 8. 若整批動作因 AP／MP 不足、回合錯誤、狀態限制或其他驗證失敗，告知玩家整批未執行，重新取得上下文後再規劃。
 
 ## 已完成與未完成
@@ -127,7 +127,7 @@
 ### 尚未完成
 
 - 模型輸出格式失敗時的自動修復／重試策略。
-- 攻擊命中後的傷害自動結算；目前攻擊 RPC 只判定命中／未命中。
+- 法術施放後的效果自動分派、範圍目標展開與傷害／控制結算。
 - 施法後的效果自動分派、範圍目標展開與傷害／控制結算；目前施法只建立施法紀錄並扣除 AP／MP。
 - 完整有效戰鬥端到端測試（目前沒有 active encounter）。
 
@@ -157,7 +157,7 @@
 - 最新上下文只以本輪 system message 注入，不寫入共用聊天歷史，避免模型沿用過期 HP／MP／位置／回合資料。
 - 沒有 active encounter、沒有可用 actor 或存在多場 active encounters 時，不會假裝已讀取戰鬥資料；模型會收到明確的「無可用上下文」說明。
 - Relay response includes `ir_context_status` so the room UI can show whether live combat context was loaded.
-- 目前只整合上下文讀取，沒有將模型輸出轉成 actions，也沒有呼叫 `execute_ai_combat_command`。攻擊傷害、法術效果、控制效果仍不會由本 Relay 自動執行。
+- Relay 已整合結構化動作提案與使用者確認執行；目前攻擊命中可自動結算直接武器／戰技傷害，法術效果仍未自動套用。
 - 測試使用 mock Supabase REST responses 覆蓋玩家角色、GM NPC、無 active encounter 三條路徑；目前資料庫沒有 active encounter，因此沒有真實遭遇 E2E。
 
 
@@ -177,7 +177,8 @@ Model response must be a single JSON object, with no Markdown fences:
 Allowed action objects are only:
 - `{"type":"move","x":4,"y":3}`
 - `{"type":"cast_spell","spell_id":"SPELL-XXX-001"}`
-- `{"type":"attack","target_character_id":"UUID","attribute":"STR","technique_id":"TECH-XXX-001"}` (`technique_id` optional)
+- `{"type":"attack","target_character_id":"UUID","attribute":"STR","technique_id":"TECH-XXX-001"}` (`technique_id` optional; direct-damage techniques only)
+- `{"type":"attack","target_character_id":"UUID","attribute":"STR","weapon_inventory_item_id":"inventory-item-UUID"}` (optional when choosing among multiple equipped weapons)
 
 The Relay requests JSON mode and rejects extra/missing top-level keys, unknown action fields/types, out-of-bounds coordinates, unlearned spells/techniques, unknown or dead targets, non-active-turn/dead actors, GM proposals for player characters, player proposals for NPCs, and actions when no valid combat context exists. One proposal contains at most five actions.
 
@@ -185,7 +186,7 @@ The proposal is never auto-executed. The room UI renders the actions and require
 
 The UI retains the same request UUID when retrying a failed/uncertain confirmation request, so a lost response does not cause duplicate execution. If the encounter has changed or the actor is no longer authorized, the database rejects the action. The Relay's encounter scoping query intentionally does not require the encounter to remain active before an idempotent retry; the database executor checks active status for new commands and returns prior results for completed request IDs.
 
-The Relay does not yet automatically resolve attack damage or spell effects. A successful attack result means hit/miss resolution only; a successful spell action means cast record plus AP/MP costs, not that spell effects have been applied.
+The database executor now automatically resolves successful direct-damage attacks using the selected learned technique or the equipped weapon snapshot. Weapon damage uses the existing server dice roller; technique damage uses its existing server dice and MP-cost resolver. Both reuse the established armor, resistance, shield, HP/death and damage-event pipeline. If no weapon is equipped, multiple weapons are equipped without a selected ID, or a non-damage technique is attempted, the response marks damage as pending instead of inventing a rule. Spell actions still create cast logs and deduct AP/MP only; spell effect application, target expansion and control/damage effects remain a separate unfinished stage.
 
 
 ## Structured action proposal tests（2026-12-08）
@@ -199,3 +200,21 @@ The Relay validator was exercised with mocked context data:
 - Frontend and Relay syntax checks passed.
 
 These are isolated parser/mock tests, not live local-model, browser, tunnel, or active-encounter end-to-end tests. The database currently has no active encounter, so no real action was executed in this stage.
+
+
+## Automatic direct attack damage（2026-12-08）
+
+The AI combat context now includes the actor's equipped, published weapons (inventory item ID, item ID, name, category and damage dice). The model may include `weapon_inventory_item_id` when choosing among multiple equipped weapons. The Relay validates this ID against the current actor context. A weapon ID cannot be combined with a technique ID.
+
+After the authoritative attack roll reports a hit:
+- A learned published direct-damage technique uses `private.resolve_combat_technique_damage`, including its server dice, fixed bonus and MP cost.
+- A normal attack with exactly one equipped weapon automatically uses that weapon's inventory snapshot and `private.resolve_combat_weapon_damage`.
+- When multiple weapons are equipped, the selected inventory item ID must match the attack-time snapshot.
+- Unarmed attacks without a configured damage rule and non-damage techniques are marked `damage_pending`; no default formula or effect is invented.
+- Misses and player-vs-player attacks awaiting a defender reaction do not apply damage.
+
+The existing damage functions remain GM/admin-only for direct client calls. A narrow transaction-local flag is set only inside `private.ir_execute_ai_combat_command`; the damage functions permit the authenticated owner of the attack actor only when that flag is active and the log is an attack. The flag is restored before the executor returns. The AI executor is private SECURITY DEFINER with authenticated execution only through its existing public SECURITY INVOKER wrapper.
+
+The trusted damage pipeline remains unchanged: server-side dice, equipment armor, damage mitigation, oldest-first shield absorption, HP update, CON death threshold, damage event and retest. The attack and damage are part of the same transaction and request ID, so a failed later action rolls the entire batch back.
+
+Verification: database definitions and ACLs were inspected after deployment; private executor remains inaccessible to anon, public wrappers retain their prior permissions, and only the executor sets the transaction-local flag. Relay/frontend syntax and mocked parser tests passed. No active encounter exists, so live attack damage E2E remains untested.
