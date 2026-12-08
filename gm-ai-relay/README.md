@@ -5,11 +5,11 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 ## Status and security boundary
 
 - Prototype transport layer. Supabase Auth identity validation, RLS-backed instance authorization, shared in-memory conversation, and the room UI connection are implemented. The relay is **not yet integrated with AI combat context or the authoritative command executor**.
-- One relay token is shared by clients as a second factor. Every request also needs the caller's own Supabase access JWT and a current authorization check. Anyone with the relay token still cannot bypass Supabase sign-in or membership checks.
-- The relay binds to `127.0.0.1`, accepts one configured instance UUID, and forwards only to a fixed loopback model endpoint. It does not accept arbitrary model URLs or arbitrary paths. It verifies the supplied Supabase access JWT through the project's Auth `/auth/v1/user` endpoint. It then uses the same user JWT and publishable key to query the configured instance under existing RLS: the GM must match `instances.gm_id` and the instance must be active, or the caller must have an approved `instance_members` row with `member_role='player'`.
+- Every member has an individual revocable Relay session credential bound to their Supabase user and this instance. Each request also requires the caller's own Supabase access JWT; the database validates the token hash, expiry, revocation, active instance, and current GM/approved-player status on every request.
+- The relay binds to `127.0.0.1`, accepts one configured instance UUID, and forwards only to a fixed loopback model endpoint. It does not accept arbitrary model URLs or arbitrary paths. It verifies the supplied Supabase access JWT through the project's Auth `/auth/v1/user` endpoint. It then calls the narrowly scoped `validate_ai_relay_session` RPC with the same user JWT and publishable key. The private database table stores only SHA-256 token hashes. A token is bound to one user and instance, expires after 1–168 hours, and can be individually revoked by the instance GM.
 - It never exposes the Ollama/LM Studio port, logs prompts, or stores credentials.
 - It accepts one plain-text player message per request and maintains up to 10 recent exchanges in memory. User-provided system/assistant messages are rejected by design. Only the GM can reset shared conversation memory with `POST /v1/session/reset`. No tool calls or structured action execution.
-- Keep the relay token private. Use HTTPS through a controlled tunnel for remote players. Do not expose the relay with a raw port-forward.
+- The GM issues a separate session token to each approved player in the room UI. The raw token is displayed only once; deliver it privately. Use HTTPS through a controlled tunnel for remote players. Do not expose the relay with a raw port-forward.
 - The next production steps are per-player revocable relay sessions, room UI integration, and connection to the existing server-authoritative AI command executor.
 
 ## Requirements
@@ -52,7 +52,7 @@ curl http://127.0.0.1:8787/health
 `POST /v1/chat/completions`
 
 Headers:
-- `X-IR-Relay-Token: <IR_RELAY_ACCESS_TOKEN>` (shared relay gate)
+- `X-IR-Relay-Token: <individual 64-character session token>` (issued by the instance GM; bound to the authenticated user)
 - `Authorization: Bearer <Supabase user access JWT>` (verified against Supabase Auth for every request)
 - `Content-Type: application/json`
 - Browser requests must originate from one of `IR_ALLOWED_ORIGINS`.
@@ -69,7 +69,7 @@ The relay constructs its own fixed system prompt and overrides the model identif
 
 ## Tunnel guidance
 
-A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 11434 or 1234. Configure HTTPS and an access policy at the tunnel provider where possible. The bearer token is still required by this relay. Do not put the token in a public repository, URL query string, or client-side source file.
+A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 11434 or 1234. Configure HTTPS and an access policy at the tunnel provider where possible. An individual session token and Supabase user access JWT are still required by this relay. Do not put the token in a public repository, URL query string, or client-side source file.
 
 ## Known limitations
 
@@ -78,5 +78,5 @@ A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 1143
 - The shared relay token is still a shared second factor, not a per-player revocable credential. Rotate it to revoke all clients at once.
 - No streaming, durable conversation storage, queue, reconnect, presence, or multi-instance support.
 - The relay returns model text only; it does not execute game actions. It rechecks Supabase identity and membership for each request.
-- CORS is not authentication. Both the shared relay token and a valid Supabase user access JWT are required.
+- CORS is not authentication. Both an individual session token and a valid Supabase user access JWT are required.
 - This is a prototype, not production-ready shared GM infrastructure.
