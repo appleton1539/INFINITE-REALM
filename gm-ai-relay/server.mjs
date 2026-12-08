@@ -288,14 +288,14 @@ async function executeAuthorizedActions(config, accessJwt, identity, input) {
       !Array.isArray(input.actions) || input.actions.length < 1 || input.actions.length > 5) {
     throw Object.assign(new Error("Invalid action execution request"), { status: 400 });
   }
-  const fresh = await getCurrentCombatContext(config, accessJwt, identity);
-  if (fresh.status !== "combat_context_loaded" ||
-      fresh.context.encounter.id !== input.encounter_id ||
-      fresh.context.actor.id !== input.actor_character_id) {
-    throw Object.assign(new Error("The encounter or actor changed; request a new AI proposal"), { status: 409 });
+  const encounterRows = await supabaseRequest(config, accessJwt,
+    `combat_encounters?select=id&instance_id=eq.${encodeURIComponent(config.instanceId)}&id=eq.${encodeURIComponent(input.encounter_id)}&limit=1`
+  );
+  if (!Array.isArray(encounterRows) || encounterRows.length !== 1) {
+    throw Object.assign(new Error("Encounter does not belong to this Relay instance"), { status: 403 });
   }
-  const plan = { narration: "", actions: input.actions, needs_clarification: false, clarification_question: null };
-  parseAndValidateActionPlan(JSON.stringify(plan), fresh.context, fresh.status);
+  // The database executor is the final authority. It also checks idempotency before
+  // turn/resource checks, so a retry after a lost HTTP response returns the prior result.
   return await supabaseRequest(config, accessJwt, "rpc/execute_ai_combat_command", {
     method: "POST",
     body: {
