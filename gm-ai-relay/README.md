@@ -4,13 +4,13 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 
 ## Status and security boundary
 
-- Prototype transport layer. Supabase Auth identity validation, database-enforced per-user session authorization, shared in-memory conversation, and the room UI connection, and live caller-authorized combat-context injection are implemented. The relay is **not yet integrated with structured action proposals or the authoritative command executor**.
+- Prototype transport layer. Supabase Auth identity validation, database-enforced per-user session authorization, shared in-memory conversation, and the room UI connection, live caller-authorized combat-context injection, strict JSON action proposals, explicit confirmation UI, and the authoritative command executor route are implemented.
 - Every member has an individual revocable Relay session credential bound to their Supabase user and this instance. Each request also requires the caller's own Supabase access JWT; the database validates the token hash, expiry, revocation, active instance, and current GM/approved-player status on every request.
 - The relay binds to `127.0.0.1`, accepts one configured instance UUID, and forwards only to a fixed loopback model endpoint. It does not accept arbitrary model URLs or arbitrary paths. It verifies the supplied Supabase access JWT through the project's Auth `/auth/v1/user` endpoint. It then calls the narrowly scoped `validate_ai_relay_session` RPC with the same user JWT and publishable key. The private database table stores only SHA-256 token hashes. A token is bound to one user and instance, expires after 1–168 hours, and can be individually revoked by the instance GM.
 - It never exposes the Ollama/LM Studio port, logs prompts, or stores credentials.
-- It accepts one plain-text player message per request and maintains up to 10 recent exchanges in memory. On every message it queries the current active encounter and calls `get_ai_combat_context` using the caller's JWT; player context is limited to their approved character and GM context prefers an active NPC. Fresh context is injected into that request only and is not stored in chat history. User-provided system/assistant messages are rejected by design. Only the GM can reset shared conversation memory with `POST /v1/session/reset`. No tool calls or structured action execution.
+- It accepts one plain-text player message per request and maintains up to 10 recent exchanges in memory. On every message it queries the current active encounter and calls `get_ai_combat_context` using the caller's JWT; player context is limited to their approved character and GM context prefers an active NPC. Fresh context is injected into that request only and is not stored in chat history. User-provided system/assistant messages are rejected by design. Only the GM can reset shared conversation memory with `POST /v1/session/reset`. Model output is a strict JSON action plan. The Relay validates proposals against the latest context and returns them without executing. The room UI requires an explicit confirmation click; only then does the Relay call `execute_ai_combat_command` using the caller JWT.
 - The GM issues a separate session token to each approved player in the room UI. The raw token is displayed only once; deliver it privately. Use HTTPS through a controlled tunnel for remote players. Do not expose the relay with a raw port-forward.
-- The next major implementation step is to provide the AI GM with authorized instance/character context and route approved structured actions through the existing server-authoritative command executor.
+- The next major implementation step is automatic damage and spell-effect resolution after confirmed attack/cast actions, plus GM session lifecycle controls.
 
 ## Requirements
 
@@ -20,13 +20,7 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 
 ## Configure
 
-Copy `.env.example` values into your shell environment (the relay intentionally has no dotenv dependency). Generate a strong token:
-
-```bash
-openssl rand -hex 32
-```
-
-Set:
+Copy `.env.example` values into your shell environment (the relay intentionally has no dotenv dependency). Set:
 - `IR_RELAY_INSTANCE_ID`: UUID of the instance this relay serves.
 - No shared relay secret is required. The GM issues per-user 64-character hexadecimal session credentials from the active instance's AI Relay panel. Each user sends their own credential in `X-IR-Relay-Token`.
 - `IR_SUPABASE_URL`: project URL, e.g. `https://<project-ref>.supabase.co`.
@@ -65,7 +59,24 @@ Body:
 }
 ```
 
-The relay constructs its own fixed system prompt and overrides the model identifier and `stream:false`. Limits: 64 KiB request body, 8,000 characters per player message, 1 MiB model response, 20 requests/minute per authenticated user, and one model generation at a time to preserve shared conversation ordering. Conversation history is memory-only and resets when the relay restarts or the GM calls `POST /v1/session/reset`. The reset endpoint requires the authenticated instance GM.
+The relay constructs its own fixed system prompt and requests JSON mode (`response_format: {type:"json_object"}`). It validates the returned action plan and returns narration plus pending actions; it does not execute actions at this stage. Limits: 64 KiB request body, 8,000 characters per player message, 1 MiB model response, 20 requests/minute per authenticated user, and one model generation at a time to preserve shared conversation ordering. Conversation history is memory-only and resets when the relay restarts or the GM calls `POST /v1/session/reset`. The reset endpoint requires the authenticated instance GM.
+
+`POST /v1/actions/execute`
+
+This endpoint is called only after a user explicitly confirms a pending proposal in the room UI. It accepts the configured instance ID, a client-generated request UUID, encounter UUID, actor character UUID, and 1–5 actions. The Relay verifies the encounter belongs to its configured instance, then calls `execute_ai_combat_command` with the same user's Supabase JWT. The database enforces actor ownership/GM permission, active encounter, turn, AP/MP, skill, target and atomic/idempotent rules. A retry must reuse the same request UUID.
+
+Example body:
+```json
+{
+  "instance_id": "the-configured-instance-uuid",
+  "request_id": "unique-request-uuid",
+  "encounter_id": "active-encounter-uuid",
+  "actor_character_id": "actor-character-uuid",
+  "actions": [{ "type": "move", "x": 4, "y": 3 }]
+}
+```
+
+The proposal endpoint supports only move, cast_spell and attack. Attack resolution currently returns hit/miss only; spell execution records the cast and AP/MP cost but does not automatically apply the spell's effects.
 
 ## Tunnel guidance
 
@@ -74,7 +85,7 @@ A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 1143
 ## Known limitations
 
 - Supabase Auth user validation and RLS-backed active-instance authorization are implemented. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` membership row.
-- No streaming, durable conversation storage, queue, reconnect, presence, or multi-instance support. If multiple active encounters are found, the Relay deliberately omits combat context instead of guessing which encounter the player means.
-- The relay returns model text only; it does not execute game actions. It rechecks Supabase identity, session validity, current membership, and live combat-context access for each request.
+- No streaming, durable conversation storage, queue, reconnect, presence, or multi-instance support. Model JSON repair/retry and automatic damage/spell-effect resolution are not implemented. If multiple active encounters are found, the Relay deliberately omits combat context instead of guessing which encounter the player means.
+- The relay rechecks Supabase identity, session validity, and current membership for every request. Combat context is retrieved with the caller's JWT. The model can only propose supported actions; a user must explicitly confirm before the Relay calls the authoritative database executor.
 - CORS is not authentication. Both an individual session token and a valid Supabase user access JWT are required.
 - This is a prototype, not production-ready shared GM infrastructure.
