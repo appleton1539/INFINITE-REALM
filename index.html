@@ -566,7 +566,18 @@ footer .wrap{line-height:1.9}
  <div class="field"><label for="reviewSearch">搜尋待審核項目</label><input id="reviewSearch" type="search" placeholder="標題、摘要或內容關鍵字"></div>
  <div class="field"><label for="reviewCategory">投稿類型</label><select id="reviewCategory"><option value="">全部類型</option><option value="characters">角色</option><option value="scripts">劇本</option></select></div>
 </div>
-<div id="reviewQueue">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div>
+<div id="reviewQueue">載入中…</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>法術／戰技通用執行審核</h3>
+<p class="muted">法術與戰技共用同一套規格驗證及審核流程。請先在技能規格資料中補齊 mechanics，再以規格 UUID 送審；審核通過後才會開放既有通用執行器。</p>
+<div class="card">
+ <h4>技能規格檢查與送審</h4>
+ <div class="field"><label for="skillReviewSpecId">技能規格 UUID</label><input id="skillReviewSpecId" placeholder="貼上 combat_effect_specs.id"></div>
+ <div class="actions"><button type="button" id="validateSkillReviewSpec">檢查規格完整度</button><button type="button" id="submitSkillReviewSpec" class="secondary">送交執行審核</button></div>
+ <pre id="skillReviewValidation" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere">輸入規格 UUID 後可檢查。</pre>
+</div>
+<div class="row" style="justify-content:space-between;align-items:center"><h4>待審核技能</h4><button type="button" class="secondary" id="reloadSkillExecutionReviews">重新載入</button></div>
+<div id="skillExecutionReviewQueue" aria-live="polite">載入中…</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>正式角色立繪管理</h3><p class="muted">只有最高管理員可以更換正式角色立繪；每次更換都必須填寫原因並留下稽核紀錄。</p><div id="adminCharacters">載入中…</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>玩家與角色管理</h3>
 <p class="muted">唯讀管理清單：查看玩家帳號身分、角色歸屬與角色狀態，不會在此直接修改玩家資料。</p>
@@ -1981,6 +1992,62 @@ async function loadMySubmissions(){
  if(error){el('mySubmissions').textContent='載入失敗：'+error.message;return;}
  el('mySubmissions').innerHTML=data.length?data.map(v=>'<div class="stat"><span><b>'+safe(v.entries?.title||'未命名')+'</b> · '+safe(v.entries?.category||'')+' · '+safe(statusText(v.status))+'</span><small class="muted">'+new Date(v.created_at).toLocaleString()+'</small></div>').join(''):'目前沒有提交紀錄。';
 }
+
+const skillReviewChecklistFields=[
+ ['source_rules_confirmed','原始技能規則已確認'],
+ ['action_costs_confirmed','AP／MP／行動成本已確認'],
+ ['targeting_and_range_confirmed','目標與距離規則已確認'],
+ ['checks_and_resistance_confirmed','判定與抗性規則已確認'],
+ ['effect_components_confirmed','效果元件與參數已確認'],
+ ['duration_and_stacking_confirmed','持續時間與堆疊規則已確認'],
+ ['edge_cases_tested','邊界情況與交互作用已測試'],
+ ['rollback_and_idempotency_tested','交易回滾與重複執行保護已測試']
+];
+async function loadSkillExecutionReviewQueue(){
+ const target=el('skillExecutionReviewQueue');if(!target)return;
+ if(!['admin','super_admin'].includes(currentRole)){target.textContent='只有管理員可以查看技能執行審核佇列。';return;}
+ target.textContent='正在載入待審核技能…';
+ const {data,error}=await db.rpc('list_skill_execution_reviews',{p_status:'pending'});
+ if(error){target.textContent='審核佇列載入失敗：'+error.message;return;}
+ const rows=Array.isArray(data)?data:[];
+ if(!rows.length){target.innerHTML='<p class="muted">目前沒有待審核的法術或戰技。</p>';return;}
+ target.innerHTML=rows.map(row=>{
+  const snap=row.spec_snapshot||{},mechanics=snap.mechanics||{};
+  const checklist=skillReviewChecklistFields.map(([key,label])=>'<label style="display:flex;gap:8px;align-items:flex-start;margin:7px 0"><input type="checkbox" data-skill-review-check="'+safe(row.id)+'" data-check-key="'+key+'"><span>'+label+'</span></label>').join('');
+  return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>'+safe(row.source_name||snap.source_name||row.source_id)+'</b><span class="tag">'+(row.source_kind==='spell'?'法術':'戰技')+'</span></div><p class="muted">來源 ID：'+safe(row.source_id)+'｜規格 UUID：'+safe(row.spec_id)+'<br>送審時間：'+safe(new Date(row.submitted_at).toLocaleString('zh-TW'))+'<br>送審者：'+safe(row.submitted_by)+'</p><details><summary>查看規格快照與自動檢查結果</summary><h5>自動檢查</h5><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(JSON.stringify(row.validation_report,null,2))+'</pre><h5>技能機制快照</h5><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(JSON.stringify(mechanics,null,2))+'</pre></details><h5>審核者確認（全部勾選後才能核准）</h5>'+checklist+'<div class="field"><label>審核備註</label><textarea rows="2" maxlength="4000" data-skill-review-note="'+safe(row.id)+'" placeholder="核准理由或需要修改的具體項目"></textarea></div><div class="actions"><button type="button" data-skill-review-decision="approved" data-review-id="'+safe(row.id)+'">核准並啟用</button><button type="button" class="secondary" data-skill-review-decision="changes_requested" data-review-id="'+safe(row.id)+'">要求修改</button><button type="button" class="secondary" data-skill-review-decision="rejected" data-review-id="'+safe(row.id)+'">拒絕</button></div><p class="muted" data-skill-review-status="'+safe(row.id)+'" aria-live="polite"></p></article>';
+ }).join('');
+}
+el('validateSkillReviewSpec')?.addEventListener('click',async()=>{
+ const id=el('skillReviewSpecId')?.value.trim(),out=el('skillReviewValidation'),button=el('validateSkillReviewSpec');
+ if(!id){if(out)out.textContent='請輸入技能規格 UUID。';return;}
+ button.disabled=true;
+ try{const {data,error}=await db.rpc('validate_skill_execution_spec',{p_spec_id:id});if(error)throw error;if(out)out.textContent=JSON.stringify(data,null,2);}
+ catch(error){if(out)out.textContent='檢查失敗：'+error.message;}
+ finally{button.disabled=false;}
+});
+el('submitSkillReviewSpec')?.addEventListener('click',async()=>{
+ const id=el('skillReviewSpecId')?.value.trim(),out=el('skillReviewValidation'),button=el('submitSkillReviewSpec');
+ if(!id){if(out)out.textContent='請輸入技能規格 UUID。';return;}
+ button.disabled=true;
+ try{const {data,error}=await db.rpc('submit_skill_execution_review',{p_spec_id:id,p_checklist:{submitted_from:'admin_account_review_panel'}});if(error)throw error;if(out)out.textContent=JSON.stringify(data,null,2);await loadSkillExecutionReviewQueue();}
+ catch(error){if(out)out.textContent='送審失敗：'+error.message;}
+ finally{button.disabled=false;}
+});
+el('reloadSkillExecutionReviews')?.addEventListener('click',loadSkillExecutionReviewQueue);
+el('skillExecutionReviewQueue')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-skill-review-decision]');if(!button)return;
+ const reviewId=button.dataset.reviewId,decision=button.dataset.skillReviewDecision;
+ const status=el('skillExecutionReviewQueue')?.querySelector('[data-skill-review-status="'+CSS.escape(reviewId)+'"]');
+ const note=el('skillExecutionReviewQueue')?.querySelector('[data-skill-review-note="'+CSS.escape(reviewId)+'"]')?.value.trim()||'';
+ const checklist={};
+ skillReviewChecklistFields.forEach(([key])=>{checklist[key]=!!el('skillExecutionReviewQueue')?.querySelector('[data-skill-review-check="'+CSS.escape(reviewId)+'"][data-check-key="'+key+'"]')?.checked;});
+ if(decision==='approved'&&!Object.values(checklist).every(Boolean)){if(status)status.textContent='核准前必須逐項確認全部八項審核條件。';return;}
+ if(!confirm(decision==='approved'?'確認核准此技能並開放通用執行器？':'確認提交此審核決定？'))return;
+ button.disabled=true;if(status)status.textContent='正在提交審核結果…';
+ try{const {data,error}=await db.rpc('decide_skill_execution_review',{p_review_id:reviewId,p_decision:decision,p_notes:note,p_reviewer_checklist:checklist});if(error)throw error;if(status)status.textContent='審核結果：'+(data?.status||decision);await loadSkillExecutionReviewQueue();}
+ catch(error){if(status)status.textContent='審核失敗：'+error.message;button.disabled=false;}
+});
+
 async function loadAdminOverview(){
  const ids=['adminPendingCount','adminCharacterCount','adminPublishedCount'];
  if((currentRole!=='admin'&&currentRole!=='super_admin')||!el(ids[0]))return;
@@ -1998,6 +2065,7 @@ async function loadAdminOverview(){
   const target=el(ids[index]);
   if(target)target.textContent=result.error?'—':String(result.count??0);
  });
+ await loadSkillExecutionReviewQueue();
 }
 el('refreshAdminOverview')?.addEventListener('click',async()=>{
  const button=el('refreshAdminOverview');button.disabled=true;button.textContent='更新中…';
