@@ -327,3 +327,6 @@ Verification:
 
 Database note:
 - The live database changes were applied and verified directly. A formal Supabase CLI migration file has not yet been generated or linked to migration history in this pass.
+
+
+GM pending-cast display now also loads and displays the published spell's structured range in the settlement card. This is informational only; the resolver uses the immutable cast-time snapshot, not the display value. The three frontend script blocks passed syntax parsing after this UI update.
