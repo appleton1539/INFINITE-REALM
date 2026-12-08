@@ -71,11 +71,11 @@ Not implemented:
 
 - No standalone connection-test button or model discovery exists for personal local training; the first chat message is the practical connection test.
 - Streaming responses and cloud provider inference adapters are not implemented.
-- The room UI now has GM Relay URL/token inputs, a shared chat panel, and a GM-only reset control. Relay URL/token and the visible local transcript remain in browser memory only; the server-side shared conversation lives in relay memory.
-- Per-player revocable relay sessions, caller-authorized live combat context, structured JSON action proposals, explicit confirmation UI, and the Relay-to-database execution route are implemented. GM start/pause/reconnect/stop controls and automatic damage/spell-effect resolution are not implemented. Shared conversation history is volatile and not persisted.
+- The room UI has GM Relay URL/token inputs, a shared chat panel, a GM-only reset control, and explicit action confirmation/cancellation. Relay URL/token and the visible local transcript remain in browser memory only; the server-side shared conversation lives in relay memory.
+- Per-player revocable relay sessions, caller-authorized live combat context, strict JSON action proposals, and the Relay-to-database execution route are implemented. GM action proposals are restricted to NPC actors; player proposals are restricted to the caller's own character. GM start/pause/reconnect/stop controls and automatic damage/spell-effect resolution are not implemented. Shared conversation history is volatile and not persisted.
 - Attack damage and spell effects are not yet automatically resolved after the existing command executor returns.
 
-Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Shared GM inference is implemented through the authenticated Relay. AI action proposals are shown for explicit confirmation and then routed through the existing server-authoritative executor.
+Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not connected to live instance actions. Shared GM inference is implemented through the authenticated Relay. AI action proposals are shown for explicit confirmation and then routed through the existing server-authoritative executor.
 
 ## Recommended next stages
 
