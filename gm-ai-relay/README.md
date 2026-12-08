@@ -94,3 +94,10 @@ A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 1143
 ## Automatic attack damage（2026-12-08）
 
 The AI combat context includes equipped weapon snapshots. After an attack hits, the database automatically rolls the learned direct-damage technique or the selected/equipped weapon and applies the existing mitigation, shield, HP and death pipeline. Player-owned attacks are permitted through a transaction-local authorization flag set only by the private AI executor; direct damage RPC calls remain GM/admin-only. No default unarmed damage is assumed. Spell effects remain a separate next stage.
+
+
+## Post-execution narration
+
+After a confirmed action batch is committed, the Relay asks the local model for narration-only JSON based on the authoritative result. It cannot propose a second action during this call. The room UI displays the narration together with the structured execution record. If the narration call fails, the already-committed action remains successful and its result is still returned.
+
+The current database has 95 spell effect specs and zero that satisfy the automatic-execution approval gate. Spell casts therefore still record the cast and deduct AP/MP without automatically applying effects. This is intentional fail-closed behavior until each spell has a complete, reviewed runtime specification.
