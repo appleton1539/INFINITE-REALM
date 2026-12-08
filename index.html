@@ -587,6 +587,12 @@ footer .wrap{line-height:1.9}
  <div id="skillEditorParameters" class="fields"></div>
  <div class="actions"><button type="button" id="skillEditorAddComponent" class="secondary">加入效果元件</button><button type="button" id="skillEditorLoad" class="secondary">載入／重新整理技能清單</button></div>
  <div id="skillEditorComponents" aria-live="polite"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <h4>AI 規格草稿助手（本地模型）</h4>
+ <p class="muted">使用訓練場目前設定的 Ollama／LM Studio 本地模型。AI 只能根據技能既有描述提出草稿；無法確認的規則必須列為待確認問題。AI 不會直接修改資料庫，也不能核准技能。</p>
+ <div class="actions"><button type="button" id="skillEditorAiDraft" class="secondary">分析目前技能並產生草稿</button><button type="button" id="skillEditorAiApply" disabled>採用 AI 草稿至編輯欄位</button></div>
+ <textarea id="skillEditorAiProposal" rows="12" spellcheck="false" placeholder="AI 草稿會顯示在這裡；檢查後才可手動採用。"></textarea>
+ <pre id="skillEditorAiStatus" class="muted" style="white-space:pre-wrap" aria-live="polite">需先啟用訓練場 AI 模式，並設定本地模型。</pre>
  <div class="actions"><button type="button" id="skillEditorSave">儲存為未啟用草稿</button></div>
  <pre id="skillEditorStatus" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">編輯前請先載入技能清單。</pre>
 </div>
@@ -1360,6 +1366,15 @@ window.irAIKeys={
  setTrainingKey(key){irTrainingAiKey=String(key||'').trim();return Boolean(irTrainingAiKey);},
  setTrainingProvider(settings){irTrainingAiProvider=irNormalizeProviderSettings(settings);return true;},
  getTrainingProvider(){return {...irTrainingAiProvider};},
+ async draftSkillSpecification(payload){
+  if(!irTrainingAiMode)throw new Error('請先在訓練場啟用 AI 模式。');
+  if(!['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol))throw new Error('技能規格助手目前只支援已設定的 Ollama／LM Studio 本地模型。');
+  const messages=[
+   {role:'system',content:'你是 INFINITE REALM 技能規則整理助理。你不是規則裁判，也不能補造未提供的設定。只根據使用者提供的技能描述、現有 mechanics 與效果目錄提出保守草稿。所有不確定的數值、判定、範圍、持續時間、目標限制、消耗與觸發條件都必須放入 missing_fields 或 unresolved_questions；不要自行猜測。effect_key 只能從提供的效果目錄選擇；不適合的效果不要硬套。不得新增目錄以外的效果類型。回覆只能是單一 JSON object，不要 Markdown code fence。格式：{"suggested_mechanics":{...},"unresolved_questions":["..."],"assumptions":["..."]}. suggested_mechanics 必須保留原 mechanics 中與推測無關的欄位，頂層 execution_allowed 固定 false，missing_fields 必須是字串陣列；effect_components 每項包含 component_key、effect_key、execution_allowed、missing_fields、resolved_parameters，若有可確認的路由可填 effect_type。不能確定的效果元件不要填入猜測參數。'},
+   {role:'user',content:JSON.stringify(payload)}
+  ];
+  return await irCallLocalModel(irTrainingAiProvider,messages);
+ },
  async askTraining(prompt){
   if(!irTrainingAiMode)throw new Error('請先啟用訓練場 AI 模式。');
   if(!['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol))throw new Error('目前第一階段只實作 Ollama／LM Studio 本地模型連線。');
@@ -2033,6 +2048,49 @@ function skillEditorRenderComponents(){
  const comps=Array.isArray(mechanics.effect_components)?mechanics.effect_components:[];
  out.innerHTML=comps.length?comps.map((item,i)=>'<div class="stat"><span><b>'+safe(item.component_key||('元件 '+(i+1)))+'</b> · '+safe(item.effect_key||'未指定效果')+'<small class="muted" style="display:block">'+safe(item.trigger||'未指定觸發時機')+'</small></span><button type="button" class="secondary" data-skill-component-remove="'+i+'">移除</button></div>').join(''):'<p class="muted">尚未加入效果元件。</p>';
 }
+function skillEditorCurrentAiPayload(){
+ if(!skillEditorCurrent)throw new Error('請先選擇技能。');
+ const mechanics=skillEditorParseMechanics();
+ return {source:{kind:skillEditorCurrent.source_kind,id:skillEditorCurrent.source_id,name:skillEditorCurrent.source_name,category:skillEditorCurrent.source_category,rank:skillEditorCurrent.source_rank,description:skillEditorCurrent.source_description},current_mechanics:mechanics,available_effect_definitions:(skillEditorCatalog?.effects||[]).map(e=>({effect_key:e.effect_key,effect_name:e.effect_name,effect_family:e.effect_family,definition:e.definition,required_parameters:e.required_parameters,prohibited_interpretations:e.prohibited_interpretations}))};
+}
+el('skillEditorAiDraft')?.addEventListener('click',async()=>{
+ const status=el('skillEditorAiStatus'),button=el('skillEditorAiDraft'),apply=el('skillEditorAiApply');
+ try{
+  const payload=skillEditorCurrentAiPayload();
+  button.disabled=true;apply.disabled=true;status.textContent='本地模型正在分析技能原始描述與效果目錄…';
+  const raw=await window.irAIKeys.draftSkillSpecification(payload);
+  el('skillEditorAiProposal').value=raw;
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||!parsed.suggested_mechanics||typeof parsed.suggested_mechanics!=='object'||Array.isArray(parsed.suggested_mechanics))throw new Error('AI 回覆不是預期的 JSON 草稿格式，請檢查原始回覆。');
+  apply.disabled=false;
+  status.textContent='已產生草稿。請先檢查未確認問題與假設；採用草稿不會儲存或啟用技能。';
+ }catch(e){status.textContent='產生失敗：'+e.message;}
+ finally{button.disabled=false;}
+});
+el('skillEditorAiApply')?.addEventListener('click',()=>{
+ const status=el('skillEditorAiStatus');
+ try{
+  const parsed=JSON.parse(el('skillEditorAiProposal').value);
+  const proposed=parsed?.suggested_mechanics;
+  if(!proposed||typeof proposed!=='object'||Array.isArray(proposed))throw new Error('找不到 suggested_mechanics 物件。');
+  const mechanics={...proposed,execution_allowed:false};
+  mechanics.missing_fields=Array.isArray(mechanics.missing_fields)?mechanics.missing_fields.map(String):[];
+  if(Array.isArray(mechanics.effect_components)){
+   mechanics.effect_components=mechanics.effect_components.map((component,index)=>{
+    if(!component||typeof component!=='object'||Array.isArray(component))throw new Error('第 '+(index+1)+' 個效果元件格式錯誤。');
+    const known=(skillEditorCatalog?.effects||[]).some(e=>e.effect_key===component.effect_key);
+    if(!known)throw new Error('AI 草稿引用了效果目錄以外的類型：'+String(component.effect_key||'未指定'));
+    const missing=Array.isArray(component.missing_fields)?component.missing_fields.map(String):[];
+    return {...component,execution_allowed:missing.length===0,missing_fields:missing,resolved_parameters:component.resolved_parameters&&typeof component.resolved_parameters==='object'&&!Array.isArray(component.resolved_parameters)?component.resolved_parameters:{}};
+   });
+  }
+  el('skillEditorMechanics').value=JSON.stringify(mechanics,null,2);
+  el('skillEditorMissingFields').value=mechanics.missing_fields.join('\\n');
+  skillEditorRenderComponents();
+  status.textContent='已將 AI 草稿複製到編輯欄位。頂層執行權限仍為 false；請人工逐項核對後再儲存。';
+ }catch(e){status.textContent='無法採用草稿：'+e.message;}
+});
+
 async function skillEditorLoadCatalog(){
  const status=el('skillEditorStatus');if(status)status.textContent='正在載入技能與共用效果目錄…';
  const {data,error}=await db.rpc('list_skill_spec_editor_catalog');
