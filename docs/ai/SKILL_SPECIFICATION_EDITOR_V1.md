@@ -68,3 +68,21 @@ The editor also provides an optional **AI 規格草稿助手**:
 The AI is instructed not to invent missing values and to place unknown rules in `missing_fields` / `unresolved_questions`. This is a drafting aid, not a rules authority. Local model quality is not guaranteed; every proposal must be checked against the original source before submission.
 
 The inference request goes from the browser directly to the configured localhost model server. It does not call the shared GM Relay and does not persist the prompt or response to Supabase. The local model server receives the supplied skill description and mechanics.
+
+
+## Batch processing and validation
+
+The admin editor includes a batch panel:
+- Search by skill name, source ID, or description.
+- Filter by spell/technique and implementation status.
+- Select visible results or clear the current selection.
+- Run the existing `validate_skill_execution_spec` RPC sequentially for selected specs. Results show pass/fail and validator blockers. This validates spec completeness and supported routing; it is not a runtime combat simulation and does not approve the skill.
+- Generate AI drafts sequentially for up to 20 selected skills per batch. Each request reuses the configured local Ollama/LM Studio model and the same source/effect-catalogue constraints as single-skill drafting.
+- Batch proposals remain in browser memory only. Each can be loaded into the single-skill editor for review; none are automatically saved or submitted.
+- If a batch generation fails partway through, already completed proposals remain available for loading.
+- The batch panel does not bulk-save or bulk-approve.
+
+Verification for this iteration:
+- All three JavaScript script blocks passed syntax parsing after the batch UI and handlers were added.
+- No live browser session, authenticated admin, or actual local model was available for end-to-end testing.
+- Database schema and review workflow were not changed in this iteration.
