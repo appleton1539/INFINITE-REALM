@@ -4,17 +4,19 @@
 
 本文件定義 AI GM 取得即時遊戲資料、解析玩家自然語言指令、產生結構化動作，以及由伺服器安全執行的介面。
 
-**重要現況：** Supabase 資料庫已提供上下文查詢與動作執行 RPC，但GM Relay 已連接 GM 主機的本地模型，且每次玩家傳訊前會以該請求者的 Supabase JWT 讀取最新有效戰鬥上下文，再將上下文作為本輪 system message 注入模型。自然語言解析仍由模型負責；結構化動作輸出與自動執行尚未整合。
+**重要現況：** Supabase 資料庫已提供上下文查詢與動作執行 RPC，但GM Relay 已連接 GM 主機的本地模型，且每次玩家傳訊前會以該請求者的 Supabase JWT 讀取最新有效戰鬥上下文，再將上下文作為本輪 system message 注入模型。自然語言解析與結構化動作提案已由模型負責；玩家確認後，Relay 會呼叫既有權威執行器。模型本身不能直接執行動作。
 
 ## 標準流程
 
 1. 玩家送出自然語言指令。
 2. AI 從目前戰鬥、角色與聊天訊息確認發話者及操作角色。
 3. Relay 依副本 ID 找出進行中的遭遇；玩家使用自己的已核准角色，GM 使用該遭遇中的 NPC（若無 NPC 則使用第一個有效參戰者），呼叫 `get_ai_combat_context(encounter_id, character_id)` 取得最新資料。
-4. AI 只依回傳資料產生 1 至 5 個結構化動作；資訊不足或目標不明確時先詢問玩家。
-5. 呼叫 `execute_ai_combat_command(request_id, encounter_id, character_id, actions)`。
-6. 資料庫逐項呼叫既有權威戰鬥邏輯，並重新驗證角色權限、回合、控制狀態、AP、MP、技能學習狀態、目標及位置。
-7. AI 只依 RPC 回傳結果敘述已完成／未完成的行動。
+4. 模型只輸出固定 JSON：敘事、最多 5 個動作、是否需要澄清及澄清問題。
+5. Relay 驗證 JSON schema、角色當前回合、地圖範圍、已知法術／戰技及有效存活目標；不合規的模型輸出會被拒絕。
+6. 前端顯示待確認動作；玩家或 GM 必須明確按下「確認並執行」，也可取消提案。
+7. Relay 重新確認遭遇屬於設定中的副本，再以同一使用者 JWT 呼叫 `execute_ai_combat_command(request_id, encounter_id, character_id, actions)`。
+8. 資料庫逐項呼叫既有權威戰鬥邏輯，重新驗證角色權限、回合、控制狀態、AP、MP、技能學習狀態、目標及位置；整批成功或回滾。
+9. 前端顯示伺服器回傳結果；模型不得把提案描述成已執行。
 
 ## 上下文 API
 
@@ -112,16 +114,24 @@
 - request_id 冪等紀錄
 - 前端已暴露 `window.irAICombat.getContext(...)`、`window.irAICombat.execute(...)` 與 `createRequestId()`，供未來 AI 對話服務呼叫
 
+### 已完成（Relay 與前端）
+
+- 模型以 JSON mode 輸出固定動作提案格式：`narration`、`actions`、`needs_clarification`、`clarification_question`。
+- Relay 嚴格檢查欄位、動作數量、座標範圍、角色回合、已知法術／戰技及有效存活目標。
+- 前端將提案與敘事分開呈現；動作尚未執行前，使用者必須明確確認。
+- 使用者可取消提案；執行失敗時提案保留，供檢查後重試或取消。
+- `/v1/actions/execute` 只接受有效登入與個別 Relay Session；驗證遭遇屬於 Relay 設定的副本，再使用呼叫者 JWT 呼叫既有 `execute_ai_combat_command`。
+- 執行端不依賴舊上下文判定成功；資料庫重新驗證最新權限、回合、AP／MP、控制狀態與動作規則。
+- 使用相同 `request_id` 重試時，資料庫冪等紀錄避免重複扣除資源。
+
 ### 尚未完成
 
-- 將目前 Relay 自由文字回覆改為嚴格結構化的動作提案 schema
-- 將結構化提案接入既有執行器並加入必要的確認／否決流程
-- 模型回傳 JSON 的 schema 驗證與修復重試
-- AI GM 的前端對話介面與操作確認策略
-- 法術效果依目標自動分派、範圍目標展開與傷害結算
-- 完整的有效戰鬥端到端測試（目前沒有 active encounter）
+- 模型輸出格式失敗時的自動修復／重試策略。
+- 攻擊命中後的傷害自動結算；目前攻擊 RPC 只判定命中／未命中。
+- 施法後的效果自動分派、範圍目標展開與傷害／控制結算；目前施法只建立施法紀錄並扣除 AP／MP。
+- 完整有效戰鬥端到端測試（目前沒有 active encounter）。
 
-因此，目前已完成的是「共用模型推論＋依請求者權限即時注入戰鬥上下文＋安全執行底座」。AI 仍只回傳文字，尚未產生可執行動作或呼叫執行器。
+因此，目前已完成「共用模型推論＋即時權限化戰鬥上下文＋結構化動作提案＋玩家確認＋權威資料庫執行」。AI 不能略過確認，也不能略過伺服器規則。
 
 
 ## 測試紀錄（2026-12-03）
@@ -149,3 +159,30 @@
 - Relay response includes `ir_context_status` so the room UI can show whether live combat context was loaded.
 - 目前只整合上下文讀取，沒有將模型輸出轉成 actions，也沒有呼叫 `execute_ai_combat_command`。攻擊傷害、法術效果、控制效果仍不會由本 Relay 自動執行。
 - 測試使用 mock Supabase REST responses 覆蓋玩家角色、GM NPC、無 active encounter 三條路徑；目前資料庫沒有 active encounter，因此沒有真實遭遇 E2E。
+
+
+## Structured action proposals and confirmed execution（2026-12-08）
+
+Model response must be a single JSON object, with no Markdown fences:
+
+```json
+{
+  "narration": "Traditional Chinese narration",
+  "actions": [],
+  "needs_clarification": false,
+  "clarification_question": null
+}
+```
+
+Allowed action objects are only:
+- `{"type":"move","x":4,"y":3}`
+- `{"type":"cast_spell","spell_id":"SPELL-XXX-001"}`
+- `{"type":"attack","target_character_id":"UUID","attribute":"STR","technique_id":"TECH-XXX-001"}` (`technique_id` optional)
+
+The Relay requests JSON mode and rejects extra/missing top-level keys, unknown action fields/types, out-of-bounds coordinates, unlearned spells/techniques, unknown or dead targets, non-active-turn actors, and actions when no valid combat context exists. One proposal contains at most five actions.
+
+The proposal is never auto-executed. The room UI renders the actions and requires an explicit user click. Cancellation simply discards the pending proposal. On confirmation, the browser sends the proposal to `POST /v1/actions/execute`; the Relay checks that the encounter belongs to its configured instance and calls the existing database executor with the caller's JWT. The database is the final authority and performs its existing atomic/idempotent execution checks.
+
+The UI retains the same request UUID when retrying a failed/uncertain confirmation request, so a lost response does not cause duplicate execution. If the encounter has changed or the actor is no longer authorized, the database rejects the action. The Relay's encounter scoping query intentionally does not require the encounter to remain active before an idempotent retry; the database executor checks active status for new commands and returns prior results for completed request IDs.
+
+The Relay does not yet automatically resolve attack damage or spell effects. A successful attack result means hit/miss resolution only; a successful spell action means cast record plus AP/MP costs, not that spell effects have been applied.
