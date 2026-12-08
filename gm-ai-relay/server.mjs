@@ -341,10 +341,21 @@ export function createRelayServer(config) {
       }
       sharedHistory.push(userMessage, { role: "assistant", content: answer.trim() });
       while (sharedHistory.length > 21) sharedHistory.splice(1, 2);
-      return json(res, 200, payload, cors);
+      return json(res, 200, { ...payload, ir_context_status: contextResult.status }, cors);
     } catch (error) {
       const status = error?.status || (error?.name === "AbortError" ? 504 : 502);
-      return json(res, status, { error: status === 504 ? "Local model timed out" : status === 400 || status === 413 ? error.message : "Relay could not reach the local model" }, cors);
+      const message = status === 401
+        ? "Supabase sign-in expired or is invalid"
+        : status === 403
+          ? "You are not authorized to read this encounter context"
+          : status === 503 && error?.message === "Supabase context request failed"
+            ? "Supabase game context is temporarily unavailable"
+            : status === 504
+              ? "Local model timed out"
+              : status === 400 || status === 413
+                ? error.message
+                : "Relay could not reach the local model";
+      return json(res, status, { error: message }, cors);
     } finally { active--; }
   });
   return server;
