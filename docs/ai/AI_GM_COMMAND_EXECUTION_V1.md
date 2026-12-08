@@ -218,3 +218,12 @@ The existing damage functions remain GM/admin-only for direct client calls. A na
 The trusted damage pipeline remains unchanged: server-side dice, equipment armor, damage mitigation, oldest-first shield absorption, HP update, CON death threshold, damage event and retest. The attack and damage are part of the same transaction and request ID, so a failed later action rolls the entire batch back.
 
 Verification: database definitions and ACLs were inspected after deployment; private executor remains inaccessible to anon, public wrappers retain their prior permissions, and only the executor sets the transaction-local flag. Relay/frontend syntax and mocked parser tests passed. No active encounter exists, so live attack damage E2E remains untested.
+
+
+## Post-execution AI narration and spell readiness audit（2026-12-08）
+
+After the database confirms a user-approved action batch, the Relay now sends the authoritative result back to the same local model using a narration-only system instruction. This second model call may only return `{"narration":"..."}`; it cannot propose or execute another action. The instruction requires the model to distinguish hit/miss, applied damage, pending damage and cast-log-only results. If the narration model call fails or returns invalid JSON, the action remains committed and the API returns the result with `narration_status="unavailable"`; it never rolls back or repeats an already completed action. A cached narration is reused for an idempotent retry while the Relay process remains running.
+
+The room UI appends the AI GM's post-execution narration and the authoritative structured result to its local transcript.
+
+Database readiness audit: 95 spell effect specs currently exist; **0** meet all three auto-execution requirements (`implementation_status='implemented'`, `execution_allowed=true`, and an empty `missing_fields` array). Therefore, spell casting still only creates the cast/action logs and deducts AP/MP. No spell effect is automatically applied by the AI Relay. This is intentional fail-closed behavior, not a missing bypass.
