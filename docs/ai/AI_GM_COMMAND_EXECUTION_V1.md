@@ -4,13 +4,13 @@
 
 本文件定義 AI GM 取得即時遊戲資料、解析玩家自然語言指令、產生結構化動作，以及由伺服器安全執行的介面。
 
-**重要現況：** Supabase 資料庫已提供上下文查詢與動作執行 RPC，但目前網站尚未連接任何 LLM API／模型供應商。因此自然語言理解、模型提示與模型呼叫仍待整合；不得把資料庫 RPC 的完成描述成 AI 已能自行理解玩家聊天。
+**重要現況：** Supabase 資料庫已提供上下文查詢與動作執行 RPC，但GM Relay 已連接 GM 主機的本地模型，且每次玩家傳訊前會以該請求者的 Supabase JWT 讀取最新有效戰鬥上下文，再將上下文作為本輪 system message 注入模型。自然語言解析仍由模型負責；結構化動作輸出與自動執行尚未整合。
 
 ## 標準流程
 
 1. 玩家送出自然語言指令。
 2. AI 從目前戰鬥、角色與聊天訊息確認發話者及操作角色。
-3. 呼叫 `get_ai_combat_context(encounter_id, character_id)` 取得最新資料。
+3. Relay 依副本 ID 找出進行中的遭遇；玩家使用自己的已核准角色，GM 使用該遭遇中的 NPC（若無 NPC 則使用第一個有效參戰者），呼叫 `get_ai_combat_context(encounter_id, character_id)` 取得最新資料。
 4. AI 只依回傳資料產生 1 至 5 個結構化動作；資訊不足或目標不明確時先詢問玩家。
 5. 呼叫 `execute_ai_combat_command(request_id, encounter_id, character_id, actions)`。
 6. 資料庫逐項呼叫既有權威戰鬥邏輯，並重新驗證角色權限、回合、控制狀態、AP、MP、技能學習狀態、目標及位置。
@@ -114,14 +114,14 @@
 
 ### 尚未完成
 
-- LLM API／模型供應商連線與金鑰設定
-- 將戰鬥聊天室訊息送進模型的對話服務
+- 將目前 Relay 自由文字回覆改為嚴格結構化的動作提案 schema
+- 將結構化提案接入既有執行器並加入必要的確認／否決流程
 - 模型回傳 JSON 的 schema 驗證與修復重試
 - AI GM 的前端對話介面與操作確認策略
 - 法術效果依目標自動分派、範圍目標展開與傷害結算
 - 完整的有效戰鬥端到端測試（目前沒有 active encounter）
 
-因此，目前已完成的是 AI GM 的「資料上下文與安全執行底座」，還不是已能理解自然語言的完整 AI GM。
+因此，目前已完成的是「共用模型推論＋依請求者權限即時注入戰鬥上下文＋安全執行底座」。AI 仍只回傳文字，尚未產生可執行動作或呼叫執行器。
 
 
 ## 測試紀錄（2026-12-03）
@@ -136,3 +136,16 @@
 - **前端橋接語法：** Node.js syntax check 通過。
 
 目前沒有 active encounter，也沒有任何已學且已發布法術，因此尚未進行真實施法動作的端到端測試。Security Advisor 仍有 8 個 private schema 的 RLS 無 policy INFO（均為刻意不授權前端直接存取的內部資料表）及 1 個 Auth leaked-password protection WARN；沒有因本次 RPC 新增其他 Advisor 發現。
+
+
+## Relay 上下文整合（2026-12-08）
+
+- 每次 `/v1/chat/completions` 請求完成 Supabase Auth 與個別 Relay Session 驗證後，Relay 使用同一個呼叫者 JWT 查詢該副本的 active encounter。
+- 玩家角色由唯一一筆 approved instance membership 的 character_id 決定，不接受玩家自行指定其他角色。
+- GM 會優先使用遭遇中有效參戰的 NPC 作為上下文 actor；若沒有 NPC，使用第一個可讀取的有效參戰角色。
+- Relay 透過 `public.get_ai_combat_context` 取得上下文。該 RPC 仍執行既有角色擁有者／GM／參戰者驗證，且依呼叫者權限遮蔽其他玩家 AP 與效果資訊。
+- 最新上下文只以本輪 system message 注入，不寫入共用聊天歷史，避免模型沿用過期 HP／MP／位置／回合資料。
+- 沒有 active encounter、沒有可用 actor 或存在多場 active encounters 時，不會假裝已讀取戰鬥資料；模型會收到明確的「無可用上下文」說明。
+- Relay response includes `ir_context_status` so the room UI can show whether live combat context was loaded.
+- 目前只整合上下文讀取，沒有將模型輸出轉成 actions，也沒有呼叫 `execute_ai_combat_command`。攻擊傷害、法術效果、控制效果仍不會由本 Relay 自動執行。
+- 測試使用 mock Supabase REST responses 覆蓋玩家角色、GM NPC、無 active encounter 三條路徑；目前資料庫沒有 active encounter，因此沒有真實遭遇 E2E。
