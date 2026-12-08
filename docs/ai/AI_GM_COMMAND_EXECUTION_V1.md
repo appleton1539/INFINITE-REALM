@@ -10,7 +10,7 @@
 
 1. 玩家送出自然語言指令。
 2. AI 從目前戰鬥、角色與聊天訊息確認發話者及操作角色。
-3. Relay 依副本 ID 找出進行中的遭遇；玩家使用自己的已核准角色，GM 使用該遭遇中的 NPC（若無 NPC 則使用第一個有效參戰者），呼叫 `get_ai_combat_context(encounter_id, character_id)` 取得最新資料。
+3. Relay 依副本 ID 找出進行中的遭遇；玩家使用自己的已核准角色，GM 優先使用該遭遇中當前回合的 NPC；若沒有 NPC，則可用有效參戰者取得敘事上下文，但 GM AI 不可對玩家角色提出行動，呼叫 `get_ai_combat_context(encounter_id, character_id)` 取得最新資料。
 4. 模型只輸出固定 JSON：敘事、最多 5 個動作、是否需要澄清及澄清問題。
 5. Relay 驗證 JSON schema、角色當前回合、地圖範圍、已知法術／戰技及有效存活目標；不合規的模型輸出會被拒絕。
 6. 前端顯示待確認動作；玩家或 GM 必須明確按下「確認並執行」，也可取消提案。
@@ -152,7 +152,7 @@
 
 - 每次 `/v1/chat/completions` 請求完成 Supabase Auth 與個別 Relay Session 驗證後，Relay 使用同一個呼叫者 JWT 查詢該副本的 active encounter。
 - 玩家角色由唯一一筆 approved instance membership 的 character_id 決定，不接受玩家自行指定其他角色。
-- GM 會優先使用遭遇中有效參戰的 NPC 作為上下文 actor；若沒有 NPC，使用第一個可讀取的有效參戰角色。
+- GM 會優先使用當前回合的有效 NPC 作為上下文 actor；若沒有 NPC，才以其他有效參戰者提供敘事上下文，但 Relay 禁止 GM AI 對玩家角色提出動作。
 - Relay 透過 `public.get_ai_combat_context` 取得上下文。該 RPC 仍執行既有角色擁有者／GM／參戰者驗證，且依呼叫者權限遮蔽其他玩家 AP 與效果資訊。
 - 最新上下文只以本輪 system message 注入，不寫入共用聊天歷史，避免模型沿用過期 HP／MP／位置／回合資料。
 - 沒有 active encounter、沒有可用 actor 或存在多場 active encounters 時，不會假裝已讀取戰鬥資料；模型會收到明確的「無可用上下文」說明。
@@ -179,7 +179,7 @@ Allowed action objects are only:
 - `{"type":"cast_spell","spell_id":"SPELL-XXX-001"}`
 - `{"type":"attack","target_character_id":"UUID","attribute":"STR","technique_id":"TECH-XXX-001"}` (`technique_id` optional)
 
-The Relay requests JSON mode and rejects extra/missing top-level keys, unknown action fields/types, out-of-bounds coordinates, unlearned spells/techniques, unknown or dead targets, non-active-turn actors, and actions when no valid combat context exists. One proposal contains at most five actions.
+The Relay requests JSON mode and rejects extra/missing top-level keys, unknown action fields/types, out-of-bounds coordinates, unlearned spells/techniques, unknown or dead targets, non-active-turn/dead actors, GM proposals for player characters, player proposals for NPCs, and actions when no valid combat context exists. One proposal contains at most five actions.
 
 The proposal is never auto-executed. The room UI renders the actions and requires an explicit user click. Cancellation simply discards the pending proposal. On confirmation, the browser sends the proposal to `POST /v1/actions/execute`; the Relay checks that the encounter belongs to its configured instance and calls the existing database executor with the caller's JWT. The database is the final authority and performs its existing atomic/idempotent execution checks.
 
