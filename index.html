@@ -597,6 +597,22 @@ footer .wrap{line-height:1.9}
  <pre id="skillEditorStatus" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">編輯前請先載入技能清單。</pre>
 </div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>技能批次處理與驗證</h3>
+<p class="muted">可篩選並多選技能，批次執行規格驗證，或逐筆呼叫本地 AI 產生草稿。批次 AI 僅產生建議，不會儲存、採用或啟用技能。</p>
+<div class="card">
+ <div class="fields">
+  <div class="field"><label for="skillBatchSearch">搜尋技能</label><input id="skillBatchSearch" type="search" placeholder="名稱、技能 ID"></div>
+  <div class="field"><label for="skillBatchKind">技能類型</label><select id="skillBatchKind"><option value="">全部</option><option value="spell">法術</option><option value="technique">戰技</option></select></div>
+  <div class="field"><label for="skillBatchStatus">規格狀態</label><select id="skillBatchStatus"><option value="">全部狀態</option><option value="needs_specification">待補規格</option><option value="implemented">已實作</option><option value="gm_only">GM 專用</option></select></div>
+ </div>
+ <div class="actions"><button type="button" id="skillBatchSelectVisible" class="secondary">選取目前篩選結果</button><button type="button" id="skillBatchClearSelection" class="secondary">清除選取</button></div>
+ <div id="skillBatchSelectionCount" class="muted">尚未選取技能。</div>
+ <div id="skillBatchList" style="max-height:360px;overflow:auto"></div>
+ <div class="actions"><button type="button" id="skillBatchValidate">批次驗證選取技能</button><button type="button" id="skillBatchAiDraft" class="secondary">批次產生 AI 草稿</button></div>
+ <pre id="skillBatchStatus" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">請先載入技能目錄。</pre>
+ <div id="skillBatchResults"></div>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>法術／戰技通用執行審核</h3>
 <p class="muted">法術與戰技共用同一套規格驗證及審核流程。請先在技能規格資料中補齊 mechanics，再以規格 UUID 送審；審核通過後才會開放既有通用執行器。</p>
 <div class="card">
@@ -2089,6 +2105,89 @@ el('skillEditorAiApply')?.addEventListener('click',()=>{
   skillEditorRenderComponents();
   status.textContent='已將 AI 草稿複製到編輯欄位。頂層執行權限仍為 false；請人工逐項核對後再儲存。';
  }catch(e){status.textContent='無法採用草稿：'+e.message;}
+});
+
+
+const skillBatchSelected=new Set();
+const skillBatchProposals=new Map();
+function skillBatchFilteredSpecs(){
+ const q=(el('skillBatchSearch')?.value||'').trim().toLowerCase();
+ const kind=el('skillBatchKind')?.value||'';
+ const status=el('skillBatchStatus')?.value||'';
+ return (skillEditorCatalog?.specs||[]).filter(s=>(!kind||s.source_kind===kind)&&(!status||s.implementation_status===status)&&(!q||[s.source_name,s.source_id,s.source_description].some(v=>String(v||'').toLowerCase().includes(q))));
+}
+function skillBatchRender(){
+ const target=el('skillBatchList');if(!target)return;
+ const rows=skillBatchFilteredSpecs();
+ target.innerHTML=rows.length?rows.map(s=>'<label class="stat" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-skill-batch-id="'+safe(s.id)+'" '+(skillBatchSelected.has(s.id)?'checked':'')+'><span><b>'+safe(s.source_name)+'</b><small class="muted" style="display:block">'+(s.source_kind==='spell'?'法術':'戰技')+' · '+safe(s.source_id)+' · '+safe(s.implementation_status)+'</small></span></label>').join(''):'<p class="muted">沒有符合條件的技能。</p>';
+ el('skillBatchSelectionCount').textContent='已選取 '+skillBatchSelected.size+' 筆技能（目前篩選 '+rows.length+' 筆）。';
+}
+el('skillBatchList')?.addEventListener('change',event=>{
+ const input=event.target.closest('[data-skill-batch-id]');if(!input)return;
+ if(input.checked)skillBatchSelected.add(input.dataset.skillBatchId);else skillBatchSelected.delete(input.dataset.skillBatchId);
+ skillBatchRender();
+});
+['skillBatchSearch','skillBatchKind','skillBatchStatus'].forEach(id=>el(id)?.addEventListener(id==='skillBatchSearch'?'input':'change',skillBatchRender));
+el('skillBatchSelectVisible')?.addEventListener('click',()=>{skillBatchFilteredSpecs().forEach(s=>skillBatchSelected.add(s.id));skillBatchRender();});
+el('skillBatchClearSelection')?.addEventListener('click',()=>{skillBatchSelected.clear();skillBatchRender();});
+el('skillBatchValidate')?.addEventListener('click',async()=>{
+ const status=el('skillBatchStatus'),button=el('skillBatchValidate');
+ const specs=(skillEditorCatalog?.specs||[]).filter(s=>skillBatchSelected.has(s.id));
+ if(!specs.length){status.textContent='請先選取至少一筆技能。';return;}
+ button.disabled=true;const results=[];let passed=0;
+ try{
+  for(let i=0;i<specs.length;i++){
+   status.textContent='正在驗證 '+(i+1)+' / '+specs.length+'：'+specs[i].source_name;
+   const {data,error}=await db.rpc('validate_skill_execution_spec',{p_spec_id:specs[i].id});
+   if(error)throw new Error(specs[i].source_name+'：'+error.message);
+   const valid=Boolean(data?.valid);if(valid)passed++;
+   results.push({name:specs[i].source_name,kind:specs[i].source_kind,id:specs[i].source_id,valid,blockers:data?.blockers||[]});
+  }
+  el('skillBatchResults').innerHTML='<h4>批次驗證結果</h4>'+results.map(r=>'<div class="stat"><span><b>'+safe(r.name)+'</b><small class="muted" style="display:block">'+(r.kind==='spell'?'法術':'戰技')+' · '+safe(r.id)+'</small><small>'+safe(r.blockers.join('；')||'通過規格驗證')+'</small></span><b>'+ (r.valid?'通過':'未通過')+'</b></div>').join('');
+  status.textContent='完成：'+passed+' / '+results.length+' 筆通過。此結果只代表規格驗證，不代表技能已核准或實際戰鬥效果已通過測試。';
+ }catch(e){status.textContent='批次驗證中止：'+e.message;}
+ finally{button.disabled=false;}
+});
+el('skillBatchAiDraft')?.addEventListener('click',async()=>{
+ const status=el('skillBatchStatus'),button=el('skillBatchAiDraft'),results=el('skillBatchResults');
+ const specs=(skillEditorCatalog?.specs||[]).filter(s=>skillBatchSelected.has(s.id));
+ if(!specs.length){status.textContent='請先選取至少一筆技能。';return;}
+ if(!irTrainingAiMode||!['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol)){status.textContent='請先啟用訓練場 AI 模式並設定 Ollama／LM Studio 本地模型。';return;}
+ if(specs.length>20){status.textContent='單次最多處理 20 筆，請縮小選取範圍。';return;}
+ button.disabled=true;const generated=[];
+ try{
+  for(let i=0;i<specs.length;i++){
+   const s=specs[i];status.textContent='本地 AI 正在逐筆分析 '+(i+1)+' / '+specs.length+'：'+s.source_name;
+   const payload={source:{kind:s.source_kind,id:s.source_id,name:s.source_name,category:s.source_category,rank:s.source_rank,description:s.source_description},current_mechanics:s.mechanics||{},available_effect_definitions:(skillEditorCatalog.effects||[]).map(e=>({effect_key:e.effect_key,effect_name:e.effect_name,effect_family:e.effect_family,definition:e.definition,required_parameters:e.required_parameters,prohibited_interpretations:e.prohibited_interpretations}))};
+   const raw=await window.irAIKeys.draftSkillSpecification(payload);
+   const parsed=JSON.parse(raw);
+   if(!parsed?.suggested_mechanics||typeof parsed.suggested_mechanics!=='object'||Array.isArray(parsed.suggested_mechanics))throw new Error(s.source_name+'：AI 回覆缺少 suggested_mechanics JSON。');
+   const proposal={...parsed.suggested_mechanics,execution_allowed:false};
+   proposal.missing_fields=Array.isArray(proposal.missing_fields)?proposal.missing_fields.map(String):[];
+   if(Array.isArray(proposal.effect_components)){
+    proposal.effect_components=proposal.effect_components.map((component,index)=>{
+     if(!component||typeof component!=='object'||Array.isArray(component))throw new Error(s.source_name+'：第 '+(index+1)+' 個效果元件格式錯誤。');
+     if(!(skillEditorCatalog.effects||[]).some(e=>e.effect_key===component.effect_key))throw new Error(s.source_name+'：AI 引用目錄外效果 '+String(component.effect_key||'未指定'));
+     const missing=Array.isArray(component.missing_fields)?component.missing_fields.map(String):[];
+     return {...component,execution_allowed:missing.length===0,missing_fields:missing,resolved_parameters:component.resolved_parameters&&typeof component.resolved_parameters==='object'&&!Array.isArray(component.resolved_parameters)?component.resolved_parameters:{}};
+    });
+   }
+   skillBatchProposals.set(s.id,{raw,parsed,proposal});
+   generated.push({id:s.id,name:s.source_name,kind:s.source_kind,unresolved:parsed.unresolved_questions||[],assumptions:parsed.assumptions||[]});
+  }
+  results.innerHTML='<h4>AI 批次草稿（逐筆人工檢查）</h4>'+generated.map(r=>'<div class="stat"><span><b>'+safe(r.name)+'</b><small class="muted" style="display:block">'+(r.kind==='spell'?'法術':'戰技')+' · 待確認 '+r.unresolved.length+' 項 · 假設 '+r.assumptions.length+' 項</small></span><button type="button" class="secondary" data-skill-batch-apply="'+safe(r.id)+'">載入至編輯器</button></div>').join('')+'<p class="muted">AI 草稿尚未儲存；載入後仍需人工核對並手動儲存。</p>';
+  status.textContent='已完成 '+generated.length+' 筆 AI 草稿。沒有任何技能被寫入資料庫。';
+ }catch(e){status.textContent='批次 AI 處理中止：'+e.message+'。已完成的草稿仍保留在本頁記憶體中。';}
+ finally{button.disabled=false;}
+});
+el('skillBatchResults')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-skill-batch-apply]');if(!button)return;
+ const id=button.dataset.skillBatchApply,proposal=skillBatchProposals.get(id);
+ if(!proposal){el('skillBatchStatus').textContent='找不到該筆暫存草稿。';return;}
+ el('skillEditorSelect').value=id;skillEditorSelectSpec();
+ el('skillEditorAiProposal').value=proposal.raw;
+ el('skillEditorAiApply').click();
+ el('skillBatchStatus').textContent='已將 '+(skillEditorCurrent?.source_name||'技能')+' 的 AI 草稿載入單筆編輯器。請在單筆編輯器核對並手動儲存。';
 });
 
 async function skillEditorLoadCatalog(){
