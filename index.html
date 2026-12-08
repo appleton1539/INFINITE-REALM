@@ -388,8 +388,8 @@ footer .wrap{line-height:1.9}
 <div class="notice">武器傷害與裝備資料另由正式戰鬥結算流程處理，不在這個試算器中模擬。</div>
 </div>
 <div class="card" id="spellDamageCalculator">
-<h3>法術傷害試算器</h3>
-<p class="muted">依已發布法術資料中的固定傷害、INT 係數與骰池試算單次傷害。此工具不代表法術已可正式施放結算；多元素、持續、範圍、控制、召喚及護盾法術仍須完成各自的效果規格。</p>
+<h3>法術數值公式試算器</h3>
+<p class="muted">依已發布法術資料中的固定值、INT 係數與骰池試算單次公式數值。這個數值可能代表傷害、治療或護盾量，須依該法術類型解讀；不代表法術已可正式施放結算。多元素、持續、範圍、控制、召喚及其他複合效果仍須完成各自的效果規格。</p>
 <div class="fields">
 <div><label for="damageSpellSelect">選擇已發布法術</label><select id="damageSpellSelect"><option value="">正在載入法術資料…</option></select></div>
 <div><label for="spellDamageAttributeValue">施法者 INT</label><input id="spellDamageAttributeValue" type="number" value="10" min="0" max="999"></div>
@@ -1250,19 +1250,23 @@ function applySelectedDamageSpell(){
  el('spellDamageCoefficient').value=Number(sp.int_coefficient)||0;
  el('spellDamageDicePool').value=sp.damage_dice||'—';
  const intValue=Number(el('spellDamageAttributeValue')?.value||10);
- el('spellDamageResult').textContent='已載入「'+sp.name+'」：試算公式採用資料庫傷害欄位 B + INT × 係數 + 傷害骰。請輸入施法者 INT。特殊、多元素、持續與範圍效果仍須獨立規格。';
+ el('spellDamageResult').textContent='已載入「'+sp.name+'」（'+(sp.spell_type||'未分類')+'）：試算公式採用 B + INT × 係數 + 傷害骰。請輸入施法者 INT；此數值只代表公式結果，特殊效果仍須獨立規格。';
 }
 function rollSpellDamageTest(){
  try{
   const intValue=Number(el('spellDamageAttributeValue').value),base=Number(el('spellDamageBaseBonus').value),coef=Number(el('spellDamageCoefficient').value);
   if(!Number.isFinite(intValue)||intValue<0||!Number.isFinite(base)||!Number.isFinite(coef)||coef<0)throw new Error('請輸入有效的 INT、固定加值與非負係數。');
-  const dice=parseDamageDice(el('spellDamageDicePool').value),rolls=[];
+  const selectedSpell=irSpellRows.find(row=>row.id===el('damageSpellSelect')?.value);
+  if(!selectedSpell)throw new Error('請先選擇已發布法術。');
+  const dice=parseDamageDice(el('spellDamageDicePool').value);
+  if(!dice.count && selectedSpell.base_damage_bonus==null && selectedSpell.int_coefficient==null)throw new Error('此法術沒有可直接試算的固定值、INT 係數或傷害骰；請先完成專用效果規格。');
+  const rolls=[];
   const bytes=new Uint32Array(dice.count);
   if(dice.count)crypto.getRandomValues(bytes);
   for(let i=0;i<dice.count;i++)rolls.push((bytes[i]%dice.sides)+1);
   const attributePart=intValue*coef,diceTotal=rolls.reduce((sum,n)=>sum+n,0),total=base+attributePart+diceTotal;
   const diceText=dice.count?dice.label+'：['+rolls.join('、')+'] = '+diceTotal:'無傷害骰（0）';
-  el('spellDamageResult').innerHTML='<b>原始傷害試算：'+total+'</b><br>固定加值 B：'+base+'<br>INT 項：'+intValue+' × '+coef+' = '+attributePart+'<br>傷害骰：'+safe(diceText)+'<br><small>尚未套用元素抗性、護甲、護盾、命中、抵抗、持續效果或 HP 結算。</small>';
+  el('spellDamageResult').innerHTML='<b>公式數值試算：'+total+'</b><br>法術：'+safe(selectedSpell.name)+'（'+safe(selectedSpell.spell_type||'未分類')+'）<br>固定值 B：'+base+'<br>INT 項：'+intValue+' × '+coef+' = '+attributePart+'<br>骰池：'+safe(diceText)+'<br><small>尚未套用命中、元素抗性、護甲、護盾、抵抗、持續效果或 HP／MP 結算。</small>';
  }catch(error){el('spellDamageResult').textContent=error.message;}
 }
 function parseDamageDice(expression){
