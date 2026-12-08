@@ -568,6 +568,28 @@ footer .wrap{line-height:1.9}
 </div>
 <div id="reviewQueue">載入中…</div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+<h3>法術／戰技規格編輯器</h3>
+<p class="muted">從既有技能規格載入資料，透過共用效果目錄新增效果元件。儲存只會更新規格草稿，並強制關閉自動執行；必須重新送審並由另一位管理員核准才可啟用。</p>
+<div class="card">
+ <div class="field"><label for="skillEditorSelect">選擇技能</label><select id="skillEditorSelect"><option value="">請先載入技能清單</option></select></div>
+ <div id="skillEditorMeta" class="muted">尚未載入技能。</div>
+ <div class="field"><label for="skillEditorMechanics">技能機制規格（JSON）</label><textarea id="skillEditorMechanics" rows="12" spellcheck="false" placeholder="選擇技能後載入 mechanics"></textarea><small class="muted">可編輯施法成本、目標、距離、判定、持續時間等來源規則；未知規則請保留在 missing_fields，不要自行推測。</small></div>
+ <div class="field"><label for="skillEditorMissingFields">尚未確認的規則欄位（每行一項）</label><textarea id="skillEditorMissingFields" rows="4" placeholder="例如：抗性公式&#10;例如：持續時間"></textarea></div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <h4>共用效果元件建構器</h4>
+ <div class="fields">
+  <div class="field"><label for="skillEditorEffectSelect">效果類型</label><select id="skillEditorEffectSelect"><option value="">載入效果目錄後選擇</option></select></div>
+  <div class="field"><label for="skillEditorComponentKey">元件識別名稱</label><input id="skillEditorComponentKey" maxlength="80" placeholder="例如：primary_shield"></div>
+  <div class="field wide"><label for="skillEditorTrigger">觸發時機（依技能原始規則填寫）</label><input id="skillEditorTrigger" maxlength="100" placeholder="例如：on_cast_success"></div>
+ </div>
+ <div id="skillEditorEffectDescription" class="muted">選擇效果類型後顯示定義與必要參數。</div>
+ <div id="skillEditorParameters" class="fields"></div>
+ <div class="actions"><button type="button" id="skillEditorAddComponent" class="secondary">加入效果元件</button><button type="button" id="skillEditorLoad" class="secondary">載入／重新整理技能清單</button></div>
+ <div id="skillEditorComponents" aria-live="polite"></div>
+ <div class="actions"><button type="button" id="skillEditorSave">儲存為未啟用草稿</button></div>
+ <pre id="skillEditorStatus" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">編輯前請先載入技能清單。</pre>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>法術／戰技通用執行審核</h3>
 <p class="muted">法術與戰技共用同一套規格驗證及審核流程。請先在技能規格資料中補齊 mechanics，再以規格 UUID 送審；審核通過後才會開放既有通用執行器。</p>
 <div class="card">
@@ -1992,6 +2014,100 @@ async function loadMySubmissions(){
  if(error){el('mySubmissions').textContent='載入失敗：'+error.message;return;}
  el('mySubmissions').innerHTML=data.length?data.map(v=>'<div class="stat"><span><b>'+safe(v.entries?.title||'未命名')+'</b> · '+safe(v.entries?.category||'')+' · '+safe(statusText(v.status))+'</span><small class="muted">'+new Date(v.created_at).toLocaleString()+'</small></div>').join(''):'目前沒有提交紀錄。';
 }
+
+
+let skillEditorCatalog=null;
+let skillEditorCurrent=null;
+function skillEditorParseMechanics(){
+ const raw=el('skillEditorMechanics')?.value||'{}';
+ const value=JSON.parse(raw);
+ if(!value||Array.isArray(value)||typeof value!=='object')throw new Error('mechanics 必須是 JSON 物件');
+ value.missing_fields=(el('skillEditorMissingFields')?.value||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ value.execution_allowed=false;
+ return value;
+}
+function skillEditorRenderComponents(){
+ const out=el('skillEditorComponents');if(!out||!skillEditorCurrent)return;
+ let mechanics;try{mechanics=skillEditorParseMechanics();}catch(e){out.textContent='JSON 格式錯誤，暫時無法預覽效果元件：'+e.message;return;}
+ const comps=Array.isArray(mechanics.effect_components)?mechanics.effect_components:[];
+ out.innerHTML=comps.length?comps.map((item,i)=>'<div class="stat"><span><b>'+safe(item.component_key||('元件 '+(i+1)))+'</b> · '+safe(item.effect_key||'未指定效果')+'<small class="muted" style="display:block">'+safe(item.trigger||'未指定觸發時機')+'</small></span><button type="button" class="secondary" data-skill-component-remove="'+i+'">移除</button></div>').join(''):'<p class="muted">尚未加入效果元件。</p>';
+}
+async function skillEditorLoadCatalog(){
+ const status=el('skillEditorStatus');if(status)status.textContent='正在載入技能與共用效果目錄…';
+ const {data,error}=await db.rpc('list_skill_spec_editor_catalog');
+ if(error){if(status)status.textContent='載入失敗：'+error.message;return;}
+ skillEditorCatalog=data||{specs:[],effects:[]};
+ const select=el('skillEditorSelect');
+ select.innerHTML='<option value="">請選擇法術或戰技</option>'+skillEditorCatalog.specs.map(s=>'<option value="'+safe(s.id)+'">['+(s.source_kind==='spell'?'法術':'戰技')+'] '+safe(s.source_name)+' ('+safe(s.source_id)+') · '+safe(s.implementation_status)+'</option>').join('');
+ const effect=el('skillEditorEffectSelect');
+ effect.innerHTML='<option value="">選擇共用效果類型</option>'+skillEditorCatalog.effects.map(x=>'<option value="'+safe(x.effect_key)+'">'+safe(x.effect_name)+' · '+safe(x.effect_family)+'</option>').join('');
+ if(status)status.textContent='已載入 '+skillEditorCatalog.specs.length+' 筆技能規格與 '+skillEditorCatalog.effects.length+' 種共用效果。';
+}
+function skillEditorSelectSpec(){
+ const id=el('skillEditorSelect')?.value;
+ skillEditorCurrent=(skillEditorCatalog?.specs||[]).find(s=>s.id===id)||null;
+ if(!skillEditorCurrent)return;
+ const s=skillEditorCurrent,m=s.mechanics||{};
+ el('skillEditorMeta').textContent=(s.source_kind==='spell'?'法術':'戰技')+'｜'+s.source_name+'｜'+s.source_id+'｜版本 '+s.rule_version+'｜目前狀態 '+s.implementation_status;
+ el('skillEditorMechanics').value=JSON.stringify(m,null,2);
+ el('skillEditorMissingFields').value=(Array.isArray(m.missing_fields)?m.missing_fields:[]).join('\\n');
+ skillEditorRenderComponents();
+}
+function skillEditorRenderEffectParameters(){
+ const key=el('skillEditorEffectSelect')?.value;
+ const def=(skillEditorCatalog?.effects||[]).find(x=>x.effect_key===key);
+ const desc=el('skillEditorEffectDescription'),out=el('skillEditorParameters');
+ if(!def){desc.textContent='選擇效果類型後顯示定義與必要參數。';out.innerHTML='';return;}
+ desc.innerHTML='<b>'+safe(def.effect_name)+'</b> · '+safe(def.effect_family)+'<p>'+safe(def.definition)+'</p><small>禁止的推論：'+safe((def.prohibited_interpretations||[]).join('、')||'無')+'</small>';
+ out.innerHTML=(def.required_parameters||[]).map(param=>'<div class="field"><label for="skillEditorParam_'+safe(param)+'">'+safe(param)+'</label><textarea rows="2" data-skill-effect-param="'+safe(param)+'" id="skillEditorParam_'+safe(param)+'" placeholder="填入已確認的規則值；JSON 數字／布林／陣列／物件可直接輸入"></textarea></div>').join('');
+}
+function skillEditorParseParameter(value){
+ const text=value.trim();if(!text)return undefined;
+ try{return JSON.parse(text);}catch{return text;}
+}
+el('skillEditorLoad')?.addEventListener('click',skillEditorLoadCatalog);
+el('skillEditorSelect')?.addEventListener('change',skillEditorSelectSpec);
+el('skillEditorEffectSelect')?.addEventListener('change',skillEditorRenderEffectParameters);
+el('skillEditorAddComponent')?.addEventListener('click',()=>{
+ const status=el('skillEditorStatus');
+ if(!skillEditorCurrent){status.textContent='請先選擇技能。';return;}
+ const effectKey=el('skillEditorEffectSelect')?.value;
+ const def=(skillEditorCatalog?.effects||[]).find(x=>x.effect_key===effectKey);
+ if(!def){status.textContent='請先選擇效果類型。';return;}
+ const componentKey=el('skillEditorComponentKey')?.value.trim();
+ if(!componentKey){status.textContent='請填寫元件識別名稱。';return;}
+ let mechanics;try{mechanics=skillEditorParseMechanics();}catch(e){status.textContent='mechanics JSON 錯誤：'+e.message;return;}
+ const params={};
+ for(const param of (def.required_parameters||[])){
+  const input=el('skillEditorParam_'+param);
+  const value=skillEditorParseParameter(input?.value||'');
+  if(value===undefined){status.textContent='尚缺必要參數：'+param;return;}
+  params[param]=value;
+ }
+ const components=Array.isArray(mechanics.effect_components)?mechanics.effect_components:[];
+ if(components.some(x=>x.component_key===componentKey)){status.textContent='元件識別名稱不可重複。';return;}
+ const trigger=el('skillEditorTrigger')?.value.trim();
+ components.push({component_key:componentKey,effect_key:effectKey,execution_allowed:false,missing_fields:[],resolved_parameters:params,...(trigger?{trigger}:{})});
+ mechanics.effect_components=components;
+ el('skillEditorMechanics').value=JSON.stringify(mechanics,null,2);
+ skillEditorRenderComponents();
+ status.textContent='已加入效果元件。此技能仍保持未啟用，儲存後仍須審核。';
+});
+el('skillEditorComponents')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-skill-component-remove]');if(!button)return;
+ try{const mechanics=skillEditorParseMechanics();mechanics.effect_components=(mechanics.effect_components||[]).filter((_,i)=>i!==Number(button.dataset.skillComponentRemove));el('skillEditorMechanics').value=JSON.stringify(mechanics,null,2);skillEditorRenderComponents();}
+ catch(e){el('skillEditorStatus').textContent='無法移除：'+e.message;}
+});
+el('skillEditorSave')?.addEventListener('click',async()=>{
+ const status=el('skillEditorStatus'),button=el('skillEditorSave');
+ if(!skillEditorCurrent){status.textContent='請先選擇技能。';return;}
+ let mechanics;try{mechanics=skillEditorParseMechanics();}catch(e){status.textContent='無法儲存：mechanics JSON 格式錯誤：'+e.message;return;}
+ if(!confirm('儲存後會使既有待審案件過期，並將技能設回未啟用草稿。確定繼續？'))return;
+ button.disabled=true;status.textContent='正在儲存草稿…';
+ try{const {data,error}=await db.rpc('save_skill_spec_draft',{p_spec_id:skillEditorCurrent.id,p_mechanics:mechanics});if(error)throw error;status.textContent='草稿已儲存。執行權限保持關閉，請完成規格後重新送審。\\n'+JSON.stringify(data,null,2);await skillEditorLoadCatalog();el('skillEditorSelect').value=skillEditorCurrent.id;skillEditorSelectSpec();}
+ catch(e){status.textContent='儲存失敗：'+e.message;}
+ finally{button.disabled=false;}
+});
 
 const skillReviewChecklistFields=[
  ['source_rules_confirmed','原始技能規則已確認'],
