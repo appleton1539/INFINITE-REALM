@@ -221,7 +221,7 @@ async function getCurrentCombatContext(config, accessJwt, identity) {
 }
 
 
-function parseAndValidateActionPlan(raw, context, contextStatus) {
+function parseAndValidateActionPlan(raw, context, contextStatus, identity) {
   let plan;
   try { plan = JSON.parse(raw); }
   catch { throw Object.assign(new Error("Model response was not valid JSON"), { status: 502 }); }
@@ -244,6 +244,12 @@ function parseAndValidateActionPlan(raw, context, contextStatus) {
   const actorParticipant = (context?.participants || []).find((p) => p.character_id === context?.actor?.id);
   if (plan.actions.length && (context?.actor?.is_active_turn !== true || actorParticipant?.is_alive !== true)) {
     throw Object.assign(new Error("The actor is not currently alive and allowed to take a turn"), { status: 502 });
+  }
+  if (plan.actions.length && identity?.memberRole === "gm" && context?.actor?.is_npc !== true) {
+    throw Object.assign(new Error("The GM AI may only propose actions for an NPC actor"), { status: 502 });
+  }
+  if (plan.actions.length && identity?.memberRole === "player" && context?.actor?.is_npc === true) {
+    throw Object.assign(new Error("Players cannot propose actions for NPC actors"), { status: 502 });
   }
   const bounds = context?.encounter?.map_bounds || { min_x: 0, max_x: 9, min_y: 0, max_y: 7 };
   const participantIds = new Set((context?.participants || []).map((p) => p.character_id));
@@ -298,6 +304,14 @@ async function executeAuthorizedActions(config, accessJwt, identity, input) {
   );
   if (!Array.isArray(encounterRows) || encounterRows.length !== 1) {
     throw Object.assign(new Error("Encounter does not belong to this Relay instance"), { status: 403 });
+  }
+  const actorRows = await supabaseRequest(config, accessJwt,
+    "characters?select=id,is_npc&id=eq." + encodeURIComponent(input.actor_character_id) + "&status=eq.active&limit=1"
+  );
+  if (!Array.isArray(actorRows) || actorRows.length !== 1 ||
+      (identity.memberRole === "gm" && actorRows[0].is_npc !== true) ||
+      (identity.memberRole === "player" && actorRows[0].is_npc === true)) {
+    throw Object.assign(new Error("AI Relay actor is not valid for this member role"), { status: 403 });
   }
   // The database executor is the final authority. It also checks idempotency before
   // turn/resource checks, so a retry after a lost HTTP response returns the prior result.
@@ -442,7 +456,7 @@ export function createRelayServer(config) {
       if (typeof answer !== "string" || !answer.trim()) {
         return json(res, 502, { error: "Local model response format is unsupported" }, cors);
       }
-      const plan = parseAndValidateActionPlan(answer.trim(), contextResult.context, contextResult.status);
+      const plan = parseAndValidateActionPlan(answer.trim(), contextResult.context, contextResult.status, identity);
       sharedHistory.push(userMessage, { role: "assistant", content: JSON.stringify(plan) });
       while (sharedHistory.length > 21) sharedHistory.splice(1, 2);
       return json(res, 200, {
