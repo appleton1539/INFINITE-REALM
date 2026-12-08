@@ -50,3 +50,21 @@ The validator now checks that a component declares a supported route (unless its
 - The browser's three script blocks passed syntax parsing.
 - Initial catalogue contains 95 spells and 42 techniques. None currently pass automatic execution validation; the editor intentionally does not auto-approve any of them.
 - Live browser interaction and authenticated role-based save were not end-to-end tested in this turn.
+
+
+## Local AI drafting assistant
+
+The editor also provides an optional **AI 規格草稿助手**:
+- Reuses the Training Center's currently configured local Ollama or LM Studio model.
+- Requires the user to enable Training Center AI mode first.
+- Sends the selected skill's source identity/description, current mechanics, and available effect definitions directly to the configured local endpoint.
+- Uses a fresh, one-request prompt rather than the general training chat history.
+- Requests a JSON proposal with `suggested_mechanics`, `unresolved_questions`, and `assumptions`.
+- The proposal is displayed as raw text for inspection. The administrator must explicitly click **採用 AI 草稿至編輯欄位** before it is copied into the editor.
+- Applying a proposal forces top-level `execution_allowed=false`. Component-level execution flags are only set true when the AI proposal lists no unresolved fields for that component; this does not activate the skill because the top-level flag and implementation status remain disabled.
+- Effect keys outside the loaded shared catalogue are rejected when applying the proposal.
+- Applying does not save to Supabase. The administrator must review, edit, and explicitly save.
+
+The AI is instructed not to invent missing values and to place unknown rules in `missing_fields` / `unresolved_questions`. This is a drafting aid, not a rules authority. Local model quality is not guaranteed; every proposal must be checked against the original source before submission.
+
+The inference request goes from the browser directly to the configured localhost model server. It does not call the shared GM Relay and does not persist the prompt or response to Supabase. The local model server receives the supplied skill description and mechanics.
