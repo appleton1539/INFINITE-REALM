@@ -479,9 +479,11 @@ export function createRelayServer(config) {
               ? "Supabase game context is temporarily unavailable"
               : status === 504
                 ? "Local model timed out"
-                : status === 400 || status === 413
-                  ? error.message
-                  : "Relay could not complete the game action request";
+                : status === 502
+                  ? "Model response or action proposal failed validation; retry or choose another model"
+                  : status === 400 || status === 413
+                    ? error.message
+                    : "Relay could not complete the game action request";
       return json(res, status, { error: message }, cors);
     } finally { active--; }
   });
