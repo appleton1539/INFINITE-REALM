@@ -298,3 +298,32 @@ A published single-target direct-damage spell was selected as the first candidat
 A synthetic, non-persistent database test validated this DSL and previewed it with INT 12. The test produced a raw preview of 23 (4 + 12 + a server-generated 2d6 result of 7), and shadow resistance with no sources left it at 23. The preview returned `preview_only=true` and `ready_for_execution=false`; it did not bind a real target or modify any character/combat data.
 
 Before this spell can be marked implemented or approved, the live spec still needs explicit, server-enforced range/line-of-sight handling and the approved GM hit-adjudication contract. The candidate has not been saved to the live database and has not been approved. This preserves the admin review workflow rather than silently promoting a draft.
+
+
+## Server-enforced spell range and GM adjudication gate (2026-12-08)
+
+The first server-side range-validation pass is now active in Supabase:
+
+- Added nullable `public.spells.range_meters` with a positive-value constraint.
+- Backfilled explicit numeric ranges only where the published spell description contains a clear `射程 N 公尺` expression. 14 published spells now have structured range data; spells without a clear structured range remain blocked from automatic settlement.
+- The spell cast-time snapshot trigger now records `range_meters` alongside the approved skill-spec snapshot. Existing historical casts are not rewritten; casts without the field fail closed.
+- The spell damage resolver now requires both GM adjudication flags and checks that caster and target have map coordinates in the same encounter. It calculates Euclidean grid distance using `combat_encounters.grid_cell_meters` and rejects targets beyond the cast-time range.
+- The old four-argument public RPC has had EXECUTE revoked for PUBLIC, anon, and authenticated. A six-argument checked RPC is now the only authenticated public route; it requires `p_gm_hit_confirmed=true` and `p_line_of_sight_confirmed=true`, then sets transaction-local gates consumed by the private resolver.
+- Frontend settlement now requires one GM checkbox confirming both a successful hit adjudication and clear line of sight, and passes both explicit booleans to the checked RPC.
+
+Important limitation:
+- The current combat map schema has unit positions but no obstacle/terrain/cover geometry table. Therefore line of sight is **not automatically calculated by the server** in this pass. It is an explicit GM adjudication, and the server requires the confirmation flag. Range, by contrast, is server-calculated from authoritative map positions.
+- The GM remains responsible for resolving attack/dodge rules before using the damage settlement control.
+- Range is captured at cast time. Editing the published spell range later does not retroactively change an existing cast's snapshot.
+
+Verification:
+- Trigger test: created a temporary table inside a transaction, invoked the actual snapshot trigger for `SPELL-SHD-005`, asserted the captured range equals 10 m, and rolled back the entire test transaction.
+- Resolver compile/guard test: invoked the checked RPC with both flags true in a SQL context without an authenticated user; it reached the expected `請先登入。` guard, confirming the patched PL/pgSQL body compiles.
+- Checked RPC negative test: both flags false were rejected with the expected GM-confirmation error.
+- Privilege test: legacy four-argument RPC EXECUTE is false for authenticated; checked six-argument RPC EXECUTE is true for authenticated and false for anon.
+- Distance calculation test: a 3-4-5 grid displacement at 2 m per cell resolves to exactly 10 m and is within a 10 m range.
+- The 3 frontend JavaScript blocks pass syntax parsing after the checked-RPC update.
+- No real encounter, character, HP/MP/AP, cast log, or live combat record was changed. The trigger test used only a temporary table and rolled back.
+
+Database note:
+- The live database changes were applied and verified directly. A formal Supabase CLI migration file has not yet been generated or linked to migration history in this pass.
