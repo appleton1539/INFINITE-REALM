@@ -608,7 +608,7 @@ footer .wrap{line-height:1.9}
  <div class="actions"><button type="button" id="skillBatchSelectVisible" class="secondary">選取目前篩選結果</button><button type="button" id="skillBatchClearSelection" class="secondary">清除選取</button></div>
  <div id="skillBatchSelectionCount" class="muted">尚未選取技能。</div>
  <div id="skillBatchList" style="max-height:360px;overflow:auto"></div>
- <div class="actions"><button type="button" id="skillBatchValidate">批次驗證選取技能</button><button type="button" id="skillBatchAiDraft" class="secondary">批次產生 AI 草稿</button></div>
+ <div class="actions"><button type="button" id="skillBatchValidate">批次驗證選取技能</button><button type="button" id="skillBatchSandbox" class="secondary">執行隔離規格測試</button><button type="button" id="skillBatchAiDraft" class="secondary">批次產生 AI 草稿</button></div>
  <pre id="skillBatchStatus" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">請先載入技能目錄。</pre>
  <div id="skillBatchResults"></div>
 </div>
@@ -2191,6 +2191,85 @@ el('skillBatchResults')?.addEventListener('click',event=>{
  el('skillEditorAiProposal').value=proposal.raw;
  el('skillEditorAiApply').click();
  el('skillBatchStatus').textContent='已將 '+(skillEditorCurrent?.source_name||'技能')+' 的 AI 草稿載入單筆編輯器。請在單筆編輯器核對並手動儲存。';
+});
+
+
+function skillSandboxEvaluate(mechanics,definitions){
+ const blockers=[];
+ if(!mechanics||typeof mechanics!=='object'||Array.isArray(mechanics))return ['mechanics 必須是 JSON object'];
+ if(!Array.isArray(mechanics.missing_fields))blockers.push('missing_fields 必須是陣列');
+ else if(mechanics.missing_fields.length)blockers.push('仍有未解決規格欄位');
+ if(mechanics.execution_allowed!==true)blockers.push('頂層 execution_allowed 必須明確為 true');
+ const components=mechanics.effect_components;
+ if(components!==undefined&& !Array.isArray(components))blockers.push('effect_components 必須是陣列');
+ if(Array.isArray(components))components.forEach((component,index)=>{
+  const label=component?.component_key||String(index+1);
+  if(!component||typeof component!=='object'||Array.isArray(component)){blockers.push('效果元件格式錯誤：'+label);return;}
+  if(!component.component_key)blockers.push('缺少 component_key：'+label);
+  if(component.execution_allowed!==true)blockers.push('元件 execution_allowed 未核准：'+label);
+  if(!Array.isArray(component.missing_fields))blockers.push('元件 missing_fields 必須是陣列：'+label);
+  else if(component.missing_fields.length)blockers.push('元件仍有未完成欄位：'+label);
+  const params=component.resolved_parameters;
+  if(!params||typeof params!=='object'||Array.isArray(params))blockers.push('resolved_parameters 必須是物件：'+label);
+  const def=definitions.find(d=>d.effect_key===component.effect_key);
+  if(!def){blockers.push('不存在的效果定義：'+String(component.effect_key||'未指定'));return;}
+  (def.required_parameters||[]).forEach(key=>{
+   if(!params||!Object.prototype.hasOwnProperty.call(params,key)||params[key]===null||params[key]==='')blockers.push('缺少必要參數 '+key+'：'+label);
+  });
+  const runtimeType=component.runtime?.effect_type||component.effect_type||'';
+  if(def.effect_family!=='control'&&!['shield','modify_attribute','remove_status','summon'].includes(component.effect_key)&&!['heal','damage','dot','hot','summon','remove_status','shield'].includes(runtimeType))blockers.push('未指定支援的執行器類型：'+label);
+ });
+ return blockers;
+}
+function skillSandboxMutate(mechanics,mutator){
+ const copy=JSON.parse(JSON.stringify(mechanics||{}));mutator(copy);return copy;
+}
+el('skillBatchSandbox')?.addEventListener('click',async()=>{
+ const status=el('skillBatchStatus'),button=el('skillBatchSandbox'),results=el('skillBatchResults');
+ const specs=(skillEditorCatalog?.specs||[]).filter(s=>skillBatchSelected.has(s.id));
+ if(!specs.length){status.textContent='請先選取至少一筆技能。';return;}
+ if(specs.length>30){status.textContent='隔離測試單次最多 30 筆，請縮小選取範圍。';return;}
+ button.disabled=true;const all=[];
+ try{
+  for(let i=0;i<specs.length;i++){
+   const spec=specs[i],mechanics=spec.mechanics||{},defs=skillEditorCatalog.effects||[];
+   status.textContent='隔離測試 '+(i+1)+' / '+specs.length+'：'+spec.source_name;
+   const {data,error}=await db.rpc('validate_skill_execution_spec',{p_spec_id:spec.id});
+   if(error)throw new Error(spec.source_name+'：'+error.message);
+   const dbValid=Boolean(data?.valid),localBlockers=skillSandboxEvaluate(mechanics,defs);
+   const tests=[];
+   const add=(name,ok,detail)=>tests.push({name,ok,detail});
+   add('基準規格與資料庫驗證結果一致',(localBlockers.length===0)===dbValid,'本地檢查 '+(localBlockers.length?'未通過':'通過')+'；資料庫 '+(dbValid?'通過':'未通過'));
+   const disabled=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{m.execution_allowed=false;}),defs);
+   add('停用頂層執行閘門會被拒絕',disabled.some(x=>x.includes('execution_allowed')),'注入 execution_allowed=false');
+   const unresolved=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{m.missing_fields=['__sandbox_unresolved__'];}),defs);
+   add('存在未解決欄位會被拒絕',unresolved.some(x=>x.includes('未解決規格欄位')),'注入一個未解決欄位');
+   const components=Array.isArray(mechanics.effect_components)?mechanics.effect_components:[];
+   if(components.length){
+    const unknown=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{m.effect_components[0].effect_key='__sandbox_unknown_effect__';}),defs);
+    add('未知效果類型會被拒絕',unknown.some(x=>x.includes('不存在的效果定義')),'注入不存在的 effect_key');
+    const missingKey=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{delete m.effect_components[0].component_key;}),defs);
+    add('缺少元件識別碼會被拒絕',missingKey.some(x=>x.includes('缺少 component_key')),'移除 component_key');
+    const disabledComponent=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{m.effect_components[0].execution_allowed=false;}),defs);
+    add('未核准元件會被拒絕',disabledComponent.some(x=>x.includes('元件 execution_allowed')),'注入 component execution_allowed=false');
+    const first=components[0],definition=defs.find(d=>d.effect_key===first.effect_key),required=(definition?.required_parameters||[])[0];
+    if(required){
+     const missingParam=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{delete m.effect_components[0].resolved_parameters[required];}),defs);
+     add('缺少必要參數會被拒絕',missingParam.some(x=>x.includes('缺少必要參數 '+required)),'移除必要參數 '+required);
+    }
+    if(definition&&definition.effect_family!=='control'&&!['shield','modify_attribute','remove_status','summon'].includes(first.effect_key)){
+     const route=skillSandboxEvaluate(skillSandboxMutate(mechanics,m=>{m.effect_components[0].effect_type='__unsupported__';if(m.effect_components[0].runtime)m.effect_components[0].runtime.effect_type='__unsupported__';}),defs);
+     add('不支援的執行器路由會被拒絕',route.some(x=>x.includes('未指定支援的執行器類型')),'注入不支援的 effect_type');
+    }
+   }
+   const passed=tests.filter(t=>t.ok).length;
+   all.push({name:spec.source_name,id:spec.source_id,dbValid,localBlockers,tests,passed,total:tests.length});
+  }
+  results.innerHTML='<h4>隔離規格測試結果</h4>'+all.map(r=>'<div class="stat"><span><b>'+safe(r.name)+'</b><small class="muted" style="display:block">'+safe(r.id)+' · 資料庫規格 '+(r.dbValid?'通過':'未通過')+' · 測試 '+r.passed+'/'+r.total+'</small><small>'+safe(r.localBlockers.join('；')||'本地規格檢查通過')+'</small><details><summary>查看測試明細</summary>'+r.tests.map(t=>'<p>'+(t.ok?'✓ ':'✗ ')+safe(t.name)+'：'+safe(t.detail)+'</p>').join('')+'</details></span><b>'+(r.passed===r.total?'通過':'失敗')+'</b></div>').join('');
+  const total=all.reduce((n,r)=>n+r.total,0),passed=all.reduce((n,r)=>n+r.passed,0);
+  status.textContent='隔離測試完成：'+passed+' / '+total+' 項測試通過。這是記憶體內規格／安全閘門測試，不會施放技能或改動任何角色、戰鬥與資料庫紀錄。';
+ }catch(e){status.textContent='隔離測試中止：'+e.message;}
+ finally{button.disabled=false;}
 });
 
 async function skillEditorLoadCatalog(){
