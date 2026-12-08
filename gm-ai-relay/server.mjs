@@ -20,7 +20,6 @@ const isLoopback = (hostname) =>
 
 function loadConfig(env = process.env) {
   const instanceId = env.IR_RELAY_INSTANCE_ID || "";
-  const accessToken = env.IR_RELAY_ACCESS_TOKEN || "";
   const model = env.IR_MODEL_ID || "";
   const baseUrl = env.IR_MODEL_BASE_URL || "http://127.0.0.1:11434/v1";
   const supabaseUrl = env.IR_SUPABASE_URL || "";
@@ -46,7 +45,6 @@ function loadConfig(env = process.env) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(instanceId)) {
     throw new Error("IR_RELAY_INSTANCE_ID must be a UUID");
   }
-  if (accessToken.length < 32) throw new Error("IR_RELAY_ACCESS_TOKEN must be at least 32 characters");
   if (!model || model.length > 160) throw new Error("IR_MODEL_ID is required (max 160 characters)");
   if (!origins.length || origins.some((origin) => {
     try { const u = new URL(origin); return !["https:", "http:"].includes(u.protocol) || u.origin !== origin; }
@@ -62,19 +60,13 @@ function loadConfig(env = process.env) {
     throw new Error("Invalid relay limits; shared conversation requires IR_RELAY_MAX_CONCURRENT=1");
   }
   return {
-    instanceId, accessToken, model, supabaseUrl: supabase.origin, supabaseKey,
+    instanceId, model, supabaseUrl: supabase.origin, supabaseKey,
     modelUrl: new URL("chat/completions", parsed.href.endsWith("/") ? parsed : new URL(parsed.href + "/")).href,
     origins, port, maxRequests, maxConcurrent, timeoutMs,
     authTimeoutMs: 10000, maxBodyBytes: 65536, maxResponseBytes: 1048576,
   };
 }
 
-function tokenMatches(candidate, expected) {
-  if (typeof candidate !== "string") return false;
-  const a = crypto.createHash("sha256").update(candidate).digest();
-  const b = crypto.createHash("sha256").update(expected).digest();
-  return crypto.timingSafeEqual(a, b);
-}
 
 async function fetchWithTimeout(url, options, timeoutMs) {
   const controller = new AbortController();
@@ -83,8 +75,11 @@ async function fetchWithTimeout(url, options, timeoutMs) {
   finally { clearTimeout(timeout); }
 }
 
-async function authenticateAndAuthorize(config, accessJwt) {
-  if (!accessJwt || accessJwt.length > 8192) return { ok: false, status: 401 };
+async function authenticateAndAuthorize(config, accessJwt, relayToken) {
+  if (!accessJwt || accessJwt.length > 8192 ||
+      typeof relayToken !== "string" || !/^[0-9a-f]{64}$/.test(relayToken)) {
+    return { ok: false, status: 401 };
+  }
   const headers = {
     apikey: config.supabaseKey,
     authorization: `Bearer ${accessJwt}`,
@@ -105,48 +100,28 @@ async function authenticateAndAuthorize(config, accessJwt) {
   try { user = await authResponse.json(); } catch { return { ok: false, status: 401 }; }
   if (!user?.id || typeof user.id !== "string") return { ok: false, status: 401 };
 
-  const instanceUrl = new URL(`${config.supabaseUrl}/rest/v1/instances`);
-  instanceUrl.search = new URLSearchParams({
-    select: "id,gm_id,status",
-    id: `eq.${config.instanceId}`,
-    limit: "1",
-  }).toString();
-  let instanceResponse;
+  let validationResponse;
   try {
-    instanceResponse = await fetchWithTimeout(instanceUrl, { method: "GET", headers }, config.authTimeoutMs);
+    validationResponse = await fetchWithTimeout(
+      `${config.supabaseUrl}/rest/v1/rpc/validate_ai_relay_session`,
+      {
+        method: "POST",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ p_instance_id: config.instanceId, p_token: relayToken }),
+      },
+      config.authTimeoutMs
+    );
   } catch {
     return { ok: false, status: 503 };
   }
-  if (!instanceResponse.ok) return { ok: false, status: 503 };
-  let instances;
-  try { instances = await instanceResponse.json(); } catch { return { ok: false, status: 503 }; }
-  const instance = Array.isArray(instances) ? instances[0] : null;
-  if (instance?.gm_id === user.id && instance.status === "active") {
-    return { ok: true, userId: user.id, memberRole: "gm" };
+  if (!validationResponse.ok) return { ok: false, status: 503 };
+  let validation;
+  try { validation = await validationResponse.json(); } catch { return { ok: false, status: 503 }; }
+  if (validation?.ok !== true || validation.user_id !== user.id ||
+      !["gm", "player"].includes(validation.member_role)) {
+    return { ok: false, status: 403 };
   }
-
-  const memberUrl = new URL(`${config.supabaseUrl}/rest/v1/instance_members`);
-  memberUrl.search = new URLSearchParams({
-    select: "id,member_role,status",
-    instance_id: `eq.${config.instanceId}`,
-    user_id: `eq.${user.id}`,
-    status: "eq.approved",
-    limit: "1",
-  }).toString();
-  let memberResponse;
-  try {
-    memberResponse = await fetchWithTimeout(memberUrl, { method: "GET", headers }, config.authTimeoutMs);
-  } catch {
-    return { ok: false, status: 503 };
-  }
-  if (!memberResponse.ok) return { ok: false, status: 503 };
-  let members;
-  try { members = await memberResponse.json(); } catch { return { ok: false, status: 503 }; }
-  const member = Array.isArray(members) ? members[0] : null;
-  if (member?.status === "approved" && member.member_role === "player") {
-    return { ok: true, userId: user.id, memberRole: "player" };
-  }
-  return { ok: false, status: 403 };
+  return { ok: true, userId: user.id, memberRole: validation.member_role };
 }
 
 async function readJson(req, maxBytes) {
@@ -205,15 +180,12 @@ export function createRelayServer(config) {
     if (req.method !== "POST" || !["/v1/chat/completions", "/v1/session/reset"].includes(path)) {
       return json(res, 404, { error: "Not found" }, cors);
     }
-    if (!tokenMatches(req.headers["x-ir-relay-token"], config.accessToken)) {
-      return json(res, 401, { error: "Relay access denied" }, cors);
-    }
     if (Number(req.headers["content-length"] || 0) > config.maxBodyBytes) {
       return json(res, 413, { error: "Request body too large" }, cors);
     }
     const authorization = req.headers.authorization || "";
     const accessJwt = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
-    const identity = await authenticateAndAuthorize(config, accessJwt);
+    const identity = await authenticateAndAuthorize(config, accessJwt, req.headers["x-ir-relay-token"]);
     if (!identity.ok) {
       const status = identity.status || 403;
       return json(res, status, { error: status === 401 ? "Supabase sign-in required" : status === 503 ? "Identity service unavailable" : "Not an approved member of this active instance" }, cors);
