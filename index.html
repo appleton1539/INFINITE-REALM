@@ -611,6 +611,16 @@ footer .wrap{line-height:1.9}
  <div class="actions"><button type="button" id="skillBatchValidate">批次驗證選取技能</button><button type="button" id="skillBatchSandbox" class="secondary">執行隔離規格測試</button><button type="button" id="skillBatchAiDraft" class="secondary">批次產生 AI 草稿</button></div>
  <pre id="skillBatchStatus" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere" aria-live="polite">請先載入技能目錄。</pre>
  <div id="skillBatchResults"></div>
+ <details style="margin-top:14px"><summary><b>虛擬角色效果預覽（僅限已核准規格）</b></summary>
+ <p class="muted">只讀取 resolved_parameters，在瀏覽器記憶體中運算。不是正式戰鬥結算；不模擬命中、骰子、護甲、抗性、格擋、回合順序或正式資源成本。</p>
+ <label for="skillSandboxActor">虛擬目標初始資料（JSON）</label>
+ <textarea id="skillSandboxActor" rows="8" spellcheck="false">{
+  "hp": 30, "max_hp": 30, "mp": 20, "max_mp": 20,
+  "attributes": {"STR":10,"DEX":10,"CON":10,"INT":10,"WIS":10,"CHA":10,"WIL":10,"LUK":10},
+  "shields": [], "effects": []
+ }</textarea>
+ <div class="actions"><button type="button" id="skillSandboxPreview">預覽目前選取技能效果</button></div>
+ <pre id="skillSandboxPreviewOutput" class="muted" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
 </div>
 <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
 <h3>法術／戰技通用執行審核</h3>
@@ -2270,6 +2280,49 @@ el('skillBatchSandbox')?.addEventListener('click',async()=>{
   status.textContent='隔離測試完成：'+passed+' / '+total+' 項測試通過。這是記憶體內規格／安全閘門測試，不會施放技能或改動任何角色、戰鬥與資料庫紀錄。';
  }catch(e){status.textContent='隔離測試中止：'+e.message;}
  finally{button.disabled=false;}
+});
+
+
+function skillSandboxApplyPreview(spec,actor,definitions){
+ const mechanics=spec?.mechanics||{};
+ if(mechanics.execution_allowed!==true||!Array.isArray(mechanics.missing_fields)||mechanics.missing_fields.length)throw new Error('技能尚未通過完整規格閘門；禁止效果預覽。');
+ if(!Array.isArray(mechanics.effect_components)||!mechanics.effect_components.length)throw new Error('技能沒有可預覽的 effect_components。');
+ const state=JSON.parse(JSON.stringify(actor)),log=[];
+ for(const component of mechanics.effect_components){
+  if(!component||component.execution_allowed!==true||!Array.isArray(component.missing_fields)||component.missing_fields.length)throw new Error('效果元件尚未通過執行閘門：'+String(component?.component_key||component?.effect_key||'unknown'));
+  const def=definitions.find(d=>d.effect_key===component.effect_key);
+  if(!def)throw new Error('未知效果類型：'+String(component.effect_key));
+  const p=component.resolved_parameters;
+  if(!p||typeof p!=='object'||Array.isArray(p))throw new Error('缺少 resolved_parameters：'+component.component_key);
+  for(const key of def.required_parameters||[])if(!Object.prototype.hasOwnProperty.call(p,key)||p[key]===null||p[key]==='')throw new Error('必要參數缺失：'+key);
+  const type=component.runtime?.effect_type||component.effect_type||component.effect_key;
+  const numeric=key=>{const n=Number(p[key]);if(!Number.isFinite(n)||n<0)throw new Error('參數 '+key+' 必須是非負數值');return n;};
+  if(type==='damage'||component.effect_key==='damage'){const n=numeric('amount');state.hp=Math.max(0,Number(state.hp)-n);log.push('直接傷害 '+n+'（未計算護甲、抗性、護盾及死亡規則）');}
+  else if(type==='heal'||component.effect_key==='heal'){const n=numeric('amount');state.hp=Math.min(Number(state.max_hp),Number(state.hp)+n);log.push('直接治療 '+n+'（僅受 max_hp 上限限制）');}
+  else if(component.effect_key==='shield'||type==='shield'){const n=numeric('amount');state.shields=Array.isArray(state.shields)?state.shields:[];state.shields.push({amount:n,source:component.component_key||component.effect_key});log.push('新增獨立護盾 '+n+'（預覽不消耗護盾）');}
+  else if(component.effect_key==='modify_attribute'){
+   const mods=p.attribute_modifiers;if(!mods||typeof mods!=='object'||Array.isArray(mods))throw new Error('attribute_modifiers 必須是物件');
+   state.attributes=state.attributes||{};Object.entries(mods).forEach(([key,value])=>{const n=Number(value);if(!['STR','DEX','CON','INT','WIS','CHA','WIL','LUK'].includes(key)||!Number.isFinite(n)||n===0||Math.abs(n)>100)throw new Error('不合法的屬性修正：'+key);state.attributes[key]=(Number(state.attributes[key])||0)+n;});log.push('套用屬性修正 '+JSON.stringify(mods));
+  }else if(component.effect_key==='remove_status'||type==='remove_status'){
+   const keys=p.effect_keys;if(!Array.isArray(keys)||!keys.length)throw new Error('effect_keys 必須是非空陣列');
+   state.effects=(Array.isArray(state.effects)?state.effects:[]).filter(e=>!keys.includes(e.effect_key));log.push('依 effect_key 移除狀態：'+keys.join(', '));
+  }else if(type==='dot'||type==='hot'){
+   const n=numeric('amount'),duration=numeric('duration_rounds');state.effects=Array.isArray(state.effects)?state.effects:[];
+   state.effects.push({effect_type:type,amount:n,remaining_rounds:duration,source:component.component_key||component.effect_key});log.push('建立 '+(type==='dot'?'持續傷害':'持續治療')+'：每次 '+n+'，'+duration+' 回合（未推進回合）');
+  }else throw new Error('此預覽器尚不支援此執行器：'+type+' / '+component.effect_key);
+ }
+ return {state,log};
+}
+el('skillSandboxPreview')?.addEventListener('click',()=>{
+ const output=el('skillSandboxPreviewOutput');
+ try{
+  const id=el('skillEditorSelect')?.value,spec=(skillEditorCatalog?.specs||[]).find(s=>s.id===id);
+  if(!spec)throw new Error('請先在技能規格編輯器選擇一筆技能。');
+  const actor=JSON.parse(el('skillSandboxActor').value);
+  if(!actor||typeof actor!=='object'||Array.isArray(actor)||!Number.isFinite(Number(actor.hp))||!Number.isFinite(Number(actor.max_hp))||Number(actor.max_hp)<0||Number(actor.hp)<0)throw new Error('虛擬目標 JSON 格式錯誤，且 hp/max_hp 必須是非負數值。');
+  const result=skillSandboxApplyPreview(spec,actor,skillEditorCatalog.effects||[]);
+  output.textContent='虛擬效果預覽完成\n技能：'+spec.source_name+'\n執行紀錄：\n- '+result.log.join('\n- ')+'\n\n預覽後目標狀態：\n'+JSON.stringify(result.state,null,2)+'\n\n注意：此結果不是正式戰鬥結算，也未執行正式遊戲規則。';
+ }catch(e){output.textContent='預覽中止：'+e.message;}
 });
 
 async function skillEditorLoadCatalog(){
