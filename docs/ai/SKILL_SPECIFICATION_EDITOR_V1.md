@@ -240,3 +240,22 @@ Important current limitation:
 - The live catalogue still has 95 spell specs and 42 technique specs, with zero approved executable specs. Therefore this resolver is installed but deliberately cannot execute any existing spell until a specification is completed and independently approved.
 - No authenticated browser-to-database combat encounter E2E was run. The tests above verify the DSL, formula, typed-damage helpers, function privileges, and fail-closed configuration; they do not claim a live spell cast was completed.
 - The first runtime intentionally does not auto-implement or approve any spell. The next implementation passes are multi-component/area targeting, periodic damage, healing, shields, control, summons, and non-damage techniques.
+
+
+## Frontend integration and fail-closed verification (2026-12-08)
+
+The GM combat panel now uses the cast-time specification snapshot when deciding whether to display automatic direct-spell settlement:
+- The pending-cast query now loads `spell_spec_snapshot`.
+- The automatic settlement button is shown only for a snapshot identified as a spell, marked `implemented`, with `mechanics.execution_allowed=true`, an explicitly empty `missing_fields` array, and a `damage_dsl` contract, and only when the published spell type is `直接傷害`.
+- Pending spells without that complete approved contract remain visible as GM-only manual adjudication items. The UI explicitly states that it will not roll damage or change target HP.
+- Area, multi-target, multi-component, continuous, and other unresolved spell categories are not exposed through this single-target automatic button.
+- The result dialog now displays the typed-damage resolver's actual response fields (damage class/element, raw damage, shield absorption, HP damage, HP before/after, incapacitation/death) instead of legacy formula fields that the current resolver does not return.
+- The confirmation text now describes the approved snapshot and server-side typed-damage pipeline.
+
+Verification:
+- All three JavaScript blocks in `index.html` passed syntax parsing after the UI integration.
+- Live catalogue check: 95 spell specs / 42 technique specs; approved implemented specs remain 0 / 0.
+- A deliberately invalid spell snapshot passed to the preview helper returned `preview_only=true`, `ready_for_execution=false`, and identity/implementation/mechanics/DSL blockers.
+- Typed-damage helper check: fire magic with no resistance returned 20 damage; true damage returned 20 and `bypass_shield=true`.
+- Security and performance advisors were checked. Existing notices remain: 10 private tables have RLS enabled without policies (INFO), leaked-password protection is disabled (WARN), and existing unindexed-FK / policy / unused-index findings remain. No unrelated advisor findings were changed in this pass.
+- No live browser session, authenticated GM action, active encounter, character HP/MP/AP, or spell-cast record was used or modified. The automatic resolver remains unavailable for all current catalogue spells until an administrator completes and approves at least one specification.
