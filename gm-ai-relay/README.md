@@ -10,7 +10,7 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 - It never exposes the Ollama/LM Studio port, logs prompts, or stores credentials.
 - It accepts one plain-text player message per request and maintains up to 10 recent exchanges in memory. On every message it queries the current active encounter and calls `get_ai_combat_context` using the caller's JWT; player context is limited to their approved character and GM context prefers the NPC whose turn is active; if no NPC is available, narration context may use another participant but GM AI actions remain restricted to NPCs. Fresh context is injected into that request only and is not stored in chat history. User-provided system/assistant messages are rejected by design. Only the GM can reset shared conversation memory with `POST /v1/session/reset`. Model output is a strict JSON action plan. The Relay validates proposals against the latest context and returns them without executing. The room UI requires an explicit confirmation click; only then does the Relay call `execute_ai_combat_command` using the caller JWT.
 - The GM issues a separate session token to each approved player in the room UI. The raw token is displayed only once; deliver it privately. Use HTTPS through a controlled tunnel for remote players. Do not expose the relay with a raw port-forward.
-- The next major implementation step is automatic damage and spell-effect resolution after confirmed attack/cast actions, plus GM session lifecycle controls.
+- The next major implementation step is automatic spell-effect target selection and dispatch after confirmed casts, plus GM session lifecycle controls.
 
 ## Requirements
 
@@ -76,7 +76,7 @@ Example body:
 }
 ```
 
-The proposal endpoint supports only move, cast_spell and attack. Attack resolution currently returns hit/miss only; spell execution records the cast and AP/MP cost but does not automatically apply the spell's effects.
+The proposal endpoint supports only move, cast_spell and attack. A confirmed attack that hits automatically resolves direct-damage techniques or an equipped weapon through the database's existing damage pipeline. If multiple weapons are equipped, the action must select one by its context-provided inventory item ID. Unarmed attacks without a defined rule and non-damage techniques remain pending. Spell execution still records the cast and AP/MP cost but does not automatically apply spell effects.
 
 ## Tunnel guidance
 
@@ -85,7 +85,12 @@ A tunnel should target **only** `http://127.0.0.1:8787`. Never tunnel ports 1143
 ## Known limitations
 
 - Supabase Auth user validation and RLS-backed active-instance authorization are implemented. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` membership row.
-- No streaming, durable conversation storage, queue, reconnect, presence, or multi-instance support. Model JSON repair/retry and automatic damage/spell-effect resolution are not implemented. If multiple active encounters are found, the Relay deliberately omits combat context instead of guessing which encounter the player means.
+- No streaming, durable conversation storage, queue, reconnect, presence, or multi-instance support. Model JSON repair/retry and automatic spell-effect resolution are not implemented; direct weapon/technique attack damage is implemented. If multiple active encounters are found, the Relay deliberately omits combat context instead of guessing which encounter the player means.
 - The relay rechecks Supabase identity, session validity, and current membership for every request. Combat context is retrieved with the caller's JWT. The model can only propose supported actions; a user must explicitly confirm before the Relay calls the authoritative database executor.
 - CORS is not authentication. Both an individual session token and a valid Supabase user access JWT are required.
 - This is a prototype, not production-ready shared GM infrastructure.
+
+
+## Automatic attack damage（2026-12-08）
+
+The AI combat context includes equipped weapon snapshots. After an attack hits, the database automatically rolls the learned direct-damage technique or the selected/equipped weapon and applies the existing mitigation, shield, HP and death pipeline. Player-owned attacks are permitted through a transaction-local authorization flag set only by the private AI executor; direct damage RPC calls remain GM/admin-only. No default unarmed damage is assumed. Spell effects remain a separate next stage.
