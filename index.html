@@ -581,6 +581,7 @@ footer .wrap{line-height:1.9}
   <div class="field"><label for="skillEditorEffectSelect">效果類型</label><select id="skillEditorEffectSelect"><option value="">載入效果目錄後選擇</option></select></div>
   <div class="field"><label for="skillEditorComponentKey">元件識別名稱</label><input id="skillEditorComponentKey" maxlength="80" placeholder="例如：primary_shield"></div>
   <div class="field wide"><label for="skillEditorTrigger">觸發時機（依技能原始規則填寫）</label><input id="skillEditorTrigger" maxlength="100" placeholder="例如：on_cast_success"></div>
+  <div class="field"><label for="skillEditorRuntimeType">執行器路由</label><select id="skillEditorRuntimeType"><option value="">依效果類型自動／未指定</option><option value="control">control</option><option value="damage">damage</option><option value="heal">heal</option><option value="shield">shield</option><option value="dot">dot</option><option value="hot">hot</option><option value="remove_status">remove_status</option><option value="modify_attribute">modify_attribute</option><option value="summon">summon</option></select></div>
  </div>
  <div id="skillEditorEffectDescription" class="muted">選擇效果類型後顯示定義與必要參數。</div>
  <div id="skillEditorParameters" class="fields"></div>
@@ -2087,7 +2088,10 @@ el('skillEditorAddComponent')?.addEventListener('click',()=>{
  const components=Array.isArray(mechanics.effect_components)?mechanics.effect_components:[];
  if(components.some(x=>x.component_key===componentKey)){status.textContent='元件識別名稱不可重複。';return;}
  const trigger=el('skillEditorTrigger')?.value.trim();
- components.push({component_key:componentKey,effect_key:effectKey,execution_allowed:true,missing_fields:[],resolved_parameters:params,...(trigger?{trigger}:{})});
+ const runtimeType=el('skillEditorRuntimeType')?.value;
+ const component={component_key:componentKey,effect_key:effectKey,execution_allowed:true,missing_fields:[],resolved_parameters:params,...(trigger?{trigger}:{})};
+ if(runtimeType)component.effect_type=runtimeType;
+ components.push(component);
  mechanics.effect_components=components;
  el('skillEditorMechanics').value=JSON.stringify(mechanics,null,2);
  skillEditorRenderComponents();
