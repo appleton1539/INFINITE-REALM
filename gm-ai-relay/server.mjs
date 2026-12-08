@@ -141,8 +141,11 @@ async function supabaseRequest(config, accessJwt, path, options = {}) {
   );
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = new Error("Supabase context request failed");
-    error.status = response.status === 401 ? 401 : response.status === 403 ? 403 : 503;
+    const safeMessage = typeof payload?.message === "string" && payload.message.length <= 240
+      ? payload.message
+      : "Supabase request failed";
+    const error = new Error(safeMessage);
+    error.status = response.status === 401 ? 401 : response.status === 403 ? 403 : response.status >= 500 ? 503 : 409;
     throw error;
   }
   return payload;
