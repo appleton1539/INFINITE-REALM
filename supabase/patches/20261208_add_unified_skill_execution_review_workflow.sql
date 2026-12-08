@@ -43,3 +43,18 @@ revoke all on private.skill_execution_reviews from public,anon,authenticated;
 -- A stale spec must be resubmitted. GM-only specs cannot be auto-approved.
 -- Public RPC wrappers are SECURITY INVOKER; private implementation functions
 -- are SECURITY DEFINER with fixed empty search_path and revoked direct execute.
+
+-- Follow-up migration: independent reviewer attestation and review queue.
+alter table private.skill_execution_reviews
+  add column if not exists reviewer_checklist jsonb not null default '{}'::jsonb
+  check (jsonb_typeof(reviewer_checklist)='object');
+
+drop function if exists public.decide_skill_execution_review(uuid,text,text);
+drop function if exists private.ir_decide_skill_execution_review(uuid,text,text);
+
+-- The deployed four-argument private/public functions require the reviewer's
+-- independent checklist (all eight keys true) before approving.
+-- Signature:
+-- private.ir_decide_skill_execution_review(uuid,text,text,jsonb)
+-- public.decide_skill_execution_review(uuid,text,text,jsonb)
+-- public.list_skill_execution_reviews(text)
