@@ -99,3 +99,8 @@ Therefore, enabling Ollama or LM Studio in the Training Center allows actual loc
 ## Automatic attack damage（2026-12-08）
 
 Confirmed AI attacks now resolve direct damage inside the existing atomic database executor. The context exposes equipped weapons; the Relay validates optional weapon selection. A single equipped weapon is selected automatically; multiple weapons require an exact inventory item ID. Direct-damage techniques use the existing technique resolver and MP costs. The damage functions permit a player's own attack damage only under a transaction-local flag set by the private AI executor; direct client calls remain GM/admin-only. Armor, resistance, shields, HP/death and damage-event logic are reused. Unarmed damage and non-damage techniques remain pending when no explicit runtime rule exists. Spell effects are not yet automatically dispatched.
+
+
+## Post-execution narration and spell execution readiness（2026-12-08）
+
+After a confirmed action batch commits, the Relay asks the same local model for narration-only JSON based on the authoritative database result. The model cannot issue another action in this phase. If narration generation fails, the already-committed action result is still returned and is not rolled back. The browser displays both narration and the structured execution result. The current database contains 95 spell effect specs, but zero are approved for automatic execution (`implemented`, `execution_allowed=true`, and no missing fields), so spell effects remain deliberately fail-closed and are not auto-applied.
