@@ -434,15 +434,16 @@ export function createRelayServer(config) {
       if (path === "/v1/actions/execute") {
         const input = await readJson(req, config.maxBodyBytes);
         const result = await executeAuthorizedActions(config, accessJwt, identity, input);
-        let narration = executionNarrations.get(input.request_id) || null;
+        const executionKey = identity.userId + ":" + input.request_id;
+        let narration = executionNarrations.get(executionKey) || null;
         let narrationStatus = narration ? "cached" : "unavailable";
-        if (!executionResultLogged.has(input.request_id)) {
+        if (!executionResultLogged.has(executionKey)) {
           sharedHistory.push({
             role: "system",
             content: "以下是資料庫已完成的權威動作執行結果，request_id=" + input.request_id +
               "。這些結果優先於先前的 AI 提案，不得把未成功的動作描述為成功：\n" + JSON.stringify(result)
           });
-          executionResultLogged.add(input.request_id);
+          executionResultLogged.add(executionKey);
         }
         if (!narration) {
           const narrationSystem = {
@@ -470,7 +471,7 @@ export function createRelayServer(config) {
               throw new Error("Invalid result narration schema");
             }
             narration = parsed.narration.trim();
-            executionNarrations.set(input.request_id, narration);
+            executionNarrations.set(executionKey, narration);
             sharedHistory.push({ role: "assistant", content: narration });
             narrationStatus = "generated";
             while (sharedHistory.length > 21) sharedHistory.splice(1, 2);
