@@ -266,3 +266,35 @@ GM hit adjudication UI clarification:
 - The card and confirmation dialog state that this resolver only handles post-hit damage; it does not perform an attack roll, resolve dodge, or determine line of sight.
 - The GM must not use the direct-damage button to bypass the scenario's hit/defense process. Range and line-of-sight enforcement are still blockers for enabling any individual spell automatically.
 - All three frontend script blocks passed syntax parsing after this change.
+
+
+## First direct-spell candidate inspected: 暗影箭
+
+A published single-target direct-damage spell was selected as the first candidate for the next approval cycle:
+- Source ID: `SPELL-SHD-005`
+- Published source: shadow attribute, D rank, MP 6, range 10 m, no additional control effect.
+- Published damage formula: `B(4) + INT × 1 + 2d6`.
+- Candidate DSL (draft only; not written to the live spec and not executable):
+
+```json
+{
+  "schema_version": "1.0",
+  "components": [
+    {
+      "component_key": "direct_shadow_arrow",
+      "trigger": "on_hit",
+      "origin": "direct",
+      "damage_class": "magic",
+      "damage_element": "shadow",
+      "amount": {
+        "mode": "attribute_formula",
+        "expression": "4+INT+2d6"
+      }
+    }
+  ]
+}
+```
+
+A synthetic, non-persistent database test validated this DSL and previewed it with INT 12. The test produced a raw preview of 23 (4 + 12 + a server-generated 2d6 result of 7), and shadow resistance with no sources left it at 23. The preview returned `preview_only=true` and `ready_for_execution=false`; it did not bind a real target or modify any character/combat data.
+
+Before this spell can be marked implemented or approved, the live spec still needs explicit, server-enforced range/line-of-sight handling and the approved GM hit-adjudication contract. The candidate has not been saved to the live database and has not been approved. This preserves the admin review workflow rather than silently promoting a draft.
