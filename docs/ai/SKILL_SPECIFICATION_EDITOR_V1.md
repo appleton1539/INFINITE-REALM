@@ -108,3 +108,29 @@ Verification:
 - All three JavaScript script blocks passed syntax parsing after the sandbox runner was added.
 - Static inspection confirmed the sandbox handler has no database write RPC calls.
 - Live browser/admin-role execution and actual model/runtime tests remain outstanding.
+
+
+## Virtual target effect preview v1
+
+A manual preview panel is available from the batch skill area. It accepts a JSON virtual target fixture (HP/maximum HP, MP, attributes, shields, and effects) and previews the currently selected skill's effect components against a deep copy of that fixture.
+
+Supported preview routes are deliberately limited:
+- Direct damage: subtracts the explicit resolved amount from HP, clamped at zero.
+- Direct healing: adds the explicit resolved amount, capped at max HP.
+- Shield: appends an independent virtual shield entry.
+- Attribute modifier: applies explicit STR/DEX/CON/INT/WIS/CHA/WIL/LUK deltas to the virtual attributes.
+- Status removal: removes virtual effects by exact effect_key.
+- DOT/HOT: appends a virtual periodic-effect record; this version does not advance rounds or tick it.
+
+The preview is fail-closed: the selected skill and every component must have explicit execution_allowed=true and empty missing_fields arrays; the required parameter list from the effect definition must be present; unsupported routes stop the preview. It never auto-enables incomplete specs.
+
+Important fidelity boundary:
+- This is a browser-memory deterministic preview interpreter, not a production combat simulation and not proof that the live executor produces identical results.
+- It does not roll dice, resolve hit/defense, calculate armor/resistance, consume shields, advance turns, check control restrictions, calculate death thresholds, or charge AP/MP.
+- It does not call production spell/effect RPCs and does not write to Supabase.
+- A future parity phase should extract shared pure rule functions or add a server-side rollback-only harness before claiming production-rule equivalence.
+
+Verification:
+- All three JavaScript script blocks passed syntax parsing.
+- Static inspection confirmed the preview handler contains no database RPC, table write, or fetch calls.
+- No approved live skill was available for end-to-end preview validation; no browser session was run.
