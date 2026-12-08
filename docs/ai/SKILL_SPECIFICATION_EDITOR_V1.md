@@ -86,3 +86,25 @@ Verification for this iteration:
 - All three JavaScript script blocks passed syntax parsing after the batch UI and handlers were added.
 - No live browser session, authenticated admin, or actual local model was available for end-to-end testing.
 - Database schema and review workflow were not changed in this iteration.
+
+
+## Isolated specification sandbox v1
+
+The batch panel now offers **執行隔離規格測試**:
+- Runs the existing database specification validator for each selected spec.
+- Performs a browser-memory structural check against the loaded effect definition catalogue.
+- Compares the local structural result with the database validator result.
+- Runs negative safety fixtures by mutating copies in memory: disable the top-level execution gate, add unresolved fields, replace an effect key with an unknown key, remove a component key, disable a component, remove a required parameter, and (where applicable) inject an unsupported executor type.
+- Displays each assertion and pass/fail result.
+
+Safety boundary:
+- Test fixtures are JSON copies in browser memory only.
+- The test runner does not call spell casting, effect dispatchers, damage/healing functions, combat turn advancement, or character update RPCs.
+- It does not create encounters, cast logs, effect rows, or modify character HP/MP/AP.
+- This is a specification and fail-closed guard test, not an isolated combat simulation. It does not prove that a skill's actual runtime effect behaves correctly.
+- No skill is saved, submitted, approved, or activated by the test runner.
+
+Verification:
+- All three JavaScript script blocks passed syntax parsing after the sandbox runner was added.
+- Static inspection confirmed the sandbox handler has no database write RPC calls.
+- Live browser/admin-role execution and actual model/runtime tests remain outstanding.
