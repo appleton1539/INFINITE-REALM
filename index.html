@@ -1478,13 +1478,24 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
   catch(error){if(status)status.textContent='撤銷失敗：'+(error?.message||String(error));}
   finally{revokeRelay.disabled=false;}
  }
- const ask=event.target.closest('[data-ai-room-ask]'),reset=event.target.closest('[data-ai-room-reset]');
+ const ask=event.target.closest('[data-ai-room-ask]'),reset=event.target.closest('[data-ai-room-reset]'),executeActions=event.target.closest('[data-ai-room-execute]'),cancelActions=event.target.closest('[data-ai-room-cancel]');
  if(ask){
   const id=ask.dataset.aiRoomAsk,root=ask.closest('article'),prompt=root?.querySelector('[data-ai-room-prompt="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-room-relay-status="'+CSS.escape(id)+'"]');
   ask.disabled=true;if(status)status.textContent='正在向 GM 主機送出訊息…';
-  try{const answer=await window.irAIKeys.askRoom(id,prompt?.value||'');if(prompt)prompt.value='';irRenderRoomAiChat(id);if(status){const contextStatus=window.irAIKeys.getRoomContextStatus(id),contextLabel=contextStatus==='combat_context_loaded'?'已載入本輪最新戰鬥資料。':contextStatus==='no_active_encounter'?'目前沒有進行中的戰鬥，AI 以一般敘事模式回應。':contextStatus==='multiple_active_encounters'?'偵測到多場進行中的戰鬥，未載入戰鬥資料。':'目前沒有可用角色戰鬥上下文。';status.textContent='已收到共用 AI GM 回應。'+contextLabel;}}
+  try{const plan=await window.irAIKeys.askRoom(id,prompt?.value||'');if(prompt)prompt.value='';irRenderRoomAiChat(id);if(status){const contextStatus=window.irAIKeys.getRoomContextStatus(id),contextLabel=contextStatus==='combat_context_loaded'?'已載入本輪最新戰鬥資料。':contextStatus==='no_active_encounter'?'目前沒有進行中的戰鬥，AI 以一般敘事模式回應。':contextStatus==='multiple_active_encounters'?'偵測到多場進行中的戰鬥，未載入戰鬥資料。':'目前沒有可用角色戰鬥上下文。';status.textContent=plan.actions.length?'AI GM 提出 '+plan.actions.length+' 個動作，等待確認。'+contextLabel:'已收到共用 AI GM 回應。'+contextLabel;}}
   catch(error){if(status)status.textContent=error?.message||'Relay 連線失敗。';}
   finally{ask.disabled=false;}
+ }
+ if(executeActions){
+  const id=executeActions.dataset.aiRoomExecute,root=executeActions.closest('article'),status=root?.querySelector('[data-ai-room-relay-status="'+CSS.escape(id)+'"]');
+  executeActions.disabled=true;if(status)status.textContent='正在重新驗證並執行動作…';
+  try{const result=await window.irAIKeys.executeRoomActions(id);irRenderRoomAiChat(id);if(status)status.textContent='伺服器已回傳執行結果；請查看聊天紀錄。';}
+  catch(error){if(status)status.textContent=error?.message||'動作執行失敗；提案仍保留，可檢查後重試或取消。';}
+  finally{executeActions.disabled=false;}
+ }
+ if(cancelActions){
+  const id=cancelActions.dataset.aiRoomCancel;irRoomPendingActions.delete(id);irRenderRoomAiChat(id);
+  const status=cancelActions.closest('article')?.querySelector('[data-ai-room-relay-status="'+CSS.escape(id)+'"]');if(status)status.textContent='已取消尚未執行的 AI 動作提案。';
  }
  if(reset){
   const id=reset.dataset.aiRoomReset,status=reset.closest('article')?.querySelector('[data-ai-room-relay-status="'+CSS.escape(id)+'"]');
