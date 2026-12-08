@@ -222,7 +222,7 @@ function parseAndValidateActionPlan(raw, context, contextStatus) {
   let plan;
   try { plan = JSON.parse(raw); }
   catch { throw Object.assign(new Error("Model response was not valid JSON"), { status: 502 }); }
-  const exactKeys = ["actions", "clarification_question", "needs_clarification", "narration"];
+  const exactKeys = ["actions", "clarification_question", "narration", "needs_clarification"];
   if (!plan || typeof plan !== "object" || Array.isArray(plan) ||
       Object.keys(plan).sort().join("|") !== exactKeys.join("|") ||
       typeof plan.narration !== "string" || plan.narration.length > 6000 ||
