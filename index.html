@@ -1202,7 +1202,7 @@ async function loadMyWallet(){
 }
 let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[];
 // User-supplied AI keys are memory-only; never persist them or send them to Supabase.
-const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map(),irRoomRelaySettings=new Map(),irRoomAiChatLogs=new Map(),irRoomAiContextStatuses=new Map();
+const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map(),irRoomRelaySettings=new Map(),irRoomAiChatLogs=new Map(),irRoomAiContextStatuses=new Map(),irRoomPendingActions=new Map();
 let irTrainingAiKey='',irTrainingAiMode=false;
 let irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};
 function irNormalizeProviderSettings(value={}){
@@ -1260,18 +1260,39 @@ window.irAIKeys={
    const payload=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
    irRoomAiContextStatuses.set(id,String(payload?.ir_context_status||'unknown'));
-   const answer=payload?.choices?.[0]?.message?.content;
-   if(typeof answer!=='string'||!answer.trim())throw new Error('共用 AI GM 回傳格式不正確。');
+   const plan=payload?.ir_action_plan;
+   if(!plan||typeof plan.narration!=='string'||!Array.isArray(plan.actions))throw new Error('共用 AI GM 未回傳有效的結構化回應。');
    const log=irRoomAiChatLogs.get(id)||[];
-   log.push({role:'user',content:userText},{role:'assistant',content:answer.trim()});
+   log.push({role:'user',content:userText},{role:'assistant',content:plan.narration});
    if(log.length>20)log.splice(0,log.length-20);
    irRoomAiChatLogs.set(id,log);
-   return answer.trim();
+   if(plan.actions.length){
+    irRoomPendingActions.set(id,{actions:plan.actions,encounterId:payload.ir_encounter_id,actorCharacterId:payload.ir_actor_character_id,requestId:null});
+   }else irRoomPendingActions.delete(id);
+   return plan;
   }catch(error){
    if(error?.name==='AbortError')throw new Error('共用 AI GM 連線逾時（90 秒）。');
    if(error instanceof TypeError)throw new Error('無法連線 Relay。請確認 GM 主機服務與 HTTPS Tunnel 已啟動，並檢查來源設定。');
    throw error;
   }finally{clearTimeout(timeout);}
+ },
+ async executeRoomActions(id){
+  const pending=irRoomPendingActions.get(id);
+  if(!pending||!pending.actions?.length)throw new Error('目前沒有待確認的 AI 動作。');
+  const settings=irRoomRelaySettings.get(id)||{};
+  const base=irNormalizeRelayUrl(settings.baseUrl);
+  const {data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
+  if(error||!accessToken)throw new Error('請先登入帳號。');
+  if(!pending.requestId)pending.requestId=crypto.randomUUID();
+  const response=await fetch(base+'/v1/actions/execute',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token},body:JSON.stringify({instance_id:id,request_id:pending.requestId,encounter_id:pending.encounterId,actor_character_id:pending.actorCharacterId,actions:pending.actions})});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
+  irRoomPendingActions.delete(id);
+  const log=irRoomAiChatLogs.get(id)||[];
+  log.push({role:'assistant',content:'【伺服器執行結果】\n'+JSON.stringify(payload.result||payload,null,2)});
+  if(log.length>20)log.splice(0,log.length-20);
+  irRoomAiChatLogs.set(id,log);
+  return payload.result||payload;
  },
  async issueRoomRelaySession(id,userId,expiresHours=24){
   const {data,error}=await db.rpc('issue_ai_relay_session',{p_instance_id:id,p_user_id:userId,p_expires_hours:expiresHours});
@@ -1299,7 +1320,7 @@ window.irAIKeys={
  setRoomProvider(id,settings){if(!id)return false;irAiRoomProviders.set(id,irNormalizeProviderSettings(settings));return true;},
  getRoomProvider(id){return {...(irAiRoomProviders.get(id)||irNormalizeProviderSettings())};},
  enableRoom(id){const provider=irAiRoomProviders.get(id)||irNormalizeProviderSettings();if(irProviderNeedsKey(provider)&&!irAiRoomKeys.has(id))return false;irAiRoomModes.add(id);return true;},
- disableRoom(id){irAiRoomModes.delete(id);irAiRoomKeys.delete(id);irAiRoomProviders.delete(id);irRoomRelaySettings.delete(id);irRoomAiChatLogs.delete(id);irRoomAiContextStatuses.delete(id);document.querySelectorAll('[data-ai-room-relay-url="'+CSS.escape(id)+'"],[data-ai-room-relay-token="'+CSS.escape(id)+'"],[data-ai-room-prompt="'+CSS.escape(id)+'"]').forEach(input=>input.value='');return true;},
+ disableRoom(id){irAiRoomModes.delete(id);irAiRoomKeys.delete(id);irAiRoomProviders.delete(id);irRoomRelaySettings.delete(id);irRoomAiChatLogs.delete(id);irRoomAiContextStatuses.delete(id);irRoomPendingActions.delete(id);document.querySelectorAll('[data-ai-room-relay-url="'+CSS.escape(id)+'"],[data-ai-room-relay-token="'+CSS.escape(id)+'"],[data-ai-room-prompt="'+CSS.escape(id)+'"]').forEach(input=>input.value='');return true;},
  setTrainingKey(key){irTrainingAiKey=String(key||'').trim();return Boolean(irTrainingAiKey);},
  setTrainingProvider(settings){irTrainingAiProvider=irNormalizeProviderSettings(settings);return true;},
  getTrainingProvider(){return {...irTrainingAiProvider};},
@@ -1316,7 +1337,7 @@ window.irAIKeys={
  clearTrainingConversation(){irTrainingAiMessages.length=0;return true;},
  enableTraining(){if(irProviderNeedsKey(irTrainingAiProvider)&&!irTrainingAiKey)return false;irTrainingAiMode=true;return true;},
  disableTraining(){irTrainingAiMode=false;irTrainingAiKey='';irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};irTrainingAiMessages.length=0;return true;},
- clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irRoomRelaySettings.clear();irRoomAiChatLogs.clear();irRoomAiContextStatuses.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiMessages.length=0;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key],[data-ai-room-relay-url],[data-ai-room-relay-token],[data-ai-room-prompt]').forEach(input=>input.value='');document.querySelectorAll('[data-ai-room-chatlog]').forEach(target=>{target.replaceChildren();const p=document.createElement('p');p.className='muted';p.textContent='尚無本頁對話紀錄。';target.appendChild(p);});['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 設定；目前為手動訓練模式。';const chat=document.getElementById('trainingAiChatLog');if(chat)chat.textContent='尚無對話。請先啟用 AI，再傳送訊息。';const prompt=document.getElementById('trainingAiPrompt');if(prompt)prompt.value='';const chatStatus=document.getElementById('trainingAiChatStatus');if(chatStatus)chatStatus.textContent='AI 設定已清除。';}
+ clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irRoomRelaySettings.clear();irRoomAiChatLogs.clear();irRoomAiContextStatuses.clear();irRoomPendingActions.clear();irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiMessages.length=0;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key],[data-ai-room-relay-url],[data-ai-room-relay-token],[data-ai-room-prompt]').forEach(input=>input.value='');document.querySelectorAll('[data-ai-room-chatlog]').forEach(target=>{target.replaceChildren();const p=document.createElement('p');p.className='muted';p.textContent='尚無本頁對話紀錄。';target.appendChild(p);});['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 設定；目前為手動訓練模式。';const chat=document.getElementById('trainingAiChatLog');if(chat)chat.textContent='尚無對話。請先啟用 AI，再傳送訊息。';const prompt=document.getElementById('trainingAiPrompt');if(prompt)prompt.value='';const chatStatus=document.getElementById('trainingAiChatStatus');if(chatStatus)chatStatus.textContent='AI 設定已清除。';}
 };
 async function loadInstanceLobby(){
  const list=el('instanceLobbyList'),tools=el('instanceGmTools'),notice=el('instancePlayerNotice');
