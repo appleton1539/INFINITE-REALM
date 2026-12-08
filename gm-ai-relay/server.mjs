@@ -228,20 +228,22 @@ function parseAndValidateActionPlan(raw, context, contextStatus) {
   const exactKeys = ["actions", "clarification_question", "narration", "needs_clarification"];
   if (!plan || typeof plan !== "object" || Array.isArray(plan) ||
       Object.keys(plan).sort().join("|") !== exactKeys.join("|") ||
-      typeof plan.narration !== "string" || plan.narration.length > 6000 ||
+      typeof plan.narration !== "string" || !plan.narration.trim() || plan.narration.length > 6000 ||
       typeof plan.needs_clarification !== "boolean" ||
       !(plan.clarification_question === null || typeof plan.clarification_question === "string") ||
       !Array.isArray(plan.actions) || plan.actions.length > 5) {
     throw Object.assign(new Error("Model response did not match the action-plan schema"), { status: 502 });
   }
-  if (plan.needs_clarification && (!plan.clarification_question || !plan.clarification_question.trim() || plan.actions.length)) {
+  if ((plan.needs_clarification && (!plan.clarification_question || !plan.clarification_question.trim() || plan.actions.length)) ||
+      (!plan.needs_clarification && plan.clarification_question !== null)) {
     throw Object.assign(new Error("Clarification plans must contain a question and no actions"), { status: 502 });
   }
   if (contextStatus !== "combat_context_loaded" && plan.actions.length) {
     throw Object.assign(new Error("Actions require a valid active combat context"), { status: 502 });
   }
-  if (plan.actions.length && context?.actor?.is_active_turn !== true) {
-    throw Object.assign(new Error("The actor is not currently allowed to take a turn"), { status: 502 });
+  const actorParticipant = (context?.participants || []).find((p) => p.character_id === context?.actor?.id);
+  if (plan.actions.length && (context?.actor?.is_active_turn !== true || actorParticipant?.is_alive !== true)) {
+    throw Object.assign(new Error("The actor is not currently alive and allowed to take a turn"), { status: 502 });
   }
   const bounds = context?.encounter?.map_bounds || { min_x: 0, max_x: 9, min_y: 0, max_y: 7 };
   const participantIds = new Set((context?.participants || []).map((p) => p.character_id));
