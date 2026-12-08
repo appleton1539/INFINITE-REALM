@@ -259,3 +259,10 @@ Verification:
 - Typed-damage helper check: fire magic with no resistance returned 20 damage; true damage returned 20 and `bypass_shield=true`.
 - Security and performance advisors were checked. Existing notices remain: 10 private tables have RLS enabled without policies (INFO), leaked-password protection is disabled (WARN), and existing unindexed-FK / policy / unused-index findings remain. No unrelated advisor findings were changed in this pass.
 - No live browser session, authenticated GM action, active encounter, character HP/MP/AP, or spell-cast record was used or modified. The automatic resolver remains unavailable for all current catalogue spells until an administrator completes and approves at least one specification.
+
+
+GM hit adjudication UI clarification:
+- The direct-spell settlement card now requires the GM to tick an explicit confirmation that the target has already been judged hit under the scenario's hit/dodge rules.
+- The card and confirmation dialog state that this resolver only handles post-hit damage; it does not perform an attack roll, resolve dodge, or determine line of sight.
+- The GM must not use the direct-damage button to bypass the scenario's hit/defense process. Range and line-of-sight enforcement are still blockers for enabling any individual spell automatically.
+- All three frontend script blocks passed syntax parsing after this change.
