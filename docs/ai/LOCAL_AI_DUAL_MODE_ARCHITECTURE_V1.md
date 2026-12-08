@@ -5,7 +5,7 @@
 The platform will support both:
 
 1. **Personal local AI** — each user may run a local model on their own computer. The first intended surface is the Training Center, where it can help with private practice and experimentation.
-2. **Shared GM-hosted local AI** — one designated GM host runs the model for the entire instance. This single model produces shared narration and structured action proposals. All players in that instance observe the same GM output.
+2. **Shared GM-hosted local AI** — one designated GM host runs the model for the entire instance. This single model produces shared narration and structured action proposals. All players in that instance observe the same GM output; proposed actions require explicit confirmation before the server executes them.
 
 Cloud BYOK providers remain supported alongside both local modes.
 
@@ -63,27 +63,28 @@ Implemented in the standalone GM relay prototype (`gm-ai-relay/`):
 - Uses the caller's own JWT and existing RLS to authorize access. GM access requires `instances.gm_id` to match the authenticated user and instance status `active`; player access requires an `approved` `instance_members` row with `member_role='player'`.
 - Requires an individual revocable session token (`X-IR-Relay-Token`) issued by the instance GM. Each request validates the token hash, user binding, expiry, revocation, instance state, and current membership.
 - Maintains one in-memory conversation shared by all authorized members, accepts one plain-text player message per request, and only allows the authenticated GM to reset the history. One model generation at a time preserves message ordering; history is lost when the relay restarts.
+- Retrieves caller-authorized combat context on each message and asks the local model for a strict JSON action plan.
+- Validates proposed actions against the current context and displays them in the room UI for explicit user confirmation.
+- On confirmation, calls the existing `execute_ai_combat_command` RPC with the caller JWT; the database remains authoritative for permissions, turn, AP/MP, legal actions and idempotency.
 
 Not implemented:
 
 - No standalone connection-test button or model discovery exists for personal local training; the first chat message is the practical connection test.
 - Streaming responses and cloud provider inference adapters are not implemented.
 - The room UI now has GM Relay URL/token inputs, a shared chat panel, and a GM-only reset control. Relay URL/token and the visible local transcript remain in browser memory only; the server-side shared conversation lives in relay memory.
-- Per-player revocable relay sessions are implemented. The Relay now retrieves the caller-authorized live combat context on every message and injects it into the model prompt. GM start/pause/reconnect/stop controls and structured command executor integration are not implemented. Shared conversation history is volatile and not persisted.
-- No AI output is yet connected to the existing server-authoritative command executor.
+- Per-player revocable relay sessions, caller-authorized live combat context, structured JSON action proposals, explicit confirmation UI, and the Relay-to-database execution route are implemented. GM start/pause/reconnect/stop controls and automatic damage/spell-effect resolution are not implemented. Shared conversation history is volatile and not persisted.
+- Attack damage and spell effects are not yet automatically resolved after the existing command executor returns.
 
-Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Enabling a provider in a room still only saves a local configuration/mode flag; shared GM inference is not implemented.
+Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not an AI GM and not connected to live instance actions. Shared GM inference is implemented through the authenticated Relay. AI action proposals are shown for explicit confirmation and then routed through the existing server-authoritative executor.
 
 ## Recommended next stages
 
 1. Add model discovery and an explicit connection-test button for Ollama and LM Studio.
 2. Add a user-triggered connection test and safe error reporting without logging credentials.
-3. Normalize model output into a strict action-proposal schema.
-4. Route proposals through `execute_ai_combat_command`; never allow direct model writes to game tables.
-5. Add GM start, pause, reconnect, and stop controls.
-6. Normalize model output into a strict action-proposal schema and feed only validated proposals into the existing server-authoritative command executor.
-7. Add action confirmation/veto handling and automatic effect-resolution workflow.
-8. Test shared multi-browser GM mode with a live encounter, including role-based context privacy, token revocation, revoked membership, relay disconnects, and shared-history ordering.
+3. Add GM start, pause, reconnect, and stop controls.
+4. Implement safe model JSON repair/retry without weakening schema validation.
+5. Add automatic attack damage and spell-effect resolution after confirmed actions.
+6. Test shared multi-browser GM mode with a live encounter, including role-based context privacy, token revocation, revoked membership, relay disconnects, and shared-history ordering.
 
 
 
@@ -92,4 +93,4 @@ Therefore, enabling Ollama or LM Studio in the Training Center allows actual loc
 - Each chat request retrieves active encounter data using the caller's Supabase JWT and `get_ai_combat_context`.
 - Player requests are bound to the player's approved membership character; GM requests use an active NPC where available.
 - Context is injected into the current model request only and is not persisted in shared history.
-- No structured action execution is connected yet; the model remains narration/advice only.
+- Model responses use a strict JSON action-plan schema. Proposals are checked against context and shown for explicit confirmation; confirmed actions call `execute_ai_combat_command` through the caller's JWT. The database remains authoritative.
