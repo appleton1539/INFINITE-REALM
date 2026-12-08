@@ -102,7 +102,7 @@ A genuinely new effect family still needs one shared executor and one effect def
 
 ## Important limits
 
-- This creates the database review API and generic validator. A dedicated administrator review screen is not yet wired into the website.
+- The database review API, generic validator, and administrator review panel are implemented. The panel is under Account / Data Review; administrators can validate a spec UUID, submit it, inspect pending snapshots, complete the independent checklist, and approve/request changes/reject.
 - Approval only enables specs that pass the generic validator. It does not magically implement unsupported mechanics.
 - Some existing technique paths (for example direct weapon/technique damage) use their own trusted combat resolver; the review state still gates the general skill effect dispatcher.
 - No existing spell or technique was automatically approved or modified during deployment.
