@@ -3058,6 +3058,12 @@ function captureCombatMapPositions(){
 function animateCombatMapMovement(saved){
  if(!saved||!saved.size)return;document.querySelectorAll('[data-tactical-map] .ir-map-unit[data-map-unit]').forEach(node=>{const map=node.closest('[data-tactical-map]'),id=map?.dataset.tacticalMap+'|'+node.dataset.mapUnit,from=saved.get(id);if(!from)return;const to=node.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;if(Math.abs(dx)+Math.abs(dy)<2)return;try{node.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:300,easing:'cubic-bezier(.2,.75,.25,1)'});}catch(_){}});
 }
+function combatMapStraightPathClear(map,x1,y1,x2,y2,selectedUnit){
+ const dx=Math.abs(x2-x1),sx=x1<x2?1:-1,dy=-Math.abs(y2-y1),sy=y1<y2?1:-1;let err=dx+dy,x=x1,y=y1;
+ const blocked=(cx,cy)=>{const cell=map.querySelector('[data-map-cell="'+cx+','+cy+'"]');if(cell?.classList.contains('ir-obstacle-wall'))return true;return Array.from(map.querySelectorAll('.ir-map-unit')).some(u=>u!==selectedUnit&&Number(u.dataset.x)===cx&&Number(u.dataset.y)===cy);};
+ while(x!==x2||y!==y2){const oldX=x,oldY=y,e2=2*err;if(e2>=dy){err+=dy;x+=sx;}if(e2<=dx){err+=dx;y+=sy;}if(x!==oldX&&y!==oldY&&(blocked(x,oldY)||blocked(oldX,y)))return false;if(blocked(x,y))return false;}
+ return true;
+}
 function renderCombatTacticalMap(encounter,participants,savedPositions=[],obstacles=[]){
  const cols=10,rows=8,cellMeters=Number(encounter.grid_cell_meters||1),positionMap=new Map(savedPositions.map(p=>[p.character_id,p])),obstacleMap=new Map((obstacles||[]).map(o=>[Number(o.x)+','+Number(o.y),o]));
  const positions=participants.map((p,index)=>{
@@ -3353,7 +3359,7 @@ el('combatPlayerStatus')?.addEventListener('click',async event=>{
   if(unit.dataset.canControl!=='true'){if(status)status.textContent='只能選擇自己擁有的角色。';return;}
   map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));unit.classList.add('selected');
   const sx=Number(unit.dataset.x),sy=Number(unit.dataset.y),ap=Number(unit.dataset.ap),meters=Number(map.dataset.cellMeters),occupied=new Set(Array.from(map.querySelectorAll('.ir-map-unit')).filter(x=>x!==unit).map(x=>x.dataset.x+','+x.dataset.y));let count=0;
-  map.querySelectorAll('[data-map-cell]').forEach(tile=>{const [x,y]=tile.dataset.mapCell.split(',').map(Number),distance=Math.hypot(x-sx,y-sy)*meters,cost=Math.max(1,Math.ceil((distance-1e-9)/4));if(distance>0&&cost<=ap&&!occupied.has(x+','+y)){tile.classList.add('ir-move-available');tile.dataset.moveMeters=distance.toFixed(2);tile.dataset.moveAp=cost;count++;}});
+  map.querySelectorAll('[data-map-cell]').forEach(tile=>{const [x,y]=tile.dataset.mapCell.split(',').map(Number),distance=Math.hypot(x-sx,y-sy)*meters,cost=Math.max(1,Math.ceil((distance-1e-9)/4)),pathClear=combatMapStraightPathClear(map,sx,sy,x,y,unit);if(distance>0&&cost<=ap&&pathClear&&!occupied.has(x+','+y)){tile.classList.add('ir-move-available');tile.dataset.moveMeters=distance.toFixed(2);tile.dataset.moveAp=cost;count++;}});
   if(status)status.textContent='已選擇 '+unit.querySelector('.ir-map-unit-name')?.textContent+'。目前 '+ap+' AP，可到達 '+count+' 個格子。';return;
  }
  if(cell){
@@ -3399,17 +3405,17 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
   if(error){if(status)status.textContent='比例更新失敗：'+error.message;save.disabled=false;return;}
   if(status)status.textContent='地圖比例已更新：每格 '+data.grid_cell_meters+' 公尺。';await loadCombatEncounters();return;
  }
- if(event.target.closest('[data-map-obstacle-mode]')){const b=event.target.closest('[data-map-obstacle-mode]'),mode=b.dataset.mapObstacleMode;map.dataset.obstacleMode=map.dataset.obstacleMode===mode?'':' '+mode;if(map.dataset.obstacleMode.trim()==='')map.dataset.obstacleMode='';if(status)status.textContent=map.dataset.obstacleMode?'目前編輯：'+(mode==='wall'?'牆壁（阻擋移動及視線）':'視線遮蔽物（只阻擋視線）')+'。點選空格新增、點選障礙物移除。':'已結束障礙物編輯。';return;}
+ if(event.target.closest('[data-map-obstacle-mode]')){const b=event.target.closest('[data-map-obstacle-mode]'),mode=b.dataset.mapObstacleMode;map.dataset.obstacleMode=map.dataset.obstacleMode===mode?'':mode;if(status)status.textContent=map.dataset.obstacleMode?'目前編輯：'+(mode==='wall'?'牆壁（阻擋移動及視線）':'視線遮蔽物（只阻擋視線）')+'。點選空格新增、點選障礙物移除。':'已結束障礙物編輯。';return;}
  if(event.target.closest('[data-map-clear]')){map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));if(status)status.textContent='已取消選取。';return;}
  if(unit){
   map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));unit.classList.add('selected');
   const sx=Number(unit.dataset.x),sy=Number(unit.dataset.y),ap=Number(unit.dataset.ap),meters=Number(map.dataset.cellMeters),occupied=new Set(Array.from(map.querySelectorAll('.ir-map-unit')).filter(x=>x!==unit).map(x=>x.dataset.x+','+x.dataset.y));let count=0;
-  map.querySelectorAll('[data-map-cell]').forEach(tile=>{const [x,y]=tile.dataset.mapCell.split(',').map(Number),distance=Math.hypot(x-sx,y-sy)*meters,cost=Math.max(1,Math.ceil((distance-1e-9)/4));if(distance>0&&cost<=ap&&!occupied.has(x+','+y)){tile.classList.add('ir-move-available');tile.dataset.moveMeters=distance.toFixed(2);tile.dataset.moveAp=cost;count++;}});
+  map.querySelectorAll('[data-map-cell]').forEach(tile=>{const [x,y]=tile.dataset.mapCell.split(',').map(Number),distance=Math.hypot(x-sx,y-sy)*meters,cost=Math.max(1,Math.ceil((distance-1e-9)/4)),pathClear=combatMapStraightPathClear(map,sx,sy,x,y,unit);if(distance>0&&cost<=ap&&pathClear&&!occupied.has(x+','+y)){tile.classList.add('ir-move-available');tile.dataset.moveMeters=distance.toFixed(2);tile.dataset.moveAp=cost;count++;}});
   if(status)status.textContent='已選擇 '+unit.querySelector('.ir-map-unit-name')?.textContent+'。目前 '+ap+' AP，可到達 '+count+' 個格子；移動 AP 依實際幾何距離計算。';return;
  }
  if(cell){
   if(map.dataset.obstacleMode==='true'&&map.dataset.canEditObstacles==='true'){
-   const [ox,oy]=cell.dataset.mapCell.split(',').map(Number),existing=cell.classList.contains('ir-obstacle'),mode=map.dataset.obstacleMode.trim();
+   const [ox,oy]=cell.dataset.mapCell.split(',').map(Number),existing=cell.classList.contains('ir-obstacle'),mode=map.dataset.obstacleMode;
    if(status)status.textContent=existing?'正在移除障礙物…':'正在新增'+(mode==='wall'?'牆壁':'視線遮蔽物')+'…';
    map.querySelectorAll('button').forEach(b=>b.disabled=true);
    const result=existing?await db.from('combat_map_obstacles').delete().eq('encounter_id',map.dataset.tacticalMap).eq('x',ox).eq('y',oy):await db.from('combat_map_obstacles').upsert({encounter_id:map.dataset.tacticalMap,x:ox,y:oy,obstacle_kind:mode==='wall'?'牆壁':'視線遮蔽物',blocks_los:true,blocks_movement:mode==='wall',created_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'encounter_id,x,y'});
