@@ -254,7 +254,7 @@ footer .wrap{line-height:1.9}
 .ir-map-scroll{overflow-x:auto;padding:2px 0 8px}
 .ir-map-board{position:relative;display:grid;grid-template-columns:repeat(var(--map-cols),minmax(48px,1fr));grid-template-rows:repeat(var(--map-rows),58px);min-width:560px;border:1px solid #526783;border-radius:8px;overflow:hidden;background:#263b3b}
 .ir-map-cell{border:1px solid #ffffff0d;background:linear-gradient(135deg,#29423e,#253b37);padding:0;min-width:0;cursor:pointer}
-.ir-map-cell.shade{background:linear-gradient(135deg,#304a43,#2a403a)}.ir-map-cell.ir-obstacle{background:repeating-linear-gradient(135deg,#755a3b,#755a3b 7px,#4d3d2e 7px,#4d3d2e 14px);color:#ffe0a3;font-size:1.2rem;font-weight:800;box-shadow:inset 0 0 0 2px #e3b96d}
+.ir-map-cell.shade{background:linear-gradient(135deg,#304a43,#2a403a)}.ir-map-cell.ir-obstacle{color:#ffe0a3;font-size:1.2rem;font-weight:800;box-shadow:inset 0 0 0 2px #e3b96d}.ir-map-cell.ir-obstacle-wall{background:repeating-linear-gradient(135deg,#755a3b,#755a3b 7px,#4d3d2e 7px,#4d3d2e 14px)}.ir-map-cell.ir-obstacle-los{background:repeating-linear-gradient(135deg,#395a78,#395a78 7px,#263f58 7px,#263f58 14px)}
 .ir-map-cell.ir-move-available{background:linear-gradient(135deg,#315b64,#2c5965);box-shadow:inset 0 0 0 2px #70d7e6}
 .ir-map-cell.ir-move-available:after{content:"";display:block;width:10px;height:10px;border-radius:50%;background:#8de9f0;margin:auto;box-shadow:0 0 12px #8de9f0}
 .ir-map-cell.ir-selected-cell{box-shadow:inset 0 0 0 3px #f0d58c}
@@ -3059,14 +3059,14 @@ function animateCombatMapMovement(saved){
  if(!saved||!saved.size)return;document.querySelectorAll('[data-tactical-map] .ir-map-unit[data-map-unit]').forEach(node=>{const map=node.closest('[data-tactical-map]'),id=map?.dataset.tacticalMap+'|'+node.dataset.mapUnit,from=saved.get(id);if(!from)return;const to=node.getBoundingClientRect(),dx=from.left-to.left,dy=from.top-to.top;if(Math.abs(dx)+Math.abs(dy)<2)return;try{node.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:300,easing:'cubic-bezier(.2,.75,.25,1)'});}catch(_){}});
 }
 function renderCombatTacticalMap(encounter,participants,savedPositions=[],obstacles=[]){
- const cols=10,rows=8,cellMeters=Number(encounter.grid_cell_meters||1),positionMap=new Map(savedPositions.map(p=>[p.character_id,p])),obstacleMap=new Map((obstacles||[]).filter(o=>o.blocks_los).map(o=>[Number(o.x)+','+Number(o.y),o]));
+ const cols=10,rows=8,cellMeters=Number(encounter.grid_cell_meters||1),positionMap=new Map(savedPositions.map(p=>[p.character_id,p])),obstacleMap=new Map((obstacles||[]).map(o=>[Number(o.x)+','+Number(o.y),o]));
  const positions=participants.map((p,index)=>{
   const side=p.side||'neutral',fallbackX=side==='ally'?1+(index%2):side==='enemy'?7+(index%2):4+(index%2),fallbackY=(Math.floor(index/2)*2+1)%rows,pos=positionMap.get(p.character_id),x=pos?Number(pos.x):fallbackX,y=pos?Number(pos.y):fallbackY,cd=p.characters?.character_data||{},name=cd.cname||cd.name||'角色',hp=cd.derived_stats?.current_hp??cd.derived_stats?.HP?.value??'—',dead=cd.derived_stats?.dead===true;
   return {id:p.character_id,x,y,side,name,hp,dead,order:index+1,ap:Number(p.current_action_points||0)};
  });
  const units=positions.map(u=>'<button type="button" class="ir-map-unit '+(u.side==='ally'?'ally':u.side==='enemy'?'enemy':'neutral')+(u.dead?' defeated':'')+(participants.find(p=>p.character_id===u.id)?.turn_order===encounter.active_turn_index&&encounter.status==='active'?' active-turn':'')+'" data-map-unit="'+safe(u.id)+'" data-can-control="'+(participants.find(p=>p.character_id===u.id)?.canControl===true?'true':'false')+'" data-x="'+u.x+'" data-y="'+u.y+'" data-ap="'+u.ap+'" style="grid-column:'+(u.x+1)+';grid-row:'+(u.y+1)+'" title="'+safe(u.name)+'｜HP '+safe(u.hp)+'｜AP '+u.ap+'"><span class="ir-map-unit-order">'+u.order+'</span><span class="ir-map-unit-name">'+safe(u.name)+'</span><small>HP '+safe(u.hp)+' · AP '+u.ap+'</small></button>').join('');
- const cells=Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>{const obstacle=obstacleMap.get(x+','+y);return '<button type="button" class="ir-map-cell '+((x+y)%2?'shade ':'')+(obstacle?'ir-obstacle':'')+'" data-map-cell="'+x+','+y+'" title="'+(obstacle?'視線遮蔽物':'地圖座標 '+x+','+y)+'" aria-label="地圖座標 '+x+','+y+'">'+(obstacle?'<span aria-hidden="true">▧</span>':'')+'</button>';}).join('')).join('');
- const obstacleControl=['gm','admin','super_admin'].includes(currentRole)?'<button type="button" class="secondary" data-map-obstacle-mode>編輯視線遮蔽物</button><small class="muted">開啟後點選空格新增、點選遮蔽物移除；不會改變移動規則。</small>':'';
+ const cells=Array.from({length:rows},(_,y)=>Array.from({length:cols},(_,x)=>{const obstacle=obstacleMap.get(x+','+y),obstacleClass=obstacle?(obstacle.blocks_movement?'ir-obstacle-wall':'ir-obstacle-los'):'';return '<button type="button" class="ir-map-cell '+((x+y)%2?'shade ':'')+(obstacle?'ir-obstacle ':'')+obstacleClass+'" data-map-cell="'+x+','+y+'" title="'+(obstacle?(obstacle.blocks_movement?'牆壁：阻擋移動與視線':'視線遮蔽物：只阻擋視線'):'地圖座標 '+x+','+y)+'" aria-label="地圖座標 '+x+','+y+'">'+(obstacle?'<span aria-hidden="true">'+(obstacle.blocks_movement?'▦':'▧')+'</span>':'')+'</button>';}).join('')).join('');
+ const obstacleControl=['gm','admin','super_admin'].includes(currentRole)?'<button type="button" class="secondary" data-map-obstacle-mode="wall">編輯牆壁</button><button type="button" class="secondary" data-map-obstacle-mode="los">編輯視線遮蔽物</button><small class="muted">牆壁阻擋移動與視線；視線遮蔽物只阻擋視線。編輯模式中點選既有障礙物可移除。</small>':'';
  const scaleControl=['gm','admin','super_admin'].includes(currentRole)?'<label class="ir-map-scale">每格距離（公尺）<input type="number" min="0.1" max="1000" step="0.1" value="'+cellMeters+'" data-map-scale-input><button type="button" data-map-scale-save>更新比例</button></label>':'<span class="muted">每格 '+cellMeters+' 公尺</span>';
  return '<section class="ir-tactical-map" data-tactical-map="'+safe(encounter.id)+'" data-cell-meters="'+cellMeters+'" data-can-edit-obstacles="'+(['gm','admin','super_admin'].includes(currentRole)?'true':'false')+'"><div class="ir-map-heading"><div><b>戰術地圖</b><small>10 × 8 格｜每格 '+cellMeters+' 公尺｜每 4 公尺消耗 1 AP（不足 4 公尺仍消耗 1 AP）</small></div><span class="ir-map-phase">'+(encounter.status==='active'?'戰鬥中':'部署預覽')+'</span></div><div class="ir-map-legend"><span><i class="ally"></i>我方</span><span><i class="enemy"></i>敵方</span><span><i class="neutral"></i>中立</span><span class="muted">移動距離依直線幾何距離計算</span></div><div class="ir-map-scroll"><div class="ir-map-board" style="--map-cols:'+cols+';--map-rows:'+rows+'">'+cells+'<div class="ir-map-units">'+units+'</div></div></div><div class="ir-map-instruction" data-map-status>選擇目前回合行動者，查看可用移動格；AP 依實際公尺數計算。</div><div class="ir-map-actions"><button type="button" class="secondary" data-map-clear>取消選取</button><span>座標原點：(0,0)</span>'+scaleControl+obstacleControl+'</div><p class="ir-map-note">斜向移動依 √(水平格數² + 垂直格數²) × 每格公尺數計算；AP = 向上取整（距離 ÷ 4），最低 1 AP。</p></section>';
 }
@@ -3129,7 +3129,7 @@ async function loadPlayerCombatStatus(){
  if(allPartsError){target.innerHTML='<p class="warning-text">戰場單位載入失敗：'+safe(allPartsError.message)+'</p>';return;}
  const {data:positions,error:positionsError}=await db.from('combat_unit_positions').select('encounter_id,character_id,x,y').in('encounter_id',encounterIds);
  if(positionsError){target.innerHTML='<p class="warning-text">戰場位置載入失敗：'+safe(positionsError.message)+'</p>';return;}
- const {data:obstacles,error:obstaclesError}=await db.from('combat_map_obstacles').select('encounter_id,x,y,obstacle_kind,blocks_los,note').in('encounter_id',encounterIds);
+ const {data:obstacles,error:obstaclesError}=await db.from('combat_map_obstacles').select('encounter_id,x,y,obstacle_kind,blocks_los,blocks_movement,note').in('encounter_id',encounterIds);
  if(obstaclesError)console.warn('Player combat obstacle load:',obstaclesError.message);
  const {data:playerLogs,error:playerLogsError}=await db.from('combat_action_logs').select('id,encounter_id,round_number,actor_character_id,target_character_id,action_type,result,roll_data,detail,action_point_cost,reaction_action_point_cost,created_at').in('encounter_id',encounterIds).order('created_at',{ascending:false}).limit(80);
  if(playerLogsError)console.warn('Player combat log load:',playerLogsError);
@@ -3208,7 +3208,7 @@ async function loadCombatEncounters(){
  const requestRows=requestResult.data||[];
  const positionResult=rows.length?await db.from('combat_unit_positions').select('encounter_id,character_id,x,y,updated_at').in('encounter_id',rows.map(e=>e.id)):{data:[],error:null};
  const positionRows=positionResult.data||[];
- const obstacleResult=rows.length?await db.from('combat_map_obstacles').select('encounter_id,x,y,obstacle_kind,blocks_los,note').in('encounter_id',rows.map(e=>e.id)):{data:[],error:null};
+ const obstacleResult=rows.length?await db.from('combat_map_obstacles').select('encounter_id,x,y,obstacle_kind,blocks_los,blocks_movement,note').in('encounter_id',rows.map(e=>e.id)):{data:[],error:null};
  if(obstacleResult.error)console.warn('GM combat obstacle load:',obstacleResult.error.message);
  const obstacleRows=obstacleResult.data||[];
  if(list)list.innerHTML=rows.length?rows.map(e=>{
@@ -3399,7 +3399,7 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
   if(error){if(status)status.textContent='比例更新失敗：'+error.message;save.disabled=false;return;}
   if(status)status.textContent='地圖比例已更新：每格 '+data.grid_cell_meters+' 公尺。';await loadCombatEncounters();return;
  }
- if(event.target.closest('[data-map-obstacle-mode]')){map.dataset.obstacleMode=map.dataset.obstacleMode==='true'?'false':'true';const b=event.target.closest('[data-map-obstacle-mode]');b.textContent=map.dataset.obstacleMode==='true'?'結束遮蔽物編輯':'編輯視線遮蔽物';if(status)status.textContent=map.dataset.obstacleMode==='true'?'遮蔽物編輯已開啟：點選空格新增，點選既有遮蔽物移除。':'已結束遮蔽物編輯。';return;}
+ if(event.target.closest('[data-map-obstacle-mode]')){const b=event.target.closest('[data-map-obstacle-mode]'),mode=b.dataset.mapObstacleMode;map.dataset.obstacleMode=map.dataset.obstacleMode===mode?'':' '+mode;if(map.dataset.obstacleMode.trim()==='')map.dataset.obstacleMode='';if(status)status.textContent=map.dataset.obstacleMode?'目前編輯：'+(mode==='wall'?'牆壁（阻擋移動及視線）':'視線遮蔽物（只阻擋視線）')+'。點選空格新增、點選障礙物移除。':'已結束障礙物編輯。';return;}
  if(event.target.closest('[data-map-clear]')){map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));if(status)status.textContent='已取消選取。';return;}
  if(unit){
   map.querySelectorAll('.ir-map-unit.selected').forEach(x=>x.classList.remove('selected'));map.querySelectorAll('.ir-move-available,.ir-selected-cell').forEach(x=>x.classList.remove('ir-move-available','ir-selected-cell'));unit.classList.add('selected');
@@ -3409,12 +3409,12 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
  }
  if(cell){
   if(map.dataset.obstacleMode==='true'&&map.dataset.canEditObstacles==='true'){
-   const [ox,oy]=cell.dataset.mapCell.split(',').map(Number),existing=cell.classList.contains('ir-obstacle');
-   if(status)status.textContent=existing?'正在移除視線遮蔽物…':'正在新增視線遮蔽物…';
+   const [ox,oy]=cell.dataset.mapCell.split(',').map(Number),existing=cell.classList.contains('ir-obstacle'),mode=map.dataset.obstacleMode.trim();
+   if(status)status.textContent=existing?'正在移除障礙物…':'正在新增'+(mode==='wall'?'牆壁':'視線遮蔽物')+'…';
    map.querySelectorAll('button').forEach(b=>b.disabled=true);
-   const result=existing?await db.from('combat_map_obstacles').delete().eq('encounter_id',map.dataset.tacticalMap).eq('x',ox).eq('y',oy):await db.from('combat_map_obstacles').upsert({encounter_id:map.dataset.tacticalMap,x:ox,y:oy,obstacle_kind:'視線遮蔽物',blocks_los:true,created_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'encounter_id,x,y'});
+   const result=existing?await db.from('combat_map_obstacles').delete().eq('encounter_id',map.dataset.tacticalMap).eq('x',ox).eq('y',oy):await db.from('combat_map_obstacles').upsert({encounter_id:map.dataset.tacticalMap,x:ox,y:oy,obstacle_kind:mode==='wall'?'牆壁':'視線遮蔽物',blocks_los:true,blocks_movement:mode==='wall',created_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'encounter_id,x,y'});
    if(result.error){if(status)status.textContent='遮蔽物更新失敗：'+result.error.message;map.querySelectorAll('button').forEach(b=>b.disabled=false);return;}
-   if(status)status.textContent=existing?'已移除視線遮蔽物。':'已新增視線遮蔽物。';await loadCombatEncounters();return;
+   if(status)status.textContent=existing?'已移除障礙物。':'已新增'+(mode==='wall'?'牆壁':'視線遮蔽物')+'。';await loadCombatEncounters();return;
   }
   const selected=map.querySelector('.ir-map-unit.selected');if(!selected||!cell.classList.contains('ir-move-available'))return;
   const [x,y]=cell.dataset.mapCell.split(',').map(Number),characterId=selected.dataset.mapUnit,encounterId=map.dataset.tacticalMap,meters=cell.dataset.moveMeters,cost=cell.dataset.moveAp;
