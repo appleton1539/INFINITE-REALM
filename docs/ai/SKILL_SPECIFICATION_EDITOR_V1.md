@@ -330,3 +330,23 @@ Database note:
 
 
 GM pending-cast display now also loads and displays the published spell's structured range in the settlement card. This is informational only; the resolver uses the immutable cast-time snapshot, not the display value. The three frontend script blocks passed syntax parsing after this UI update.
+
+
+## Server-calculated spell line of sight and GM map obstacle editor (2026-12-10)
+
+The live database and combat map UI now include the first tile-based line-of-sight obstacle layer:
+
+- Added `public.combat_map_obstacles`, keyed by encounter and 10×8 grid coordinate. Each row stores obstacle kind, `blocks_los`, optional GM note, creator and timestamps.
+- RLS is enabled. Authenticated participants can read obstacles only for encounters they belong to; only the encounter GM or an admin/super-admin can insert, update or delete. Anonymous access is revoked.
+- Added private `private.ir_combat_has_line_of_sight(uuid,integer,integer,integer,integer)`. It traces the tile-center segment with an integer Bresenham traversal, ignores caster and target endpoint tiles, and returns false when an intermediate tile has `blocks_los=true`.
+- The private spell damage resolver now checks this server-side function after its authoritative range check. A client-supplied LOS confirmation is still required as an explicit GM adjudication signal, but it is no longer sufficient by itself: a blocking obstacle causes the database resolver to reject settlement.
+- The GM combat map now has an obstacle-edit mode. A GM/admin can toggle it and click a tile to add or remove a line-of-sight obstacle. Both GM and player tactical-map views load and display the same obstacles; realtime refresh subscribes to obstacle changes.
+- Obstacles in this first iteration affect line of sight only. They do not block movement, grant cover bonuses, model height/elevation, or represent partial cover. The tile-center Bresenham model is not a supercover/corner-peeking model; exact corner intersections and 3D/elevation rules remain future work.
+
+Verification and limitations:
+- Confirmed the obstacle table exists, RLS is enabled, authenticated has table SELECT privilege, anon does not, and the table has separate participant-read and GM/admin-write policies.
+- Confirmed the resolver definition contains the server-side LOS guard.
+- The attempted transactional obstacle fixture was skipped because this project currently returned no existing combat encounters/auth users to anchor a foreign-key-valid fixture. Therefore the actual blocked-intermediate-tile behavior has **not** yet been exercised against a persisted encounter. No production encounter, character, HP/MP/AP, or cast record was modified.
+- Frontend JavaScript blocks passed syntax parsing after adding obstacle rendering, realtime loading, and GM editing controls. No authenticated browser interaction test was performed.
+- Existing spell auto-execution remains locked until an individual spell specification is reviewed and approved. The obstacle feature does not approve or enable any spell.
+- The schema change was applied directly to the live database; a formal CLI migration file has not yet been generated or linked to migration history.
