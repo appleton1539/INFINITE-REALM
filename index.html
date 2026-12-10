@@ -3505,9 +3505,9 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
    armor=Number(document.querySelector('[data-spell-armor="'+logId+'"]').value),
    note=document.querySelector('[data-spell-note="'+logId+'"]').value.trim();
   const hitConfirmed=document.querySelector('[data-spell-hit-confirm="'+logId+'"]')?.checked===true;
-  if(!hitConfirmed){alert('請先由 GM 確認命中判定成功，並確認施法者與目標之間沒有遮蔽物。此流程不會代替命中判定或自動辨識地圖遮蔽物。');return;}
+  if(!hitConfirmed){alert('請先由 GM 確認命中判定成功，並確認地圖已正確標記會阻擋視線的格子；伺服器會再次檢查路徑。');return;}
   if(!targetId||!Number.isFinite(armor)||armor<0){alert('請選擇有效目標，且護甲減傷不可小於 0。');return;}
-  if(!confirm('GM 已確認命中成功且視線暢通？資料庫會另外強制檢查施法時快照射程與雙方地圖座標；傷害公式、伺服器骰點、元素抗性、護甲、護盾與 HP 由資料庫結算。'))return;
+  if(!confirm('GM 已確認命中成功，且地圖上的視線遮蔽物已完整標記？資料庫會強制檢查射程與障礙路徑；傷害公式、伺服器骰點、元素抗性、護甲、護盾與 HP 由資料庫結算。'))return;
   spellDamage.disabled=true;
   result=await db.rpc('resolve_combat_spell_damage',{p_action_log_id:logId,p_target_character_id:targetId,p_armor_reduction:armor,p_damage_note:note||null,p_gm_hit_confirmed:true,p_line_of_sight_confirmed:true});
   if(result.error){alert('法術傷害結算失敗：'+result.error.message);spellDamage.disabled=false;return;}
