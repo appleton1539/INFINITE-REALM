@@ -349,6 +349,7 @@ Verification and limitations:
 - Confirmed the resolver definition contains the server-side LOS guard.
 - Transactional LOS fixture asserted clear path, blocked intermediate tile, target endpoint ignored, and out-of-bounds rejection; transaction rolled back.
 - Transactional movement-path fixture asserted clear path, wall blocks movement, LOS-only obstacle does not block movement, another unit blocks traversal, diagonal corner squeeze is rejected, and out-of-bounds coordinates are rejected. Transaction rolled back; no production encounter, character, HP/MP/AP, or cast record was modified.
+- A separate transactional call through the public `move_combat_unit` RPC verified that a wall causes the server RPC to reject movement and that removing the wall allows the same move and updates the temporary unit position. The entire fixture rolled back, including AP and action-log writes.
 - Frontend JavaScript blocks passed syntax parsing after adding obstacle rendering, realtime loading, and GM editing controls. No authenticated browser interaction test was performed.
 - Existing spell auto-execution remains locked until an individual spell specification is reviewed and approved. The obstacle feature does not approve or enable any spell.
 - The schema change was applied directly to the live database; a formal CLI migration file has not yet been generated or linked to migration history.
