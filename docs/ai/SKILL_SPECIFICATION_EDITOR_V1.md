@@ -346,7 +346,7 @@ The live database and combat map UI now include the first tile-based line-of-sig
 Verification and limitations:
 - Confirmed the obstacle table exists, RLS is enabled, authenticated has table SELECT privilege, anon does not, and the table has separate participant-read and GM/admin-write policies.
 - Confirmed the resolver definition contains the server-side LOS guard.
-- The attempted transactional obstacle fixture was skipped because this project currently returned no existing combat encounters/auth users to anchor a foreign-key-valid fixture. Therefore the actual blocked-intermediate-tile behavior has **not** yet been exercised against a persisted encounter. No production encounter, character, HP/MP/AP, or cast record was modified.
+- A transactional fixture created a temporary draft encounter using an existing auth user, inserted one temporary blocking tile, and asserted four cases: clear path returns true, an intermediate obstacle returns false, an obstacle on the target endpoint is ignored, and out-of-bounds coordinates return false. The transaction was rolled back; no production encounter, character, HP/MP/AP, or cast record was modified.
 - Frontend JavaScript blocks passed syntax parsing after adding obstacle rendering, realtime loading, and GM editing controls. No authenticated browser interaction test was performed.
 - Existing spell auto-execution remains locked until an individual spell specification is reviewed and approved. The obstacle feature does not approve or enable any spell.
 - The schema change was applied directly to the live database; a formal CLI migration file has not yet been generated or linked to migration history.
