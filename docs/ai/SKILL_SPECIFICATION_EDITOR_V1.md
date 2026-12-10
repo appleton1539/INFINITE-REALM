@@ -263,8 +263,8 @@ Verification:
 
 GM hit adjudication UI clarification:
 - The direct-spell settlement card now requires the GM to tick an explicit confirmation that the target has already been judged hit under the scenario's hit/dodge rules.
-- The card and confirmation dialog state that this resolver only handles post-hit damage; it does not perform an attack roll, resolve dodge, or determine line of sight.
-- The GM must not use the direct-damage button to bypass the scenario's hit/defense process. Range and line-of-sight enforcement are still blockers for enabling any individual spell automatically.
+- The card and confirmation dialog state that this resolver only handles post-hit damage; it does not perform an attack roll or resolve dodge. The GM must still adjudicate hit success, while the database enforces cast-time range and checks the obstacle map for line of sight.
+- The GM must not use the direct-damage button to bypass the scenario's hit/defense process. Individual spells remain locked until their own specifications are completed and independently approved.
 - All three frontend script blocks passed syntax parsing after this change.
 
 
@@ -297,7 +297,7 @@ A published single-target direct-damage spell was selected as the first candidat
 
 A synthetic, non-persistent database test validated this DSL and previewed it with INT 12. The test produced a raw preview of 23 (4 + 12 + a server-generated 2d6 result of 7), and shadow resistance with no sources left it at 23. The preview returned `preview_only=true` and `ready_for_execution=false`; it did not bind a real target or modify any character/combat data.
 
-Before this spell can be marked implemented or approved, the live spec still needs explicit, server-enforced range/line-of-sight handling and the approved GM hit-adjudication contract. The candidate has not been saved to the live database and has not been approved. This preserves the admin review workflow rather than silently promoting a draft.
+Server-side range and obstacle-based line-of-sight checks have since been added, and the GM hit-adjudication gate is in place. The candidate DSL is now saved to the live spec as rule version 2, but remains a draft with `implementation_status='needs_specification'`, `execution_allowed=false`, and unresolved review/E2E fields. It has not been submitted for approval or enabled. This preserves the independent admin review workflow.
 
 
 ## Server-enforced spell range and GM adjudication gate (2026-12-08)
@@ -312,7 +312,7 @@ The first server-side range-validation pass is now active in Supabase:
 - Frontend settlement now requires one GM checkbox confirming both a successful hit adjudication and clear line of sight, and passes both explicit booleans to the checked RPC.
 
 Important limitation:
-- The current combat map schema has unit positions but no obstacle/terrain/cover geometry table. Therefore line of sight is **not automatically calculated by the server** in this pass. It is an explicit GM adjudication, and the server requires the confirmation flag. Range, by contrast, is server-calculated from authoritative map positions.
+- At the time of this initial range-validation pass, the map had no obstacle table, so LOS was only GM-confirmed. This limitation was superseded by the later server-calculated LOS and map-obstacle implementation documented below. Range remains server-calculated from authoritative map positions.
 - The GM remains responsible for resolving attack/dodge rules before using the damage settlement control.
 - Range is captured at cast time. Editing the published spell range later does not retroactively change an existing cast's snapshot.
 
@@ -353,3 +353,23 @@ Verification and limitations:
 - Frontend JavaScript blocks passed syntax parsing after adding obstacle rendering, realtime loading, and GM editing controls. No authenticated browser interaction test was performed.
 - Existing spell auto-execution remains locked until an individual spell specification is reviewed and approved. The obstacle feature does not approve or enable any spell.
 - The schema change was applied directly to the live database; a formal CLI migration file has not yet been generated or linked to migration history.
+
+
+## Wall-aware movement and 暗影箭 draft saved (2026-12-10)
+
+Movement and the first spell candidate progressed in the live project:
+
+- Added `combat_map_obstacles.blocks_movement boolean not null default false`; existing LOS-only obstacle rows retain their prior behavior.
+- The GM map editor now has separate wall and LOS-only modes. Wall rows set `blocks_los=true` and `blocks_movement=true`; LOS-only rows set `blocks_los=true` and `blocks_movement=false`.
+- `private.ir_combat_has_clear_movement_path` performs a server-side straight-line Bresenham check. It rejects blocking wall tiles, other combat units along the path, diagonal corner squeezing past an occupied/blocked orthogonal neighbor, and out-of-bounds coordinates.
+- `private.ir_move_combat_unit` now calls the path guard before spending AP or updating position. The public `move_combat_unit` RPC remains available to authenticated callers; direct execution of the private path helper is revoked.
+- The tactical-map frontend previews the same wall/unit/corner restrictions. This is not A* or free-form pathfinding: movement remains a direct straight-line segment and the server is authoritative.
+- Saved a draft for `SPELL-SHD-005` (暗影箭), spec UUID `569286ed-9892-481b-926f-2a4ca3428245`, rule version 2. The saved DSL has one `on_hit` direct magic component, shadow element, formula `4+INT+2d6`. The source spell remains D rank, MP 6, 10 m range, and no control effect.
+- The save RPC forcibly set `execution_allowed=false` and retained `implementation_status='needs_specification'`. Two explicit missing fields remain: authenticated browser E2E and independent eight-point administrator review. No review case was submitted and no spell execution was enabled.
+
+Verification:
+- The movement helper passed transactional fixtures for clear movement, wall rejection, LOS-only nonblocking behavior, unit collision, diagonal corner rejection, and out-of-bounds rejection.
+- A transaction called the actual public `move_combat_unit` RPC: wall-blocked movement was rejected; after removing the temporary wall, the move succeeded and updated the temporary position. The whole transaction rolled back, including AP and action-log writes.
+- The persisted 暗影箭 DSL passed `private.ir_validate_damage_dsl` with `valid=true` and no DSL blockers. The full skill validator correctly remains `valid=false` because the unresolved fields remain and execution is disabled.
+- Frontend script blocks 1–3 passed JavaScript syntax parsing after wall/LOS editor and movement-preview changes. No authenticated browser interaction test was performed.
+- All database schema/function changes in this pass were applied directly; a formal Supabase CLI migration file has not yet been generated or linked to migration history.
