@@ -373,3 +373,13 @@ Verification:
 - The persisted 暗影箭 DSL passed `private.ir_validate_damage_dsl` with `valid=true` and no DSL blockers. The full skill validator correctly remains `valid=false` because the unresolved fields remain and execution is disabled.
 - Frontend script blocks 1–3 passed JavaScript syntax parsing after wall/LOS editor and movement-preview changes. No authenticated browser interaction test was performed.
 - All database schema/function changes in this pass were applied directly; a formal Supabase CLI migration file has not yet been generated or linked to migration history.
+
+
+## Spell damage DSL validation integrated into the skill validator (2026-12-10)
+
+The shared `private.ir_validate_skill_execution_spec(uuid)` validator now also detects `mechanics.damage_dsl` on spell specs and runs `private.ir_validate_damage_dsl` as part of the same validation result. It returns a `damage_dsl_validation` object and appends a structured blocker when the DSL is invalid. Existing technique specs and spell specs without a damage DSL retain their prior validation path.
+
+Verification:
+- The saved 暗影箭 draft reports `damage_dsl_validation.valid=true` with no DSL blockers, while the overall spec remains invalid because execution is disabled and the two explicit review/E2E fields remain unresolved.
+- A transaction temporarily replaced the formula identifier `INT` with unsupported `BOGUS`; the integrated validator returned `damage_dsl_invalid` and `component_1_expression_identifier_not_allowed`. The transaction was rolled back.
+- Security advisor was rerun. It reported the same pre-existing private-schema RLS-without-policy INFO notices and leaked-password-protection WARN; no new finding was attributed to this validator update.
