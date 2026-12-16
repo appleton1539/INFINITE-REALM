@@ -103,3 +103,18 @@ Additional observations:
 ## Current implementation boundary
 
 A skill is not executable merely because it is published, has a formula, or has a saved spec. The server must verify a complete spec, implementation status, execution flag, component contract and independent review. Until then the UI must clearly identify it as catalogue-only / not automatically executable.
+
+
+## 2026-12-16 — Status registry linkage audit
+
+- [x] Audit every existing spell/technique `effect_key` against `public.combat_effect_definitions`.
+- [x] Add the missing `movement_restriction` registry definition used by 焚空, with movement-only semantics and explicit non-effects on attack/casting/dodge/reactions.
+- [x] Strengthen the shared validator to fail closed for unregistered keys, unsupported effect families, incomplete control runtime contracts, and unsupported periodic resolvers.
+- [x] Explicitly block technique effect components from the spell-cast-log executor path.
+- [ ] Implement a technique-origin effect executor bound to `combat_action_logs` snapshots.
+- [ ] Implement dedicated movement-restriction and environmental-hazard resolvers.
+- [ ] Complete and independently review each skill's source-specific resistance, duration, targeting, stacking, tick and removal rules.
+- [ ] Add rollback-only runtime fixtures for each supported status resolver and verify effect row creation, ticking, expiry, resistance and idempotency.
+- [ ] Only submit skills for independent review after their full runtime and source mechanics pass validation.
+
+Measured state after the audit: 28/28 current effect components have a registry key; 0/95 spells and 0/42 techniques pass the execution validator. No skill was enabled.
