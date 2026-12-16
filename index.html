@@ -3343,6 +3343,7 @@ el('combatPlayerStatus')?.addEventListener('click',async event=>{
    '\\n戰技熟練：'+r.technique_proficiency+'\\n武器加值：'+r.weapon_attack_bonus+
    '\\n總值：'+r.total+(r.pending_defense?'\\n目標防禦：等待玩家回應':'\\n目標防禦：'+r.target_defense)+
    '\\nAP 消耗：'+(r.action_point_cost??2)+'；剩餘 AP：'+r.actor_ap_remaining+
+   (techniqueId?'\\n戰技 MP：'+r.technique_mp_before+' → '+r.technique_mp_after+'（消耗 '+r.technique_mp_cost+'）':'')+
    '\\n攻擊紀錄 ID：'+r.action_log_id);
   await loadCombatEncounters();return;
  }
