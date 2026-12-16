@@ -118,3 +118,19 @@ A skill is not executable merely because it is published, has a formula, or has 
 - [ ] Only submit skills for independent review after their full runtime and source mechanics pass validation.
 
 Measured state after the audit: 28/28 current effect components have a registry key; 0/95 spells and 0/42 techniques pass the execution validator. No skill was enabled.
+
+
+## Technique damage DSL runtime v1 (2026-12-16)
+
+- [x] Implement server-side technique damage DSL evaluator for one direct physical on-hit component (fixed, dice, or attribute formula).
+- [x] Replace legacy technique damage resolver to require the attack-time spec snapshot and stop reading `damage_dice` / `base_damage_bonus`.
+- [x] Keep the existing authorization, active-learning, approved-spec/version, MP, damage-mitigation, shield, HP/death and idempotency checks in the resolver path.
+- [x] Extend the validator to recognize the implemented direct-damage runtime and block techniques with no DSL or non-damage effects without an executor.
+- [x] Rollback-only tests for valid expression evaluation, unsupported effect rejection, and candidate-spec validation.
+- [ ] Implement technique-origin effect execution for control, DOT/HOT, shield, buff/debuff, status removal, summon, area and multi-hit.
+- [ ] Complete weapon/ammunition, range, stance, preparation, counter and movement precondition enforcement for individual techniques.
+- [ ] Add signed-in public RPC and browser E2E tests using isolated fixtures.
+- [ ] Obtain independent admin review for each complete skill; no review rows currently exist, so no skill may be enabled yet.
+- [ ] Reconcile direct SQL DDL into a versioned Supabase CLI migration and verify migration history.
+
+Current verified live counts remain 95 spells / 42 techniques; 0 techniques are implemented, enabled, or validator-valid. Runtime support does not imply skill activation.
