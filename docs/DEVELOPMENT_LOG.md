@@ -30,3 +30,26 @@
 
 ### Next work
 Follow `docs/DEVELOPMENT_BACKLOG.md`, beginning with a real review of the cast/attack-to-effect lifecycle and tests for the existing shared effect executor. Do not activate specs just to make the counts look complete.
+
+
+## 2026-12-16 — Central skill readiness gate (spell and technique execution)
+
+### Database changes
+- Added private `ir_assert_skill_execution_ready(source_kind, source_id)`. It selects the latest spec version, requires `implementation_status='implemented'`, `execution_allowed=true`, an explicit empty `missing_fields` array, a passing full spec validator, and a matching independent administrator approval record.
+- The independent approval match requires an approved review by someone other than the submitter, a review timestamp, and a submitted snapshot version immediately preceding the approved live spec version. This matches the existing review function's behavior of incrementing the live spec version after approval.
+- Added the readiness guard to player spell submission, NPC spell submission, trusted technique attack resolution, and trusted technique damage resolution. This prevents MP/AP spending or technique resolution through these four paths when the skill is still a draft or lacks its corresponding independent approval.
+- The helper is in the private schema and direct execution is revoked from PUBLIC, anon and authenticated. Existing authenticated access to the four public RPC paths is preserved.
+
+### Verification
+- Confirmed all four private execution functions contain the readiness guard.
+- Confirmed authenticated and anon cannot directly execute the private readiness helper.
+- Live catalogue still contains 95 spell sources and 42 technique sources; none currently has an implemented, execution-enabled spec. No skill was enabled or approved by this change.
+- A readiness-gate loop attempted all 137 current source specs and completed without unexpected successful returns; the live aggregate still reports 0 superficially-ready spell specs and 0 superficially-ready technique specs.
+- Security advisor returned the known private-schema RLS-without-policy INFO notices and leaked-password-protection WARN. Performance advisor still reports existing FK-index, unused-index, RLS initplan and multiple permissive policy findings.
+- No real signed-in browser E2E or real player/GM RPC invocation was performed. This pass verifies DB function definitions, grants and readiness-gate behavior, not the complete play loop.
+- Changes were applied directly to the live database using SQL execution. A formal Supabase CLI migration has not yet been generated or recorded in migration history.
+
+### Remaining blockers
+- Technique effect execution still needs a dedicated technique-origin action/effect contract; current generic spell effect executors are bound to `spell_cast_logs` and reject non-spell source specs.
+- Catalogue prose is not enough to infer range, target shape, reaction timing, weapon compatibility, interruption, multi-hit ordering, or resistance behavior for all skills. These must be explicitly specified and independently reviewed before activation.
+- No approved skill was activated during this pass.
