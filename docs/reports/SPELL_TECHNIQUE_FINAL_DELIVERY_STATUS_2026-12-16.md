@@ -127,3 +127,19 @@
 - Supabase Performance Advisor 重查：42 個 unindexed foreign keys、3 個 RLS initplan WARN、45 個 unused-index INFO、8 個 multiple-permissive-policies WARN。
 
 本次複核只讀取 GitHub、資料庫函式定義、規格驗證器與 Advisor；沒有變更正式角色或戰鬥資料。
+
+
+## 12. 戰技 DSL 執行器 v1（2026-12-16 後續開發）
+
+本次已新增並安裝戰技直接傷害 DSL 執行路徑：
+
+- `private.ir_evaluate_technique_damage_dsl(jsonb,jsonb)`：只接受單一、直接、物理、命中後觸發的傷害元件；支援 fixed、dice、attribute_formula。從攻擊時規格快照讀取 DSL，以伺服器有效屬性和安全骰子函式計算。
+- `private.resolve_combat_technique_damage(uuid,text,numeric)`：改用 `combat_action_logs.roll_data.technique_spec_snapshot`，確認戰技 ID、快照 spec ID／rule version、當前獨立審核狀態、角色已學會、攻擊者狀態、GM／AI 授權、MP、未重複結算，再交由既有 canonical damage resolver 處理護甲、護盾、HP、死亡及 damage event。
+- 新 resolver 不再讀取舊版 `techniques.damage_dice` 或 `base_damage_bonus` 作為傷害計算依據。
+- Validator 已移除「戰技 DSL runtime 未連接」的舊 blocker，改為只接受目前實際支援的單一 direct physical on-hit DSL；有舊傷害骰但無 DSL 的戰技，以及非傷害／狀態效果戰技仍會被阻擋。
+- 權限複核：authenticated 可透過既有 public wrapper 呼叫 private resolver；anon 不可呼叫；內部 DSL evaluator 不開放給 authenticated／anon。
+- Rollback-only 測試通過：合法 DSL（4 + STR 12 + 2d6）伺服器計算成功；effect-origin 元件被拒絕；MAR-001（直拳）候選 DSL 在交易內完整 validator 通過，交易已 rollback，沒有寫入正式規格。
+
+**啟用狀態沒有改變：** 42 項戰技目前仍是 0 項 implemented、0 項 execution_allowed、0 項完整驗證通過；審核表仍是 0 筆案件、0 筆獨立核准。沒有偽造管理員核准，也沒有啟用任何技能。MAR-001 只在 rollback fixture 中驗證，並未保存或送審。
+
+**尚未完成：** technique-origin 狀態效果 executor、multi-hit／area／counter／stance／preparation／armor penetration 等個別機制、登入後 public RPC／瀏覽器 E2E，以及 Supabase CLI migration reconciliation。此次 DDL 是直接執行於資料庫，尚未納入正式 migration history。故本次是「直接物理傷害 DSL runtime v1 已實裝」，不是「所有戰技已正式啟用」。
