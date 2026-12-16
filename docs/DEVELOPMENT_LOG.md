@@ -72,3 +72,19 @@ Follow `docs/DEVELOPMENT_BACKLOG.md`, beginning with a real review of the cast/a
 
 ### Next step
 Migrate the single-target physical technique damage resolver to read a validated attack-time DSL snapshot, then build transactional resolver fixtures before preparing independent-review drafts for the four catalogue techniques explicitly labeled `單體攻擊`.
+
+
+## 2026-12-16 — Technique attack-time specification snapshot
+
+### Database change
+- Extended `private.resolve_combat_attack_trusted` to capture the latest technique spec into `combat_action_logs.roll_data.technique_spec_snapshot` at attack submission.
+- Snapshot fields: spec UUID, source ID/name, rule version, implementation status, mechanics and capture timestamp.
+- Ordinary attacks without a technique ID retain their prior behavior.
+
+### Verification and boundary
+- Confirmed the updated private function definition contains the snapshot capture.
+- Confirmed authenticated can execute the trusted public attack resolver while anon cannot; the private readiness validator remains inaccessible directly.
+- Live counts remain 95 spell specs and 42 technique specs, with 0 execution-enabled specs in either category.
+- Security advisor returned the same pre-existing private-schema RLS-without-policy INFO notices and leaked-password-protection WARN.
+- No live combat log, character resource or skill spec was modified. No real attack action was submitted.
+- Technique damage settlement still uses legacy source-table dice and flat bonus; consuming the captured DSL snapshot is the next required runtime change.
