@@ -469,3 +469,27 @@ The technique damage resolver now consumes the attack-time `technique_spec_snaps
 The validator was updated so a technique with legacy damage dice cannot pass without a DSL; non-damage techniques and technique effect components remain blocked until their own action-log-origin executor is implemented. Candidate MAR-001 (直拳) was tested in a rollback-only transaction using a DSL derived from its existing 1D4 and +1 source values; the validator passed in that fixture. The transaction was rolled back, so no live spec or approval was created.
 
 **Important limits:** This is runtime infrastructure, not a declaration that any technique is ready. No independent skill review records exist; 0/42 techniques currently have implementation status `implemented`, execution enabled, or validator approval. There has been no signed-in public RPC/browser E2E. Multi-hit, area, counters, stance/preparation, armor penetration, control/status, buffs, shields as technique-origin effects, summons and non-damage techniques remain blocked. DDL was applied directly to the database and still needs a reconciled Supabase CLI migration.
+
+
+## Technique runtime v1.2 — supported contract
+
+The current technique attack runtime supports only a narrow, validated contract:
+
+- One direct physical `on_hit` damage DSL component, with fixed, dice or attribute-formula amount.
+- Single target; explicit positive `range_meters`; `ap_cost=2`; explicit `weapon_requirement` (`unarmed` or `equipped_weapon`).
+- Attack check adds `floor(effective_primary_attribute × attribute_coefficient)` plus technique proficiency and the matching equipped weapon bonus. The attribute coefficient is not added to damage.
+- MP is paid when the attack action is created, not after a successful hit. A miss does not refund the cost.
+- Attack-time snapshot is mandatory and contains source kind, spec ID, source ID, rule version, implementation status and mechanics.
+- Normal, PvP and counter entry points capture source snapshots and payment data; damage resolution checks the same snapshot and idempotency marker.
+- Technique-origin `movement_restriction` is supported as an on-hit effect. It is applied through `character_effects.source_action_log_id`, reduces movement efficiency for a bounded number of rounds, and affects movement AP cost. Unsupported technique-origin effect keys remain blocked by the validator.
+- The weapon requirement checks an active equipped item whose published `items.weapon_category` matches the technique's allowed category.
+
+Six candidates currently meet this contract: MAR-001 直拳, MAR-002 低踢, MAR-003 肘擊, PSM-001 棍擊, SP-001 直刺 and SWR-001 斜斬. The first three are unarmed; the latter three require published matching weapon items. There are currently zero published weapon items, so those three cannot yet be used in a live encounter.
+
+### Review and activation boundary
+
+All six candidates are `implemented`, `execution_allowed=true`, and pass the full validator. They are **not auto-executable** until an independent admin approves the exact submitted spec version. The submitter cannot approve their own review. The technique catalog now exposes each spec UUID and a submit-for-review button; the review queue retains the eight-item reviewer checklist. No review records have been created by automated development.
+
+### Verification
+
+Rollback-only tests passed for full MAR-002 damage and movement effect application, movement AP adjustment and expiry; attack-time MP prepayment; attack coefficient; range rejection; and weapon-category rejection. No signed-in browser/public RPC E2E was performed. The direct SQL DDL still needs a reconciled Supabase CLI migration.
