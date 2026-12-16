@@ -406,3 +406,19 @@ Verification:
 - Confirmed authenticated can still execute the three public RPCs, while authenticated cannot execute the private helper.
 - Confirmed the public wrappers contain the guard and delegate to the original private functions.
 - A logged-in browser end-to-end test has not yet been performed. The branch behavior of the guards has been verified by catalog inspection and helper queries, not by invoking the RPCs as a live GM account.
+
+
+## Technique damage DSL validation groundwork (2026-12-16)
+
+The shared skill-spec validator now recognizes `mechanics.damage_dsl` for both spell and technique sources. Technique DSL validation is intentionally narrower than spell DSL validation:
+
+- Technique damage components must use `origin='direct'`, `damage_class='physical'`, and `trigger='on_hit'`.
+- The common damage DSL validator still checks schema version, component structure, expression token allow-list, dice bounds and component keys.
+- A technique carrying a structurally valid DSL still receives the blocker `technique_damage_dsl_runtime_not_connected`. This is deliberate: the existing technique damage resolver still reads the authoritative `techniques.damage_dice` and `base_damage_bonus` columns and has not yet been migrated to consume a cast/attack-time DSL snapshot.
+- This validator extension does not enable a technique, change its live mechanics, or bypass independent review.
+
+Verification:
+- A transaction temporarily supplied MAR-001 with a direct physical `on_hit` DSL expression `1d4+1`; nested `damage_dsl_validation.valid` returned true. The overall spec remained blocked by draft status, execution disabled, missing review field, and the disconnected technique runtime blocker. The transaction was rolled back.
+- A second transaction replaced the expression with `BOGUS+1`; the validator rejected it with `component_1_expression_identifier_not_allowed`. The transaction was rolled back.
+- The validator explicitly rejects non-direct, non-physical, or non-`on_hit` technique components.
+- No technique spec data, character data, combat log, HP, MP, or AP was modified persistently.
