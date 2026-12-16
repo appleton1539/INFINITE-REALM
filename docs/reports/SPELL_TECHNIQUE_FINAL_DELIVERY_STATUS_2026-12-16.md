@@ -23,7 +23,7 @@
 | 測試 | 結果 | 限制 |
 |---|---|---|
 | 137 項技能完整驗證器重跑 | 0/137 通過 | 全部仍有 blocker |
-| 傷害表達式解析：`2d6 + STR`，STR=12 | 通過 | 測試結果為伺服器骰值 6 + STR 12 = 18；不代表正式角色傷害已套用 |
+| 傷害表達式解析：`2d6 + STR`，STR=12 | 通過 | 本次重測伺服器骰出 4、5，合計 9 + STR 12 = 21；骰值每次不同，不代表正式角色傷害已套用 |
 | 傷害 DSL 結構驗證：`1d6+STR` | 通過 | 僅驗證格式；函式明確回報尚未評估、擲骰、綁定目標或套用傷害 |
 | 正式法術施放 RPC | 未執行 | 避免改動正式角色／戰鬥資料 |
 | 正式戰技傷害 RPC | 未執行 | 尚未完成 DSL resolver 整合 |
@@ -111,3 +111,19 @@
 已由資料庫即時匯出完整 137 筆規格驗證清單（95 法術 + 42 戰技），每筆包含 ID、名稱、實作狀態、execution_allowed、阻擋數與主要阻擋原因：
 
 - [法術與戰技逐項驗證清單](./SPELL_TECHNIQUE_ITEMIZED_VALIDATION_2026-12-16.md)
+
+
+## 11. 交付後獨立複核（2026-12-16）
+
+重新讀取 GitHub 三份文件與 Supabase 即時資料後，確認：
+
+- 最終報告與逐項清單均可從 GitHub 讀取。
+- 逐項清單實際有 137 列：95 列 spell、42 列 technique，無缺列。
+- Supabase 當前規格數仍為 95 法術、42 戰技；implemented、execution_allowed=true、完整驗證通過均為 0。
+- `private.resolve_combat_technique_damage(uuid,text,numeric)` 的目前函式本文未讀取 `technique_spec_snapshot`，仍讀取 `damage_dice` 與 `base_damage_bonus`。戰技 DSL 傷害尚未接通的判斷成立。
+- 傷害表達式解析器重測成功；本次隨機骰值為 4、5，回傳總值 21。DSL 驗證器回傳 valid=true，但同時明確標示 lexical-only、未擲骰、未綁定目標、未套用傷害，且 ready_for_execution=false。
+- GitHub commit combined status 查無任何 status entries；因此不能把它解讀為 CI 通過。
+- Supabase Security Advisor 重查：10 個 private schema RLS-without-policy INFO、1 個 leaked-password protection WARN。
+- Supabase Performance Advisor 重查：42 個 unindexed foreign keys、3 個 RLS initplan WARN、45 個 unused-index INFO、8 個 multiple-permissive-policies WARN。
+
+本次複核只讀取 GitHub、資料庫函式定義、規格驗證器與 Advisor；沒有變更正式角色或戰鬥資料。
