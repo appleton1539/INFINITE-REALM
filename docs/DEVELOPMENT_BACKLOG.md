@@ -57,6 +57,8 @@ Additional observations:
 - [ ] Confirm GitHub Actions validation workflow actually runs on push and fix any CI issues.
 
 ### P1 — finish the shared skill execution lifecycle
+- [x] Capture the latest technique execution spec snapshot on trusted attack submission.
+- [ ] Migrate technique damage settlement to consume and verify the attack-time snapshot.
 - [ ] Trace cast/attack submission -> adjudication -> effect application -> tick/expiry -> combat log.
 - [ ] Ensure every effect is bound to the cast-time spec snapshot, source character, target, encounter and authorized GM/player.
 - [ ] Add supported target selection and effect-component execution UI for approved specs.
