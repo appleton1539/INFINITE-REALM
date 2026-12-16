@@ -112,3 +112,16 @@ Migrate the single-target physical technique damage resolver to read a validated
 2. Complete dedicated resolvers for movement restriction, environmental hazards and remaining unsupported status families.
 3. Add transactional rollback-only fixtures for effect application, resistance, ticking, stacking, expiry, removal and duplicate requests.
 4. Complete and independently review a first fully specified reference spell and technique before enabling either.
+
+
+## 2026-12-16 — Full spell/technique enablement settlement baseline
+
+- Created `docs/reports/SPELL_TECHNIQUE_ENABLEMENT_SETTLEMENT_2026-12-16.md` from live Supabase queries.
+- Current live totals: 95 spell specs, 42 technique specs, 40 shared effect definitions; 21 spell and 5 technique specs contain effect components; one spell contains a structured damage DSL draft.
+- Full validator pass count remains 0/95 spells and 0/42 techniques. No spec is marked implemented or execution-enabled.
+- Validator blocker frequency confirms 137 specs lack explicit execution approval, 100 lack explicit empty `missing_fields`, and 36 retain unresolved source-specification fields. Counts overlap.
+- Inspected the current technique damage resolver: it still reads legacy `techniques.damage_dice` and `base_damage_bonus`, even though attack-time technique spec snapshots are captured. A DSL-backed resolver integration is still required.
+- Existing generic effect dispatch and effect application paths are spell-cast-log-origin; a technique-origin executor must use `combat_action_logs` and its attack-time snapshot.
+- Security Advisor reports existing private-schema RLS-without-policy INFO findings and leaked-password-protection WARN; no security settings were changed.
+- No live skill activation, approval, combat action, character resource or active character effect was changed. No signed-in browser E2E was performed.
+- This is the baseline settlement only; do not describe the skill system as complete or enabled.
