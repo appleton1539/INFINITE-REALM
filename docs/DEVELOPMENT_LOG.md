@@ -125,3 +125,15 @@ Migrate the single-target physical technique damage resolver to read a validated
 - Security Advisor reports existing private-schema RLS-without-policy INFO findings and leaked-password-protection WARN; no security settings were changed.
 - No live skill activation, approval, combat action, character resource or active character effect was changed. No signed-in browser E2E was performed.
 - This is the baseline settlement only; do not describe the skill system as complete or enabled.
+
+
+## 2026-12-16 — Technique damage DSL runtime v1
+
+- Added private `ir_evaluate_technique_damage_dsl(snapshot, attributes)`: it validates the captured technique snapshot and DSL, accepts exactly one direct physical `on_hit` component, evaluates fixed/dice/attribute-formula amounts server-side, and rejects effect-origin, multi-component, elemental, unsupported amount modes, missing gates, and invalid values.
+- Replaced `private.resolve_combat_technique_damage(uuid,text,numeric)` to use only `combat_action_logs.roll_data.technique_spec_snapshot` and the DSL evaluator. It verifies the attack log's technique identity, current approved spec ID/version, active learned technique, actor state, GM/AI authorization, MP availability, and prior damage-resolution marker before spending MP and passing raw damage to the canonical damage resolver.
+- The resolver no longer reads legacy `techniques.damage_dice` or `base_damage_bonus`. It retains server-side damage mitigation, shield absorption, HP/death handling, and damage-event recording through `private.resolve_combat_damage`.
+- Updated `ir_validate_skill_execution_spec`: technique DSL must be a single direct physical hit component; techniques with legacy damage dice but no DSL are blocked; non-damage techniques remain blocked until their action-log effect executor exists.
+- Permissions: authenticated may invoke the private resolver only through the existing public wrapper; anon cannot. The internal DSL evaluator remains non-executable by authenticated/anon.
+- Rollback-only tests: valid DSL evaluation passed (e.g. 4 + STR 12 + 2d6); effect-origin component rejection passed; candidate MAR-001 spec validated in a transaction and rolled back. No character HP/MP/AP, combat logs, specs, or review rows were persistently changed by tests.
+- Not completed: no signed-in combat RPC E2E; no independent skill reviews exist; 0/42 techniques are currently implemented/enabled/validator-valid. The runtime currently supports direct physical damage only, not technique-origin status/effect components, multi-hit, area, counters, stances, armor penetration, or non-damage techniques.
+- DDL was applied directly through the database SQL tool; no Supabase CLI migration file/history entry was created. A migration reconciliation remains required.
