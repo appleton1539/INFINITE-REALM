@@ -1147,7 +1147,9 @@ function irSkillExecutionStatus(spec,statusAvailable){
  if(spec.implementation_status!=='implemented')return '尚未完成實裝';
  if(mechanics.execution_allowed!==true)return '已實裝規格，但尚未開放執行';
  if(missing.length)return '規格仍有待補欄位';
- return '規格完整；仍須確認獨立審核狀態';
+ if(spec.auto_executable===true)return '已通過獨立審核；可自動執行';
+ if(spec.pending_review===true)return '已送審；等待獨立管理員審核';
+ return '規格完整；尚未取得獨立管理員核准';
 }
 function irLatestExecutionSpecs(rows){
  const map=new Map();
@@ -1225,7 +1227,7 @@ function renderTechniqueCatalog(){
  });
  if(status)status.textContent='顯示 '+rows.length+'／'+irTechniqueRows.length+' 項已發布戰技。已發布僅代表可查閱，不代表已開放自動執行。';
  if(!rows.length){target.innerHTML='<p class="muted">沒有符合條件的戰技。</p>';return;}
- target.innerHTML=rows.map(t=>{const executionSpec=irTechniqueExecutionSpecs.get(t.id),executionStatus=irSkillExecutionStatus(executionSpec,irTechniqueSpecStatusAvailable),isReviewer=['gm','admin','super_admin'].includes(currentRole),readyForReview=!!executionSpec&&executionSpec.implementation_status==='implemented'&&executionSpec.mechanics?.execution_allowed===true&&Array.isArray(executionSpec.mechanics?.missing_fields)&&executionSpec.mechanics.missing_fields.length===0&&!irPendingSkillReviewIds.has(t.id),reviewAction=isReviewer&&readyForReview?'<button type="button" data-submit-technique-review="'+safe(executionSpec.id)+'">送交獨立審核</button>':'',specIdText=isReviewer&&executionSpec?'<p class="muted">規格 UUID：'+safe(executionSpec.id)+'</p>':'';return '<article class="card"><div class="row" style="justify-content:space-between;align-items:start"><h3>'+safe(t.name)+'</h3><span class="tag">'+safe(t.rank)+'</span></div><p class="muted">'+safe(t.id)+'｜'+safe(t.weapon_category)+'｜'+safe(t.technique_type||'未分類')+'</p><p class="muted">自動執行狀態：<b>'+safe(executionStatus)+'</b></p>'+specIdText+reviewAction+'<p>MP 消耗：<b>'+safe(t.mp_cost)+'</b>｜傷害骰池：<b>'+safe(t.damage_dice||'—')+'</b></p><p>傷害公式：固定加值 '+safe(t.base_damage_bonus)+(t.damage_dice&&t.damage_dice!=='—'?' + '+safe(t.damage_dice):'（無直接傷害骰）')+'；主要屬性係數只參與命中判定。</p><p><b>發動條件：</b>'+safe(t.action_condition||'未指定')+'</p><p>'+safe(t.effect_description||'尚無效果描述')+'</p></article>';}).join('');
+ target.innerHTML=rows.map(t=>{const executionSpec=irTechniqueExecutionSpecs.get(t.id),executionStatus=irSkillExecutionStatus(executionSpec,irTechniqueSpecStatusAvailable),isReviewer=['gm','admin','super_admin'].includes(currentRole),readyForReview=!!executionSpec&&executionSpec.implementation_status==='implemented'&&executionSpec.mechanics?.execution_allowed===true&&Array.isArray(executionSpec.mechanics?.missing_fields)&&executionSpec.mechanics.missing_fields.length===0&&!executionSpec.pending_review&&!irPendingSkillReviewIds.has(t.id),reviewAction=isReviewer&&readyForReview?'<button type="button" data-submit-technique-review="'+safe(executionSpec.id)+'">送交獨立審核</button>':'',specIdText=isReviewer&&executionSpec?'<p class="muted">規格 UUID：'+safe(executionSpec.id)+'</p>':'';return '<article class="card"><div class="row" style="justify-content:space-between;align-items:start"><h3>'+safe(t.name)+'</h3><span class="tag">'+safe(t.rank)+'</span></div><p class="muted">'+safe(t.id)+'｜'+safe(t.weapon_category)+'｜'+safe(t.technique_type||'未分類')+'</p><p class="muted">自動執行狀態：<b>'+safe(executionStatus)+'</b></p>'+specIdText+reviewAction+'<p>MP 消耗：<b>'+safe(t.mp_cost)+'</b>｜傷害骰池：<b>'+safe(t.damage_dice||'—')+'</b></p><p>傷害公式：固定加值 '+safe(t.base_damage_bonus)+(t.damage_dice&&t.damage_dice!=='—'?' + '+safe(t.damage_dice):'（無直接傷害骰）')+'；主要屬性係數只參與命中判定。</p><p><b>發動條件：</b>'+safe(t.action_condition||'未指定')+'</p><p>'+safe(t.effect_description||'尚無效果描述')+'</p></article>';}).join('');
 }
 el('techniqueCatalog')?.addEventListener('click',async event=>{
  const button=event.target.closest('[data-submit-technique-review]');
@@ -1257,7 +1259,18 @@ async function loadTechniqueCatalog(){
  irTechniqueRows=data||[];
  irTechniqueSpecStatusAvailable=false;irTechniqueExecutionSpecs=new Map();
  const {data:techniqueSpecRows,error:techniqueSpecError}=await db.from('combat_effect_specs').select('id,source_id,implementation_status,mechanics,rule_version').eq('source_kind','technique').order('rule_version',{ascending:false});
- if(!techniqueSpecError){irTechniqueExecutionSpecs=irLatestExecutionSpecs(techniqueSpecRows);irTechniqueSpecStatusAvailable=true;}
+ if(!techniqueSpecError){
+  irTechniqueExecutionSpecs=irLatestExecutionSpecs(techniqueSpecRows);
+  irTechniqueSpecStatusAvailable=true;
+  const {data:executionStatuses,error:executionStatusError}=await db.rpc('get_technique_execution_status');
+  if(!executionStatusError){
+   for(const item of executionStatuses||[]){
+    const spec=irTechniqueExecutionSpecs.get(item.source_id);
+    if(spec)Object.assign(spec,item);
+   }
+   irPendingSkillReviewIds=new Set((executionStatuses||[]).filter(item=>item.pending_review).map(item=>item.source_id));
+  }
+ }
  renderDamageTechniqueOptions();
  const select=el('techniqueWeaponFilter');
  if(select){
@@ -2556,7 +2569,7 @@ el('skillExecutionReviewQueue')?.addEventListener('click',async event=>{
  if(decision==='approved'&&!Object.values(checklist).every(Boolean)){if(status)status.textContent='核准前必須逐項確認全部八項審核條件。';return;}
  if(!confirm(decision==='approved'?'確認核准此技能並開放通用執行器？':'確認提交此審核決定？'))return;
  button.disabled=true;if(status)status.textContent='正在提交審核結果…';
- try{const {data,error}=await db.rpc('decide_skill_execution_review',{p_review_id:reviewId,p_decision:decision,p_notes:note,p_reviewer_checklist:checklist});if(error)throw error;if(status)status.textContent='審核結果：'+(data?.status||decision);await loadSkillExecutionReviewQueue();}
+ try{const {data,error}=await db.rpc('decide_skill_execution_review',{p_review_id:reviewId,p_decision:decision,p_notes:note,p_reviewer_checklist:checklist});if(error)throw error;if(status)status.textContent='審核結果：'+(data?.status||decision);await loadSkillExecutionReviewQueue();await loadTechniqueCatalog();}
  catch(error){if(status)status.textContent='審核失敗：'+error.message;button.disabled=false;}
 });
 
