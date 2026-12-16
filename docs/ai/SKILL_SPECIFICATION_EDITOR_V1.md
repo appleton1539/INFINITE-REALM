@@ -422,3 +422,17 @@ Verification:
 - A second transaction replaced the expression with `BOGUS+1`; the validator rejected it with `component_1_expression_identifier_not_allowed`. The transaction was rolled back.
 - The validator explicitly rejects non-direct, non-physical, or non-`on_hit` technique components.
 - No technique spec data, character data, combat log, HP, MP, or AP was modified persistently.
+
+
+## Technique attack-time spec snapshot (2026-12-16)
+
+The trusted technique attack resolver now captures the latest technique execution spec into the newly created `combat_action_logs.roll_data.technique_spec_snapshot` at attack submission. The snapshot records spec ID, source ID/name, rule version, implementation status, mechanics and capture time. The snapshot is captured only when a technique ID is supplied; ordinary attacks are unchanged.
+
+This is a foundation for making damage settlement consume the exact rules version that was used when the attack was submitted. **The current technique damage resolver has not yet been migrated to consume this snapshot or technique damage DSL**, so this change alone does not complete that lifecycle.
+
+Verification:
+- Confirmed the private trusted attack resolver definition contains the snapshot capture.
+- Confirmed the public-facing trusted attack RPC remains executable by authenticated and not anon; private helper functions remain inaccessible directly.
+- Confirmed there are still 95 spell specs and 42 technique specs, with zero enabled execution specs in either category.
+- Security advisor returned the same existing private-schema RLS-without-policy INFO notices and leaked-password-protection WARN.
+- No live combat actions were created; no character HP/MP/AP or skill specs were changed.
