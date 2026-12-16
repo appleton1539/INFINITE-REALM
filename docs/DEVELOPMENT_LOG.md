@@ -53,3 +53,22 @@ Follow `docs/DEVELOPMENT_BACKLOG.md`, beginning with a real review of the cast/a
 - Technique effect execution still needs a dedicated technique-origin action/effect contract; current generic spell effect executors are bound to `spell_cast_logs` and reject non-spell source specs.
 - Catalogue prose is not enough to infer range, target shape, reaction timing, weapon compatibility, interruption, multi-hit ordering, or resistance behavior for all skills. These must be explicitly specified and independently reviewed before activation.
 - No approved skill was activated during this pass.
+
+
+## 2026-12-16 — Technique damage DSL validation foundation
+
+### Database change
+- Extended `private.ir_validate_skill_execution_spec(uuid)` so technique specs containing `mechanics.damage_dsl` are checked by the common damage DSL validator.
+- Added technique-specific restrictions: every technique DSL component must be direct, physical, and triggered on hit.
+- Added a hard blocker `technique_damage_dsl_runtime_not_connected`. The existing technique damage resolver still reads legacy `damage_dice` and `base_damage_bonus`; the new DSL is not yet consumed by the runtime. This prevents a structurally valid draft from being misreported as executable.
+
+### Verification
+- Transactional positive fixture: MAR-001 with `1d4+1` direct physical on-hit DSL produced nested DSL validation `valid=true`; full spec correctly remained blocked. Transaction rolled back.
+- Transactional negative fixture: `BOGUS+1` was rejected with `component_1_expression_identifier_not_allowed`. Transaction rolled back.
+- Confirmed trigger restriction requires exactly `on_hit`.
+- Security advisor: same pre-existing private-schema RLS-without-policy INFO notices and leaked-password-protection WARN; no new finding attributed to this change.
+- No live skill specs were changed, approved or enabled. No character/combat resources were changed.
+- Real signed-in browser E2E and resolver execution tests remain outstanding.
+
+### Next step
+Migrate the single-target physical technique damage resolver to read a validated attack-time DSL snapshot, then build transactional resolver fixtures before preparing independent-review drafts for the four catalogue techniques explicitly labeled `單體攻擊`.
