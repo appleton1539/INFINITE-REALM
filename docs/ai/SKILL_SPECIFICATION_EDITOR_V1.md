@@ -383,3 +383,26 @@ Verification:
 - The saved 暗影箭 draft reports `damage_dsl_validation.valid=true` with no DSL blockers, while the overall spec remains invalid because execution is disabled and the two explicit review/E2E fields remain unresolved.
 - A transaction temporarily replaced the formula identifier `INT` with unsupported `BOGUS`; the integrated validator returned `damage_dsl_invalid` and `component_1_expression_identifier_not_allowed`. The transaction was rolled back.
 - Security advisor was rerun. It reported the same pre-existing private-schema RLS-without-policy INFO notices and leaked-password-protection WARN; no new finding was attributed to this validator update.
+
+
+## Structured spell damage: legacy resolver guard (2026-12-16)
+
+For a spell whose latest `combat_effect_specs` record contains `mechanics.damage_dsl`, the legacy manual-success and manual-damage RPCs are no longer allowed to resolve damage:
+
+- `resolve_spell_cast(..., 'success', ...)` is rejected for that spell. The GM must use `resolve_combat_spell_damage`, which performs the approved DSL, cast-time snapshot, range, map LOS, typed mitigation, shield, HP, and damage-event checks.
+- `record_spell_damage_batch` is rejected for that spell.
+- `record_spell_effect(..., 'damage', ...)` is rejected for that spell. Non-damage effect recording remains available for other effect types.
+- Spells without a latest structured damage DSL retain the legacy GM adjudication path.
+- Failure adjudication remains available through `resolve_spell_cast(..., 'failure', ...)`.
+
+Implementation details:
+- Added private helper `private.ir_spell_uses_damage_dsl(text)`, SECURITY DEFINER with an empty search path; direct execution is revoked from PUBLIC, anon, and authenticated.
+- The three public RPC wrappers apply the guard before delegating to their existing private implementations. Existing authenticated RPC grants are preserved.
+- This is a server-side consistency guard, not approval of the spell. A DSL spell still requires the independent review, implementation status, empty missing-fields list, and explicit execution gate before automatic damage can resolve.
+
+Verification:
+- Confirmed `SPELL-SHD-005` (暗影箭) is detected as DSL-backed.
+- Confirmed a published legacy spell (`SPELL-ARC-001`) is not detected as DSL-backed.
+- Confirmed authenticated can still execute the three public RPCs, while authenticated cannot execute the private helper.
+- Confirmed the public wrappers contain the guard and delegate to the original private functions.
+- A logged-in browser end-to-end test has not yet been performed. The branch behavior of the guards has been verified by catalog inspection and helper queries, not by invoking the RPCs as a live GM account.
