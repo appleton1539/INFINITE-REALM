@@ -88,3 +88,27 @@ Migrate the single-target physical technique damage resolver to read a validated
 - Security advisor returned the same pre-existing private-schema RLS-without-policy INFO notices and leaked-password-protection WARN.
 - No live combat log, character resource or skill spec was modified. No real attack action was submitted.
 - Technique damage settlement still uses legacy source-table dice and flat bonus; consuming the captured DSL snapshot is the next required runtime change.
+
+
+## 2026-12-16 — Canonical status registry linkage and fail-closed runtime audit
+
+### Database changes
+- Audited `public.combat_effect_specs.mechanics.effect_components` against `public.combat_effect_definitions`.
+- Found one unregistered key: `movement_restriction` in 焚空 (SPELL-FIR-013). Added a canonical definition in the control family with explicit movement-only semantics and required parameters: target_filter, movement_multiplier, duration_rounds and stack_policy. This does not create a character status or activate the source spell.
+- Extended `private.ir_validate_skill_execution_spec(uuid)` in place. The validator now distinguishes registry linkage from runtime availability, limits control routing to the four control keys supported by the current control executor, checks the runtime contract expected by that executor, checks supported DOT/HOT resolver contracts, and blocks effect families that do not yet have a production executor.
+- Added an explicit blocker for technique effect components because the current shared effect runtime is based on `spell_cast_logs` and rejects technique sources. Techniques require a separate `combat_action_logs`-origin execution lifecycle.
+
+### Verification
+- Live catalogue: 95 spells, 42 techniques, 39 original shared effect definitions plus the newly added movement-restriction definition.
+- Existing non-empty effect components: 28; registry linkage after the addition: 28/28; unknown keys: 0.
+- Full validator: 0/95 spell specs and 0/42 technique specs pass. This is expected because all remain drafts/GM-only or have unresolved source mechanics/runtime requirements.
+- Targeted validation confirmed that paralysis, ice-nova root, fire environmental zones, movement restriction, armor penetration, armor break and defense break remain blocked with explicit reasons.
+- `character_effects` contained 0 rows before and after this work; no character status, HP, MP, AP, encounter, cast log or combat action was changed.
+- No skill was marked implemented, execution-enabled, submitted for review or approved.
+- This was direct database SQL execution; a formal Supabase CLI migration has not yet been generated. No live signed-in browser E2E was performed.
+
+### Next work
+1. Build the technique-origin effect executor on top of the captured `combat_action_logs.roll_data.technique_spec_snapshot`.
+2. Complete dedicated resolvers for movement restriction, environmental hazards and remaining unsupported status families.
+3. Add transactional rollback-only fixtures for effect application, resistance, ticking, stacking, expiry, removal and duplicate requests.
+4. Complete and independently review a first fully specified reference spell and technique before enabling either.
