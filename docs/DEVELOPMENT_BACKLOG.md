@@ -81,6 +81,7 @@ Additional observations:
 - [ ] Utility, movement, spatial and rule-interference spells: explicit per-family contracts; do not treat these as ordinary damage.
 
 ### P4 — techniques
+- [x] Extend skill-spec validation to recognize technique damage DSL, restricted to direct physical on-hit components; execution remains blocked until the technique resolver consumes an authoritative snapshot.
 - [ ] Define structured technique execution contracts, separate from spell damage DSL.
 - [ ] Add explicit weapon compatibility, target/range and action-condition contracts; current legacy attack resolver does not enforce all catalogue-specific conditions.
 - [ ] Single-target attacks and damage pipeline.
