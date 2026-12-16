@@ -1,6 +1,6 @@
 # INFINITE REALM Development Backlog
 
-Last updated: 2026-12-16
+Last updated: 2026-12-16 (continued)
 
 ## Operating rules
 
@@ -52,14 +52,16 @@ Additional observations:
 ### P0 — establish truthful runtime readiness and test gates
 - [x] Show each spell/technique's latest implementation readiness in its public catalogue card.
 - [ ] Verify the catalogue status query with a real signed-in browser session and anonymous session.
-- [ ] Add a persistent test matrix for every runtime resolver, including negative/authorization/idempotency cases.
+- [x] Add a persistent test matrix for current spell/technique readiness gates and negative/authorization cases.
+- [ ] Add transactional fixture coverage for every resolver, including rollback/idempotency cases.
 - [ ] Confirm GitHub Actions validation workflow actually runs on push and fix any CI issues.
 
 ### P1 — finish the shared skill execution lifecycle
 - [ ] Trace cast/attack submission -> adjudication -> effect application -> tick/expiry -> combat log.
 - [ ] Ensure every effect is bound to the cast-time spec snapshot, source character, target, encounter and authorized GM/player.
 - [ ] Add supported target selection and effect-component execution UI for approved specs.
-- [ ] Ensure no manual damage path can bypass structured DSL or approved effect components.
+- [x] Add a central server-side readiness gate to player/NPC spell submission and technique attack/damage resolution.
+- [ ] Audit every alternate RPC/AI path for bypasses and extend guards where needed.
 - [ ] Make AP/MP costs and miss/failure/refund behavior consistent with existing rules; do not invent new costs.
 - [ ] Verify idempotency and transaction rollback for each resolver.
 
@@ -80,6 +82,7 @@ Additional observations:
 
 ### P4 — techniques
 - [ ] Define structured technique execution contracts, separate from spell damage DSL.
+- [ ] Add explicit weapon compatibility, target/range and action-condition contracts; current legacy attack resolver does not enforce all catalogue-specific conditions.
 - [ ] Single-target attacks and damage pipeline.
 - [ ] Counters, defense/guard and reactions.
 - [ ] Combos/multi-hit, area attacks, charge and movement techniques.
