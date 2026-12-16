@@ -143,3 +143,45 @@
 **啟用狀態沒有改變：** 42 項戰技目前仍是 0 項 implemented、0 項 execution_allowed、0 項完整驗證通過；審核表仍是 0 筆案件、0 筆獨立核准。沒有偽造管理員核准，也沒有啟用任何技能。MAR-001 只在 rollback fixture 中驗證，並未保存或送審。
 
 **尚未完成：** technique-origin 狀態效果 executor、multi-hit／area／counter／stance／preparation／armor penetration 等個別機制、登入後 public RPC／瀏覽器 E2E，以及 Supabase CLI migration reconciliation。此次 DDL 是直接執行於資料庫，尚未納入正式 migration history。故本次是「直接物理傷害 DSL runtime v1 已實裝」，不是「所有戰技已正式啟用」。
+
+
+## 13. 戰技執行鏈 v1.2 後續完善（2026-12-16）
+
+### 已實裝
+
+- 修正攻擊時快照，補入 `source_kind='technique'`，避免 DSL resolver 因快照欄位不完整而拒絕。
+- 正常攻擊、PvP 攻擊、反擊三條入口均補入戰技規格快照、武器類別／射程檢查、MP 行動時預扣及結算來源標記。
+- 主要屬性係數改為攻擊判定加值：`floor(有效主要屬性 × attribute_coefficient)`；傷害仍為固定加值 + 傷害骰，不重複計入屬性係數。
+- 武器攻擊加值只取符合該戰技武器類別的已裝備武器；徒手戰技不會取得不相干武器加值。
+- 新增 `character_effects.source_action_log_id`，讓戰技效果有可追蹤的攻擊紀錄來源。
+- 完成 movement_restriction technique-origin executor，並接入移動 AP 計算及回合結束到期流程。
+- 新增 authenticated-only `get_technique_execution_status()` RPC，前端戰技目錄可顯示審核狀態、規格 UUID，並提供送交獨立審核按鈕。
+
+### 六項通過完整規格驗證的戰技
+
+| 戰技 | 傷害 DSL | 射程 | 武器條件 | 附加效果 |
+|---|---|---:|---|---|
+| MAR-001 直拳 | 1D4+1 | 1.5m | 徒手 | 無 |
+| MAR-002 低踢 | 1D4+1 | 1.5m | 徒手 | 目標移動效率 50%，1 回合 |
+| MAR-003 肘擊 | 1D4+2 | 1.0m | 徒手 | 無 |
+| PSM-001 棍擊 | 1D4+1 | 2.0m | 棍類武器 | 無 |
+| SP-001 直刺 | 1D4+2 | 2.0m | 槍／長柄武器 | 無 |
+| SWR-001 斜斬 | 1D4+2 | 1.5m | 單手劍 | 無 |
+
+### 測試結果
+
+- MAR-002 完整 rollback-only 整合測試：命中 → DSL 傷害 → movement_restriction 建立 → 同距離移動 AP 消耗由 1 增至 2 → 下一回合到期 → AP 恢復為 1。
+- 戰技 MP 在攻擊行動建立時預扣；即使未命中也不退款。交易測試確認 MP/AP 與快照紀錄一致。
+- 攻擊屬性係數測試通過；伺服器紀錄的係數加值與 `floor(attribute × coefficient)` 一致。
+- 超出規格射程的攻擊被拒絕，未扣 AP。
+- 沒有裝備符合類別武器時，棍擊被拒絕，未扣 AP。
+- 所有測試使用 rollback-only fixtures；正式角色、HP／MP／AP、戰鬥紀錄、角色效果、學習紀錄及審核表沒有測試殘留。
+
+### 最新即時狀態
+
+- 法術：0/95 完整驗證通過。
+- 戰技：6/42 implemented 且完整 validator 通過；其餘 36 項仍需補規格或執行器。
+- 獨立審核：0 筆；auto-executable：0 項。
+- PSM-001、SP-001、SWR-001 需要已發布且符合類別的武器；目前已發布武器數為 0。
+- 目前帳號角色只有一位 super-admin 與一位 player，沒有第二位 admin 可獨立核准；送審者不可核准自己的案件。前端已提供送審按鈕，仍需新增／提升另一位管理員後才能正式開放這六項。
+- 尚未完成登入後 public RPC／瀏覽器 E2E，亦未產生正式 Supabase CLI migration。Security Advisor 有一項新 warning：authenticated 可呼叫唯讀 SECURITY DEFINER 狀態 RPC；該函式有 auth.uid 檢查、空 search_path、anon 權限已撤銷，只回傳技能狀態布林值與版本資訊。
