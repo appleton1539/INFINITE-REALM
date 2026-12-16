@@ -134,3 +134,23 @@ Measured state after the audit: 28/28 current effect components have a registry 
 - [ ] Reconcile direct SQL DDL into a versioned Supabase CLI migration and verify migration history.
 
 Current verified live counts remain 95 spells / 42 techniques; 0 techniques are implemented, enabled, or validator-valid. Runtime support does not imply skill activation.
+
+
+## Technique runtime v1.2 status (2026-12-16)
+
+- [x] Fix attack-time technique snapshot identity (`source_kind`, spec ID and rule version).
+- [x] Apply technique primary-attribute coefficient to attack checks only; keep damage as base bonus + dice.
+- [x] Enforce matching equipped weapon category, explicit technique range and MP prepayment at action start.
+- [x] Apply the same snapshot, weapon/range, MP and owner-authorization rules to normal, PvP and counter attack entry points.
+- [x] Add technique-origin action-log linkage for character effects.
+- [x] Implement technique-origin movement restriction and connect it to movement AP calculation and round expiry.
+- [x] Add read-only technique execution status RPC and per-technique independent-review submission UI.
+- [x] Complete validator and rollback-only integration coverage for six supported techniques.
+- [ ] Implement grapple/throw/hold, multi-hit/interrupt, stance/preparation, counter/guard, area targeting, armor/shield penetration, defense-break, physical-damage-reduction and summon executors.
+- [ ] Add ammunition, two-handed weapon, weapon stance and equipment subtype enforcement.
+- [ ] Add signed-in browser and public RPC E2E tests for normal, PvP and counter flows.
+- [ ] Obtain independent admin approval for the six completed candidates. No review rows currently exist; only one super-admin account exists, so a second admin is needed.
+- [ ] Publish weapon items for 棍、槍／長柄武器、單手劍 before the three weapon-dependent candidates can be used.
+- [ ] Reconcile direct SQL DDL into a versioned Supabase CLI migration and verify migration history.
+
+Latest verified counts: 42 techniques total; 6 implemented and validator-valid; 36 remain `needs_specification`; 0 independently approved; 0 auto-executable. All 95 spells remain blocked. Validator validity does not bypass independent review.
