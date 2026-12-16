@@ -3580,8 +3580,8 @@ el('combatEncounterList')?.addEventListener('click',async event=>{
   result=await db.rpc('resolve_combat_technique_damage',{p_log_id:logId,p_technique_id:techniqueId,p_armor_reduction:armor});
   if(result.error){alert('戰技結算失敗：'+result.error.message);damage.disabled=false;return;}
   const techniqueResultData=result.data;
-  const dsl=techniqueResultData.damage_dsl_resolution||{},expr=dsl.expression_result||{},rollText=(expr.rolls||[]).map(x=>x.dice+' ['+(x.rolls||[]).join(', ')+'] = '+x.total).join('；')||'固定值／無骰點';
-  alert('戰技傷害結算完成。\n戰技：'+techniqueResultData.technique_name+'\n公式：'+(expr.expression||'固定傷害')+'\n骰點：'+rollText+'\n原始傷害：'+techniqueResultData.raw_damage+'\nMP：'+techniqueResultData.mp_before+' → '+techniqueResultData.mp_after+'\nHP：'+techniqueResultData.hp_before+' → '+techniqueResultData.hp_after);
+  const dsl=techniqueResultData.damage_dsl_resolution||{},expr=dsl.expression_result||{},rollText=(expr.rolls||[]).map(x=>x.dice+' ['+(x.rolls||[]).join(', ')+'] = '+x.total).join('；')||'固定值／無骰點',effectText=(techniqueResultData.effect_results||[]).map(x=>x.effect_key==='movement_restriction'?'移動效率 '+Math.round(Number(x.movement_multiplier)*100)+'%，持續 '+x.duration_rounds+' 回合':x.effect_key).join('；');
+  alert('戰技傷害結算完成。\n戰技：'+techniqueResultData.technique_name+'\n公式：'+(expr.expression||'固定傷害')+'\n骰點：'+rollText+'\n原始傷害：'+techniqueResultData.raw_damage+(effectText?'\n追加效果：'+effectText:'')+'\nMP：'+techniqueResultData.mp_before+' → '+techniqueResultData.mp_after+'\nHP：'+techniqueResultData.hp_before+' → '+techniqueResultData.hp_after);
   await loadCombatEncounters();return;
  }
  if(weaponId){
