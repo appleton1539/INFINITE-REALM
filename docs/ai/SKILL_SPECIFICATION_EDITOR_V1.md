@@ -436,3 +436,25 @@ Verification:
 - Confirmed there are still 95 spell specs and 42 technique specs, with zero enabled execution specs in either category.
 - Security advisor returned the same existing private-schema RLS-without-policy INFO notices and leaked-password-protection WARN.
 - No live combat actions were created; no character HP/MP/AP or skill specs were changed.
+
+
+## Canonical status registry linkage and runtime gate (2026-12-16)
+
+The live database audit confirmed that spell and technique effect components reference the shared `public.combat_effect_definitions` catalogue through `effect_key`, while active runtime state is stored in `public.character_effects`. The registry contains 40 definitions after adding the explicit `movement_restriction` archetype used by the 焚空 source spec; this definition describes movement-only restriction and explicitly does not imply attack, spellcasting, dodge or reaction lockout.
+
+The shared validator `private.ir_validate_skill_execution_spec(uuid)` was strengthened with a fail-closed runtime linkage audit:
+- Every spell component with an `effect_key` must resolve to a canonical registry definition.
+- A registry definition alone is not treated as a working executor.
+- Control components are only considered routable for the currently implemented keys `freezing`, `ice_nova_root`, `paralysis`, and `stun`, and require a complete runtime contract (blocked actions, duration, resistance attribute/DC/formula, retest rule and stacking policy).
+- Periodic effects must declare the existing supported DOT/HOT resolver contract; unsupported elemental/compound/area hazards remain blocked.
+- Unsupported families such as defense mitigation, defense-check modifiers, action disruption, resource drain, compound effects and environmental hazards are explicitly blocked until a dedicated runtime exists.
+- Technique effect components remain blocked because the current generic effect executors are bound to `spell_cast_logs`; techniques need an action-log-origin effect executor rather than reusing the spell path.
+
+Verification against the live catalogue:
+- 95 spell specs and 42 technique specs.
+- 28 non-empty effect components are present; 27 originally referenced a registry key. The missing `movement_restriction` definition was added, and all 28 now have a registry entry.
+- Validator result: 0/95 spell specs and 0/42 technique specs are currently valid for execution.
+- Example blockers were verified for paralysis (萬鈞聖雷), ice-root (冰霜新星), environmental fire (焚空), armor penetration (穿甲箭), armor break (破甲居合), and defense break (破勢斬).
+- `character_effects` currently contains 0 rows, so no live character status was created or altered.
+
+This update does not enable any skill, approve any review, alter player resources, or claim that every status runtime is complete. The effect catalogue is now fully referenced by existing effect components, but the missing executor families and technique action-log bridge remain implementation work.
