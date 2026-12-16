@@ -1,0 +1,99 @@
+# INFINITE REALM Development Backlog
+
+Last updated: 2026-12-16
+
+## Operating rules
+
+- Continue implementation in priority order without asking for a confirmation after every small step.
+- Keep changes free/low-cost. Do not enable paid services.
+- Do not change game rules, invent missing spell/technique mechanics, or activate unreviewed specs.
+- Preserve the independent administrator review gate. A saved draft is not an approved executable skill.
+- Do not run destructive or irreversible data changes without explicit approval.
+- After each code change, run all available syntax/static checks. Clearly distinguish static checks from browser end-to-end tests.
+- Keep player API keys out of the database, browser storage, and logs.
+- If the work session disconnects, this file is the handoff point; background execution is not guaranteed.
+
+## Current measured skill catalogue state
+
+Live database snapshot checked 2026-12-16:
+
+| Source | Published source records | Spec records | Implemented | execution_allowed |
+|---|---:|---:|---:|---:|
+| Spells | 95 | 95 | 0 | 0 |
+| Techniques | 42 | 42 | 0 | 0 |
+
+Additional observations:
+- 3 spell specs are marked `gm_only`; the other 92 spell specs and all 42 technique specs are `needs_specification`.
+- 21 spell specs and 5 technique specs currently have `effect_components`.
+- Only one spell spec currently has `damage_dsl` (SPELL-SHD-005 / 暗影箭).
+- Catalogue publication is not the same as runtime implementation or approval.
+- The spell catalogue contains multiple mechanics families: direct/area damage, healing, shields, buffs/debuffs, control, DOT, summons, utility, spatial movement and rule interference.
+- The technique catalogue includes attacks, counters, defense/guard, control, movement, combos, armor break and other specialized actions.
+- Several mechanics are not inferable safely from names or prose alone. Keep those blocked until their exact mechanics and edge cases are specified.
+
+## Implemented foundation
+
+- Character spell learning and spell cast submission with server-side ownership, active-character, death/incapacitation, MP and combat AP checks.
+- Cast-time spell specification snapshots.
+- Structured damage DSL validator and typed damage resolver foundation.
+- 暗影箭 draft DSL; still disabled and not independently approved.
+- Spell range captured in the cast snapshot and checked server-side.
+- Server-side tile-based line-of-sight check and GM hit adjudication gate.
+- Legacy manual damage RPC guards for DSL-backed spells.
+- Character effects canonical table and shared effect dispatch for supported effect families.
+- Technique-aware attack rolls using server-read character proficiency and equipment bonuses.
+- Server-side technique damage resolver with server dice, MP charge, HP damage and duplicate-settlement guard.
+- Trusted counterattack path.
+- Grid combat movement and obstacle checks.
+- Skill spec validator and separate review UI.
+
+## Current gaps / next priorities
+
+### P0 — establish truthful runtime readiness and test gates
+- [x] Show each spell/technique's latest implementation readiness in its public catalogue card.
+- [ ] Verify the catalogue status query with a real signed-in browser session and anonymous session.
+- [ ] Add a persistent test matrix for every runtime resolver, including negative/authorization/idempotency cases.
+- [ ] Confirm GitHub Actions validation workflow actually runs on push and fix any CI issues.
+
+### P1 — finish the shared skill execution lifecycle
+- [ ] Trace cast/attack submission -> adjudication -> effect application -> tick/expiry -> combat log.
+- [ ] Ensure every effect is bound to the cast-time spec snapshot, source character, target, encounter and authorized GM/player.
+- [ ] Add supported target selection and effect-component execution UI for approved specs.
+- [ ] Ensure no manual damage path can bypass structured DSL or approved effect components.
+- [ ] Make AP/MP costs and miss/failure/refund behavior consistent with existing rules; do not invent new costs.
+- [ ] Verify idempotency and transaction rollback for each resolver.
+
+### P2 — direct spell damage
+- [ ] Complete a single-target direct-damage reference spell end-to-end (starting with 暗影箭 only after independent review).
+- [ ] Add structured area/multi-target resolution only after its targeting, grid, range, LOS and per-target behavior are specified.
+- [ ] Add element, resistance, armor, shield and true-damage test matrix.
+- [ ] Keep spells without complete snapshots blocked from automatic execution.
+
+### P3 — non-damage spells
+- [ ] Healing and instant damage components.
+- [ ] Shield creation/absorption/expiry.
+- [ ] Buff/debuff and effective attribute aggregation.
+- [ ] DOT/HOT tick timing, stacking, duration and death handling.
+- [ ] Control effects, resistance checks, break conditions and expiry.
+- [ ] Summon lifecycle, ownership, turn order, map placement and cleanup.
+- [ ] Utility, movement, spatial and rule-interference spells: explicit per-family contracts; do not treat these as ordinary damage.
+
+### P4 — techniques
+- [ ] Define structured technique execution contracts, separate from spell damage DSL.
+- [ ] Single-target attacks and damage pipeline.
+- [ ] Counters, defense/guard and reactions.
+- [ ] Combos/multi-hit, area attacks, charge and movement techniques.
+- [ ] Control, armor break, stagger/imbalance and other status effects.
+- [ ] Enforce weapon/category, learned status, conditions, AP/MP and proficiency from authoritative server data.
+- [ ] Ensure attack miss, interruption and reaction paths follow explicit source rules.
+
+### P5 — integrated verification
+- [ ] Browser E2E with separate player and GM accounts.
+- [ ] Verify spell cast, player attack, defense, counterattack, damage, effect tick and encounter end.
+- [ ] Verify realtime updates across two browser sessions.
+- [ ] Verify admin review gate and ensure no unapproved skill is executable.
+- [ ] Document all remaining unsupported mechanics.
+
+## Current implementation boundary
+
+A skill is not executable merely because it is published, has a formula, or has a saved spec. The server must verify a complete spec, implementation status, execution flag, component contract and independent review. Until then the UI must clearly identify it as catalogue-only / not automatically executable.
