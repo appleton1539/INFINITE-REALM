@@ -458,3 +458,14 @@ Verification against the live catalogue:
 - `character_effects` currently contains 0 rows, so no live character status was created or altered.
 
 This update does not enable any skill, approve any review, alter player resources, or claim that every status runtime is complete. The effect catalogue is now fully referenced by existing effect components, but the missing executor families and technique action-log bridge remain implementation work.
+
+
+## Technique damage DSL runtime v1
+
+A server-side technique damage DSL execution path is now installed for a deliberately narrow contract: exactly one direct, physical, `on_hit` component. Supported amount modes are fixed values, dice expressions, and attribute formulas. The evaluator reads attributes from the actor's effective server-side character stats and uses the existing secure damage-expression evaluator.
+
+The technique damage resolver now consumes the attack-time `technique_spec_snapshot`, checks that the snapshot spec ID and rule version still match the currently approved spec, verifies the learned technique and actor state, enforces GM/authorized AI resolution, charges the existing MP cost, and delegates mitigation/HP/shield/death/event handling to the canonical damage resolver. It no longer reads legacy `techniques.damage_dice` or `base_damage_bonus` for damage calculation. The internal evaluator is not directly executable by client roles; the private resolver is callable by authenticated only through the existing public wrapper, and anon is denied.
+
+The validator was updated so a technique with legacy damage dice cannot pass without a DSL; non-damage techniques and technique effect components remain blocked until their own action-log-origin executor is implemented. Candidate MAR-001 (直拳) was tested in a rollback-only transaction using a DSL derived from its existing 1D4 and +1 source values; the validator passed in that fixture. The transaction was rolled back, so no live spec or approval was created.
+
+**Important limits:** This is runtime infrastructure, not a declaration that any technique is ready. No independent skill review records exist; 0/42 techniques currently have implementation status `implemented`, execution enabled, or validator approval. There has been no signed-in public RPC/browser E2E. Multi-hit, area, counters, stance/preparation, armor penetration, control/status, buffs, shields as technique-origin effects, summons and non-damage techniques remain blocked. DDL was applied directly to the database and still needs a reconciled Supabase CLI migration.
