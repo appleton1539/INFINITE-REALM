@@ -14,10 +14,10 @@ from pathlib import Path
 
 
 SCRIPT_RE = re.compile(
-    r"<script\\b(?P<attrs>[^>]*)>(?P<body>[\\s\\S]*?)</script\\s*>",
+    r"<script\b(?P<attrs>[^>]*)>(?P<body>[\s\S]*?)</script\s*>",
     re.IGNORECASE,
 )
-MODULE_RE = re.compile(r"""\\btype\\s*=\\s*["']module["']""", re.IGNORECASE)
+MODULE_RE = re.compile(r"""\btype\s*=\s*["']module["']""", re.IGNORECASE)
 
 
 def main() -> int:
@@ -56,7 +56,7 @@ def main() -> int:
             )
             if result.returncode:
                 failures.append(
-                    f"script #{index} ({'module' if is_module else 'classic'}):\\n"
+                    f"script #{index} ({'module' if is_module else 'classic'}):\n"
                     f"{result.stdout}{result.stderr}"
                 )
             else:
@@ -66,7 +66,7 @@ def main() -> int:
                 )
 
     if failures:
-        print("\\n".join(failures))
+        print("\n".join(failures))
         return 1
 
     print(f"PASS: syntax checked {len(blocks)} inline script blocks in {html_path}")
