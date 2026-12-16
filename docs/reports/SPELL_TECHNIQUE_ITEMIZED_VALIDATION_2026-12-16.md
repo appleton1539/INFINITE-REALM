@@ -4,7 +4,7 @@
 - 資料來源：Supabase `public.combat_effect_specs` + `private.ir_validate_skill_execution_spec(id)`
 - 規格總數：137（法術 95、戰技 42）
 - 本表每列為資料庫當下驗證結果；「阻擋數」是該技能 blocker 數量，僅列出前 3 項作摘要。完整 blocker 請以規格編輯器／驗證器輸出為準。
-- 本表不代表技能已啟用；目前 0/137 通過完整驗證。
+- 本輪更新後，6/137 通過完整規格驗證（法術 0/95、戰技 6/42）；但獨立審核通過數仍為 0，因此自動執行數仍為 0。規格驗證通過不等於已正式啟用。
 
 | 類型 | 技能 ID | 名稱 | 實作狀態 | execution_allowed | 阻擋數 | 主要阻擋原因（最多 3 項） |
 |---|---|---|---|---|---:|---|
@@ -117,31 +117,38 @@
 | technique | KAT-005 | 月輪斬 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | KAT-006 | 破甲居合 | needs_specification | false | 11 | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；效果元件 armor_break 未明確核准執行 |
 | technique | KAT-007 | 影月斷 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
-| technique | MAR-001 | 直拳 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
-| technique | MAR-002 | 低踢 | needs_specification | false | 2 | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
-| technique | MAR-003 | 肘擊 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| technique | MAR-001 | 直拳 | implemented | true | 0 | — |
+| technique | MAR-002 | 低踢 | implemented | true | 0 | — |
+| technique | MAR-003 | 肘擊 | implemented | true | 0 | — |
 | technique | MAR-004 | 摔投 | needs_specification | false | 2 | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
 | technique | MAR-005 | 關節制壓 | needs_specification | false | 2 | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
 | technique | MAR-006 | 連環拳 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | MAR-007 | 鐵布衫 | needs_specification | false | 6 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true；效果元件 physical_damage_reduction_buff 未明確核准執行 |
 | technique | MAR-008 | 崩山肘 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
-| technique | PSM-001 | 棍擊 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| technique | PSM-001 | 棍擊 | implemented | true | 0 | — |
 | technique | PSM-002 | 架棍格擋 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | PSM-003 | 橫掃棍 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | PSM-004 | 連環棍打 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | PSM-005 | 崩岳重棍 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | PSM-006 | 震地棍 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
-| technique | SP-001 | 直刺 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| technique | SP-001 | 直刺 | implemented | true | 0 | — |
 | technique | SP-002 | 架槍 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SP-003 | 挑擊 | needs_specification | false | 2 | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SP-004 | 穿陣突刺 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SP-005 | 掃腿槍 | needs_specification | false | 2 | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SP-006 | 封鎖戰線 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SP-007 | 雷鳴貫穿 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
-| technique | SWR-001 | 斜斬 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| technique | SWR-001 | 斜斬 | implemented | true | 0 | — |
 | technique | SWR-002 | 格擋反擊 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SWR-003 | 突刺 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SWR-004 | 破勢斬 | needs_specification | false | 10 | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；效果元件 defense_break 未明確核准執行 |
 | technique | SWR-005 | 連環劍擊 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SWR-006 | 旋身斬 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
 | technique | SWR-007 | 流光斷空 | needs_specification | 未設定 | 2 | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+
+
+## 逐項清單更新註記（2026-12-16 後續）
+
+- 已更新六項戰技的即時驗證狀態：MAR-001、MAR-002、MAR-003、PSM-001、SP-001、SWR-001。六項均為 `implemented`、`execution_allowed=true`、完整 validator valid。
+- 其中 PSM-001、SP-001、SWR-001 需要符合武器類別的已裝備武器；目前資料庫沒有任何已發布武器，因此即使規格完整，實際攻擊仍會被武器檢查拒絕。
+- 六項均尚未取得獨立管理員核准；沒有建立審核紀錄，也沒有技能可自動執行。其他 36 項戰技仍未通過完整驗證；95 項法術仍未通過完整驗證。
