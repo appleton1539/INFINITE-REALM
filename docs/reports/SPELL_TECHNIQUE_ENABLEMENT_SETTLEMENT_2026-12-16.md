@@ -90,3 +90,150 @@
 - 本次資料庫變更若要正式部署，仍需補做 Supabase CLI migration 檔與 migration history 對帳。
 
 **最終判定：尚未達到啟用條件。** 此結算報告是本輪的即時稽核基線；下一輪應先完成戰技 action-log 效果執行器與 DSL 傷害結算，再用同一驗證器重新產生逐項結算表。
+
+
+## 八、逐項規格結算表（即時資料庫快照）
+
+> 每一列均直接取自最新技能規格的完整驗證器輸出。阻擋原因可能很多，表格完整列出；修復後必須重新產生本表，不能沿用舊快照。
+
+| 類型 | 技能 ID | 名稱 | 規格狀態 | 尚存問題 |
+|---|---|---|---|---|
+| 法術 | SPELL-ARC-001 | 占卜 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-002 | 祕法智力 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-003 | 冥想 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-004 | 閃現 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-005 | 大空間扭曲傳送術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-006 | 招喚餐點 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-007 | 空間袋 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-008 | 魔力偵查 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-009 | 混亂術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-010 | 奧術護盾 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-011 | 法術反制 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-012 | 瞬念施法 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-013 | 法力洪流 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-014 | 魔爆術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ARC-015 | 隱身術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-CMP-001 | 地獄浮現 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-CMP-002 | 萬鈞聖雷 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 resistance_attribute；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 blocked_action_categories；效果元件 1 缺少必要參數 duration_or_trigger_count；效果元件 1 缺少必要參數 retest_rule；效果元件 1 缺少必要參數 immunity_tags；control_runtime_contract_incomplete:paralysis |
+| 法術 | SPELL-CMP-003 | 熾雷光刃 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 damage_per_tick；效果元件 1 缺少必要參數 tick_interval；效果元件 1 缺少必要參數 duration_or_max_ticks；效果元件 1 缺少必要參數 stack_policy；效果元件 1 缺少必要參數 extinguish_conditions；效果元件 1 缺少必要參數 fire_resistance_interaction；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；第 2 個效果元件缺少 component_key；效果元件 2 未明確核准執行；效果元件 2 缺少 missing_fields 陣列；效果元件 2 缺少 resolved_parameters object；效果元件 2 缺少必要參數 resistance_attribute；效果元件 2 缺少必要參數 resistance_formula；效果元件 2 缺少必要參數 blocked_action_categories；效果元件 2 缺少必要參數 duration_or_trigger_count；效果元件 2 缺少必要參數 retest_rule；效果元件 2 缺少必要參數 immunity_tags；effect_family_executor_not_connected:damage_over_time:burning；control_runtime_contract_incomplete:paralysis |
+| 法術 | SPELL-CMP-004 | 三十又十九之死 | gm_only | GM-only 技能不可自動執行；missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-FIR-001 | 點燃 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 damage_per_tick；效果元件 1 缺少必要參數 tick_interval；效果元件 1 缺少必要參數 duration_or_max_ticks；效果元件 1 缺少必要參數 stack_policy；效果元件 1 缺少必要參數 extinguish_conditions；效果元件 1 缺少必要參數 fire_resistance_interaction；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:damage_over_time:burning |
+| 法術 | SPELL-FIR-002 | 火焰射線 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true；效果元件 continuous_fire_beam_damage 未明確核准執行；效果元件 continuous_fire_beam_damage 尚有未完成欄位；效果元件 continuous_fire_beam_damage 缺少 effect_key |
+| 法術 | SPELL-FIR-003 | 烈焰焚化 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 damage_per_tick；效果元件 1 缺少必要參數 tick_interval；效果元件 1 缺少必要參數 duration_or_max_ticks；效果元件 1 缺少必要參數 stack_policy；效果元件 1 缺少必要參數 extinguish_conditions；效果元件 1 缺少必要參數 fire_resistance_interaction；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:damage_over_time:burning |
+| 法術 | SPELL-FIR-004 | 火球術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-FIR-005 | 焰矢術 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 damage_per_tick；效果元件 1 缺少必要參數 tick_interval；效果元件 1 缺少必要參數 duration_or_max_ticks；效果元件 1 缺少必要參數 stack_policy；效果元件 1 缺少必要參數 extinguish_conditions；效果元件 1 缺少必要參數 fire_resistance_interaction；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:damage_over_time:burning |
+| 法術 | SPELL-FIR-006 | 炎爆術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-FIR-007 | 紅蓮新星 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 damage_per_tick；效果元件 1 缺少必要參數 tick_interval；效果元件 1 缺少必要參數 duration_or_max_ticks；效果元件 1 缺少必要參數 stack_policy；效果元件 1 缺少必要參數 extinguish_conditions；效果元件 1 缺少必要參數 fire_resistance_interaction；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:damage_over_time:burning |
+| 法術 | SPELL-FIR-008 | 烽火連城 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true；效果元件 fire_wall_hazard 未明確核准執行；效果元件 fire_wall_hazard 尚有未完成欄位；效果元件 fire_wall_hazard 缺少必要參數 geometry；效果元件 fire_wall_hazard 缺少必要參數 target_filter；效果元件 fire_wall_hazard 缺少必要參數 damage_per_tick_or_formula；效果元件 fire_wall_hazard 缺少必要參數 tick_frequency；效果元件 fire_wall_hazard 缺少必要參數 duration；效果元件 fire_wall_hazard 缺少必要參數 cover_and_resistance_interaction；效果元件 fire_wall_hazard 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:environmental_hazard:fire_zone |
+| 法術 | SPELL-FIR-009 | 炎龍之息 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-FIR-010 | 烈焰風暴 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true；效果元件 fire_storm_area_damage 未明確核准執行；效果元件 fire_storm_area_damage 尚有未完成欄位；效果元件 fire_storm_area_damage 缺少必要參數 geometry；效果元件 fire_storm_area_damage 缺少必要參數 target_filter；效果元件 fire_storm_area_damage 缺少必要參數 damage_per_tick_or_formula；效果元件 fire_storm_area_damage 缺少必要參數 tick_frequency；效果元件 fire_storm_area_damage 缺少必要參數 duration；效果元件 fire_storm_area_damage 缺少必要參數 cover_and_resistance_interaction；效果元件 fire_storm_area_damage 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:environmental_hazard:fire_zone |
+| 法術 | SPELL-FIR-011 | 焰湧 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 damage_per_tick；效果元件 1 缺少必要參數 tick_interval；效果元件 1 缺少必要參數 duration_or_max_ticks；效果元件 1 缺少必要參數 stack_policy；效果元件 1 缺少必要參數 extinguish_conditions；效果元件 1 缺少必要參數 fire_resistance_interaction；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；第 2 個效果元件缺少 component_key；效果元件 2 未明確核准執行；效果元件 2 缺少 missing_fields 陣列；效果元件 2 缺少 resolved_parameters object；效果元件 2 缺少必要參數 reduction_amount_or_ratio；效果元件 2 缺少必要參數 scope_local_or_global；效果元件 2 缺少必要參數 duration_or_attack_scope；效果元件 2 缺少必要參數 stack_policy；效果元件 2 缺少必要參數 armor_type_filter；效果元件 2 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:damage_over_time:burning；effect_family_executor_not_connected:defense_mitigation:armor_break |
+| 法術 | SPELL-FIR-012 | 熾燃升騰 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-FIR-013 | 焚空 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 geometry；效果元件 1 缺少必要參數 target_filter；效果元件 1 缺少必要參數 damage_per_tick_or_formula；效果元件 1 缺少必要參數 tick_frequency；效果元件 1 缺少必要參數 duration；效果元件 1 缺少必要參數 cover_and_resistance_interaction；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；第 2 個效果元件缺少 component_key；效果元件 2 未明確核准執行；效果元件 2 缺少 missing_fields 陣列；效果元件 2 缺少 resolved_parameters object；效果元件 2 缺少必要參數 target_filter；效果元件 2 缺少必要參數 movement_multiplier；效果元件 2 缺少必要參數 duration_rounds；效果元件 2 缺少必要參數 stack_policy；effect_family_executor_not_connected:environmental_hazard:fire_zone；control_effect_executor_not_supported:movement_restriction；control_runtime_contract_incomplete:movement_restriction |
+| 法術 | SPELL-HOL-001 | 照明術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-HOL-002 | 治療術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-HOL-003 | 淨化術 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-HOL-004 | 聖化 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-HOL-005 | 天國神判 | gm_only | GM-only 技能不可自動執行；missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-HOL-006 | 薩埵十二惡皆空 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ICE-001 | 寒冰箭 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 movement_multiplier；效果元件 1 缺少必要參數 duration；效果元件 1 缺少必要參數 stack_policy；效果元件 1 缺少必要參數 refresh_rule；control_effect_executor_not_supported:slow；control_runtime_contract_incomplete:slow |
+| 法術 | SPELL-ICE-002 | 冰霜新星 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 duration_rounds；效果元件 1 缺少必要參數 resistance_dc；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 retest_rule；效果元件 1 缺少必要參數 immunity_tags；效果元件 1 缺少必要參數 stack_policy；control_runtime_contract_incomplete:ice_nova_root |
+| 法術 | SPELL-ICE-003 | 寒冰屏障 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ICE-004 | 結冰 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ICE-005 | 凝結 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ICE-006 | 凝結之氣 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-ICE-007 | 零度扼殺 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 duration_rounds；效果元件 1 缺少必要參數 resistance_attribute；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 retest_triggers；效果元件 1 缺少必要參數 break_conditions；效果元件 1 缺少必要參數 immunity_tags；效果元件 1 缺少必要參數 post_expiry_effect_key；效果元件 1 缺少必要參數 post_expiry_parameters；control_runtime_contract_incomplete:freezing |
+| 法術 | SPELL-LGT-001 | 電弧 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 affected_action_categories；效果元件 1 缺少必要參數 penalty_values；效果元件 1 缺少必要參數 duration；效果元件 1 缺少必要參數 resistance_or_recovery；control_effect_executor_not_supported:off_balance；control_runtime_contract_incomplete:off_balance |
+| 法術 | SPELL-LGT-002 | 千雷怒嘯 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 resistance_attribute；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 blocked_action_categories；效果元件 1 缺少必要參數 duration_or_trigger_count；效果元件 1 缺少必要參數 retest_rule；效果元件 1 缺少必要參數 immunity_tags；control_runtime_contract_incomplete:paralysis |
+| 法術 | SPELL-LGT-003 | 閃電箭 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 resistance_attribute；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 blocked_action_categories；效果元件 1 缺少必要參數 duration_or_trigger_count；效果元件 1 缺少必要參數 retest_rule；效果元件 1 缺少必要參數 immunity_tags；control_runtime_contract_incomplete:paralysis |
+| 法術 | SPELL-LGT-004 | 閃電鏈 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 resistance_attribute；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 blocked_action_categories；效果元件 1 缺少必要參數 duration_or_trigger_count；效果元件 1 缺少必要參數 retest_rule；效果元件 1 缺少必要參數 immunity_tags；control_runtime_contract_incomplete:paralysis |
+| 法術 | SPELL-LGT-005 | 落雷術 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 resistance_attribute；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 blocked_action_categories；效果元件 1 缺少必要參數 duration_or_trigger_count；效果元件 1 缺少必要參數 retest_rule；效果元件 1 缺少必要參數 immunity_tags；control_runtime_contract_incomplete:paralysis |
+| 法術 | SPELL-LGT-006 | 充能 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-LGT-007 | 雷神天明閃 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 resistance_attribute；效果元件 1 缺少必要參數 resistance_formula；效果元件 1 缺少必要參數 blocked_action_categories；效果元件 1 缺少必要參數 duration_or_trigger_count；效果元件 1 缺少必要參數 retest_rule；效果元件 1 缺少必要參數 immunity_tags；第 2 個效果元件缺少 component_key；效果元件 2 未明確核准執行；效果元件 2 缺少 missing_fields 陣列；效果元件 2 缺少 resolved_parameters object；效果元件 2 缺少必要參數 penetration_amount_or_ratio；效果元件 2 缺少必要參數 damage_type_scope；效果元件 2 缺少必要參數 duration_or_attack_scope；效果元件 2 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；control_runtime_contract_incomplete:paralysis；effect_family_executor_not_connected:defense_mitigation:armor_penetration |
+| 法術 | SPELL-NAT-001 | 土牆 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-NAT-002 | 大地傀儡 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-NAT-003 | 浩然森羅 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-NAT-004 | 青山不語 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-NAT-005 | 藤鞭 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-NAT-006 | 岩崩 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-NAT-007 | 枯海狂沙 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-NAT-008 | 地震 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-OTH-001 | 萬咒皆終 | gm_only | GM-only 技能不可自動執行；missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-001 | 影斗篷 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-002 | 暗影之力 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-003 | 亡者復甦 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-004 | 靈魂石 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-005 | 暗影箭 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-006 | 製作治療石 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-007 | 製作靈魂之井 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-008 | 止心術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-009 | 死亡之門 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-010 | 暗影斗篷 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-011 | 恐懼術 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-012 | 恐懼嚎叫 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-013 | 屍爆術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-014 | 骨槍 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-015 | 骨矛 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-016 | 虛弱詛咒 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-017 | 侵蝕 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-018 | 終焉的倒數計時 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-019 | 褻瀆 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-SHD-020 | 死告天使 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-001 | 泥沼 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-002 | 水之鎖 | needs_specification | mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-003 | 控水術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-004 | 祈雨 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-005 | 洛水驚鴻 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-006 | 碧海潮生 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-007 | 水槍 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-008 | 水之波動 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-009 | 激流葬 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WAT-010 | 驅水 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 eligible_status_tags；效果元件 1 缺少必要參數 maximum_count；效果元件 1 缺少必要參數 targeting；效果元件 1 缺少必要參數 action_cost；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；effect_family_executor_not_connected:state_removal:cleanse |
+| 法術 | SPELL-WND-001 | 引風術 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WND-002 | 風刃 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WND-003 | 上升氣流 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 法術 | SPELL-WND-004 | 順風 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | BOW-001 | 穩定射擊 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | BOW-002 | 快速連射 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | BOW-003 | 蓄力射擊 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | BOW-004 | 牽制箭 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | BOW-005 | 穿甲箭 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；效果元件 armor_penetration 未明確核准執行；效果元件 armor_penetration 尚有未完成欄位；效果元件 armor_penetration 缺少必要參數 penetration_amount_or_ratio；效果元件 armor_penetration 缺少必要參數 damage_type_scope；效果元件 armor_penetration 缺少必要參數 duration_or_attack_scope；效果元件 armor_penetration 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；technique_effect_component_runtime_not_connected_to_combat_action_logs |
+| 戰技 | BOW-006 | 扇面散射 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | BOW-007 | 魔矢狙擊 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；第 1 個效果元件缺少 component_key；效果元件 1 未明確核准執行；效果元件 1 缺少 missing_fields 陣列；效果元件 1 缺少 resolved_parameters object；效果元件 1 缺少必要參數 penetration_amount_or_ratio；效果元件 1 缺少必要參數 damage_type_scope；效果元件 1 缺少必要參數 duration_or_attack_scope；效果元件 1 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；technique_effect_component_runtime_not_connected_to_combat_action_logs |
+| 戰技 | KAT-001 | 拔刀斬 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | KAT-002 | 回身斬 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | KAT-003 | 斷筋斬 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | KAT-004 | 居合架勢 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | KAT-005 | 月輪斬 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | KAT-006 | 破甲居合 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；效果元件 armor_break 未明確核准執行；效果元件 armor_break 尚有未完成欄位；效果元件 armor_break 缺少必要參數 reduction_amount_or_ratio；效果元件 armor_break 缺少必要參數 scope_local_or_global；效果元件 armor_break 缺少必要參數 duration_or_attack_scope；效果元件 armor_break 缺少必要參數 stack_policy；效果元件 armor_break 缺少必要參數 armor_type_filter；效果元件 armor_break 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；technique_effect_component_runtime_not_connected_to_combat_action_logs |
+| 戰技 | KAT-007 | 影月斷 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | MAR-001 | 直拳 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | MAR-002 | 低踢 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | MAR-003 | 肘擊 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | MAR-004 | 摔投 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | MAR-005 | 關節制壓 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | MAR-006 | 連環拳 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | MAR-007 | 鐵布衫 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true；效果元件 physical_damage_reduction_buff 未明確核准執行；效果元件 physical_damage_reduction_buff 尚有未完成欄位；效果元件 physical_damage_reduction_buff 缺少 effect_key；technique_effect_component_runtime_not_connected_to_combat_action_logs |
+| 戰技 | MAR-008 | 崩山肘 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | PSM-001 | 棍擊 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | PSM-002 | 架棍格擋 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | PSM-003 | 橫掃棍 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | PSM-004 | 連環棍打 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | PSM-005 | 崩岳重棍 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | PSM-006 | 震地棍 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SP-001 | 直刺 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SP-002 | 架槍 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SP-003 | 挑擊 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SP-004 | 穿陣突刺 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SP-005 | 掃腿槍 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SP-006 | 封鎖戰線 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SP-007 | 雷鳴貫穿 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SWR-001 | 斜斬 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SWR-002 | 格擋反擊 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SWR-003 | 突刺 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SWR-004 | 破勢斬 | needs_specification | 仍有未解決規格欄位；mechanics.execution_allowed 尚未明確設為 true；效果元件 defense_break 未明確核准執行；效果元件 defense_break 尚有未完成欄位；效果元件 defense_break 缺少必要參數 affected_defense_modes；效果元件 defense_break 缺少必要參數 reduction_amount_or_ratio；效果元件 defense_break 缺少必要參數 duration；效果元件 defense_break 缺少必要參數 stack_policy；效果元件 defense_break 尚未指定通用執行器類型（heal／damage／dot／hot／summon／remove_status／shield）；technique_effect_component_runtime_not_connected_to_combat_action_logs |
+| 戰技 | SWR-005 | 連環劍擊 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SWR-006 | 旋身斬 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+| 戰技 | SWR-007 | 流光斷空 | needs_specification | missing_fields 必須明確提供空陣列；mechanics.execution_allowed 尚未明確設為 true |
+
+共 137 項。所有列目前均未通過完整啟用驗證；GM-only 技能亦按既定規則保留為不可自動執行。
