@@ -168,3 +168,19 @@ A fresh read of the live database supersedes the earlier 6-candidate snapshot:
 - [ ] Complete the signed-in browser/public RPC E2E and reconcile SQL DDL into versioned Supabase CLI migrations.
 
 Current interpretation: 9/42 are specification-validator-valid candidates; 0/42 are independently approved or auto-executable. Do not report the previous 6/42 count as current.
+
+
+## 2026-12-17 — Technique attribute modifier runtime
+
+- [x] Add a private technique-origin attribute modifier executor using combat action-log snapshots and the existing canonical `character_effects` table.
+- [x] Support explicit buff/debuff values for STR/DEX/CON/INT/WIS/CHA/WIL/LUK with strict numeric bounds.
+- [x] Enforce explicit duration, target filter, resolved-parameter parity and stacking policy (independent/refresh/no_stack/replace).
+- [x] Preserve base character attributes; effective values continue to aggregate active effect metadata.
+- [x] Keep helper non-callable by authenticated and anon roles; invoke only through the trusted technique effect dispatcher.
+- [x] Extend the technique validator to accept the new modify_attribute buff/debuff runtime contract.
+- [x] Rollback-only validator fixture passed; live MAR-001 spec remained unchanged after rollback.
+- [ ] Add authenticated browser/public RPC E2E proving action-log -> attribute effect -> effective attribute -> expiry.
+- [ ] Add rollback fixtures for refresh/no_stack/replace/independent and same-action idempotency at the trusted dispatcher boundary.
+- [ ] Reconcile the direct SQL change into a versioned Supabase CLI migration.
+
+This adds runtime capability only; no technique spec values were invented or changed, and no candidate was approved or enabled.
