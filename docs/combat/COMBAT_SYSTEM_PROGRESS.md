@@ -238,3 +238,33 @@
 - 移除重複且已過時的第三輪接線紀錄。該段落錯誤記載 GM 申請仍需手動貼上攻擊紀錄 ID，與第四輪已完成的自動關聯功能矛盾。
 - 保留較新的第三輪接線盤點（含 RPC 權限核對）及第四輪自動關聯實作紀錄。
 - 本次僅整理文件，端到端完成度維持 0/13。
+
+
+## 2026-12-17 — 第五輪：普通武器／戰技／GM 傷害 resolver 差異審查
+
+### 審查範圍
+- 重新讀取 Supabase 與 Postgres 最佳實務技能。
+- 檢查 `public.resolve_combat_weapon_damage`、`public.resolve_combat_technique_damage`、`public.resolve_combat_damage_roll` 的 public wrapper 及 private SECURITY DEFINER 實作。
+- 本輪只讀取函式定義，沒有修改資料庫、玩家資料或技能規格。
+
+### 已確認共同防護
+- 三種傷害入口都要求登入，並鎖定攻擊紀錄及遭遇戰資料列。
+- 都只接受尚未結算的 `action_type='attack'` 且 `result='hit'`（GM 通用傷害另允許 spellcasting）。
+- 都檢查 `damage_resolution`，避免同一攻擊重複扣 HP。
+- 武器傷害從攻擊紀錄的 `weapon_snapshot` 讀骰式，不直接信任前端傳入骰式；並要求指定武器確實存在於該次攻擊快照。
+- 戰技傷害核對攻擊時的 technique_id、spec snapshot、rule_version、獨立審核 readiness、角色已學會且啟用、MP 已在攻擊階段預扣，並由 server-side DSL 計算傷害。
+- 三種入口最終都呼叫共同 `private.resolve_combat_damage`，由共同流程處理 mitigation、護盾、HP／死亡等結算；外層 resolver 寫回各自的 server roll／technique resolution 資料。
+
+### 找到的差異與風險
+- [ ] `private.resolve_combat_weapon_damage` 的授權條件目前只允許本場 GM、admin/super_admin，沒有戰技 resolver 已支援的玩家本人 PVP／counter attack 分支，也沒有 AI attack damage 授權分支。若設計預期玩家自行結算自己的 PVP／反擊武器傷害，該路徑會被拒絕；目前 GM 傷害卡片仍可代為結算。需要先確認實際遊戲流程及測試，不直接放寬權限。
+- [ ] 武器 resolver 未像戰技 resolver 一樣檢查攻擊者在傷害結算當下是否死亡／失能；但攻擊 log 已先成立，是否應允許已發出的攻擊在攻擊者後續失能後繼續結算，屬規則語意，不應直接加上檢查。
+- [ ] 武器與 GM 自訂傷害 resolver 都接受 GM 傳入額外護甲減傷；資料庫限制 0–100000，並非由角色裝備自動推導。需確認這個欄位是否純粹 GM 特殊裁定，避免一般玩家可控制。
+- [ ] GM 通用傷害 resolver 允許 `spellcasting` log，但法術另有獨立傷害入口；需再確認這是特定 GM 補救路徑或重複執行面，不能單憑存在就刪除。
+
+### 驗收結果
+- [x] 查明三種 resolver 的精確簽章及 public wrapper 委派目標。
+- [x] 確認武器骰式取自 server snapshot，戰技傷害取自攻擊時規格 snapshot 與 DSL。
+- [x] 確認重複結算防護及共同 damage resolver 呼叫。
+- [ ] 尚未執行 signed-in browser E2E、真實武器攻擊、PVP、反擊及 GM 傷害表單測試。
+- [ ] 尚未執行 rollback fixtures 驗證 HP、護盾、action log 與 damage event 原子性。
+- 本輪未修改程式或資料庫；0/13 端到端完成度維持不變。
