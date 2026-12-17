@@ -113,7 +113,7 @@
 - [x] 將目前端到端完成數設為 0/13；此數字只統計通過登入玩家／GM E2E 的完整垂直切片，不抹除已存在的後端基礎。
 - [x] 記錄新戰技批次幾何攻擊入口及其未登入拒絕測試。
 - [ ] 真實登入 GM／玩家瀏覽器 E2E。
-- [ ] 修正或明確限制 technique state ledger 兩張資料表的 RLS／schema exposure 風險。
+- [x] 完成 technique state ledger 兩張資料表的 ACL、schema USAGE 與函式權限審查；目前無直接玩家表權限，Data API schema exposure 設定仍待確認。
 
 ### 本次資料庫檢查
 - 42 個戰技的完整 validator pass：0。
@@ -135,7 +135,7 @@
 
 ### 本次審查發現、尚待處理
 - [ ] 追查 110 份歷史 patch 與 117 筆遠端 migration history 的版本差異；不可直接重播或刪除。
-- [ ] 核對 private.combat_technique_states 與 private.combat_technique_state_events 的所有讀寫函式、schema 權限與 RLS 最小權限政策。
+- [x] 已核對兩張私有表的直接讀寫函式、schema USAGE 與 ACL；RLS 尚未啟用，因目前透過受控 SECURITY DEFINER 存取，另待確認 Data API schema exposure。
 - [ ] 逐一追蹤戰鬥攻擊、防禦、傷害、狀態與法術／戰技執行器的實際呼叫鏈，標記未呼叫、被 gate 阻擋及重複入口。
 - [ ] 建立登入玩家與 GM 的瀏覽器端到端測試。
 
