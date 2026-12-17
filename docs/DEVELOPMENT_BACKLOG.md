@@ -201,3 +201,20 @@ This adds runtime capability only; no technique spec values were invented or cha
 - [ ] Install/use Supabase CLI in project workspace and reconcile remote migration history with committed `supabase/migrations` files.
 
 Current live counts remain 42 total / 9 validator-valid candidates / 0 independently approved / 0 auto-executable.
+
+
+## 2026-12-17 — Technique effect executor hardening
+
+- [x] Correct technique effect dispatcher source_instance_id to encounter instance_id for movement_restriction and defense_break.
+- [x] Reject null effect_type, duration_rounds and stack_policy in attribute modifier runtime.
+- [x] Apply remote migration `20261217044434_harden_technique_effect_context_and_validation`.
+- [x] Verify both dispatcher and attribute helper definitions after migration.
+- [x] Positive rollback-only fixture: modify_attribute STR +2 / 1 round / independent passed full validator after all required resolved_parameters were supplied.
+- [x] Negative fixture: validator correctly rejected missing resolved_parameters.source_id and effect_type.
+- [ ] Add signed-in end-to-end effect application tests for target debuff and self buff, including effect tick and expiry.
+- [ ] Implement non-damage technique action logs so guard/stance/charge techniques can execute without fabricating an attack hit.
+- [ ] Implement multi-hit and AoE as distinct server-side attack resolutions (not repeated damage calls against one idempotent log).
+- [ ] Implement reaction windows for parry/counter/brace/intercept and grapple/throw/escape lifecycle.
+- [ ] Reconcile all remote SQL migrations with committed `supabase/migrations` files using Supabase CLI.
+
+Live count remains 42 published / 42 specs / 9 validator-valid / 0 independent reviews / 0 auto-executable.
