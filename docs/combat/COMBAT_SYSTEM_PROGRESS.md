@@ -212,41 +212,6 @@
 - 未執行瀏覽器 E2E；端到端進度仍為 0/13。
 
 
-## 2026-12-17 — 第三輪：前端普通攻擊／防禦／傷害接線盤點
-
-### 檢查範圍
-- 讀取目前 main 分支 `index.html`（414,044 字元），靜態搜尋所有 Supabase RPC 呼叫與戰鬥 UI 事件委派。
-- 逐一核對玩家 HUD、GM 戰鬥面板、待防禦請求、反擊機會、待結算傷害與 GM 申請覆核的 UI 片段。
-- 本輪是靜態程式碼盤點，沒有執行瀏覽器或真實帳號操作。
-
-### 已確認前端接線
-- 玩家 HUD 的攻擊按鈕呼叫 `resolve_combat_attack_trusted`；使用者只能選目標、攻擊屬性與已學戰技，攻擊值、裝備、彈藥、射程、AP 等交伺服器處理。
-- GM 戰鬥面板亦呼叫同一 trusted attack RPC，並提供固定防禦／主動反應模式選項。
-- 玩家防禦按鈕呼叫 `resolve_combat_player_defense`；玩家可回應待處理防禦請求，前端會依閃避／格擋自動選擇 DEX／STR。
-- 玩家與 GM 面板均有反擊 UI，分別呼叫 `resolve_combat_counter_attack_trusted`。
-- GM 面板會顯示命中但尚未結算的攻擊，並依選擇走向 `resolve_combat_weapon_damage`、`resolve_combat_technique_damage` 或 `resolve_combat_damage_roll`。武器傷害使用攻擊當下快照，戰技傷害讀取正式資料，通用骰池僅保留 GM 特殊裁定用途。
-- 法術施放及待結算法術傷害另走獨立 RPC，不與普通攻擊傷害 UI 混用。
-- GM 申請覆核 UI 使用 `complete_combat_attack_request` 核對攻擊紀錄，拒絕則呼叫 `review_combat_action_request`。
-
-### 找到的未接線／待釐清項目
-- [ ] `submit_combat_attack_request` 在目前 `index.html` 中沒有任何 RPC 呼叫；前端玩家攻擊按鈕直接呼叫 `resolve_combat_attack_trusted`。需追查此 RPC 是否只供其他入口使用，或已成為無前端呼叫者的舊 API；本輪不刪除資料庫函式。
-- [ ] GM 申請覆核的「完成」流程要求人工貼上正式攻擊紀錄 ID；雖有資料庫核對，不過 UI 尚未自動關聯該申請對應的攻擊紀錄，容易貼錯或操作中斷。
-- [ ] 玩家 HUD 攻擊採固定防禦參數；玩家目標的主動防禦由待處理防禦請求另行回應。仍需實測 NPC、玩家目標兩種情境，確認 server-side 分流與狀態更新。
-- [ ] 傷害表單提供 GM 自訂骰池與固定加值；需再核對一般攻擊是否必須優先使用武器快照，以及無武器時的傷害規則，避免 GM 自訂欄位被誤當成玩家通用規則。
-- [ ] 前端成功後重新載入 encounter，但沒有瀏覽器測試確認 realtime、重複點擊、網路失敗後重試與重複結算防護的實際體驗。
-
-### 靜態驗收結果
-- `index.html` 共找到 58 個 Supabase RPC 呼叫點。
-- `resolve_combat_attack_trusted`：2 處（玩家 HUD、GM 面板）。
-- `resolve_combat_player_defense`：1 處（玩家防禦）。
-- `resolve_combat_counter_attack_trusted`：2 處（玩家 HUD、GM 面板）。
-- `resolve_combat_damage_roll`：1 處（GM 通用傷害裁定分支）。
-- `resolve_combat_weapon_damage`：1 處（GM 武器快照傷害分支）。
-- `resolve_combat_technique_damage`：1 處（GM 戰技傷害分支）。
-- `submit_combat_attack_request`：0 處；僅能確認前端沒有呼叫，不能據此判斷 DB 函式可刪除。
-- 未執行瀏覽器 E2E；里程碑 5、6 仍為進行中，端到端完成度維持 0/13。
-
-
 ## 2026-12-17 — 第四輪：GM 攻擊申請自動關聯攻擊紀錄
 
 ### 查明原本已存在的資料庫能力
@@ -267,3 +232,9 @@
 - 本次只修改前端 `index.html`，沒有資料庫 schema／RPC 變更。
 - 尚未執行瀏覽器登入 E2E、GM 申請操作與即時同步測試；不能宣稱 UI 實際流程已通過。
 - 戰鬥端到端里程碑仍維持 0 / 13（0%）。
+
+
+## 文件整理紀錄
+- 移除重複且已過時的第三輪接線紀錄。該段落錯誤記載 GM 申請仍需手動貼上攻擊紀錄 ID，與第四輪已完成的自動關聯功能矛盾。
+- 保留較新的第三輪接線盤點（含 RPC 權限核對）及第四輪自動關聯實作紀錄。
+- 本次僅整理文件，端到端完成度維持 0/13。
