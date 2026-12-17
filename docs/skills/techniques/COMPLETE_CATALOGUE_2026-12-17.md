@@ -2,7 +2,7 @@
 
 更新：2026-12-17
 
-本文件逐項保留 42 項已發布戰技的來源描述、武器限制、動作條件、現行 mechanics、規格版本及 validator 結果。Validator 通過僅代表規格符合目前結構檢查；不代表戰技執行器已涵蓋其全部行為，也不代表已獲獨立核准。
+42 項戰技逐項保留來源描述、武器限制、動作條件與資料庫 mechanics。Validator 通過不代表特殊動作 runtime 已完整接線，也不代表已獲獨立核准。
 
 ## 穩定射擊（BOW-001）
 
@@ -14,7 +14,7 @@
 ### 原始效果
 穩定射出一箭；傷害較低，優勢在遠距離與安全輸出。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -57,22 +57,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 快速連射（BOW-002）
 
 - 階級：D；武器：弓；類型：連射
 - MP：0；傷害基值：1；屬性：DEX × 0.3；骰式：1D4
 - 動作條件：主動動作；兩箭
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 快速射出兩箭，每箭分別命中判定；單箭傷害低於普通射擊。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -99,16 +98,20 @@
   "action_mode": "multi_hit",
   "design_notes": "來源原文：快速射出兩箭，每箭分別命中判定；單箭傷害低於普通射擊。；動作條件：主動動作；兩箭；武器：弓。距離採武器類別暫定值 10m（assistant_default），待獨立審核。",
   "range_meters": 10,
-  "missing_fields": [],
+  "missing_fields": [
+    "two_independent_attack_rolls",
+    "two_arrow_ammunition_consumption",
+    "per_hit_damage_and_interruption"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "multi_hit_action_point_schedule",
-    "per_hit_target_and_hit_roll_binding",
-    "per_hit_damage_and_interruption_lifecycle"
+    "two_independent_attack_rolls",
+    "two_arrow_ammunition_consumption",
+    "per_hit_damage_and_interruption"
   ],
   "ammunition_requirement": {
     "quantity": 1,
@@ -121,25 +124,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 蓄力射擊（BOW-003）
 
 - 階級：D；武器：弓；類型：蓄力
 - MP：0；傷害基值：3；屬性：STR × 0.55；骰式：1D6
 - 動作條件：消耗額外時間蓄力
-- 規格版本：5；狀態：specified；Validator：未通過
+- 規格版本：6；狀態：implemented；Validator：通過
 
 ### 原始效果
 以較長瞄準時間換取較高物理傷害；蓄力期間可能受干擾。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -153,48 +156,65 @@
       {
         "amount": {
           "mode": "attribute_formula",
-          "expression": "3+STR*0.550+1d6"
+          "expression": "3+STR*0.55+1d6"
         },
         "origin": "direct",
         "trigger": "on_hit",
         "damage_class": "physical",
-        "component_key": "bow_003_damage"
+        "component_key": "bow_003_base_damage"
       }
     ],
     "schema_version": "1.0"
   },
-  "action_mode": "stateful_action",
-  "design_notes": "來源原文：以較長瞄準時間換取較高物理傷害；蓄力期間可能受干擾。；動作條件：消耗額外時間蓄力；武器：弓。距離採武器類別暫定值 10m（assistant_default），待獨立審核。",
+  "state_kind": "charge",
+  "action_mode": "attack",
+  "design_notes": "恢復既有已接線蓄力狀態：蓄力額外消耗1 AP，攻擊2 AP；蓄力額外+1d6物理傷害；狀態維持1回合；受到實際HP傷害中斷；命中／未命中／防禦／反擊均在攻擊嘗試時消耗。10m弓射程沿用BOW-001。",
   "range_meters": 10,
+  "state_action": {
+    "trigger": "next_matching_technique_attack",
+    "consume_on": "attack_attempt",
+    "effect_type": "charge_damage_bonus",
+    "stack_policy": "max",
+    "target_filter": "self",
+    "duration_rounds": 1,
+    "damage_bonus_dsl": {
+      "components": [
+        {
+          "amount": {
+            "mode": "dice",
+            "expression": "1d6"
+          },
+          "origin": "direct",
+          "trigger": "on_hit",
+          "damage_class": "physical",
+          "component_key": "charge_extra_d6"
+        }
+      ],
+      "schema_version": "1.0"
+    },
+    "action_point_cost": 1,
+    "interrupt_on_hp_damage": true
+  },
   "missing_fields": [],
   "schema_version": "1.0",
-  "execution_policy": "manual_gm_adjudication_required",
-  "execution_allowed": false,
+  "execution_allowed": true,
   "weapon_requirement": "equipped_weapon",
-  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
-  "gm_adjudicated_fields": [
-    "state_duration_and_maintenance",
-    "state_trigger_and_consumption_conditions",
-    "interruption_and_recovery_rules"
-  ],
+  "state_duration_rounds": 1,
   "ammunition_requirement": {
     "quantity": 1,
     "name_pattern": "箭",
     "item_category": "consumable"
-  },
-  "source_action_condition": "消耗額外時間蓄力",
-  "specification_completion": "complete_with_manual_gm_adjudication"
+  }
 }
 ```
 
 ### 驗證阻擋
-- technique_damage_dsl_current_runtime_requires_action_mode_attack
+- 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 牽制箭（BOW-004）
 
@@ -206,7 +226,7 @@
 ### 原始效果
 命中後降低目標移動效率或迫使其改變路線；傷害偏低。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -269,22 +289,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 穿甲箭（BOW-005）
 
 - 階級：C；武器：弓；類型：破甲
 - MP：0；傷害基值：2；屬性：STR × 0.4；骰式：1D6
 - 動作條件：需具備合適箭矢
-- 規格版本：5；狀態：specified；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 針對護甲弱點射擊；只降低部分護甲效益，不直接無視防禦。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -311,16 +330,22 @@
   "action_mode": "control",
   "design_notes": "來源原文：針對護甲弱點射擊；只降低部分護甲效益，不直接無視防禦。；動作條件：需具備合適箭矢；武器：弓。距離採武器類別暫定值 10m（assistant_default），待獨立審核。",
   "range_meters": 10,
-  "missing_fields": [],
+  "missing_fields": [
+    "armor_reduction_amount_or_ratio",
+    "duration_or_single_attack_scope",
+    "followup_attack_scope",
+    "armor_slot_or_global_scope"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "control_resistance_formula",
-    "effect_magnitude_and_duration",
-    "escape_or_recovery_conditions"
+    "armor_reduction_amount_or_ratio",
+    "duration_or_single_attack_scope",
+    "followup_attack_scope",
+    "armor_slot_or_global_scope"
   ],
   "ammunition_requirement": {
     "quantity": 1,
@@ -333,25 +358,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 扇面散射（BOW-006）
 
 - 階級：B；武器：弓；類型：範圍攻擊
 - MP：0；傷害基值：1；屬性：DEX × 0.35；骰式：1D4
 - 動作條件：需有多支箭矢；扇形範圍
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 對扇形區域內多個目標射擊；傷害分散且受掩體影響。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -378,16 +403,20 @@
   "action_mode": "area_attack",
   "design_notes": "來源原文：對扇形區域內多個目標射擊；傷害分散且受掩體影響。；動作條件：需有多支箭矢；扇形範圍；武器：弓。距離採武器類別暫定值 10m（assistant_default），待獨立審核。",
   "range_meters": 10,
-  "missing_fields": [],
+  "missing_fields": [
+    "fan_shape_and_grid_footprint",
+    "maximum_targets_and_per_target_resolution",
+    "multi_arrow_ammunition_consumption"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "area_shape_and_grid_footprint",
+    "fan_shape_and_grid_footprint",
     "maximum_targets_and_per_target_resolution",
-    "ally_and_caster_exclusion_rules"
+    "multi_arrow_ammunition_consumption"
   ],
   "ammunition_requirement": {
     "quantity": 1,
@@ -400,26 +429,26 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 - technique_damage_dsl_current_runtime_requires_single_target
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 魔矢狙擊（BOW-007）
 
 - 階級：A；武器：弓；類型：魔力強化
 - MP：4；傷害基值：4；屬性：DEX × 0.75；骰式：2D6
 - 動作條件：消耗 MP；完整瞄準一回合
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：10；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 將魔力附著於箭矢，提升穿透與爆發；瞄準期間容易被打斷。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -447,11 +476,20 @@
   "design_notes": "來源原文：將魔力附著於箭矢，提升穿透與爆發；瞄準期間容易被打斷。；動作條件：消耗 MP；完整瞄準一回合；武器：弓。距離採武器類別暫定值 10m（assistant_default），待獨立審核。",
   "range_meters": 10,
   "missing_fields": [
-    "aiming_state_runtime_and_interruption"
+    "aiming_state_runtime_and_interruption",
+    "penetration_amount_and_scope",
+    "shield_and_defense_interaction"
   ],
   "schema_version": "1.0",
-  "execution_allowed": true,
+  "execution_policy": "manual_gm_adjudication_required",
+  "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "aiming_state_runtime_and_interruption",
+    "penetration_amount_and_scope",
+    "shield_and_defense_interaction"
+  ],
   "ammunition_requirement": {
     "quantity": 1,
     "name_pattern": "箭",
@@ -465,10 +503,9 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 拔刀斬（KAT-001）
 
@@ -480,7 +517,7 @@
 ### 原始效果
 拔刀瞬間斬擊；若姿態條件不符則按普通斬擊處理。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -519,22 +556,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 回身斬（KAT-002）
 
 - 階級：D；武器：刀；類型：反擊
 - MP：0；傷害基值：2；屬性：DEX × 0.45；骰式：1D4
 - 動作條件：移動或閃避後
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 利用轉身慣性反擊；需要足夠空間。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -561,7 +597,11 @@
   "action_mode": "reaction",
   "design_notes": "來源原文：利用轉身慣性反擊；需要足夠空間。；動作條件：移動或閃避後；武器：刀。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "reaction_window_and_priority",
+    "reaction_resource_cost_and_once_per_round_limit",
+    "trigger_event_binding_and_counter_resolution"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
@@ -578,25 +618,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 斷筋斬（KAT-003）
 
 - 階級：D；武器：刀；類型：弱化
 - MP：0；傷害基值：1；屬性：DEX × 0.35；骰式：1D4
 - 動作條件：主動攻擊；命中肢體
-- 規格版本：5；狀態：specified；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 命中適當部位時降低目標移動能力；效果受護甲與體型影響。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -623,16 +663,24 @@
   "action_mode": "control",
   "design_notes": "來源原文：命中適當部位時降低目標移動能力；效果受護甲與體型影響。；動作條件：主動攻擊；命中肢體；武器：刀。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "valid_limb_hit_locations",
+    "movement_penalty_value",
+    "duration",
+    "armor_and_size_mitigation_formula",
+    "resistance_rule"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "control_resistance_formula",
-    "effect_magnitude_and_duration",
-    "escape_or_recovery_conditions"
+    "valid_limb_hit_locations",
+    "movement_penalty_value",
+    "duration",
+    "armor_and_size_mitigation_formula",
+    "resistance_rule"
   ],
   "source_action_condition": "主動攻擊；命中肢體",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -640,25 +688,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 居合架勢（KAT-004）
 
 - 階級：C；武器：刀；類型：架勢
 - MP：0；傷害基值：0；屬性：CON × 0；骰式：—
 - 動作條件：準備動作；維持至下次行動
-- 規格版本：3；狀態：specified；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 放棄當回合攻擊以等待時機；下一次拔刀攻擊獲得判定優勢，不直接增加大量傷害。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -670,17 +718,20 @@
   "action_mode": "stateful_action",
   "design_notes": "來源原文：放棄當回合攻擊以等待時機；下一次拔刀攻擊獲得判定優勢，不直接增加大量傷害。；動作條件：準備動作；維持至下次行動；武器：刀。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "stance_state_lifecycle",
+    "next_draw_attack_advantage_application",
+    "interruption_and_consumption"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "katana",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "state_duration_and_maintenance",
-    "state_trigger_and_consumption_conditions",
-    "interruption_and_recovery_rules",
-    "non_damage_effect_runtime_contract"
+    "stance_state_lifecycle",
+    "next_draw_attack_advantage_application",
+    "interruption_and_consumption"
   ],
   "source_action_condition": "準備動作；維持至下次行動",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -688,25 +739,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_non_damage_effect_executor_not_connected
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 月輪斬（KAT-005）
 
 - 階級：C；武器：刀；類型：範圍攻擊
 - MP：0；傷害基值：2；屬性：DEX × 0.45；骰式：1D6
 - 動作條件：主動攻擊；近身範圍
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以弧形刀路攻擊身前目標；可同時威脅多名敵人但需分別判定。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -733,14 +784,18 @@
   "action_mode": "area_attack",
   "design_notes": "來源原文：以弧形刀路攻擊身前目標；可同時威脅多名敵人但需分別判定。；動作條件：主動攻擊；近身範圍；武器：刀。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "arc_shape_and_grid_footprint",
+    "maximum_targets_and_per_target_resolution",
+    "ally_and_caster_exclusion_rules"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "area_shape_and_grid_footprint",
+    "arc_shape_and_grid_footprint",
     "maximum_targets_and_per_target_resolution",
     "ally_and_caster_exclusion_rules"
   ],
@@ -750,26 +805,26 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 - technique_damage_dsl_current_runtime_requires_single_target
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 破甲居合（KAT-006）
 
 - 階級：B；武器：刀；類型：破甲
 - MP：0；傷害基值：2；屬性：STR × 0.5；骰式：1D6
 - 動作條件：需一回合準備；單體攻擊
-- 規格版本：5；狀態：specified；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 集中斬擊護甲接縫；命中後降低目標局部防護，不等於完全破甲。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -796,16 +851,24 @@
   "action_mode": "control",
   "design_notes": "來源原文：集中斬擊護甲接縫；命中後降低目標局部防護，不等於完全破甲。；動作條件：需一回合準備；單體攻擊；武器：刀。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "hit_location_selection",
+    "local_armor_reduction_amount",
+    "duration_or_attack_scope",
+    "stack_policy",
+    "preparation_interruption_rule"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "control_resistance_formula",
-    "effect_magnitude_and_duration",
-    "escape_or_recovery_conditions"
+    "hit_location_selection",
+    "local_armor_reduction_amount",
+    "duration_or_attack_scope",
+    "stack_policy",
+    "preparation_interruption_rule"
   ],
   "source_action_condition": "需一回合準備；單體攻擊",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -813,25 +876,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 影月斷（KAT-007）
 
 - 階級：A；武器：刀；類型：魔力強化
 - MP：3；傷害基值：4；屬性：DEX × 0.65；骰式：2D6
 - 動作條件：消耗 MP；短暫蓄力
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 魔力強化的高速斬擊；具有較高爆發，但消耗 MP 且需近身。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -862,8 +925,13 @@
     "charge_state_duration_and_interruption"
   ],
   "schema_version": "1.0",
-  "execution_allowed": true,
+  "execution_policy": "manual_gm_adjudication_required",
+  "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "charge_state_duration_and_interruption"
+  ],
   "source_action_condition": "消耗 MP；短暫蓄力"
 }
 ```
@@ -872,10 +940,9 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 直拳（MAR-001）
 
@@ -887,7 +954,7 @@
 ### 原始效果
 基本拳擊；不需裝備武器，傷害低於多數武器戰技。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -924,10 +991,9 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 低踢（MAR-002）
 
@@ -939,7 +1005,7 @@
 ### 原始效果
 攻擊下盤；命中後可輕微影響移動或站姿。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -997,10 +1063,9 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 肘擊（MAR-003）
 
@@ -1012,7 +1077,7 @@
 ### 原始效果
 近距離短促打擊；需要貼近目標。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1049,22 +1114,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 摔投（MAR-004）
 
 - 階級：D；武器：徒手；類型：摔投
 - MP：0；傷害基值：1；屬性：STR × 0.35；骰式：1D4
 - 動作條件：需先進入擒抱距離；對抗判定
-- 規格版本：5；狀態：specified；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 力量或敏捷對抗成功後將目標摔倒；傷害有限，主要價值是控制。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1091,16 +1155,22 @@
   "action_mode": "control",
   "design_notes": "來源原文：力量或敏捷對抗成功後將目標摔倒；傷害有限，主要價值是控制。；動作條件：需先進入擒抱距離；對抗判定；武器：徒手。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "opposed_check_formula_and_attribute_choice",
+    "target_size_or_mass_restrictions",
+    "prone_condition_and_recovery",
+    "throw_distance_and_landing_rules"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "unarmed",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "control_resistance_formula",
-    "effect_magnitude_and_duration",
-    "escape_or_recovery_conditions"
+    "opposed_check_formula_and_attribute_choice",
+    "target_size_or_mass_restrictions",
+    "prone_condition_and_recovery",
+    "throw_distance_and_landing_rules"
   ],
   "source_action_condition": "需先進入擒抱距離；對抗判定",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1108,25 +1178,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 關節制壓（MAR-005）
 
 - 階級：C；武器：徒手；類型：擒拿
 - MP：0；傷害基值：0；屬性：STR × 0；骰式：—
 - 動作條件：擒抱成功後；持續對抗
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 限制目標一處肢體；目標可用力量或敏捷對抗掙脫。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1138,17 +1208,26 @@
   "action_mode": "control",
   "design_notes": "來源原文：限制目標一處肢體；目標可用力量或敏捷對抗掙脫。；動作條件：擒抱成功後；持續對抗；武器：徒手。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "limb_action_restrictions",
+    "opposed_check_formula",
+    "escape_attempt_timing",
+    "duration_or_maintenance_cost",
+    "contact_requirement",
+    "limb_injury_rule"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "unarmed",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "control_resistance_formula",
-    "effect_magnitude_and_duration",
-    "escape_or_recovery_conditions",
-    "non_damage_effect_runtime_contract"
+    "limb_action_restrictions",
+    "opposed_check_formula",
+    "escape_attempt_timing",
+    "duration_or_maintenance_cost",
+    "contact_requirement",
+    "limb_injury_rule"
   ],
   "source_action_condition": "擒抱成功後；持續對抗",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1156,25 +1235,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_non_damage_effect_executor_not_connected
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 連環拳（MAR-006）
 
 - 階級：C；武器：徒手；類型：連擊
 - MP：0；傷害基值：1；屬性：DEX × 0.3；骰式：1D4
 - 動作條件：主動動作；最多三段
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 多段攻擊，每段單獨判定；每段傷害低，且可能因受擊中斷。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1201,16 +1280,20 @@
   "action_mode": "multi_hit",
   "design_notes": "來源原文：多段攻擊，每段單獨判定；每段傷害低，且可能因受擊中斷。；動作條件：主動動作；最多三段；武器：徒手。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "three_hit_action_point_schedule",
+    "per_hit_target_and_hit_roll_binding",
+    "per_hit_interruption_lifecycle"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "unarmed",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "multi_hit_action_point_schedule",
+    "three_hit_action_point_schedule",
     "per_hit_target_and_hit_roll_binding",
-    "per_hit_damage_and_interruption_lifecycle"
+    "per_hit_interruption_lifecycle"
   ],
   "source_action_condition": "主動動作；最多三段",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1218,73 +1301,67 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 鐵布衫（MAR-007）
 
 - 階級：B；武器：徒手／防禦；類型：防禦
 - MP：0；傷害基值：0；屬性：CON × 0；骰式：—
 - 動作條件：消耗主要動作；持續短時間
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：5；狀態：implemented；Validator：通過
 
 ### 原始效果
 以體質與呼吸控制降低受到的物理傷害；不能抵銷法術或特殊穿透效果。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
-  "ap_cost": 2,
-  "mp_cost": 0,
-  "targeting": {
-    "mode": "single_target",
-    "requires_map_position": true
-  },
+  "state_kind": "preparation",
   "action_mode": "stateful_action",
-  "design_notes": "來源原文：以體質與呼吸控制降低受到的物理傷害；不能抵銷法術或特殊穿透效果。；動作條件：消耗主要動作；持續短時間；武器：徒手／防禦。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
-  "range_meters": 1.5,
+  "design_notes": "恢復既有已接線鐵布衫準備狀態：assistant_default 減免一般物理傷害20%，持續1回合，AP 2；不影響法術、真實傷害或特殊穿透；同類狀態取最高值不疊加。數值仍須獨立審核。",
+  "state_action": {
+    "trigger": "while_active",
+    "effect_type": "physical_damage_reduction",
+    "stack_policy": "max",
+    "target_filter": "self",
+    "duration_rounds": 1,
+    "damage_class_scope": "physical",
+    "interrupt_on_hp_damage": false,
+    "damage_reduction_percent": 20
+  },
   "missing_fields": [],
   "schema_version": "1.0",
-  "execution_policy": "manual_gm_adjudication_required",
-  "execution_allowed": false,
-  "weapon_requirement": "equipped_weapon",
-  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
-  "gm_adjudicated_fields": [
-    "state_duration_and_maintenance",
-    "state_trigger_and_consumption_conditions",
-    "interruption_and_recovery_rules",
-    "non_damage_effect_runtime_contract"
-  ],
-  "source_action_condition": "消耗主要動作；持續短時間",
-  "specification_completion": "complete_with_manual_gm_adjudication"
+  "action_point_cost": 2,
+  "execution_allowed": true,
+  "state_duration_rounds": 1
 }
 ```
 
 ### 驗證阻擋
-- technique_non_damage_effect_executor_not_connected
+- 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 崩山肘（MAR-008）
 
 - 階級：A；武器：徒手；類型：魔力強化
 - MP：2；傷害基值：3；屬性：STR × 0.6；骰式：1D8
 - 動作條件：消耗 MP；近身蓄力
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以魔力強化肘擊造成高衝擊；需貼身並消耗 MP，作為少數爆發型體術。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1315,8 +1392,13 @@
     "charge_state_duration_and_interruption"
   ],
   "schema_version": "1.0",
-  "execution_allowed": true,
+  "execution_policy": "manual_gm_adjudication_required",
+  "execution_allowed": false,
   "weapon_requirement": "unarmed",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "charge_state_duration_and_interruption"
+  ],
   "source_action_condition": "消耗 MP；近身蓄力"
 }
 ```
@@ -1325,10 +1407,9 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 棍擊（PSM-001）
 
@@ -1340,7 +1421,7 @@
 ### 原始效果
 以棍身進行基本打擊；攻擊距離略長於徒手，但傷害仍低於多數武器技。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1377,22 +1458,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 架棍格擋（PSM-002）
 
 - 階級：D；武器：棍；類型：防禦／格擋
 - MP：0；傷害基值：0；屬性：CON × 0；骰式：—
 - 動作條件：反應；受到近戰攻擊時
-- 規格版本：3；狀態：specified；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以棍身卸開攻擊；成功判定後降低本次受到的物理傷害，不直接造成傷害。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1404,7 +1484,11 @@
   "action_mode": "reaction",
   "design_notes": "來源原文：以棍身卸開攻擊；成功判定後降低本次受到的物理傷害，不直接造成傷害。；動作條件：反應；受到近戰攻擊時；武器：棍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "reaction_window_and_priority",
+    "guard_check_formula",
+    "damage_reduction_formula_and_reaction_consumption"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
@@ -1412,9 +1496,8 @@
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
     "reaction_window_and_priority",
-    "reaction_resource_cost_and_once_per_round_limit",
-    "trigger_event_binding_and_counter_resolution",
-    "non_damage_effect_runtime_contract"
+    "guard_check_formula",
+    "damage_reduction_formula_and_reaction_consumption"
   ],
   "source_action_condition": "反應；受到近戰攻擊時",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1422,25 +1505,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_non_damage_effect_executor_not_connected
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 橫掃棍（PSM-003）
 
 - 階級：D；武器：棍；類型：範圍／失衡
 - MP：0；傷害基值：1；屬性：STR × 0.35；骰式：1D4
 - 動作條件：主動攻擊；近身範圍
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以棍身橫掃對手下盤；命中後可造成輕微失衡，傷害偏低。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1467,16 +1550,20 @@
   "action_mode": "area_attack",
   "design_notes": "來源原文：以棍身橫掃對手下盤；命中後可造成輕微失衡，傷害偏低。；動作條件：主動攻擊；近身範圍；武器：棍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "sweep_area_footprint",
+    "per_target_hit_and_imbalance_resolution",
+    "resistance_and_duration"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "area_shape_and_grid_footprint",
-    "maximum_targets_and_per_target_resolution",
-    "ally_and_caster_exclusion_rules"
+    "sweep_area_footprint",
+    "per_target_hit_and_imbalance_resolution",
+    "resistance_and_duration"
   ],
   "source_action_condition": "主動攻擊；近身範圍",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1484,26 +1571,26 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 - technique_damage_dsl_current_runtime_requires_single_target
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 連環棍打（PSM-004）
 
 - 階級：C；武器：棍；類型：連擊
 - MP：0；傷害基值：1；屬性：DEX × 0.3；骰式：1D4
 - 動作條件：主動動作；最多兩段
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 連續以棍身打擊，每段獨立命中判定；單段傷害較低，容易被格擋或中斷。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1530,16 +1617,20 @@
   "action_mode": "multi_hit",
   "design_notes": "來源原文：連續以棍身打擊，每段獨立命中判定；單段傷害較低，容易被格擋或中斷。；動作條件：主動動作；最多兩段；武器：棍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "two_hit_action_point_schedule",
+    "per_hit_target_and_hit_roll_binding",
+    "per_hit_interruption_lifecycle"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "multi_hit_action_point_schedule",
+    "two_hit_action_point_schedule",
     "per_hit_target_and_hit_roll_binding",
-    "per_hit_damage_and_interruption_lifecycle"
+    "per_hit_interruption_lifecycle"
   ],
   "source_action_condition": "主動動作；最多兩段",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1547,25 +1638,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 崩岳重棍（PSM-005）
 
 - 階級：B；武器：棍；類型：重擊／破勢
 - MP：0；傷害基值：2；屬性：STR × 0.45；骰式：1D6
 - 動作條件：主動攻擊；需雙手持棍
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以全身力量揮出重擊；可對護盾或防禦架勢施加較高破勢壓力，但前搖明顯。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1593,11 +1684,20 @@
   "design_notes": "來源原文：以全身力量揮出重擊；可對護盾或防禦架勢施加較高破勢壓力，但前搖明顯。；動作條件：主動攻擊；需雙手持棍；武器：棍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
   "missing_fields": [
-    "two_handed_weapon_equipment_enforcement"
+    "two_handed_weapon_equipment_enforcement",
+    "windup_and_interruption_rule",
+    "shield_or_guard_break_pressure_formula"
   ],
   "schema_version": "1.0",
-  "execution_allowed": true,
+  "execution_policy": "manual_gm_adjudication_required",
+  "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "two_handed_weapon_equipment_enforcement",
+    "windup_and_interruption_rule",
+    "shield_or_guard_break_pressure_formula"
+  ],
   "source_action_condition": "主動攻擊；需雙手持棍"
 }
 ```
@@ -1606,22 +1706,21 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 震地棍（PSM-006）
 
 - 階級：A；武器：棍；類型：魔力強化／範圍
 - MP：2；傷害基值：3；屬性：STR × 0.55；骰式：1D6
 - 動作條件：消耗 MP；雙手持棍並蓄力
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 將少量魔力導入棍身後重擊地面，對近距離範圍造成衝擊與失衡；傷害低於同級高爆發法術。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1648,7 +1747,11 @@
   "action_mode": "area_attack",
   "design_notes": "來源原文：將少量魔力導入棍身後重擊地面，對近距離範圍造成衝擊與失衡；傷害低於同級高爆發法術。；動作條件：消耗 MP；雙手持棍並蓄力；武器：棍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "area_shape_and_grid_footprint",
+    "per_target_damage_and_imbalance_resolution",
+    "charge_and_two_handed_weapon_enforcement"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
@@ -1656,8 +1759,8 @@
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
     "area_shape_and_grid_footprint",
-    "maximum_targets_and_per_target_resolution",
-    "ally_and_caster_exclusion_rules"
+    "per_target_damage_and_imbalance_resolution",
+    "charge_and_two_handed_weapon_enforcement"
   ],
   "source_action_condition": "消耗 MP；雙手持棍並蓄力",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1665,14 +1768,14 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 - technique_damage_dsl_current_runtime_requires_single_target
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 直刺（SP-001）
 
@@ -1684,7 +1787,7 @@
 ### 原始效果
 以槍尖進行直接刺擊；保持距離是主要優勢。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1721,22 +1824,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 架槍（SP-002）
 
 - 階級：D；武器：槍／長柄武器；類型：迎擊
 - MP：0；傷害基值：1；屬性：DEX × 0.35；骰式：1D4
 - 動作條件：準備動作；迎擊突進者
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 建立迎擊姿態；敵人進入槍尖範圍時可反應攻擊。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1763,15 +1865,19 @@
   "action_mode": "reaction",
   "design_notes": "來源原文：建立迎擊姿態；敵人進入槍尖範圍時可反應攻擊。；動作條件：準備動作；迎擊突進者；武器：槍／長柄武器。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "stance_setup_and_duration",
+    "reaction_window_and_priority",
+    "trigger_event_binding_and_counter_resolution"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
+    "stance_setup_and_duration",
     "reaction_window_and_priority",
-    "reaction_resource_cost_and_once_per_round_limit",
     "trigger_event_binding_and_counter_resolution"
   ],
   "source_action_condition": "準備動作；迎擊突進者",
@@ -1780,13 +1886,13 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 挑擊（SP-003）
 
@@ -1798,7 +1904,7 @@
 ### 原始效果
 由下往上挑擊；可迫使較輕型目標失去平衡。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1836,22 +1942,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 穿陣突刺（SP-004）
 
 - 階級：C；武器：槍／長柄武器；類型：突進
 - MP：0；傷害基值：2；屬性：STR × 0.5；骰式：1D6
 - 動作條件：直線移動後攻擊
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 沿直線突進並刺擊；移動路徑受地形與阻擋限制。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1878,7 +1983,11 @@
   "action_mode": "movement_attack",
   "design_notes": "來源原文：沿直線突進並刺擊；移動路徑受地形與阻擋限制。；動作條件：直線移動後攻擊；武器：槍／長柄武器。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "movement_path_and_collision_resolution",
+    "movement_cost_and_attack_order",
+    "interruption_and_destination_validation"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
@@ -1895,25 +2004,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 掃腿槍（SP-005）
 
 - 階級：C；武器：槍／棍；類型：控制
 - MP：0；傷害基值：1；屬性：DEX × 0.35；骰式：1D4
 - 動作條件：近身攻擊
-- 規格版本：5；狀態：specified；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以槍桿掃擊下盤；命中後可造成短暫失衡，傷害不高。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -1940,16 +2049,20 @@
   "action_mode": "control",
   "design_notes": "來源原文：以槍桿掃擊下盤；命中後可造成短暫失衡，傷害不高。；動作條件：近身攻擊；武器：槍／棍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "imbalance_resistance_formula",
+    "effect_duration",
+    "movement_and_action_penalties"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "control_resistance_formula",
-    "effect_magnitude_and_duration",
-    "escape_or_recovery_conditions"
+    "imbalance_resistance_formula",
+    "effect_duration",
+    "movement_and_action_penalties"
   ],
   "source_action_condition": "近身攻擊",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -1957,25 +2070,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 封鎖戰線（SP-006）
 
 - 階級：B；武器：槍／長柄武器；類型：區域控制
 - MP：0；傷害基值：1；屬性：STR × 0.4；骰式：1D4
 - 動作條件：維持姿態；反應
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 控制一段狹窄區域，限制敵人直接接近；不提供必中效果。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2002,16 +2115,20 @@
   "action_mode": "control",
   "design_notes": "來源原文：控制一段狹窄區域，限制敵人直接接近；不提供必中效果。；動作條件：維持姿態；反應；武器：槍／長柄武器。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "controlled_zone_grid_footprint",
+    "entry_exit_and_intercept_triggers",
+    "duration_and_maintenance"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "control_resistance_formula",
-    "effect_magnitude_and_duration",
-    "escape_or_recovery_conditions"
+    "controlled_zone_grid_footprint",
+    "entry_exit_and_intercept_triggers",
+    "duration_and_maintenance"
   ],
   "source_action_condition": "維持姿態；反應",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -2019,25 +2136,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 雷鳴貫穿（SP-007）
 
 - 階級：A；武器：槍；類型：魔力強化
 - MP：4；傷害基值：4；屬性：STR × 0.7；骰式：2D6
 - 動作條件：消耗 MP；直線蓄力攻擊
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 魔力沿槍身集中後貫穿目標；高傷害但需直線空間與蓄力。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2068,8 +2185,13 @@
     "charge_state_and_linear_path_enforcement"
   ],
   "schema_version": "1.0",
-  "execution_allowed": true,
+  "execution_policy": "manual_gm_adjudication_required",
+  "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "charge_state_and_linear_path_enforcement"
+  ],
   "source_action_condition": "消耗 MP；直線蓄力攻擊"
 }
 ```
@@ -2078,10 +2200,9 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 斜斬（SWR-001）
 
@@ -2093,7 +2214,7 @@
 ### 原始效果
 快速斜向斬擊，造成基礎物理傷害。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2130,22 +2251,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 格擋反擊（SWR-002）
 
 - 階級：D；武器：單手劍／劍盾；類型：反擊
 - MP：0；傷害基值：1；屬性：DEX × 0.4；骰式：1D4
 - 動作條件：成功格擋近戰攻擊後；反應
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 格擋成功後立即反擊；反擊傷害偏低。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2172,16 +2292,20 @@
   "action_mode": "reaction",
   "design_notes": "來源原文：格擋成功後立即反擊；反擊傷害偏低。；動作條件：成功格擋近戰攻擊後；反應；武器：單手劍／劍盾。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "successful_guard_event_binding",
+    "reaction_window_and_priority",
+    "counterattack_resolution_and_resource_cost"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
+    "successful_guard_event_binding",
     "reaction_window_and_priority",
-    "reaction_resource_cost_and_once_per_round_limit",
-    "trigger_event_binding_and_counter_resolution"
+    "counterattack_resolution_and_resource_cost"
   ],
   "source_action_condition": "成功格擋近戰攻擊後；反應",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -2189,13 +2313,13 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 突刺（SWR-003）
 
@@ -2207,7 +2331,7 @@
 ### 原始效果
 集中力量刺擊；對未防備目標較容易命中，但不額外提高大量傷害。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2245,10 +2369,9 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 破勢斬（SWR-004）
 
@@ -2260,7 +2383,7 @@
 ### 原始效果
 降低目標短時間內的防禦或格擋效率；傷害低於同級純輸出法術。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2318,22 +2441,21 @@
 - 無
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 連環劍擊（SWR-005）
 
 - 階級：C；武器：劍；類型：連擊
 - MP：0；傷害基值：1；屬性：DEX × 0.35；骰式：1D4
 - 動作條件：消耗主要動作；最多兩段
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 可進行兩次較弱攻擊；每段獨立判定，第二段不保證命中。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2360,16 +2482,20 @@
   "action_mode": "multi_hit",
   "design_notes": "來源原文：可進行兩次較弱攻擊；每段獨立判定，第二段不保證命中。；動作條件：消耗主要動作；最多兩段；武器：劍。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "two_hit_action_point_schedule",
+    "per_hit_target_and_hit_roll_binding",
+    "per_hit_interruption_lifecycle"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "multi_hit_action_point_schedule",
+    "two_hit_action_point_schedule",
     "per_hit_target_and_hit_roll_binding",
-    "per_hit_damage_and_interruption_lifecycle"
+    "per_hit_interruption_lifecycle"
   ],
   "source_action_condition": "消耗主要動作；最多兩段",
   "specification_completion": "complete_with_manual_gm_adjudication"
@@ -2377,25 +2503,25 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 旋身斬（SWR-006）
 
 - 階級：B；武器：劍；類型：近身範圍
 - MP：0；傷害基值：2；屬性：STR × 0.45；骰式：1D6
 - 動作條件：主動攻擊；周圍近身目標
-- 規格版本：4；狀態：specified；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 對周圍敵人造成分散的低至中等傷害；多目標時每個目標分別判定。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2422,15 +2548,19 @@
   "action_mode": "area_attack",
   "design_notes": "來源原文：對周圍敵人造成分散的低至中等傷害；多目標時每個目標分別判定。；動作條件：主動攻擊；周圍近身目標；武器：劍。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "spin_area_footprint",
+    "per_target_hit_and_damage_resolution",
+    "ally_and_caster_exclusion_rules"
+  ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
   "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "area_shape_and_grid_footprint",
-    "maximum_targets_and_per_target_resolution",
+    "spin_area_footprint",
+    "per_target_hit_and_damage_resolution",
     "ally_and_caster_exclusion_rules"
   ],
   "source_action_condition": "主動攻擊；周圍近身目標",
@@ -2439,26 +2569,26 @@
 ```
 
 ### 驗證阻擋
+- 仍有未解決規格欄位
 - technique_damage_dsl_current_runtime_requires_action_mode_attack
 - technique_damage_dsl_current_runtime_requires_single_target
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
 ## 流光斷空（SWR-007）
 
 - 階級：A；武器：劍；類型：魔力強化
 - MP：3；傷害基值：4；屬性：STR × 0.7；骰式：2D6
 - 動作條件：消耗 MP；蓄勢後攻擊
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以魔力強化劍刃形成高速斬擊；爆發較高，但仍受命中、防禦與 MP 成本限制。
 
-### 執行規格
+### 資料庫執行規格
 ```json
 {
   "ap_cost": 2,
@@ -2489,8 +2619,13 @@
     "charge_state_duration_and_interruption"
   ],
   "schema_version": "1.0",
-  "execution_allowed": true,
+  "execution_policy": "manual_gm_adjudication_required",
+  "execution_allowed": false,
   "weapon_requirement": "equipped_weapon",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "charge_state_duration_and_interruption"
+  ],
   "source_action_condition": "消耗 MP；蓄勢後攻擊"
 }
 ```
@@ -2499,8 +2634,7 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
-- 多段攻擊、範圍、反擊、控制、擒抱與狀態型戰技須有相應 runtime lifecycle。
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
-- 未經核准不可由玩家直接呼叫效果執行器。
+- 檢查武器、彈藥、AP／MP、動作條件、距離與目標合法性。
+- 多段、範圍、反擊、控制、擒抱及狀態型戰技須有對應 runtime lifecycle。
+- exact spec revision 必須由不同於提交者的管理員核准。
 
