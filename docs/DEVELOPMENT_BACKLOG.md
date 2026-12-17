@@ -294,3 +294,13 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 - [x] Keep optional object interaction / imbalance riders GM-adjudicated rather than inventing thresholds or auto-effects.
 - [x] Verify both specs pass the current validator and both remain blocked by the independent-approval activation gate.
 - [ ] Continue completing remaining spell categories: direct/AoE damage, DOT/HOT, healing, shield, control, buffs/debuffs, summon and utility.
+
+
+## 2026-12-17 — Accelerated technique batch
+
+- [x] SWR-003 突刺: single-target physical attack DSL and validator-compatible runtime spec; assistant_default range documented; undefined accuracy rider stays GM-adjudicated.
+- [x] SP-003 挑擊: single-target physical attack DSL and validator-compatible runtime spec; assistant_default range documented; undefined size/imbalance rider stays GM-adjudicated.
+- [x] Submit SPELL-WND-002, SPELL-LGT-001, SWR-003 and SP-003 to independent review queue.
+- [x] Verify all four new specs pass the current validator and remain blocked from execution until a different administrator approves.
+- [ ] Independent review of the 8 pending cases (0 approved).
+- [ ] Signed-in browser E2E and remaining spell/technique families.
