@@ -2,12 +2,12 @@
 
 更新：2026-12-17
 
-本文件逐項保留已發布法術的原始描述，並附上資料庫現行 mechanics、規格版本及 validator 結果。規格驗證不等於正式啟用；所有法術仍受獨立審核與伺服器執行閘門限制。
+95 項法術的來源資料、原始描述、現行 mechanics、規格版本與 validator 結果。規格驗證不代表已接通執行器或獲准啟用；所有法術均受獨立審核與伺服器執行閘門限制。
 
 ## 占卜（SPELL-ARC-001）
 
 - 階級：C；分類：功能／輔助；MP：20；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -49,15 +49,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 祕法智力（SPELL-ARC-002）
 
 - 階級：D+；分類：增益／減益；MP：未指定；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -87,7 +86,6 @@
   "source_spell_type": "增益／減益",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "mp_cost_or_cost_formula",
     "stat_or_defense_magnitude",
     "duration_and_tick_timing",
     "stack_refresh_and_dispel_rules",
@@ -102,15 +100,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 冥想（SPELL-ARC-003）
 
 - 階級：D-；分類：規則干涉；MP：4；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -152,15 +149,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 閃現（SPELL-ARC-004）
 
 - 階級：C；分類：控制；MP：16；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -189,7 +185,6 @@
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -203,15 +198,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 大空間扭曲傳送術（SPELL-ARC-005）
 
 - 階級：A-；分類：位移／空間；MP：未指定；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -241,7 +235,6 @@
   "source_spell_type": "位移／空間",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "mp_cost_or_cost_formula",
     "destination_validation",
     "path_collision_and_map_bounds",
     "passenger_and_object_rules",
@@ -256,15 +249,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 招喚餐點（SPELL-ARC-006）
 
 - 階級：E+；分類：召喚；MP：3；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -308,15 +300,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 空間袋（SPELL-ARC-007）
 
 - 階級：E-；分類：位移／空間；MP：1；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -360,15 +351,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 魔力偵查（SPELL-ARC-008）
 
 - 階級：E；分類：功能／輔助；MP：2；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -410,15 +400,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 混亂術（SPELL-ARC-009）
 
 - 階級：C；分類：控制；MP：7；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -447,7 +436,6 @@
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -461,15 +449,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 奧術護盾（SPELL-ARC-010）
 
 - 階級：C；分類：護盾；MP：16；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=2；骰式=3d8
 
 ### 原始效果
@@ -514,15 +501,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 法術反制（SPELL-ARC-011）
 
 - 階級：C；分類：增益／減益；MP：16；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -566,15 +552,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 瞬念施法（SPELL-ARC-012）
 
 - 階級：B；分類：增益／減益；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -618,15 +603,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 法力洪流（SPELL-ARC-013）
 
 - 階級：A；分類：增益／減益；MP：80；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -670,15 +654,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 魔爆術（SPELL-ARC-014）
 
 - 階級：D；分類：範圍傷害；MP：6；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=5；INT係數=1；骰式=2d6
 
 ### 原始效果
@@ -708,9 +691,7 @@
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -723,15 +704,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 隱身術（SPELL-ARC-015）
 
 - 階級：C；分類：功能／輔助；MP：16；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -773,15 +753,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 地獄浮現（SPELL-CMP-001）
 
 - 階級：B；分類：範圍傷害；MP：45；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=12；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -811,9 +790,7 @@
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -826,15 +803,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 萬鈞聖雷（SPELL-CMP-002）
 
 - 階級：A+；分類：召喚；MP：110；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -878,15 +854,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 熾雷光刃（SPELL-CMP-003）
 
 - 階級：B；分類：持續傷害；MP：36；來源射程：12
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=10；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -932,15 +907,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 三十又十九之死（SPELL-CMP-004）
 
 - 階級：EX；分類：範圍傷害；MP：未指定；來源射程：未指定
-- 規格版本：3；狀態：gm_only；Validator：未通過
+- 規格版本：4；狀態：gm_only；Validator：未通過
 - 原始傷害欄位：B=35；INT係數=—；骰式=個別設計
 
 ### 原始效果
@@ -976,15 +950,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 點燃（SPELL-FIR-001）
 
 - 階級：E-；分類：功能／輔助；MP：1；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -1026,15 +999,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 火焰射線（SPELL-FIR-002）
 
 - 階級：D；分類：持續傷害；MP：未指定；來源射程：10
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=4；INT係數=1；骰式=2d6
 
 ### 原始效果
@@ -1065,7 +1037,6 @@
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "mp_cost_or_cost_formula",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -1080,15 +1051,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 烈焰焚化（SPELL-FIR-003）
 
 - 階級：C；分類：持續傷害；MP：16；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=10；INT係數=2；骰式=3d8
 
 ### 原始效果
@@ -1119,7 +1089,6 @@
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -1134,15 +1103,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 火球術（SPELL-FIR-004）
 
 - 階級：D；分類：範圍傷害；MP：6；來源射程：10
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=4；INT係數=1；骰式=2d6
 
 ### 原始效果
@@ -1173,8 +1141,7 @@
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -1187,15 +1154,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 焰矢術（SPELL-FIR-005）
 
 - 階級：D+；分類：持續傷害；MP：8；來源射程：20
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=5；INT係數=1.25；骰式=2d8
 
 ### 原始效果
@@ -1240,15 +1206,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 炎爆術（SPELL-FIR-006）
 
 - 階級：C+；分類：範圍傷害；MP：24；來源射程：15
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=12；INT係數=2.5；骰式=4d8
 
 ### 原始效果
@@ -1279,8 +1244,7 @@
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -1293,15 +1257,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 紅蓮新星（SPELL-FIR-007）
 
 - 階級：A+；分類：持續傷害；MP：220；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=28；INT係數=12；骰式=12d20
 
 ### 原始效果
@@ -1332,7 +1295,6 @@
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -1347,15 +1309,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 烽火連城（SPELL-FIR-008）
 
 - 階級：B；分類：護盾；MP：未指定；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -1386,7 +1347,6 @@
   "source_spell_type": "護盾",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "mp_cost_or_cost_formula",
     "shield_capacity_formula",
     "damage_absorption_order",
     "stack_policy_and_duration",
@@ -1401,15 +1361,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 炎龍之息（SPELL-FIR-009）
 
 - 階級：B；分類：直接傷害；MP：36；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=12；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -1473,7 +1432,10 @@
   ],
   "execution_allowed": false,
   "source_spell_type": "直接傷害",
-  "ai_adjudication_rule": "Area targeting requires a human GM to select valid targets from the cone; AI must not invent target positions or outcomes.",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "cone_area_targeting_and_per_target_resolution"
+  ],
   "specification_completion": "complete_with_manual_gm_adjudication",
   "source_effect_description": "施法者將大量火元素聚集於口部、雙手或法杖前端，凝聚成龍首形狀的火焰。隨著咒語完成，火焰化為巨龍吐息般的烈焰洪流，向施法者面前猛烈噴發\n建議每名目標命中D = B(12) + INT × 4 + 5d10。點火傷；吐息為長8公尺、寬3公尺的錐形區域。每次施放只結算一次傷害；暴露目標可用閃避或掩體應對。"
 }
@@ -1483,15 +1445,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 烈焰風暴（SPELL-FIR-010）
 
 - 階級：B+；分類：召喚；MP：45；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -1536,15 +1497,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 焰湧（SPELL-FIR-011）
 
 - 階級：C；分類：增益／減益；MP：16；來源射程：未指定
-- 規格版本：8；狀態：needs_specification；Validator：未通過
+- 規格版本：10；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -1589,15 +1549,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 熾燃升騰（SPELL-FIR-012）
 
 - 階級：B；分類：召喚；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -1642,15 +1601,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 焚空（SPELL-FIR-013）
 
 - 階級：A；分類：持續傷害；MP：80；來源射程：未指定
-- 規格版本：6；狀態：needs_specification；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=7；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -1683,7 +1641,6 @@
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -1698,15 +1655,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 照明術（SPELL-HOL-001）
 
 - 階級：E-；分類：功能／輔助；MP：1；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -1748,15 +1704,14 @@
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 治療術（SPELL-HOL-002）
 
 - 階級：C；分類：治療；MP：12；來源射程：未指定
-- 規格版本：5；狀態：specified；Validator：通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=2；骰式=3d8
 
 ### 原始效果
@@ -1774,7 +1729,11 @@ C級基準消耗12 MP，單體回復14 HP；若需治療更多HP，應使用更�
   },
   "design_notes": "Source text defines C-rank healing as 14 HP for 12 MP. Fixed 14 HP is used; no unsupported formula is substituted. Target must be selected by the human GM. Range/line-of-sight remain GM adjudicated until a specific range is supplied; AI must not invent a target or range.",
   "range_meters": null,
-  "missing_fields": [],
+  "missing_fields": [
+    "healing_amount_formula",
+    "target_and_range",
+    "overheal_and_dead_target_rules"
+  ],
   "schema_version": "1.0",
   "execution_policy": "independent_review_required",
   "action_point_cost": 2,
@@ -1802,18 +1761,17 @@ C級基準消耗12 MP，單體回復14 HP；若需治療更多HP，應使用更�
 ```
 
 ### 驗證阻擋
-- 無
+- 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 淨化術（SPELL-HOL-003）
 
 - 階級：C；分類：控制；MP：16；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -1842,7 +1800,6 @@ C級消耗16 MP，解除最多2個可解除的負面狀態；不能解除死亡�
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -1856,15 +1813,14 @@ C級消耗16 MP，解除最多2個可解除的負面狀態；不能解除死亡�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 聖化（SPELL-HOL-004）
 
 - 階級：D；分類：功能／輔助；MP：7；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -1906,15 +1862,14 @@ C級消耗16 MP，解除最多2個可解除的負面狀態；不能解除死亡�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 天國神判（SPELL-HOL-005）
 
 - 階級：EX；分類：護盾；MP：777；來源射程：未指定
-- 規格版本：3；狀態：gm_only；Validator：未通過
+- 規格版本：4；狀態：gm_only；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=—；骰式=個別設計
 
 ### 原始效果
@@ -1951,15 +1906,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 薩埵十二惡皆空（SPELL-HOL-006）
 
 - 階級：A+；分類：護盾；MP：110；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=12；骰式=12d20
 
 ### 原始效果
@@ -2004,15 +1958,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 寒冰箭（SPELL-ICE-001）
 
 - 階級：D；分類：直接傷害；MP：6；來源射程：未指定
-- 規格版本：7；狀態：needs_specification；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=4；INT係數=1；骰式=2d6
 
 ### 原始效果
@@ -2046,7 +1999,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "design_notes": "此規格依原始已發布法術描述建立；AP 2 沿用既有施法預設。所有未明確定義的執行參數列入 missing_fields；尚未經獨立審核，不可自動執行。 Range assistant_default: ICE-001 10m based on basic elemental projectile; LGT-004 15m based on the same lightning projectile family; LGT-007 20m for a high-tier lightning strike. All require independent review.",
   "range_meters": 10,
   "missing_fields": [
-    "slow_rider_effect_runtime"
+    "additional_rider_or_range_runtime"
   ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
@@ -2076,7 +2029,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "直接傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin"
+    "slow_rider_effect_runtime"
   ],
   "specification_completion": "complete_with_manual_gm_adjudication",
   "source_effect_description": "命中5點冰傷；目標移動速度降低20%，持續1回合。減速不疊加。\n單次命中：D = B(4) + INT × 1 + 2d6。"
@@ -2087,15 +2040,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 冰霜新星（SPELL-ICE-002）
 
 - 階級：C+；分類：範圍傷害；MP：30；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=7；INT係數=2.5；骰式=4d8
 
 ### 原始效果
@@ -2125,9 +2077,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -2140,15 +2090,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 寒冰屏障（SPELL-ICE-003）
 
 - 階級：B；分類：護盾；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -2193,15 +2142,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 結冰（SPELL-ICE-004）
 
 - 階級：D-；分類：控制；MP：4；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -2230,7 +2178,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -2244,15 +2191,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 凝結（SPELL-ICE-005）
 
 - 階級：E-；分類：功能／輔助；MP：1；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -2294,15 +2240,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 凝結之氣（SPELL-ICE-006）
 
 - 階級：E；分類：召喚；MP：2；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -2346,15 +2291,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 零度扼殺（SPELL-ICE-007）
 
 - 階級：B；分類：持續傷害；MP：36；來源射程：未指定
-- 規格版本：6；狀態：needs_specification；Validator：未通過
+- 規格版本：8；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=5；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -2386,7 +2330,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -2401,15 +2344,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 電弧（SPELL-LGT-001）
 
 - 階級：E；分類：直接傷害；MP：2；來源射程：8
-- 規格版本：5；狀態：specified；Validator：通過
+- 規格版本：6；狀態：specified；Validator：通過
 - 原始傷害欄位：B=2；INT係數=0.4；骰式=1d6
 
 ### 原始效果
@@ -2475,15 +2417,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 無
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 千雷怒嘯（SPELL-LGT-002）
 
 - 階級：A；分類：持續傷害；MP：80；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=8；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -2515,7 +2456,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -2530,15 +2470,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 閃電箭（SPELL-LGT-003）
 
 - 階級：D；分類：直接傷害；MP：6；來源射程：15
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=4；INT係數=1；骰式=2d6
 
 ### 原始效果
@@ -2572,9 +2511,10 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "design_notes": "此規格依原始已發布法術描述建立；AP 2 沿用既有施法預設。所有未明確定義的執行參數列入 missing_fields；尚未經獨立審核，不可自動執行。",
   "range_meters": 15,
   "missing_fields": [
-    "paralysis_resistance_and_action_restriction_runtime"
+    "additional_rider_or_range_runtime"
   ],
   "schema_version": "1.0",
+  "execution_policy": "manual_gm_adjudication_required",
   "action_point_cost": 2,
   "effect_components": [
     {
@@ -2601,6 +2541,10 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   ],
   "execution_allowed": false,
   "source_spell_type": "直接傷害",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "paralysis_resistance_and_action_restriction_runtime"
+  ],
   "source_effect_description": "命中4點雷傷；射程15公尺，麻痺需CON判定，失敗則下一次反應/移動受限，不使目標整回合無法行動。\n單次命中：D = B(4) + INT × 1 + 2d6。"
 }
 ```
@@ -2609,15 +2553,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 閃電鏈（SPELL-LGT-004）
 
 - 階級：C；分類：直接傷害；MP：16；來源射程：未指定
-- 規格版本：7；狀態：needs_specification；Validator：未通過
+- 規格版本：9；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=7；INT係數=2；骰式=3d8
 
 ### 原始效果
@@ -2681,7 +2624,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "直接傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin"
+    "chain_target_selection_and_falloff_runtime"
   ],
   "specification_completion": "complete_with_manual_gm_adjudication",
   "source_effect_description": "第一目標受7點雷傷，最多跳躍2次；每次跳躍傷害降低至前一目標的50%（向上取整），跳躍距離3公尺。麻痺分別判定。\n單次命中：D = B(7) + INT × 2 + 3d8。"
@@ -2692,15 +2635,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 落雷術（SPELL-LGT-005）
 
 - 階級：C；分類：範圍傷害；MP：16；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=9；INT係數=2；骰式=3d8
 
 ### 原始效果
@@ -2730,9 +2672,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -2745,15 +2685,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 充能（SPELL-LGT-006）
 
 - 階級：B；分類：增益／減益；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -2797,15 +2736,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 雷神天明閃（SPELL-LGT-007）
 
 - 階級：A+；分類：直接傷害；MP：110；來源射程：未指定
-- 規格版本：8；狀態：needs_specification；Validator：未通過
+- 規格版本：10；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=22；INT係數=12；骰式=12d20
 
 ### 原始效果
@@ -2839,7 +2777,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "design_notes": "此規格依原始已發布法術描述建立；AP 2 沿用既有施法預設。所有未明確定義的執行參數列入 missing_fields；尚未經獨立審核，不可自動執行。 Range assistant_default: ICE-001 10m based on basic elemental projectile; LGT-004 15m based on the same lightning projectile family; LGT-007 20m for a high-tier lightning strike. All require independent review.",
   "range_meters": 20,
   "missing_fields": [
-    "armor_penetration_scope_and_paralysis_resistance_runtime"
+    "additional_rider_or_range_runtime"
   ],
   "schema_version": "1.0",
   "execution_policy": "manual_gm_adjudication_required",
@@ -2869,7 +2807,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "直接傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin"
+    "armor_penetration_scope_and_paralysis_resistance_runtime"
   ],
   "specification_completion": "complete_with_manual_gm_adjudication",
   "source_effect_description": "傷害18點；移除「無法閃避」的絕對描述，改為極難閃避但可用反應/掩體/反制應對。穿透只作用於一般護甲，不穿透無敵、EX防護或概念級防禦；麻痺需CON抵抗。\n單次命中：D = B(22) + INT × 12 + 12d20。"
@@ -2880,15 +2818,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 土牆（SPELL-NAT-001）
 
 - 階級：C-；分類：召喚；MP：12；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -2932,15 +2869,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 大地傀儡（SPELL-NAT-002）
 
 - 階級：C+；分類：召喚；MP：20；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -2984,15 +2920,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 浩然森羅（SPELL-NAT-003）
 
 - 階級：A；分類：治療；MP：80；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -3035,15 +2970,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 青山不語（SPELL-NAT-004）
 
 - 階級：B；分類：增益／減益；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3087,15 +3021,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 藤鞭（SPELL-NAT-005）
 
 - 階級：E；分類：召喚；MP：2；來源射程：5
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3139,15 +3072,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 岩崩（SPELL-NAT-006）
 
 - 階級：D+；分類：範圍傷害；MP：8；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=6；INT係數=1.25；骰式=2d8
 
 ### 原始效果
@@ -3177,9 +3109,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -3192,15 +3122,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 枯海狂沙（SPELL-NAT-007）
 
 - 階級：B；分類：召喚；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3244,15 +3173,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 地震（SPELL-NAT-008）
 
 - 階級：C+；分類：範圍傷害；MP：20；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=7；INT係數=2.5；骰式=4d8
 
 ### 原始效果
@@ -3282,9 +3210,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -3297,15 +3223,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 萬咒皆終（SPELL-OTH-001）
 
 - 階級：EX；分類：規則干涉；MP：未指定；來源射程：未指定
-- 規格版本：3；狀態：gm_only；Validator：未通過
+- 規格版本：4；狀態：gm_only；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3340,15 +3265,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 影斗篷（SPELL-SHD-001）
 
 - 階級：D；分類：功能／輔助；MP：7；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3390,15 +3314,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 暗影之力（SPELL-SHD-002）
 
 - 階級：D；分類：功能／輔助；MP：7；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3440,15 +3363,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 亡者復甦（SPELL-SHD-003）
 
 - 階級：C；分類：召喚；MP：16；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3492,15 +3414,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 靈魂石（SPELL-SHD-004）
 
 - 階級：A；分類：功能／輔助；MP：80；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3542,15 +3463,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 暗影箭（SPELL-SHD-005）
 
 - 階級：D；分類：直接傷害；MP：6；來源射程：10
-- 規格版本：6；狀態：specified；Validator：通過
+- 規格版本：7；狀態：specified；Validator：通過
 - 原始傷害欄位：B=4；INT係數=1；骰式=2d6
 
 ### 原始效果
@@ -3619,15 +3539,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 無
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 製作治療石（SPELL-SHD-006）
 
 - 階級：D+；分類：治療；MP：8；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=1.25；骰式=2d8
 
 ### 原始效果
@@ -3670,15 +3589,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 製作靈魂之井（SPELL-SHD-007）
 
 - 階級：B；分類：治療；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -3721,15 +3639,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 止心術（SPELL-SHD-008）
 
 - 階級：A；分類：護盾；MP：80；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -3774,15 +3691,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 死亡之門（SPELL-SHD-009）
 
 - 階級：A；分類：持續傷害；MP：110；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=18；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -3814,7 +3730,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -3829,15 +3744,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 暗影斗篷（SPELL-SHD-010）
 
 - 階級：B+；分類：增益／減益；MP：45；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3881,15 +3795,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 恐懼術（SPELL-SHD-011）
 
 - 階級：C；分類：控制；MP：16；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3918,7 +3831,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -3932,15 +3844,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 恐懼嚎叫（SPELL-SHD-012）
 
 - 階級：B；分類：控制；MP：36；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -3969,7 +3880,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -3983,15 +3893,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 屍爆術（SPELL-SHD-013）
 
 - 階級：C；分類：範圍傷害；MP：16；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=8；INT係數=2；骰式=3d8
 
 ### 原始效果
@@ -4021,9 +3930,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -4036,15 +3943,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 骨槍（SPELL-SHD-014）
 
 - 階級：D+；分類：直接傷害；MP：8；來源射程：10
-- 規格版本：5；狀態：specified；Validator：通過
+- 規格版本：6；狀態：specified；Validator：通過
 - 原始傷害欄位：B=4；INT係數=1.25；骰式=2d8
 
 ### 原始效果
@@ -4113,15 +4019,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 無
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 骨矛（SPELL-SHD-015）
 
 - 階級：C；分類：直接傷害；MP：16；來源射程：15
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=7；INT係數=2；骰式=3d8
 
 ### 原始效果
@@ -4158,6 +4063,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
     "piercing_target_sequence_and_falloff_runtime"
   ],
   "schema_version": "1.0",
+  "execution_policy": "manual_gm_adjudication_required",
   "action_point_cost": 2,
   "effect_components": [
     {
@@ -4184,6 +4090,10 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   ],
   "execution_allowed": false,
   "source_spell_type": "直接傷害",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "piercing_target_sequence_and_falloff_runtime"
+  ],
   "source_effect_description": "第一個目標受7點穿刺傷害；最多貫穿2名後續目標，每次後續傷害降低50%（向上取整），射程15公尺。\n單次命中：D = B(7) + INT × 2 + 3d8。"
 }
 ```
@@ -4192,15 +4102,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 虛弱詛咒（SPELL-SHD-016）
 
 - 階級：C；分類：控制；MP：16；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -4229,7 +4138,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -4243,15 +4151,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 侵蝕（SPELL-SHD-017）
 
 - 階級：B；分類：護盾；MP：36；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=0；INT係數=4；骰式=5d10
 
 ### 原始效果
@@ -4296,15 +4203,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 終焉的倒數計時（SPELL-SHD-018）
 
 - 階級：A；分類：範圍傷害；MP：80；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=16；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -4334,9 +4240,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -4349,15 +4253,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 褻瀆（SPELL-SHD-019）
 
 - 階級：A；分類：範圍傷害；MP：80；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=10；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -4387,9 +4290,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -4402,15 +4303,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 死告天使（SPELL-SHD-020）
 
 - 階級：A+；分類：控制；MP：110；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -4439,7 +4339,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -4453,15 +4352,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 泥沼（SPELL-WAT-001）
 
 - 階級：D；分類：增益／減益；MP：6；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -4506,15 +4404,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 水之鎖（SPELL-WAT-002）
 
 - 階級：D-；分類：控制；MP：6；來源射程：未指定
-- 規格版本：12；狀態：needs_specification；Validator：未通過
+- 規格版本：14；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -4544,7 +4441,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "控制",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "resistance_formula",
     "control_condition_effects",
     "duration_and_break_conditions"
@@ -4558,15 +4454,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 控水術（SPELL-WAT-003）
 
 - 階級：E；分類：增益／減益；MP：2；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -4611,15 +4506,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 祈雨（SPELL-WAT-004）
 
 - 階級：D-；分類：增益／減益；MP：5；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -4664,15 +4558,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 洛水驚鴻（SPELL-WAT-005）
 
 - 階級：A+；分類：範圍傷害；MP：110；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=25；INT係數=12；骰式=12d20
 
 ### 原始效果
@@ -4701,9 +4594,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "範圍傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
-    "area_shape_and_radius",
-    "grid_target_selection",
+    "area_shape_and_grid_footprint",
     "per_target_hit_and_damage_resolution",
     "ally_caster_exclusion_and_cover_rules"
   ],
@@ -4716,15 +4607,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 碧海潮生（SPELL-WAT-006）
 
 - 階級：A；分類：持續傷害；MP：80；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=7；INT係數=9；骰式=10d12
 
 ### 原始效果
@@ -4755,7 +4645,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "持續傷害",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "cast_range_or_area_origin",
     "tick_damage_formula",
     "tick_timing",
     "duration_and_stack_policy",
@@ -4770,15 +4659,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 水槍（SPELL-WAT-007）
 
 - 階級：E；分類：直接傷害；MP：2；來源射程：5
-- 規格版本：4；狀態：specified；Validator：通過
+- 規格版本：5；狀態：specified；Validator：通過
 - 原始傷害欄位：B=2；INT係數=0.4；骰式=1d6
 
 ### 原始效果
@@ -4847,15 +4735,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 無
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 水之波動（SPELL-WAT-008）
 
 - 階級：D-；分類：直接傷害；MP：6；來源射程：10
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=4；INT係數=0.8；骰式=1d8
 
 ### 原始效果
@@ -4889,9 +4776,10 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "design_notes": "此規格依原始已發布法術描述建立；AP 2 沿用既有施法預設。所有未明確定義的執行參數列入 missing_fields；尚未經獨立審核，不可自動執行。",
   "range_meters": 10,
   "missing_fields": [
-    "range_or_additional_effect_runtime"
+    "additional_rider_or_range_runtime"
   ],
   "schema_version": "1.0",
+  "execution_policy": "manual_gm_adjudication_required",
   "action_point_cost": 2,
   "effect_components": [
     {
@@ -4918,6 +4806,10 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   ],
   "execution_allowed": false,
   "source_spell_type": "直接傷害",
+  "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
+  "gm_adjudicated_fields": [
+    "range_or_additional_effect_runtime"
+  ],
   "source_effect_description": "命中4點水傷；射程10公尺。目標失衡需通過DEX判定，失敗則下一次移動或攻擊判定-1，不直接跳過整回合。\n單次命中：D = B(4) + INT × 0.8 + 1d8。"
 }
 ```
@@ -4926,15 +4818,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 激流葬（SPELL-WAT-009）
 
 - 階級：C；分類：召喚；MP：16；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -4978,15 +4869,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 驅水（SPELL-WAT-010）
 
 - 階級：E；分類：功能／輔助；MP：3；來源射程：未指定
-- 規格版本：5；狀態：needs_specification；Validator：未通過
+- 規格版本：7；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -5028,15 +4918,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 引風術（SPELL-WND-001）
 
 - 階級：D+；分類：功能／輔助；MP：10；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -5078,15 +4967,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 風刃（SPELL-WND-002）
 
 - 階級：D-；分類：直接傷害；MP：4；來源射程：12
-- 規格版本：4；狀態：specified；Validator：通過
+- 規格版本：5；狀態：specified；Validator：通過
 - 原始傷害欄位：B=4；INT係數=0.8；骰式=1d8
 
 ### 原始效果
@@ -5152,15 +5040,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 無
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 上升氣流（SPELL-WND-003）
 
 - 階級：D；分類：功能／輔助；MP：6；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -5202,15 +5089,14 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
 ## 順風（SPELL-WND-004）
 
 - 階級：D；分類：增益／減益；MP：未指定；來源射程：未指定
-- 規格版本：4；狀態：needs_specification；Validator：未通過
+- 規格版本：6；狀態：needs_specification；Validator：未通過
 - 原始傷害欄位：B=—；INT係數=—；骰式=—
 
 ### 原始效果
@@ -5240,7 +5126,6 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
   "source_spell_type": "增益／減益",
   "ai_adjudication_rule": "Do not infer or invent missing mechanics; pause and request a human GM ruling.",
   "gm_adjudicated_fields": [
-    "mp_cost_or_cost_formula",
     "stat_or_defense_magnitude",
     "duration_and_tick_timing",
     "stack_refresh_and_dispel_rules",
@@ -5255,8 +5140,7 @@ EX效果仍屬論外，不納入一般平衡。需由GM事先界定「善良者�
 - 仍有未解決規格欄位
 
 ### 啟用要求
-- exact spec revision 必須由不同於提交者的管理員獨立審核。
+- 必須由不同於提交者的管理員核准 exact spec revision。
 - 需完成目標、距離、視線、資源、命中、抗性、效果持續及結算測試。
 - GM-only 技能不得自動執行。
-- 未經核准不可由玩家直接呼叫效果執行器。
 
