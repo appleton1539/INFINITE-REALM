@@ -19,7 +19,9 @@
 
 - 已有單一目標 direct physical on-hit damage DSL v1。
 - 已有 movement_restriction、defense_break 的 technique-origin effect executor。
-- 已新增 modify_attribute buff/debuff runtime；只支援明確列出的八項屬性修正。\n- 已接通 MAR-007 preparation physical-damage reduction 狀態與 damage resolver。\n- 已接通 BOW-003 charge damage bonus；命中時加成並消耗，miss／defended／countered 時消耗，實際 HP damage 會中斷蓄力。
+- 已新增 modify_attribute buff/debuff runtime；只支援明確列出的八項屬性修正。
+- 已接通 MAR-007 preparation physical-damage reduction 狀態與 damage resolver。
+- 已接通 BOW-003 charge damage bonus；命中時加成並消耗，miss／defended／countered 時消耗，實際 HP damage 會中斷蓄力。
 - 法術系統已有控制、護盾、持續效果、移除狀態、召喚等部分基礎執行器，但不能直接視為戰技來源已接通；必須建立 combat_action_logs 專用安全 adapter。
 - 現有戰技 resolver 不等於所有攻擊型態的完整處理器；多段、範圍、反應、架勢、蓄力、擒抱、摔投、迎擊與防禦反應仍需專用流程。
 - 目前 13 項規格 validator-valid；其中 11 項 implementation_status=implemented 且 execution_allowed=true；獨立審核仍為 0 件，因此正式自動執行 0 項。
