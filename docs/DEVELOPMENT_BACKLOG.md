@@ -359,4 +359,4 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 - [ ] Signed-in browser E2E with separate player and GM accounts.
 
 
-*Technique `execution_allowed` reflects the current per-spec flag only. It is not the same as independent approval; the live activation gate still rejects unapproved skills. Auto-executable remains 0.
+Technique `execution_allowed` reflects the current per-spec flag only. It is not the same as independent approval; the live activation gate still rejects unapproved skills. Auto-executable remains 0.
