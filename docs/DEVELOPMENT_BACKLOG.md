@@ -285,3 +285,12 @@ BOW-003 and MAR-007 draft specs were added and submitted for independent review;
 
 ### Migration history caveat
 Live Supabase reports 103 migration records; the repository contains 30 migration SQL files, of which 12 have exact version/name matches. Ninety-one remote records lack an exact matching filename; some older files may be renamed or squashed baselines, but equivalence is unverified. The repository is not yet a verified clean-room replay source. Do not use CLI replay/push or claim clean-room reproducibility until those historical migrations are recovered or a reviewed baseline/squash is created.
+
+
+## 2026-12-17 — Accelerated spell specification batch
+
+- [x] Add complete runtime-compatible v1 specs for SPELL-WND-002 風刃 and SPELL-LGT-001 電弧.
+- [x] Reuse existing server-side instant-damage resolver; both components route through `apply_skill_effect_component` once approved.
+- [x] Keep optional object interaction / imbalance riders GM-adjudicated rather than inventing thresholds or auto-effects.
+- [x] Verify both specs pass the current validator and both remain blocked by the independent-approval activation gate.
+- [ ] Continue completing remaining spell categories: direct/AoE damage, DOT/HOT, healing, shield, control, buffs/debuffs, summon and utility.
