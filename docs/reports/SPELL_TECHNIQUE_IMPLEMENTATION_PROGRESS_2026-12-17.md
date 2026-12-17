@@ -19,11 +19,11 @@
 | 類別 | 已發布目錄 | 規格數 | implemented | validator valid | 獨立核准 | 自動執行 |
 |---|---:|---:|---:|---:|---:|---:|
 | 法術 | 95 | 95 | 0 | 2 | 0 | 0 |
-| 戰技 | 42 | 42 | 9 | 9 | 0 | 0 |
+| 戰技 | 42 | 42 | 9 | 10 | 0 | 0 |
 
 法術規格狀態：3 項 GM-only、92 項 needs_specification。
 戰技規格狀態：9 項 implemented、33 項 needs_specification。
-審核表目前有 2 件法術待審，0 件核准。
+審核表目前有 3 件待審（2 法術、1 戰技），0 件核准。
 
 以上是資料庫當下狀態。validator valid 不代表 runtime E2E 通過；implemented 或 execution_allowed=true 也不代表獨立審核已核准。
 
@@ -101,6 +101,28 @@ Rollback-only 測試：
 
 兩件審核案件均為 pending，提交者與審核者尚未分離；不得自行核准或開啟執行權限。
 
+### 4.3 戰技狀態效果實裝：鐵布衫（MAR-007）
+
+遠端 Supabase migration：
+- `implement_preparation_physical_damage_reduction_state`
+- `round_combat_resources_before_sync_trigger`
+
+已完成：
+1. 將既有 preparation state 接入物理傷害結算；傷害經一般護甲計算後，再依有效狀態套用減傷。
+2. 新增 `private.ir_get_active_technique_damage_reduction`，同類狀態採最高值，不相加；只作用於 physical attack，不作用於 spell damage。
+3. validator 現在支援此明確限定的 `stateful_action/preparation` 合約；其他尚未接通的非傷害狀態仍維持阻擋。
+4. 依既有模板完成 MAR-007 規格文件及機器可讀草稿；20% 減傷、1 回合、2 AP 為 assistant_default，明確待獨立審核。
+
+Rollback-only 整合測試通過：
+- 插入暫時 encounter、action log 與 preparation state。
+- 有效狀態下，物理攻擊結算讀取 20% 減傷。
+- 將狀態改為 consumed 後，下一筆攻擊不再套用減傷。
+- 整個交易 rollback，沒有建立正式戰鬥或改動玩家角色。
+
+同時發現並修正既有 `private.ir_sync_character_resources` 的小數解析問題：原 trigger 會移除小數點後直接轉 integer，可能把 69.0 解析成 690。現在改為先驗證 numeric 格式、round 後轉整數；通用物理傷害、法術傷害與 legacy spell effect 的 HP 結算也同步 round，避免 HP/MP sync trigger overflow。
+
+MAR-007 已送交獨立審核，仍為 pending；未核准前 `start_combat_technique_state` 仍會拒絕啟動。
+
 ## 5. 尚未完成的實裝工作
 
 ### 法術
@@ -115,7 +137,7 @@ Rollback-only 測試：
 - guard 減傷與反應窗口消耗。
 - grapple／throw／escape／倒地對抗。
 - zone entry／exit／intercept triggers。
-- stance／preparation／charge 完整觸發、消耗、中斷與釋放。
+- stance／preparation／charge 完整觸發、消耗、中斷與釋放；目前只有 MAR-007 preparation physical-reduction 有完整傷害結算接線。
 - 自身 buff 與更多攻擊後效果。
 - 42 份規格逐項測試、登入後 RPC/E2E、獨立審核。
 
@@ -135,9 +157,9 @@ Rollback-only 測試：
 
 ## 7. Migration 與驗收界線
 
-- 本次三項 migrations 均已套用遠端 Supabase：法術入口審核閘門、規格驗證／啟用權限分離、伺服器端 AP 成本。
+- 本次五項 migrations 均已套用遠端 Supabase：法術入口審核閘門、規格驗證／啟用權限分離、伺服器端 AP 成本、preparation physical-reduction state、HP/MP 小數同步修正。
 - Supabase CLI 在目前執行環境不可用，SQL migration 檔尚未同步到 repository 的 `supabase/migrations`；需後續 reconciliation。
-- 本次測試包含資料庫負向 guard、rollback-only draft validation 與傷害公式 evaluator smoke test；不是登入後瀏覽器 E2E。
+- 本次測試包含資料庫負向 guard、rollback-only draft validation、傷害公式 evaluator smoke test，以及 preparation state 對實際 damage resolver 的 rollback 整合測試；不是登入後瀏覽器 E2E。
 - 目前仍是 0/95 法術、0/42 戰技正式自動執行；不得將本次安全閘門加固描述成技能已完成。
 
 ## 8. 下一階段順序
