@@ -294,3 +294,20 @@ A live database batch normalized all 137 existing skill specification records wi
 - Spell activation flags: 0 enabled. Technique `execution_allowed` flags: 18, but none are executable because all 8 independent-review records remain pending and the approval gate is mandatory.
 - Independent review: 8 pending / 0 approved. Auto-executable skills: 0.
 - Browser E2E remains outstanding; validator success is not runtime E2E evidence.
+
+
+## 2026-12-17 — Verified catalogue-wide completion snapshot
+
+Rechecked live Supabase records after applying the full JSONB normalization with row-returning updates:
+
+| Source | Total | Completed template status | Validator-valid | implementation_status=implemented | execution_allowed flag | Manual GM-only |
+|---|---:|---:|---:|---:|---:|---:|
+| Spells | 95 | 95 | 92 | 0 | 0 | 87 |
+| Techniques | 42 | 42 | 20 | 13 | 14 | 28 |
+
+- All 95 spell and 42 technique records now have a completed template status; 3 spells remain explicitly `gm_only`.
+- Unresolved mechanics are retained in `gm_adjudicated_fields`; the AI must request a human GM ruling and may not invent values.
+- Added the `heal` effect definition and completed SPELL-HOL-002 治療術: fixed 14 HP, 12 MP, target HP cap, no resurrection, and idempotent settlement through the existing instant-heal resolver. It passes the current validator but remains disabled pending independent review.
+- Independent review queue: 10 pending / 0 approved.
+- Spell activation flags: 0. Technique execution flags: 14, but the independent approval gate blocks all of them.
+- Auto-executable skills: 0. Signed-in browser E2E remains outstanding.
