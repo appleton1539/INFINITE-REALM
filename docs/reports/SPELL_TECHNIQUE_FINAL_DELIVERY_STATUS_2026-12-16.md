@@ -231,3 +231,23 @@
 本次只增加通用屬性修正效果執行能力，沒有替任何正式戰技新增屬性修正數值，也沒有修改技能規格、角色屬性、HP／MP／AP、正式戰鬥紀錄或審核狀態。這項 runtime 支援不代表任何技能已獲准執行。
 
 本次 SQL 直接套用於 Supabase live database，尚未產生／對帳 Supabase CLI migration。
+
+
+## 16. 42 項戰技全量盤點與 runtime 邊界（2026-12-17）
+
+新增文件：[42 項戰技完整實裝矩陣](TECHNIQUE_FULL_IMPLEMENTATION_MATRIX_2026-12-17.md)。
+
+本次逐項盤點資料庫 `public.techniques` 全部 42 筆已發布戰技，依原始描述分類為：基本單體傷害、遠程與彈藥、多段攻擊、蓄力／架勢、範圍攻擊、穿甲／破防、控制／失衡、擒抱／摔投、防禦／格擋、反擊／迎擊、突進等。矩陣逐項記錄現有 runtime 與缺少的伺服器端流程。
+
+本次修正了屬性效果 helper 的來源欄位：`character_effects.source_instance_id` 原先錯誤使用 action log UUID，現已改為 `combat_encounters.instance_id`。修正透過 Supabase migration 套用，版本 `20261217043922`，名稱 `fix_technique_attribute_effect_instance_source`。回查函式定義確認 refresh 與 insert 兩條路徑皆使用 encounter instance_id。
+
+即時回查：
+- 戰技總數：42。
+- implementation_status=implemented：9。
+- validator valid：9。
+- 獨立審核案件：0。
+- 正式可自動執行：0。
+
+Advisor 回查：既有 10 項 private schema RLS 無 policy INFO、1 項 Auth leaked-password protection WARN；Performance Advisor 顯示既有 42 項未索引外鍵、3 項 RLS initplan WARN、41 項 unused index INFO、8 項 multiple permissive policies WARN。未將既有全庫問題誤報成本次新 helper 專屬問題。
+
+限制：本次新增的 migration 已存在於 Supabase 遠端 migration history；目前執行環境未安裝 Supabase CLI，尚未將 migration SQL 檔同步提交至 repository 的 `supabase/migrations`。其餘先前直接套用的多項 SQL 變更也需要整體 migration reconciliation。
