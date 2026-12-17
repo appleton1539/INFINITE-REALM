@@ -103,7 +103,7 @@ declare
      or v_runtime->>'effect_type' is distinct from 'charge_damage_bonus'
      or v_runtime->>'target_filter' is distinct from 'self'
      or v_runtime->>'trigger' is distinct from 'next_matching_technique_attack'
-     or v_runtime->>'consume_on' is distinct from 'attack_attempt'
+     or v_runtime->>'consume_on' is distinct from 'hit_or_miss'
      or v_runtime->>'stack_policy' is distinct from 'max'
      or v_runtime->>'interrupt_on_hp_damage' is distinct from 'true'
      or coalesce(v_runtime->>'action_point_cost','') !~ '^[0-9]+$'
