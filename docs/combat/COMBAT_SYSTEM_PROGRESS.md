@@ -159,8 +159,8 @@
 - [x] 將舊的「RLS critical 必須先修」描述更新為實際權限審查結果；未盲目啟用 RLS。
 
 ### 普通攻擊目前可追蹤的資料庫路徑
-1. 玩家可透過 `public.submit_combat_attack_request` 提交單一目標攻擊申請；資料庫檢查登入者、角色擁有權、有效參戰、回合、控制狀態、敵我關係與重複 pending request。
-2. `public.resolve_combat_attack_trusted` 是伺服器計算攻擊的入口之一；伺服器端計算角色屬性、熟練、武器加值、固定防禦、狀態防禦懲罰，並呼叫私有攻擊 resolver 建立 action log。玩家不能代替目標選主動防禦；玩家對其他玩家角色的攻擊會轉成 PVP request。
+1. 目前 `index.html` 的玩家操作介面不是呼叫 `public.submit_combat_attack_request`；它直接呼叫 `public.resolve_combat_attack_trusted`。該入口在資料庫內會檢查登入者、角色擁有權與行動限制，玩家對其他玩家角色的攻擊會轉交私有 PVP request 流程。資料庫函式 `submit_combat_attack_request` 在目前前端沒有直接呼叫點，列為「疑似舊入口／待確認是否可退役」，不可直接刪除。
+2. GM 管理介面同樣呼叫 `public.resolve_combat_attack_trusted`，可選固定或主動防禦；玩家介面固定防禦，由目標玩家收到 pending defense request 後呼叫 `public.resolve_combat_player_defense`。
 3. `public.resolve_combat_player_defense` 供防禦角色擁有者或本場 GM 回應 pending defense request；扣 1 AP、擲防禦骰、更新原攻擊 log，並建立防禦 log。
 4. `public.resolve_combat_damage_roll` 由伺服器擲傷害骰，再呼叫私有傷害 resolver；傷害 resolver 會檢查本場 GM／管理員權限（或受控 AI attack 授權）、重複結算、目標存活，並依序處理裝備護甲、已實作的準備減傷、護盾吸收、HP／失能／死亡與 damage event。
 5. 上述資料庫函式鏈存在，但尚未通過登入玩家與 GM 的真實瀏覽器流程，不能宣稱普通攻擊垂直切片已完成。
@@ -178,3 +178,35 @@
 - 相關 definer routine owner：postgres；search_path 固定空字串；postgres BYPASSRLS=true。
 - attack / defense / damage 函式與公開 wrapper 已查明簽章及 authenticated EXECUTE 狀態；未執行任何資料修改。
 - 未執行 signed-in browser E2E；0/13 端到端完成數維持不變。
+
+
+## 2026-12-17 — 第三輪：前端普通攻擊／傷害流程接線盤點
+
+### 前端實際呼叫點
+- [x] 玩家 HUD 的「擲骰並結算攻擊」呼叫 `resolve_combat_attack_trusted`，固定防禦模式；命中後顯示待結算提示並重新載入遭遇戰資料。
+- [x] 玩家 HUD 的 pending defense 呼叫 `resolve_combat_player_defense`；防禦成功、失敗及反擊機會均重新載入資料。
+- [x] 玩家 HUD 的反擊機會呼叫 `resolve_combat_counter_attack_trusted`；成功後顯示命中待傷害結算。
+- [x] GM 管理面板呼叫 `resolve_combat_attack_trusted`，可選固定或主動防禦。
+- [x] GM 管理面板的反擊機會呼叫 `resolve_combat_counter_attack_trusted`。
+- [x] GM 的待結算命中傷害卡片有三條分支：已學戰技 `resolve_combat_technique_damage`、攻擊當下武器快照 `resolve_combat_weapon_damage`、GM 特殊裁定 `resolve_combat_damage_roll`。
+- [x] 法術待結算另有 `resolve_combat_spell_damage` 分支，不與普通物理攻擊傷害卡片混用。
+- [x] 前端呼叫的 public wrappers 均有 authenticated EXECUTE，anon EXECUTE=false；wrapper 為 SECURITY INVOKER，實際敏感操作交由 private SECURITY DEFINER 函式進行權限檢查。
+
+### 發現的舊入口與文件不一致
+- `public.submit_combat_attack_request` 在目前 `index.html` 沒有呼叫點；玩家 HUD 實際直接呼叫 `resolve_combat_attack_trusted`，PVP request 由該入口內部轉交。這個 RPC 暫列疑似舊入口，尚未確認其他用戶端是否使用，不刪除。
+- 前一輪追蹤文件將玩家攻擊描述成直接呼叫 `submit_combat_attack_request`，已修正為與前端程式一致的呼叫鏈。
+- 前端沒有直接呼叫舊版 `resolve_combat_attack`；目前只呼叫 trusted wrapper，故未發現舊版攻擊 RPC 的前端殘留引用。
+
+### 尚未完成
+- [ ] 目前 GM 傷害卡片允許手動輸入骰池、固定加值及額外護甲減傷，這是明確標示的 GM 特殊裁定分支；仍需測試其權限、數值邊界與重複結算保護。
+- [ ] 確認 `resolve_combat_attack_trusted` 內部呼叫的舊版私有單目標 resolver 是否仍為必要核心依賴；不能因前端不直接呼叫就刪除。
+- [ ] 實際驗證命中紀錄、傷害卡片、武器快照、戰技選擇與 HP 更新能在真實資料下完整串接。
+- [ ] 驗證玩家對玩家攻擊會正確建立 request，防禦後命中傷害卡片能由 GM 正確結算；同時測試防禦成功後不顯示待傷害卡片。
+- [ ] 瀏覽器登入 E2E 與兩帳號即時同步仍未執行。
+
+### 本輪驗收
+- 靜態檢查 `index.html`：玩家攻擊、防禦、反擊、GM 攻擊、GM 反擊、戰技／武器／自訂傷害與法術傷害呼叫點均存在。
+- 搜尋 `index.html`：沒有 `submit_combat_attack_request` 或舊版 `resolve_combat_attack` 的呼叫；有 `resolve_combat_attack_trusted`、`resolve_combat_player_defense`、`resolve_combat_counter_attack_trusted`、`resolve_combat_technique_damage`、`resolve_combat_weapon_damage`、`resolve_combat_damage_roll`、`resolve_combat_spell_damage`。
+- Supabase 查詢確認 6 個 public RPC wrapper 均 authenticated EXECUTE=true、anon EXECUTE=false；wrapper 為 SECURITY INVOKER，private resolver 負責權限驗證。
+- 未修改前端或資料庫程式；本輪為接線盤點與文件更正。
+- 未執行瀏覽器 E2E；端到端進度仍為 0/13。
