@@ -19,11 +19,11 @@
 | 類別 | 已發布目錄 | 規格數 | implemented | validator valid | 獨立核准 | 自動執行 |
 |---|---:|---:|---:|---:|---:|---:|
 | 法術 | 95 | 95 | 0 | 2 | 0 | 0 |
-| 戰技 | 42 | 42 | 9 | 10 | 0 | 0 |
+| 戰技 | 42 | 42 | 9 | 11 | 0 | 0 |
 
 法術規格狀態：3 項 GM-only、92 項 needs_specification。
 戰技規格狀態：9 項 implemented、33 項 needs_specification。
-審核表目前有 3 件待審（2 法術、1 戰技），0 件核准。
+審核表目前有 4 件待審（2 法術、2 戰技），0 件核准。
 
 以上是資料庫當下狀態。validator valid 不代表 runtime E2E 通過；implemented 或 execution_allowed=true 也不代表獨立審核已核准。
 
@@ -129,6 +129,36 @@ Rollback-only 整合測試通過：
 
 MAR-007 已送交獨立審核，仍為 pending；未核准前 `start_combat_technique_state` 仍會拒絕啟動。
 
+### 4.4 戰技蓄力流程實裝：蓄力射擊（BOW-003）
+
+遠端 Supabase migrations：
+- `implement_charge_state_damage_bonus_runtime`
+- `align_charge_consumption_with_attack_attempts`
+
+已完成：
+1. `start_combat_technique_state` 可接受攻擊型戰技所宣告的 charge state，蓄力 AP 與正式攻擊 AP 分開計算。
+2. `private.ir_apply_charge_bonus_to_damage` 在命中傷害結算時，讀取同角色、同戰技的 active charge state，使用共用 damage DSL evaluator 計算額外物理傷害，並將狀態轉為 consumed。
+3. 攻擊結果為 miss／defended／countered 時，由 action-log trigger 消耗蓄力狀態並寫入 lifecycle event。
+4. 既有 HP damage trigger 會在蓄力者實際受到 HP 傷害時將 charge state 設為 interrupted。
+5. validator 增加嚴格的 charge bonus DSL contract；其他未接線狀態類型仍然阻擋。
+
+BOW-003 規格：
+- 基礎攻擊：`3 + STR×0.55 + 1d6`。
+- 蓄力額外傷害：`+1d6`（assistant_default）。
+- 蓄力成本 1 AP、正式攻擊 2 AP；合計 3 AP。
+- 蓄力維持 1 回合；受 HP 傷害中斷；攻擊嘗試後消耗。
+- 弓射程 10m、消耗 1 支箭，沿用 BOW-001 的既有設定作為 assistant_default。
+
+Rollback-only 整合測試通過：
+- 有效 charge state 在命中傷害結算時計入額外傷害並轉為 consumed。
+- miss 結果更新會消耗 charge state，且恰好寫入一筆 consumed event。
+- 蓄力者受到實際 HP 傷害時，charge state 轉為 interrupted，並寫入 interruption event。
+- 測試建立的 encounter、action logs 與 state rows 全部 rollback，正式資料庫無殘留。
+
+規格文件：[蓄力射擊 BOW-003](../skills/techniques/BOW-003-蓄力射擊.md)。
+
+BOW-003 已送交獨立審核，仍為 pending；未核准前不可啟動蓄力或使用自動傷害加成。
+
 ## 5. 尚未完成的實裝工作
 
 ### 法術
@@ -143,7 +173,7 @@ MAR-007 已送交獨立審核，仍為 pending；未核准前 `start_combat_tech
 - guard 減傷與反應窗口消耗。
 - grapple／throw／escape／倒地對抗。
 - zone entry／exit／intercept triggers。
-- stance／preparation／charge 完整觸發、消耗、中斷與釋放；目前只有 MAR-007 preparation physical-reduction 有完整傷害結算接線。
+- stance／preparation／charge 完整觸發、消耗、中斷與釋放；目前僅 MAR-007 preparation physical-reduction 與 BOW-003 charge damage bonus 有完整垂直切片。
 - 自身 buff 與更多攻擊後效果。
 - 42 份規格逐項測試、登入後 RPC/E2E、獨立審核。
 
@@ -163,9 +193,9 @@ MAR-007 已送交獨立審核，仍為 pending；未核准前 `start_combat_tech
 
 ## 7. Migration 與驗收界線
 
-- 本次五項 migrations 均已套用遠端 Supabase：法術入口審核閘門、規格驗證／啟用權限分離、伺服器端 AP 成本、preparation physical-reduction state、HP/MP 小數同步修正。
+- 本次七項 migrations 均已套用遠端 Supabase：法術入口審核閘門、規格驗證／啟用權限分離、伺服器端 AP 成本、preparation physical-reduction state、HP/MP 小數同步修正、charge damage bonus runtime、attack-attempt charge consumption。
 - Supabase CLI 在目前執行環境不可用，SQL migration 檔尚未同步到 repository 的 `supabase/migrations`；需後續 reconciliation。
-- 本次測試包含資料庫負向 guard、rollback-only draft validation、傷害公式 evaluator smoke test，以及 preparation state 對實際 damage resolver 的 rollback 整合測試；不是登入後瀏覽器 E2E。
+- 本次測試包含資料庫負向 guard、rollback-only draft validation、傷害公式 evaluator smoke test、preparation state 實際 damage resolver 整合測試，以及 charge hit/miss/HP interruption lifecycle rollback 測試；不是登入後瀏覽器 E2E。
 - 目前仍是 0/95 法術、0/42 戰技正式自動執行；不得將本次安全閘門加固描述成技能已完成。
 
 ## 8. 下一階段順序
