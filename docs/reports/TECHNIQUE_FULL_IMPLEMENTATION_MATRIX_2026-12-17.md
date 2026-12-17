@@ -22,7 +22,7 @@
 - 已新增 modify_attribute buff/debuff runtime；只支援明確列出的八項屬性修正。\n- 已接通 MAR-007 preparation physical-damage reduction 狀態與 damage resolver。\n- 已接通 BOW-003 charge damage bonus；命中時加成並消耗，miss／defended／countered 時消耗，實際 HP damage 會中斷蓄力。
 - 法術系統已有控制、護盾、持續效果、移除狀態、召喚等部分基礎執行器，但不能直接視為戰技來源已接通；必須建立 combat_action_logs 專用安全 adapter。
 - 現有戰技 resolver 不等於所有攻擊型態的完整處理器；多段、範圍、反應、架勢、蓄力、擒抱、摔投、迎擊與防禦反應仍需專用流程。
-- 目前 11 項規格 validator-valid；獨立審核 0 件，因此正式自動執行 0 項。
+- 目前 13 項規格 validator-valid；其中 11 項 implementation_status=implemented 且 execution_allowed=true；獨立審核仍為 0 件，因此正式自動執行 0 項。
 
 ## 42 項逐項矩陣
 
@@ -58,14 +58,14 @@
 | PSM-006 | 震地棍 | MP、蓄力、近身範圍、失衡 | 區域傷害、MP、蓄力與失衡 |
 | SP-001 | 直刺 | 槍類單體刺擊 | 規格驗證通過；需長柄距離與正式 E2E |
 | SP-002 | 架槍 | 準備迎擊、反應攻擊 | 迎擊區域、觸發條件、反應 AP |
-| SP-003 | 挑擊 | 傷害＋失衡 | 體型條件、失衡狀態與解除 |
+| SP-003 | 挑擊 | 傷害＋失衡 | 單體物理攻擊 DSL 已接通；體型門檻與失衡狀態未明確，保留 GM 裁定；待獨立審核 |
 | SP-004 | 穿陣突刺 | 直線移動後攻擊 | 移動路徑驗證、突進鎖定與碰撞 |
 | SP-005 | 掃腿槍 | 近身控制／失衡 | 控制狀態、持續時間與抵抗 |
 | SP-006 | 封鎖戰線 | 維持姿態、區域接近限制 | 區域威脅／進入觸發、反應判定與解除 |
 | SP-007 | 雷鳴貫穿 | MP、直線蓄力、高傷害 | 蓄力、MP、直線路徑、打斷與穿透 |
 | SWR-001 | 斜斬 | 單體物理傷害 | 規格驗證通過；需武器條件與正式 E2E |
 | SWR-002 | 格擋反擊 | 格擋成功後反應攻擊 | 格擋結果關聯、反應窗口與反擊攻擊 |
-| SWR-003 | 突刺 | 直線近戰、未防備加成 | 直線條件、目標防備狀態與命中修正 |
+| SWR-003 | 突刺 | 直線近戰、未防備加成 | 單體物理攻擊 DSL 已接通；未防備加成條件未定義，保留 GM 裁定；待獨立審核 |
 | SWR-004 | 破勢斬 | 傷害＋防禦效率弱化 | 規格驗證通過；需防禦計算整合及正式 E2E |
 | SWR-005 | 連環劍擊 | 兩段獨立攻擊 | 多段命中與每段獨立防禦判定 |
 | SWR-006 | 旋身斬 | 周圍多目標傷害 | 範圍幾何、逐目標命中與傷害 |
@@ -132,3 +132,12 @@ Verification: trigger and function definitions confirmed installed; live state a
 - Rollback-only integration fixtures passed for preparation mitigation, charge bonus on hit, charge consumption on failed attack attempts, and charge interruption on HP damage.
 - Fixed `private.ir_sync_character_resources` decimal parsing: resource values are now validated as numeric and rounded before integer conversion. Generic damage, spell damage and legacy spell effect HP changes also round before persisting, preventing decimal-to-integer overflow.
 - Neither spec is enabled for player execution until a different administrator approves the exact current revision and signed-in E2E testing is completed.
+
+
+## 2026-12-17 — Two additional direct attack technique specifications
+
+- SWR-003 突刺: runtime-compatible single-target physical attack DSL `1d6+2`, AP 2, 1.5m assistant_default; undefined unprepared-target accuracy bonus remains GM-adjudicated.
+- SP-003 挑擊: runtime-compatible single-target physical attack DSL `1d4+2`, AP 2, 2m assistant_default; undefined size threshold and imbalance duration remain GM-adjudicated.
+- Both pass the current technique validator, use the existing direct-physical technique damage resolver, and are marked implementation_status=implemented / execution_allowed=true.
+- Both were submitted to the independent review queue. The submitter is not permitted to approve their own revision; the activation gate continues to reject them until a different administrator reviews and approves.
+- Formula bounds and negative activation-gate tests passed; no live combat encounter or character state was changed.
