@@ -387,150 +387,6 @@ footer .wrap{line-height:1.9}
 <p class="muted">此處只顯示原始傷害試算，不扣除 HP／MP、不消耗運氣、不寫入戰鬥紀錄。正式戰技傷害結算仍須由 GM 對已命中的攻擊紀錄執行。</p>
 <div class="notice">武器傷害與裝備資料另由正式戰鬥結算流程處理，不在這個試算器中模擬。</div>
 </div>
-<div class="card" id="spellDamageCalculator">
-<h3>法術數值公式試算器</h3>
-<p class="muted">依已發布法術資料中的固定值、INT 係數與骰池試算單次公式數值。這個數值可能代表傷害、治療或護盾量，須依該法術類型解讀；不代表法術已可正式施放結算。多元素、持續、範圍、控制、召喚及其他複合效果仍須完成各自的效果規格。</p>
-<div class="fields">
-<div><label for="damageSpellSelect">選擇已發布法術</label><select id="damageSpellSelect"><option value="">正在載入法術資料…</option></select></div>
-<div><label for="spellDamageAttributeValue">施法者 INT</label><input id="spellDamageAttributeValue" type="number" value="10" min="0" max="999"></div>
-<div><label for="spellDamageBaseBonus">固定傷害加值（B）</label><input id="spellDamageBaseBonus" type="number" value="0"></div>
-<div><label for="spellDamageCoefficient">INT 係數</label><input id="spellDamageCoefficient" type="number" value="0" min="0" max="10" step="0.001"></div>
-<div><label for="spellDamageDicePool">傷害骰池</label><input id="spellDamageDicePool" type="text" value="—" placeholder="例如 5D10、10D12、—"></div>
-</div>
-<div class="actions"><button type="button" id="spellDamageRollBtn">試算法術傷害</button></div>
-<div id="spellDamageResult" class="notice" aria-live="polite">選擇法術並輸入施法者 INT。</div>
-<p class="muted">公式：D = B + INT × 係數 + 傷害骰結果。若法術描述明確規定分段傷害或特殊加成，必須依正式效果規格分開處理，不能將多元素傷害合併後忽略抗性。</p>
-</div>
-<div class="card" id="training-encounters"><h3>Ⅲ．正式戰鬥演練</h3><p class="muted">GM 可在此建立遭遇戰；戰鬥中會顯示參戰者狀態、戰術地圖、攻擊與傷害結算工具。</p><div id="combatEncounterManager">
-<h3>正式戰鬥管理（GM）</h3>
-<p class="muted">建立戰鬥、指定我方／敵方角色、設定每回合 AP 並手動排序回合。1 回合固定 6 秒；每輪所有參戰者完成行動後，遊戲時間增加 6 秒，並自動處理持續效果與控制抵抗。開始後可逐位推進回合並保存戰鬥狀態。</p>
-<div id="combatGmOnly" style="display:none">
-<div class="fields">
-<div class="field"><label for="combatEncounterTitle">戰鬥名稱</label><input id="combatEncounterTitle" maxlength="120" placeholder="例如：古堡地下室遭遇戰"></div>
-<div class="field"><label for="combatInstanceId">關聯副本 ID（選填）</label><input id="combatInstanceId" placeholder="可留空"></div><div class="field"><label for="combatApPerTurn">每回合 AP</label><input id="combatApPerTurn" type="number" min="1" max="20" value="3"><small class="muted">預設 3 AP；GM 可依戰鬥規則調整。</small></div>
-</div>
-<div class="field"><label>選擇參戰角色（至少 2 名，最多 30 名）</label><div id="combatCharacterPicker" class="grid"><p class="muted">登入 GM 帳號後載入角色。</p></div></div>
-<div class="actions"><button type="button" id="createCombatEncounterBtn">建立戰鬥</button><button type="button" class="secondary" id="reloadCombatEncountersBtn">重新載入</button></div>
-<div id="combatEncounterStatus" class="notice" aria-live="polite">GM 可在此建立及管理正式戰鬥。</div><p id="combatGmRealtimeStatus" class="muted" aria-live="polite">即時同步尚未連線</p>
-<div id="combatEncounterList"></div>
-<hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
-<section><h4>死亡角色管理與復活紀錄</h4><p class="muted">只列出正式死亡事件。GM 可在此選擇復活後 HP，並記錄劇情代價；已復活的死亡紀錄不可重複使用。</p><div id="combatDeathManagement"><p class="muted">載入死亡紀錄中…</p></div></section>
-</div>
-<p id="combatGmHint" class="muted">此功能僅供 GM、管理員與最高管理員使用。</p>
-<div id="combatPlayerPanel" class="card" style="display:none"><h3>我的戰鬥狀態</h3><p id="combatRealtimeStatus" class="muted" aria-live="polite">即時同步尚未連線</p><p class="muted">顯示目前已加入戰鬥的角色、生命資源與行動點數。</p><div id="combatPlayerStatus" aria-live="polite"><p class="muted">登入後載入戰鬥資料。</p></div></div>
-</div></div>
-<div class="card" id="training-rules"><h3>Ⅳ．混合制規則原則</h3><ul>
-<li>一般攻擊：攻擊者擲 D20，總值達到或超過目標固定防禦值即命中。</li>
-<li>主動閃避／格擋：防禦者選擇反應並擲 D20；防禦總值大於或等於攻擊總值時，防禦成功。</li>
-<li>反擊：先以雙方對抗判定是否成功化解攻擊；成功後取得反擊機會，反擊本身另行發動攻擊判定。</li>
-<li>自然 20／自然 1 目前只標記原始骰面；暴擊、失誤、平手等特殊效果待完整戰鬥規則定義。</li>
-<li>運氣干涉沿用既有規則：擲骰後、結算前調整，記錄原始骰面與調整值；本測試器尚未實際扣除運氣。</li>
-<li>時間規則：1 回合固定 6 秒；完整輪轉一遍所有有效參戰角色後，戰鬥遊戲時間增加 6 秒，並自動推進持續效果與控制抵抗。</li><li>行動點數制：每回合 AP 預設 3 點，由 GM 建立戰鬥時設定；目前一般攻擊預設消耗 2 AP、主動防禦反應預設消耗 1 AP、戰鬥中施法預設消耗 2 AP。GM 可在攻擊判定介面調整攻擊與反應消耗；以上數值屬第一版暫定基準。</li><li>命中後由 GM 輸入傷害骰池與固定傷害加值，系統擲骰計算原始傷害；裝備護甲減傷由系統自動加總，GM 亦可填寫額外減傷，結算順序為護甲減傷、護盾吸收、最後扣除 HP。HP ≤ 0 時進入失能；HP ≤ −CON 時正式死亡，系統自動記錄狀態。自然 20／自然 1 的特殊效果尚未正式定義。</li><li>正式死亡：角色立即退出攻擊與法術目標名單；當前 AP 歸零，回合輪替自動跳過，保留死亡紀錄與參戰歷史。</li></ul></div>
-</section>
-<section id="characterRules" class="section">
-<h2>角色創建規則書</h2>
-<p class="muted">《INFINITE REALM｜規則書：角色創建 V1.2》 · 從資料庫讀取已發布版本。角色建立前請先閱讀本規則書。</p>
-<div class="card" id="characterRulebookMeta">正在載入規則書…</div>
-<div class="card rulebook-tools">
- <div class="field"><label for="rulebookSearch">搜尋規則內容</label><input id="rulebookSearch" type="search" placeholder="輸入屬性、技能、運氣、死亡…"><small class="muted">搜尋章節標題與章節內文</small></div>
- <div><b>章節快速導覽</b><nav id="rulebookToc" class="rulebook-toc" aria-label="規則書章節"><span class="muted">載入規則後產生章節索引。</span></nav></div>
- <div id="rulebookSearchResults" class="rulebook-results wide" aria-live="polite"></div>
-</div>
-<div class="card rulebook-content" id="characterRulebookContent"><p class="muted">正在載入完整規則內容…</p></div>
-<div class="actions"><button data-page="character">前往角色創建</button><button id="reloadCharacterRules">重新載入規則書</button></div>
-</section>
-<section id="characters" class="section"><h2>角色圖鑑</h2><p class="muted">只展示已經由管理員正式發布的角色。</p><div id="publicCharacters" class="grid"><div class="card muted">正在載入正式角色資料…</div></div></section>
-<section id="scripts" class="section"><h2>劇本資料庫</h2><p class="muted">顯示資料庫中已正式發布的劇本；本機草稿只會顯示在目前瀏覽器。</p><div id="scriptlist" class="grid"><div class="card muted">正在載入資料庫劇本…</div></div></section>
-<section id="instances" class="section">
-<h2>副本大廳</h2><p class="muted">尋找正在招募的副本、使用已核准角色報名，或由 GM 管理自己的副本。</p>
-<div class="actions"><button type="button" id="reloadInstanceLobby">重新整理副本列表</button></div>
-<div id="instanceLobbyList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:16px 0">登入後載入副本列表。</div>
-<div class="card" id="instanceDicePanel" style="margin-top:18px">
- <h3>副本即時擲骰</h3>
- <p class="muted">僅限該場副本的 GM 與已核准玩家使用。支援 1d20、3d6+2、2d100-5、1d20+2d6 等格式；每次擲骰都由資料庫伺服器產生並留下紀錄。</p>
- <div class="fields">
-  <div class="field"><label for="instanceDiceInstance">進行中的副本</label><select id="instanceDiceInstance"><option value="">載入可用副本中…</option></select></div>
-  <div class="field"><label for="instanceDiceExpression">骰子需求</label><input id="instanceDiceExpression" maxlength="120" value="1d20" placeholder="例如：1d20+2d6-3"></div>
-  <div class="field"><label for="instanceDiceCharacter">使用角色運氣（選填）</label><select id="instanceDiceCharacter"><option value="">不綁定角色（無法使用角色運氣）</option></select><small class="muted">選擇角色後，擲骰結果可在結算前使用該角色的運氣儲備調整。</small></div>
-  <div class="field"><label for="instanceDiceMode">擲骰類型</label><select id="instanceDiceMode"><option value="public">公開擲骰（所有副本成員可查看）</option><option value="gm_check">GM 正式判定（僅 GM／管理員可發起）</option></select><small id="instanceDiceModeHint" class="muted">公開擲骰會顯示在副本紀錄中。</small></div>
- </div>
- <div class="actions"><button type="button" id="rollInstanceDiceBtn" disabled>擲骰</button><button type="button" id="reloadInstanceDiceHistory" class="secondary">重新載入紀錄</button></div>
- <div class="card" style="margin-top:14px;background:rgba(18,25,42,.55)">
-  <h4>正式屬性檢定</h4>
-  <p class="muted">自動擲出 D20，計算屬性修正、技能加值與情境修正，再與 DC 比較。正式檢定會獨立保存完整計算紀錄。</p>
-  <div class="fields">
-   <div class="field"><label for="instanceCheckCharacter">檢定角色</label><select id="instanceCheckCharacter"><option value="">請先選擇副本</option></select></div>
-   <div class="field"><label for="instanceCheckAttribute">檢定屬性</label><select id="instanceCheckAttribute"><option value="STR">STR 力量</option><option value="DEX">DEX 敏捷</option><option value="CON">CON 體質</option><option value="INT">INT 智力</option><option value="WIS">WIS 感知</option><option value="CHA">CHA 魅力</option><option value="WIL">WIL 意志</option></select></div>
-   <div class="field"><label for="instanceCheckDC">難度 DC</label><input id="instanceCheckDC" type="number" min="1" max="300" value="15"></div>
-   
-   <div class="field"><label for="instanceCheckModifier">情境修正值</label><input id="instanceCheckModifier" type="number" min="-100" max="100" value="0"></div>
-   <div class="field"><label for="instanceCheckType">檢定類型</label><select id="instanceCheckType"><option value="player_check">玩家角色檢定</option><option value="gm_check">GM 正式檢定</option></select><small id="instanceCheckTypeHint" class="muted">玩家只能替自己在此副本登記的角色檢定。</small></div>
-  </div>
-  <div class="actions"><button type="button" id="resolveInstanceCheckBtn" disabled>進行屬性檢定</button></div>
-  <div id="instanceCheckResult" class="notice" aria-live="polite">選擇角色與難度後即可進行正式檢定。</div>
- </div>
- <div id="instanceDiceStage" class="dice-stage" aria-label="骰子投擲動畫"><div class="dice-stage-caption">THE FATE IS WAITING</div></div>
- <div id="instanceDiceResult" class="notice" aria-live="polite">選擇進行中的副本並輸入骰子需求。</div>
- <h4>最近擲骰紀錄</h4><div id="instanceDiceHistory" class="muted">選擇副本後載入。</div>
- <p class="muted" style="font-size:.85rem">亂數來源：PostgreSQL pgcrypto 密碼學安全亂數（CSPRNG），搭配 rejection sampling 消除取模偏差。這是密碼學安全的軟體亂數，不宣稱為物理真隨機。</p>
-</div>
-<div id="instancePlayerNotice" class="notice" style="display:none"></div>
-<div id="instanceGmTools" style="display:none;margin-top:22px">
- <div class="card"><h3>建立新副本</h3><p class="muted">建立後會直接開放公開招募。每場最多 10 名玩家，副本時長可設定 1–336 小時。</p>
-  <div class="fields">
-   <div class="field"><label for="newInstanceTitle">副本名稱</label><input id="newInstanceTitle" maxlength="80" minlength="2" placeholder="輸入副本名稱"></div>
-   <div class="field"><label for="newInstanceDescription">副本簡介</label><textarea id="newInstanceDescription" rows="3" maxlength="5000" placeholder="介紹世界背景、目標與注意事項"></textarea></div>
-   <div class="field"><label for="newInstanceMaxPlayers">玩家名額（1–10）</label><input id="newInstanceMaxPlayers" type="number" min="1" max="10" value="10"></div>
-   <div class="field"><label for="newInstanceDuration">副本時長（小時，1–336）</label><input id="newInstanceDuration" type="number" min="1" max="336" value="72"></div>
-  </div>
-  <div class="actions"><button type="button" id="createInstanceBtn">建立並開放招募</button></div><div id="createInstanceStatus" class="muted" aria-live="polite"></div>
- </div>
- <div class="card" style="margin-top:16px"><h3>我的副本／報名審核</h3><div id="gmInstanceManagement">正在載入管理清單…</div></div>
-</div>
-</section>
-<section id="economy" class="section">
-<h2>世界貨幣與副本結算</h2><p class="muted">世界迴響用於一般交易；世界之心是稀有貨幣，將用於高階物品、特殊法術與戰技。</p>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0">
- <div class="card wallet-currency echo"><small>世界迴響</small><b id="economyEchoBalance">—</b><p class="muted">一般副本獎勵與交易貨幣</p></div>
- <div class="card wallet-currency heart"><small>世界之心</small><b id="economyHeartBalance">—</b><p class="muted">每場副本最高貢獻者專屬獎勵</p></div>
-</div>
-<div class="card"><h3>貨幣收支紀錄</h3><p class="muted">僅顯示目前登入帳號的交易紀錄。</p><div id="currencyHistory" aria-live="polite">登入後載入。</div></div>
-<div id="gmSettlementPanel" class="card" style="display:none;margin-top:18px"><h3>GM 副本評分與結算</h3>
-<p class="muted">選擇進行中的副本，為每位正式參與者記錄貢獻分數。完成度大於 0 時，最高分者獲得 1 枚世界之心。若最高分並列，必須先調整分數。</p>
-<div class="field"><label for="settlementInstanceSelect">進行中的副本</label><select id="settlementInstanceSelect"><option value="">載入副本中…</option></select></div>
-<div id="contributionRoster" class="muted" style="margin-top:12px">請先選擇副本。</div>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:16px">
- <div class="field"><label for="settlementDifficulty">副本難度（1–10）</label><select id="settlementDifficulty"><option value="1" >1 級</option><option value="2" >2 級</option><option value="3" selected>3 級</option><option value="4" >4 級</option><option value="5" >5 級</option><option value="6" >6 級</option><option value="7" >7 級</option><option value="8" >8 級</option><option value="9" >9 級</option><option value="10" >10 級</option></select></div>
- <div class="field"><label for="settlementCompletion">完成度（0–100%）</label><input id="settlementCompletion" type="number" min="0" max="100" step="1" value="100"></div>
-</div>
-<div class="notice" id="settlementPreview" style="margin-top:12px">請選擇副本並完成貢獻評分。</div>
-<div class="actions"><button type="button" id="settleInstanceBtn" disabled>確認結算並發放獎勵</button><button type="button" id="reloadSettlementInstances" class="secondary">重新載入副本</button></div>
-<div id="settlementStatus" class="muted" aria-live="polite"></div></div></section>
-<section id="submit" class="section"><h2>劇本投稿</h2><p class="muted">登入後提交會同時建立劇本與版本紀錄，並送交管理員審核；核准後才會出現在公開資料庫。</p><div class="card"><div class="fields"><div class="field"><label>劇本主標題</label><input id="stitle"></div><div class="field"><label>副標題</label><input id="ssub"></div><div class="field"><label>難度</label><select id="sdiff"><option>E</option><option>D</option><option selected>C</option><option>B</option><option>A</option><option>EX</option></select></div><div class="field"><label>類型</label><select id="stype"><option>奇幻</option><option>科幻</option><option>恐怖／異常</option><option>歷史介入</option><option>生存</option><option>其他</option></select></div><div class="field"><label>投稿者</label><input id="sauthor"></div><div class="field wide"><label>世界背景與劇本簡介</label><textarea id="sintro"></textarea></div><div class="field wide"><label>明線任務</label><textarea id="smain"></textarea></div><div class="field wide"><label>暗線任務／隱藏線索</label><textarea id="shidden"></textarea></div><div class="field wide"><label>特殊規則與備註</label><textarea id="srules"></textarea></div></div><div class="actions"><button id="submitscript">送交管理員審核</button></div><div id="submsg" class="muted"></div></div></section>
-<section id="spells" class="section">
-<h2>法術資料庫</h2>
-<p class="muted">依《INFINITE REALM 法術書 V1.2》建立的正式法術目錄。包含各屬性法術、等級、MP 消耗、咒語、傷害參數與完整效果；只有獲得法術的角色才能在遊戲中使用。</p>
-<div class="card">
- <div class="fields">
-  <div class="field"><label for="spellSearch">搜尋法術</label><input id="spellSearch" type="search" placeholder="輸入法術名稱、效果、咒語或 ID"></div>
-  <div class="field"><label for="spellAttributeFilter">法術屬性</label><select id="spellAttributeFilter"><option value="">全部屬性</option></select></div>
-  <div class="field"><label for="spellRankFilter">法術等級</label><select id="spellRankFilter"><option value="">全部等級</option><option>E-</option><option>E</option><option>E+</option><option>D-</option><option>D</option><option>D+</option><option>C-</option><option>C</option><option>C+</option><option>B-</option><option>B</option><option>B+</option><option>A-</option><option>A</option><option>A+</option><option>EX</option></select></div>
-  <div class="field"><label for="spellTypeFilter">法術類型</label><select id="spellTypeFilter"><option value="">全部類型</option></select></div>
- </div>
- <p id="spellCatalogStatus" class="muted" aria-live="polite">正在載入法術資料…</p>
- <div id="spellCatalog" class="grid"></div>
-</div>
-<div class="card" id="spellDamageCalculator">
- <h3>法術傷害／效果骰試算</h3>
- <p class="muted">依資料庫法術的 B + INT × M + 傷害骰試算。只處理具有數值傷害公式的法術；治療、護盾或其他用途的實際效果仍以法術完整描述為準。</p>
- <div class="fields">
-  <div class="field"><label for="spellDamageSelect">選擇法術</label><select id="spellDamageSelect"><option value="">選擇法術</option></select></div>
-  <div class="field"><label for="spellIntValue">施法者 INT</label><input id="spellIntValue" type="number" min="0" max="999" value="10"></div>
- </div>
- <div class="actions"><button type="button" id="spellDamageRollBtn">擲法術效果骰</button></div>
- <div id="spellDamageResult" class="notice" aria-live="polite">選擇法術後即可試算。</div>
- <p class="muted">本試算器不會扣除角色 MP、改變 HP 或套用抗性、護盾上限、持續傷害及目標抵抗判定。</p>
-</div>
 </section>
 <section id="techniques" class="section">
 <h2>戰技資料庫</h2>
@@ -617,7 +473,7 @@ footer .wrap{line-height:1.9}
  <div class="fields">
   <div class="field"><label for="skillBatchSearch">搜尋技能</label><input id="skillBatchSearch" type="search" placeholder="名稱、技能 ID"></div>
   <div class="field"><label for="skillBatchKind">技能類型</label><select id="skillBatchKind"><option value="">全部</option><option value="spell">法術</option><option value="technique">戰技</option></select></div>
-  <div class="field"><label for="skillBatchStatus">規格狀態</label><select id="skillBatchStatus"><option value="">全部狀態</option><option value="needs_specification">待補規格</option><option value="implemented">已實作</option><option value="gm_only">GM 專用</option></select></div>
+  <div class="field"><label for="skillBatchStatusFilter">規格狀態</label><select id="skillBatchStatusFilter"><option value="">全部狀態</option><option value="needs_specification">待補規格</option><option value="implemented">已實作</option><option value="gm_only">GM 專用</option></select></div>
  </div>
  <div class="actions"><button type="button" id="skillBatchSelectVisible" class="secondary">選取目前篩選結果</button><button type="button" id="skillBatchClearSelection" class="secondary">清除選取</button></div>
  <div id="skillBatchSelectionCount" class="muted">尚未選取技能。</div>
@@ -1174,12 +1030,6 @@ function renderSpellCatalog(){
   return '<article class="card"><div class="row" style="justify-content:space-between;align-items:start"><h3>'+safe(sp.name)+'</h3><span class="tag">'+safe(sp.rank)+'</span></div><p class="muted">'+safe(sp.id)+'｜'+safe(sp.attribute)+'｜'+safe(sp.spell_type||'未分類')+'</p><p class="muted">自動執行狀態：<b>'+safe(executionStatus)+'</b></p><p>MP 消耗：<b>'+safe(sp.mp_cost_text||'未指定')+'</b>｜傷害骰池：<b>'+safe(sp.damage_dice||'—')+'</b></p>'+(sp.mp_cost_review_required?'<p class="warning-text"><b>MP 消耗待核對：</b>'+safe(sp.mp_cost_review_note||'請交由 GM 確認')+'</p>':'')+formula+(sp.incantation?'<p><b>咒語：</b>'+safe(sp.incantation)+'</p>':'')+'<details><summary>完整效果描述</summary><p style="white-space:pre-wrap">'+safe(sp.effect_description||'尚無效果描述')+'</p></details></article>';
  }).join('');
 }
-function renderSpellSelect(){
- const select=el('spellDamageSelect');if(!select)return;
- const current=select.value;
- select.innerHTML='<option value="">選擇法術</option>'+irSpellRows.map(sp=>'<option value="'+safe(sp.id)+'">'+safe(sp.name)+'（'+safe(sp.attribute)+'／'+safe(sp.rank)+'）</option>').join('');
- if([...select.options].some(o=>o.value===current))select.value=current;
-}
 async function loadSpellCatalog(){
  const target=el('spellCatalog'),status=el('spellCatalogStatus');if(!target)return;
  if(status)status.textContent='正在讀取雲端法術目錄…';
@@ -1200,17 +1050,6 @@ el('spellSearch')?.addEventListener('input',renderSpellCatalog);
 el('spellAttributeFilter')?.addEventListener('change',renderSpellCatalog);
 el('spellRankFilter')?.addEventListener('change',renderSpellCatalog);
 el('spellTypeFilter')?.addEventListener('change',renderSpellCatalog);
-el('spellDamageRollBtn')?.addEventListener('click',()=>{
- try{
-  const sp=irSpellRows.find(x=>x.id===el('spellDamageSelect')?.value);if(!sp)throw new Error('請先選擇法術。');
-  if(sp.base_damage_bonus===null||sp.base_damage_bonus===undefined||sp.int_coefficient===null||sp.int_coefficient===undefined||!sp.damage_dice||sp.damage_dice==='—'||sp.damage_dice==='個別設計')throw new Error('此法術沒有可供通用試算的完整 B／INT 係數／骰池，請依完整效果描述由 GM 結算。');
-  const intValue=Number(el('spellIntValue').value);if(!Number.isFinite(intValue)||intValue<0)throw new Error('請輸入有效的 INT 數值。');
-  const dice=parseDamageDice(sp.damage_dice),bytes=new Uint32Array(dice.count),rolls=[];if(dice.count)crypto.getRandomValues(bytes);
-  for(let i=0;i<dice.count;i++)rolls.push((bytes[i]%dice.sides)+1);
-  const base=Number(sp.base_damage_bonus)||0,coef=Number(sp.int_coefficient)||0,attrPart=intValue*coef,diceTotal=rolls.reduce((a,b)=>a+b,0),total=base+attrPart+diceTotal;
-  el('spellDamageResult').innerHTML='<b>'+safe(sp.name)+' 原始試算值：'+total+'</b><br>B：'+base+'<br>INT 項：('+intValue+' × '+coef+') = '+attrPart+'<br>骰池 '+safe(sp.damage_dice)+'：['+rolls.join('、')+'] = '+diceTotal+'<br><small>未套用抗性、護盾上限、持續效果或目標抵抗。</small>';
- }catch(error){el('spellDamageResult').textContent=error.message;}
-});
 let irTechniqueRows=[];
 let irTechniqueExecutionSpecs=new Map();
 let irTechniqueSpecStatusAvailable=false;
@@ -2234,7 +2073,7 @@ const skillBatchProposals=new Map();
 function skillBatchFilteredSpecs(){
  const q=(el('skillBatchSearch')?.value||'').trim().toLowerCase();
  const kind=el('skillBatchKind')?.value||'';
- const status=el('skillBatchStatus')?.value||'';
+ const status=el('skillBatchStatusFilter')?.value||'';
  return (skillEditorCatalog?.specs||[]).filter(s=>(!kind||s.source_kind===kind)&&(!status||s.implementation_status===status)&&(!q||[s.source_name,s.source_id,s.source_description].some(v=>String(v||'').toLowerCase().includes(q))));
 }
 function skillBatchRender(){
@@ -2248,7 +2087,7 @@ el('skillBatchList')?.addEventListener('change',event=>{
  if(input.checked)skillBatchSelected.add(input.dataset.skillBatchId);else skillBatchSelected.delete(input.dataset.skillBatchId);
  skillBatchRender();
 });
-['skillBatchSearch','skillBatchKind','skillBatchStatus'].forEach(id=>el(id)?.addEventListener(id==='skillBatchSearch'?'input':'change',skillBatchRender));
+['skillBatchSearch','skillBatchKind','skillBatchStatusFilter'].forEach(id=>el(id)?.addEventListener(id==='skillBatchSearch'?'input':'change',skillBatchRender));
 el('skillBatchSelectVisible')?.addEventListener('click',()=>{skillBatchFilteredSpecs().forEach(s=>skillBatchSelected.add(s.id));skillBatchRender();});
 el('skillBatchClearSelection')?.addEventListener('click',()=>{skillBatchSelected.clear();skillBatchRender();});
 el('skillBatchValidate')?.addEventListener('click',async()=>{
