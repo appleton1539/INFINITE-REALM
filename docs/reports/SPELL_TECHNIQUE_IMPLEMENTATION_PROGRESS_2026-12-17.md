@@ -206,3 +206,8 @@ BOW-003 已送交獨立審核，仍為 pending；未核准前不可啟動蓄力�
 4. 完成戰技狀態行動與攻擊型態的共用執行流程。
 5. 對 95 法術與 42 戰技逐項執行模板驗證與 rollback tests。
 6. 產出完整逐項結算表；只有測試與獨立審核全部通過的技能才能啟用。
+
+
+## Migration repository synchronization note
+
+This implementation batch added seven timestamped SQL migration files under `supabase/migrations/` and committed them to GitHub. A comparison against the live Supabase migration history found 102 remote migration records but only 29 matching SQL files in the repository; 73 historical migration files remain absent, including earlier combat, spell and technique-state migrations. Therefore the current repository migration directory is not yet a complete clean-room reconstruction of the live database. I did not fabricate missing historical SQL. Supabase CLI-based replay/push should remain disabled until those historical migrations are recovered or a reviewed baseline/squash strategy is established.
