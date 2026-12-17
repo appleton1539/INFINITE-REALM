@@ -24,7 +24,7 @@
 - 已接通 BOW-003 charge damage bonus；命中時加成並消耗，miss／defended／countered 時消耗，實際 HP damage 會中斷蓄力。
 - 法術系統已有控制、護盾、持續效果、移除狀態、召喚等部分基礎執行器，但不能直接視為戰技來源已接通；必須建立 combat_action_logs 專用安全 adapter。
 - 現有戰技 resolver 不等於所有攻擊型態的完整處理器；多段、範圍、反應、架勢、蓄力、擒抱、摔投、迎擊與防禦反應仍需專用流程。
-- 目前 13 項規格 validator-valid；其中 11 項 implementation_status=implemented 且 execution_allowed=true；獨立審核仍為 0 件，因此正式自動執行 0 項。
+- 目前 14 項規格 validator-valid；其中 13 項 implementation_status=implemented，另 1 項 specified；獨立審核仍為 0 件，因此正式自動執行 0 項。
 
 ## 42 項逐項矩陣
 
@@ -153,3 +153,12 @@ All 42 technique records now have completed template status. 18 pass the current
 ## 2026-12-17 — Catalogue-wide template normalization
 
 All 42 technique records now have completed template status. 20 pass the current validator; 13 are marked implemented and 14 carry the execution_allowed flag. 28 explicitly require manual GM adjudication and remain disabled. The 10 pending independent reviews have not been approved; no technique is auto-executable.
+
+
+## 2026-12-17 07:10 UTC — Full catalogue reconciliation
+
+- All 42 technique records now have a complete per-entry catalogue section in `docs/skills/techniques/COMPLETE_CATALOGUE_2026-12-17.md`, including source description, weapon, action condition, current mechanics, rule version, validator result and approval requirement.
+- Restored BOW-003 charge-state runtime and MAR-007 preparation mitigation runtime definitions after full-catalogue reconciliation. Both pass the current validator but remain pending independent review.
+- Current live technique readiness: 42 total / 14 validator-valid / 13 implementation_status=implemented / 1 specified / 28 need additional runtime or rules / 0 approved.
+- Current review queue contains 14 pending technique exact revisions (including the 13 implemented entries and KAT-001); all require a reviewer different from the submitter.
+- Formula evaluator smoke tests passed for the current validator-valid damage DSL. Negative activation tests confirmed unapproved BOW-003 remains blocked.
