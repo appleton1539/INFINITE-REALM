@@ -143,3 +143,8 @@ Verification: trigger and function definitions confirmed installed; live state a
 - Both pass the current technique validator, use the existing direct-physical technique damage resolver, and are marked implementation_status=implemented / execution_allowed=true.
 - Both were submitted to the independent review queue. The submitter is not permitted to approve their own revision; the activation gate continues to reject them until a different administrator reviews and approves.
 - Formula bounds and negative activation-gate tests passed; no live combat encounter or character state was changed.
+
+
+## 2026-12-17 — Technique catalogue template completion
+
+All 42 technique records now have completed template status. 18 pass the current validator, including 11 marked implemented. The remaining 24 have their unresolved mechanics explicitly recorded in `gm_adjudicated_fields` and require a human GM ruling; they are not enabled for automatic resolution. Although 18 technique specs carry `execution_allowed=true`, all remain blocked by the independent approval gate (8 pending reviews, 0 approvals). No technique is currently auto-executable.
