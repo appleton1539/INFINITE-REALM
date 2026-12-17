@@ -311,3 +311,29 @@ Rechecked live Supabase records after applying the full JSONB normalization with
 - Independent review queue: 10 pending / 0 approved.
 - Spell activation flags: 0. Technique execution flags: 14, but the independent approval gate blocks all of them.
 - Auto-executable skills: 0. Signed-in browser E2E remains outstanding.
+
+
+## 2026-12-17 07:10 UTC — Full-catalogue template batch
+
+### Catalogue coverage
+- Generated a consolidated full specification catalogue for all 95 published spells and all 42 published techniques.
+- Each entry preserves the source description and includes the current database mechanics, rule version, validator result, and activation requirements.
+- Files:
+  - `docs/skills/spells/COMPLETE_CATALOGUE_2026-12-17.md`
+  - `docs/skills/techniques/COMPLETE_CATALOGUE_2026-12-17.md`
+
+### Live readiness snapshot
+- Spells: 95 total; 5 validator-valid / status specified; 87 needs_specification; 3 GM-only. Zero spell specs are marked implemented or execution-enabled.
+- Techniques: 42 total; 14 validator-valid; 13 implemented; 1 specified; 28 needs_specification.
+- Independent review: 19 pending exact revisions (5 spells + 14 techniques); 96 earlier review snapshots marked stale after spec revision changes; 0 approved.
+- Auto-executable skills: 0. A pending review is not approval.
+
+### Restored existing technique runtime definitions
+- BOW-003 蓄力射擊: restored charge-state runtime definition and exact source formula; charge state consumes on attack attempt and interrupts on HP damage.
+- MAR-007 鐵布衫: restored preparation-state runtime definition; 20% physical damage reduction for one round, AP 2; assistant defaults remain subject to independent approval.
+
+### Verification
+- Current validator-valid damage formula smoke tests passed through the server-side formula evaluator.
+- Negative readiness tests passed: unapproved SPELL-LGT-001 and BOW-003 were both rejected by the independent-approval gate.
+- No live character HP/MP, encounter, cast or effect records were modified by these smoke tests.
+- Signed-in browser E2E remains outstanding.
