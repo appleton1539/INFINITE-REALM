@@ -243,3 +243,13 @@ Rollback-only 負向測試通過：以資料庫自動產生的未核准法術快
 Supabase Advisors at 2026-12-17 06:13 UTC:
 - Security: 10 INFO findings for private-schema RLS-enabled tables without policies; 1 WARN for leaked-password protection disabled.
 - Performance: 42 unindexed foreign keys, 3 auth_rls_initplan findings, 47 unused indexes, and 8 multiple-permissive-policy findings. These are database-wide findings and are not all introduced by this implementation batch; newly added indexes may appear unused because the combat runtime has not yet had production traffic.
+
+
+## 2026-12-17 06:35 UTC — Formula-based healing runtime
+
+- Extended `private.ir_apply_instant_heal_trusted` to accept exactly one of fixed `amount` or safe `expression`.
+- Formula evaluation reuses the existing server-side arithmetic/dice parser and all eight effective character attributes. Dice remain server-rolled; output is range-checked and rounded once using PostgreSQL nearest-half-up.
+- Preserved published-source, exact immutable cast snapshot, implementation/approval gate, and existing GM/encounter/target/HP cap checks through the existing trusted settlement path.
+- Fixed retry behavior: the existing resolution is checked before evaluating dice, and an idempotent retry returns the persisted healing amount instead of rerolling and reporting a different value.
+- Tests: formula parser valid dice/attribute expression bounds; malformed expression rejection; function definition confirms idempotency lookup precedes formula evaluation; direct EXECUTE denied to anon and authenticated.
+- Tests did not mutate live characters or spell records. No signed-in positive healing E2E is claimed because there is still no independently approved healing spec.
