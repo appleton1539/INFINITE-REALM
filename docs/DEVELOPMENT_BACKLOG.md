@@ -15,17 +15,17 @@ Last updated: 2026-12-17
 
 ## Current measured skill catalogue state
 
-Live database snapshot checked 2026-12-16:
+Live database snapshot checked 2026-12-17 06:42 UTC:
 
 | Source | Published | Specs | Validator-valid | implementation_status=implemented | execution_allowed | Independent approvals | Auto-executable |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Spells | 95 | 95 | 2 | 0 | 0 | 0 | 0 |
-| Techniques | 42 | 42 | 11 | 9 | 9 | 0 | 0 |
+| Spells | 95 | 95 | 4 | 0 | 0 | 0 | 0 |
+| Techniques | 42 | 42 | 13 | 11 | 11 | 0 | 0 |
 
 Additional observations:
-- 3 spell specs are marked `gm_only`; the other 92 spell specs and all 42 technique specs are `needs_specification`.
+- 3 spell specs are `gm_only`, 90 are `needs_specification`, and 2 are `specified`; 11 technique specs are `implemented` and 31 are `needs_specification`.
 - 21 spell specs and 5 technique specs currently have `effect_components`.
-- Two spell specs currently have complete direct-damage DSL drafts: SPELL-SHD-005 暗影箭 and SPELL-SHD-014 骨槍; both remain disabled and pending independent review.
+- Four spell specs are validator-valid; SPELL-SHD-005 暗影箭 and SPELL-SHD-014 骨槍 are validator-only drafts, while SPELL-WND-002 風刃 and SPELL-LGT-001 電弧 have runtime-compatible effect components and remain disabled pending independent review.
 - Catalogue publication is not the same as runtime implementation or approval.
 - The spell catalogue contains multiple mechanics families: direct/area damage, healing, shields, buffs/debuffs, control, DOT, summons, utility, spatial movement and rule interference.
 - The technique catalogue includes attacks, counters, defense/guard, control, movement, combos, armor break and other specialized actions.
@@ -42,7 +42,11 @@ Additional observations:
 - Legacy manual damage RPC guards for DSL-backed spells.
 - Character effects canonical table and shared effect dispatch for supported effect families.
 - Technique-aware attack rolls using server-read character proficiency and equipment bonuses.
-- Server-side technique damage resolver with server dice, MP charge, HP damage and duplicate-settlement guard.\n- Non-damage technique state ledger and lifecycle events; MAR-007 preparation physical mitigation and BOW-003 charge damage bonus are connected to damage settlement.\n- Charge state consumes on hit/miss/defended/countered and interrupts on actual HP damage.\n- Spell execution entrypoints now require the independent approval gate; spell AP cost is read from the approved server-side spec.\n- HP/MP resource sync now parses decimals safely and damage/heal settlement rounds before persistence.
+- Server-side technique damage resolver with server dice, MP charge, HP damage and duplicate-settlement guard.
+- Non-damage technique state ledger and lifecycle events; MAR-007 preparation physical mitigation and BOW-003 charge damage bonus are connected to damage settlement.
+- Charge state consumes on hit/miss/defended/countered and interrupts on actual HP damage.
+- Spell execution entrypoints now require the independent approval gate; spell AP cost is read from the approved server-side spec.
+- HP/MP resource sync now parses decimals safely and damage/heal settlement rounds before persistence.
 - Trusted counterattack path.
 - Grid combat movement and obstacle checks.
 - Skill spec validator and separate review UI.
@@ -68,7 +72,8 @@ Additional observations:
 - [ ] Verify idempotency and transaction rollback for each resolver.
 
 ### P2 — direct spell damage
-- [x] Complete validator-valid direct-damage specs for 暗影箭 (SPELL-SHD-005) and 骨槍 (SPELL-SHD-014), with server formula evaluator smoke tests.\n- [ ] Complete signed-in runtime E2E for both direct-damage spells after independent review.
+- [x] Complete validator-valid direct-damage specs for 暗影箭 (SPELL-SHD-005) and 骨槍 (SPELL-SHD-014), with server formula evaluator smoke tests.
+- [ ] Complete signed-in runtime E2E for both direct-damage spells after independent review.
 - [ ] Add structured area/multi-target resolution only after its targeting, grid, range, LOS and per-target behavior are specified.
 - [ ] Add element, resistance, armor, shield and true-damage test matrix.
 - [ ] Keep spells without complete snapshots blocked from automatic execution.
@@ -88,7 +93,8 @@ Additional observations:
 - [ ] Add explicit weapon compatibility, target/range and action-condition contracts; current legacy attack resolver does not enforce all catalogue-specific conditions.
 - [ ] Single-target attacks and damage pipeline.
 - [ ] Counters, defense/guard and reactions (MAR-007 preparation mitigation is complete as one self-buff slice; PSM-002 reaction guard remains).
-- [x] Charge state damage bonus and interruption/consumption lifecycle for BOW-003.\n- [ ] Combos/multi-hit, area attacks and movement techniques.
+- [x] Charge state damage bonus and interruption/consumption lifecycle for BOW-003.
+- [ ] Combos/multi-hit, area attacks and movement techniques.
 - [ ] Control, armor break, stagger/imbalance and other status effects.
 - [ ] Enforce weapon/category, learned status, conditions, AP/MP and proficiency from authoritative server data.
 - [ ] Ensure attack miss, interruption and reaction paths follow explicit source rules.
@@ -97,7 +103,7 @@ Additional observations:
 - [ ] Browser E2E with separate player and GM accounts.
 - [ ] Verify spell cast, player attack, defense, counterattack, damage, effect tick and encounter end.
 - [ ] Verify realtime updates across two browser sessions.
-- [x] Verify admin review gate and ensure no unapproved skill is executable. Four specs are pending review; zero are approved or auto-executable.
+- [x] Verify admin review gate and ensure no unapproved skill is executable. Eight specs are pending review; zero are approved or auto-executable.
 - [ ] Document all remaining unsupported mechanics.
 
 ## Current implementation boundary
@@ -242,12 +248,15 @@ At the time of this source-attribution correction, status was 42 published / 9 v
 - [x] Integrate round-advance expiry and append expiry events.
 - [x] Add foreign-key indexes after Performance Advisor review.
 - [x] Verify public/private function privilege boundaries and no fixture residue.
-- [x] Wire charge interruption to actual HP damage events (migration `20261217052400_interrupt_technique_charge_on_hp_damage`; misses/zero HP loss/shield-only absorption do not interrupt).\n- [x] Add BOW-003 charge damage bonus; consume on hit and attack failure outcomes; rollback fixtures passed.\n- [x] Add MAR-007 preparation physical damage mitigation; rollback fixture passed.
+- [x] Wire charge interruption to actual HP damage events (migration `20261217052400_interrupt_technique_charge_on_hp_damage`; misses/zero HP loss/shield-only absorption do not interrupt).
+- [x] Add BOW-003 charge damage bonus; consume on hit and attack failure outcomes; rollback fixtures passed.
+- [x] Add MAR-007 preparation physical damage mitigation; rollback fixture passed.
 - [ ] Wire guard/stance consumption to defense/reaction windows.
 - [ ] Implement grapple contest, maintenance and escape resolution.
 - [ ] Implement zone entry/exit trigger and intercept resolution.
 - [ ] Implement self-target buff/effect application and expiry integration.
-- [ ] Add full rollback-only positive/negative fixtures for approved spec execution, resource accounting and replay behavior.\n- [ ] Add shield-only/zero-damage negative fixture for charge interruption; actual HP-damage interruption fixture now passes.
+- [ ] Add full rollback-only positive/negative fixtures for approved spec execution, resource accounting and replay behavior.
+- [ ] Add shield-only/zero-damage negative fixture for charge interruption; actual HP-damage interruption fixture now passes.
 - [ ] Complete authenticated browser/public RPC E2E.
 
 BOW-003 and MAR-007 draft specs were added and submitted for independent review; no spec has been independently approved. Current live counts: 42 published / 11 validator-valid / 4 pending reviews / 0 independent approvals / 0 auto-executable.
@@ -304,3 +313,12 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 - [x] Verify all four new specs pass the current validator and remain blocked from execution until a different administrator approves.
 - [ ] Independent review of the 8 pending cases (0 approved).
 - [ ] Signed-in browser E2E and remaining spell/technique families.
+
+
+## Latest batch status — 2026-12-17 06:42 UTC
+
+- Live counts: spells 95 / 4 validator-valid / 0 implemented / 0 execution-enabled; techniques 42 / 13 validator-valid / 11 implemented and execution_allowed=true.
+- Independent review queue: 8 pending / 0 approved. The latest four submissions are SPELL-WND-002, SPELL-LGT-001, SWR-003 and SP-003.
+- New formula-healing runtime supports fixed or safe expression-based healing, server dice and idempotent retries.
+- New direct spell specs: 風刃 and 電弧. New direct technique specs: 突刺 and 挑擊.
+- No skills are auto-executable yet; signed-in browser E2E is still outstanding.
