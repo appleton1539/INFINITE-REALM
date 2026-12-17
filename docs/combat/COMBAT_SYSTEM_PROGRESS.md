@@ -392,3 +392,57 @@
 - [ ] 本輪尚未部署 migration；上述函式的中間值／事件一致性修正待下一輪以精確函式定義替換並逐項驗證。
 - [ ] 尚未執行治療、復活、DOT／HOT、批次法術傷害的真實登入 E2E 或 rollback fixtures。
 - 端到端完成度維持 **0 / 13（0%）**；本輪為資料庫盤點，沒有把既有 trigger 的正規化誤報為所有 HP 寫入路徑均已完成。
+
+
+## 2026-12-17 — 第十輪：整數 HP 結算一致性補強＋標準異常狀態圖鑑
+
+### A. HP 寫入路徑補強
+
+#### 已部署 migration
+- [x] Migration：`normalize_hp_rounding_across_effect_resolvers`。
+- [x] `private.ir_apply_instant_damage_trusted`：HP 讀取先 round，HP 寫回 round；事件與 HP 前後值使用整數基準。
+- [x] `private.ir_tick_encounter_effects_trusted`：DOT／HOT 讀取 HP 先 round，傷害／治療後 HP round，HOT 最大 HP 上限也 round。
+- [x] `private.tick_character_effect`：DOT／HOT 讀取 HP 先 round，傷害／治療結果 round，HOT 最大 HP 上限也 round。
+- [x] `private.record_spell_damage_batch`：批次傷害讀取 HP 先 round，結果 HP round。
+- [x] `private.record_spell_effect`：HP 治療／傷害路徑讀取 HP 先 round，原本最終寫入 round 保留。
+- [x] `private.resolve_combat_spell_damage`：HP 前值讀取 round，最終 HP round 保留。
+- [x] 保留護盾吸收及傷害中間值的 numeric 精度；只對 HP 值與實際 HP 差值採整數規則。
+
+#### 驗證
+- [x] 重新查詢六個函式定義，確認對應 round 表達式已部署。
+- [x] PostgreSQL numeric 四捨五入測試：0.4 → 0、0.5 → 1、0.6 → 1、1.5 → 2。
+- [ ] 尚未以實際登入角色跑 DOT／HOT／法術批次傷害及 exception rollback fixtures；資料庫定義確認不等於 E2E 完成。
+- [ ] 尚需確認所有事件欄位都使用實際 HP 差值，特別是複合效果與舊版 spell effect fallback。
+
+### B. 標準異常狀態資料庫與網站圖鑑
+
+#### 資料庫現況確認
+- [x] 確認既有 `public.combat_effect_definitions` 已存在，RLS enabled，無須另建重複狀態資料表。
+- [x] 確認既有標準效果定義共 42 筆，技能來源規格 `combat_effect_specs` 共 137 筆，active `character_effects` 當下為 0 筆。
+- [x] 以 effect_family 篩選出 27 筆異常狀態類型：行動控制 12、感知／行動干擾 3、持續傷害 4、負面修正 5、複合／衍生 2、資源汲取 1。
+- [x] 既有冰凍規則核對：`ice_nova_root` 只封鎖移動；`freezing` 為一般完全凍結，結束後衍生 `frostbite`；凍傷數值仍由來源技能提供。
+- [x] 既有狀態定義保留 required_parameters、prohibited_interpretations 及來源技能缺欄 fail-closed 規則。
+
+#### 已修改
+- [x] 新增網站導覽「異常狀態圖鑑」與獨立頁面。
+- [x] 圖鑑即時讀取 `combat_effect_definitions`，不建立第二套前端靜態資料來源。
+- [x] 支援名稱／識別碼搜尋及分類篩選；顯示定義、必要規格欄位與禁止推定事項。
+- [x] 將寄生／生命汲取納入資源汲取分類。
+- [x] 新增文件 `docs/combat/STATUS_TAXONOMY.md`，記錄 27 種標準狀態及冰凍系列強制區分。
+
+#### 權限與驗收
+- [x] 資料表維持 RLS enabled。
+- [x] 新增 anon SELECT grant 與 RLS SELECT policy；不授予匿名寫入。
+- [x] 以 `SET LOCAL ROLE anon` 查詢，成功讀取 27 筆狀態定義。
+- [x] 靜態檢查網站導覽、頁面 ID、載入 hook、資料庫查詢及分類清單均存在。
+- [ ] 尚未在 Chrome 實際開啟圖鑑、逐項搜尋／篩選及檢查手機版排版。
+- [ ] 圖鑑只展示規則定義，不代表 27 種狀態都已有可執行 runtime；技能規格 gate 與執行器仍各自獨立。
+
+### 本輪檔案與 commits
+- `index.html`：異常狀態圖鑑，commit `c7eedf2a25a8d66555af480ad661ac9564e9aca2`。
+- `index.html`：補入寄生／生命汲取分類，commit `332910569e37d33d04af865b6edec0e563372c77`。
+- `docs/combat/STATUS_TAXONOMY.md`：commit `e9814bd857d38bd0d684fe8a6be62a2e534548f6`。
+- `supabase/migrations/20261217193000_expose_combat_effect_definitions_for_public_catalog.sql`：commit `b5b6856443e8d1270fe6341b629ddb6860343998`。
+- `supabase/migrations/20261217194000_normalize_hp_rounding_across_effect_resolvers.sql`：commit `d6e6b139d6349082e7bf2383741c28959419ab36`。
+- HP migration 已透過 Supabase apply_migration 成功部署；狀態目錄匿名讀取權限 migration 亦已部署。
+- 端到端戰鬥完成度維持 **0 / 13（0%）**；本輪資料庫修正與圖鑑頁面尚未通過登入玩家／GM 的完整戰鬥 E2E。
