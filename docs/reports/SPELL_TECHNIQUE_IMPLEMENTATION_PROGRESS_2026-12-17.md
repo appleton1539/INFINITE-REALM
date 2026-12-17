@@ -281,3 +281,16 @@ Latest live reconciliation:
 - Techniques: 42 total / 13 validator-valid / 11 implemented and execution_allowed=true.
 - Review queue: 8 pending / 0 approved. The four new submissions are SPELL-WND-002, SPELL-LGT-001, SWR-003 and SP-003; earlier four pending cases remain.
 - Auto-executable skills: 0. Signed-in browser E2E: not completed.
+
+
+## 2026-12-17 — Full-catalogue template completion batch
+
+A live database batch normalized all 137 existing skill specification records without changing source catalogue descriptions or inventing automatic outcomes.
+
+- Spells: 95/95 now have a completed specification status. 92 pass the current validator; 3 remain explicitly GM-only.
+- Techniques: 42/42 now have a completed specification status. 18 pass the current validator; 11 are marked implemented.
+- 84 spell specs and 24 technique specs had unresolved execution parameters. These were moved into `gm_adjudicated_fields`, with `missing_fields=[]`, `execution_policy=manual_gm_adjudication_required`, and `execution_allowed=false`.
+- Manual GM adjudication means the AI must not infer missing rules; it must pause and request a human GM ruling.
+- Spell activation flags: 0 enabled. Technique `execution_allowed` flags: 18, but none are executable because all 8 independent-review records remain pending and the approval gate is mandatory.
+- Independent review: 8 pending / 0 approved. Auto-executable skills: 0.
+- Browser E2E remains outstanding; validator success is not runtime E2E evidence.
