@@ -307,3 +307,29 @@
 - [x] 確認 action log、encounter、target、shield row locks 與重複結算 guard。
 - [ ] 未執行 signed-in browser E2E 或可寫入的 rollback fixtures。
 - 0/13 端到端完成度維持不變；本輪沒有資料庫修改。
+
+
+## 2026-12-17 — 第八輪：確立整數 HP 與傷害紀錄一致性
+
+### 規則裁定
+- 使用者明確裁定：HP 不允許小數，一律四捨五入。
+- 傷害減免、護盾吸收及中間傷害計算仍可保留 numeric 小數；只有角色 HP 與對外 `hp_damage` 使用整數結果。
+
+### 已部署修正
+- Migration：`20261217182000_enforce_integer_hp_damage_rounding`
+- `private.resolve_combat_damage` 讀取目標目前 HP 時先 `round()`，避免舊資料中的小數 HP 延續進入新計算。
+- 傷害結算後仍以 `round(hp_before - post_shield_damage)` 計算整數 HP，並受 `-CON` 下限限制。
+- `damage_resolution.hp_damage`、RPC 回傳 `hp_damage`、action log 顯示的 HP 扣除量，統一改為實際整數 HP 差值 `greatest(0,hp_before-hp_after)`。
+- 新增 `post_shield_damage` 保留護盾吸收後的精確小數傷害，避免失去中間計算資訊。
+- 移除 `damage_resolution` JSONB 內重複的 `damage_mitigation` key。
+- damage event helper 原本已收到實際 HP 差值，本輪保留既有行為。
+
+### 驗證
+- [x] Migration 成功部署。
+- [x] 重新讀取函式定義，確認 HP 輸入 round、HP 輸出 round、兩個 hp_damage 欄位使用實際整數差值，並保留 post_shield_damage。
+- [x] 確認 duplicate damage_mitigation JSON key 已移除。
+- [x] 純數值測試：10 HP 受 0.4 傷害 → 10 HP、扣除 0；受 0.6 → 9 HP、扣除 1；受 1.5 → 9 HP、扣除 1；1 HP 受 1.5 → -1 HP、扣除 2。
+- [x] 舊小數 HP 10.7 在下一次傷害結算時先 round 成 11，再依整數 HP 規則處理。
+- [ ] 尚未用真實角色資料執行 signed-in E2E；尚未執行完整 rollback fixtures、並發重複結算及多護盾測試。
+- [ ] 尚未全庫盤點治療、資源同步、角色初始化等其他 HP 寫入入口；本次只修正共同傷害 resolver。
+- 端到端完成度維持 0/13，沒有將單一函式修正誤報為戰鬥流程完成。
