@@ -1697,7 +1697,7 @@ el('trainingAiDisableBtn')?.addEventListener('click',()=>{
 function irRenderTrainingAiChat(){
  const log=el('trainingAiChatLog');if(!log)return;
  const history=irTrainingAiMessages.slice(-10);
- log.textContent=history.length?history.map(m=>(m.role==='user'?'你':'AI')+'：\\n'+m.content).join('\\n\\n'):'尚無對話。請先啟用 AI，再傳送訊息。';
+ log.textContent=history.length?history.map(m=>(m.role==='user'?'你':'AI')+'：\n'+m.content).join('\n\n'):'尚無對話。請先啟用 AI，再傳送訊息。';
  log.scrollTop=log.scrollHeight;
 }
 el('trainingAiSendBtn')?.addEventListener('click',async()=>{
