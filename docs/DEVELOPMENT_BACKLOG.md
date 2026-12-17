@@ -344,3 +344,16 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 - [ ] Finish unsupported runtime families/action modes; template completion is not runtime completion.
 - [ ] Independent review: 10 pending / 0 approved.
 - [ ] Signed-in browser E2E; auto-executable skills remain 0.
+
+
+## 2026-12-17 — Full catalogue template batch
+
+- [x] Generate a complete consolidated template catalogue for all 95 spells and all 42 techniques, retaining source descriptions and current database mechanics.
+- [x] Add validator and activation status to every catalogue entry.
+- [x] Restore BOW-003 charge-state runtime definition and MAR-007 preparation mitigation definition after reconciling the full catalogue.
+- [x] Run server-side formula evaluator smoke tests for current validator-valid damage DSL.
+- [x] Confirm negative independent-approval gates reject unapproved SPELL-LGT-001 and BOW-003.
+- [ ] Complete remaining 87 spell specifications and 28 technique specifications with family-specific runtime contracts.
+- [ ] Independently review the 19 current pending exact revisions; 0 approved.
+- [ ] Add missing multi-target, periodic, shield, healing, control, summon, reaction, grapple and zone-control runtime executors.
+- [ ] Signed-in browser E2E with separate player and GM accounts.
