@@ -364,3 +364,6 @@ Technique `execution_allowed` reflects the current per-spec flag only. It is not
 
 - [x] Add a versioned SQL snapshot migration for all 137 current spell/technique specification rows.
 - [ ] Reconcile the remote Supabase migration history with the repository baseline before any clean-room replay.
+
+
+- [ ] Reconstruct the 21 earlier partial spell effect-component drafts from preserved source descriptions and available review snapshots; revalidate every reconstructed component before execution.
