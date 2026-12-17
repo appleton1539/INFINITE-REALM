@@ -286,10 +286,10 @@ This correction does not add a new technique family or change the current 42/9/0
 Applied remote migrations:
 - `20261217050812_add_approved_technique_state_action_runtime`
 - `20261217050857_harden_technique_state_action_idempotency`
-- `202612170509xx_expire_technique_states_on_round_advance` (remote migration history is authoritative for generated version)
-- `202612170509xx_add_technique_state_lifecycle_transitions`
-- `202612170509xx_record_technique_state_expiry_events`
-- `202612170509xx_index_technique_state_foreign_keys`
+- `20261217050937_expire_technique_states_on_round_advance`
+- `20261217050958_add_technique_state_lifecycle_transitions`
+- `20261217051008_record_technique_state_expiry_events`
+- `20261217051031_index_technique_state_foreign_keys`
 
 Implementation:
 - Dedicated private state ledger for stance, charge, guard, grapple, zone_control and preparation.
