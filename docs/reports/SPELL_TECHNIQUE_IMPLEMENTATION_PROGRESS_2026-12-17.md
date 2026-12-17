@@ -337,3 +337,11 @@ Rechecked live Supabase records after applying the full JSONB normalization with
 - Negative readiness tests passed: unapproved SPELL-LGT-001 and BOW-003 were both rejected by the independent-approval gate.
 - No live character HP/MP, encounter, cast or effect records were modified by these smoke tests.
 - Signed-in browser E2E remains outstanding.
+
+
+## 2026-12-17 07:15 UTC — Catalogue data migration snapshot
+
+- Added `supabase/migrations/20261217071500_sync_full_spell_technique_spec_catalogue.sql`.
+- The migration snapshots all 137 current `combat_effect_specs` mechanics/status/rule_version rows (95 spells + 42 techniques) so the live catalogue data has a repository-tracked SQL representation.
+- The migration deliberately does not create approval records or enable skills.
+- Repository migration history is still incomplete relative to the remote Supabase migration history; this new snapshot does not make a clean-room replay safe by itself. Do not run a full migration replay/push until the baseline/history mismatch is reconciled.
