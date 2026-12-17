@@ -1,12 +1,12 @@
 # INFINITE REALM Development Backlog
 
-Last updated: 2026-12-16 (continued)
+Last updated: 2026-12-17
 
 ## Operating rules
 
 - Continue implementation in priority order without asking for a confirmation after every small step.
 - Keep changes free/low-cost. Do not enable paid services.
-- Do not change game rules, invent missing spell/technique mechanics, or activate unreviewed specs.
+- Preserve original source mechanics. Where the user has authorized the assistant to fill missing values, mark every such value `assistant_default`, document its rationale, and keep it disabled pending independent review.
 - Preserve the independent administrator review gate. A saved draft is not an approved executable skill.
 - Do not run destructive or irreversible data changes without explicit approval.
 - After each code change, run all available syntax/static checks. Clearly distinguish static checks from browser end-to-end tests.
@@ -17,15 +17,15 @@ Last updated: 2026-12-16 (continued)
 
 Live database snapshot checked 2026-12-16:
 
-| Source | Published source records | Spec records | Implemented | execution_allowed |
-|---|---:|---:|---:|---:|
-| Spells | 95 | 95 | 0 | 0 |
-| Techniques | 42 | 42 | 0 | 0 |
+| Source | Published | Specs | Validator-valid | implementation_status=implemented | execution_allowed | Independent approvals | Auto-executable |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Spells | 95 | 95 | 2 | 0 | 0 | 0 | 0 |
+| Techniques | 42 | 42 | 11 | 9 | 9 | 0 | 0 |
 
 Additional observations:
 - 3 spell specs are marked `gm_only`; the other 92 spell specs and all 42 technique specs are `needs_specification`.
 - 21 spell specs and 5 technique specs currently have `effect_components`.
-- Only one spell spec currently has `damage_dsl` (SPELL-SHD-005 / 暗影箭).
+- Two spell specs currently have complete direct-damage DSL drafts: SPELL-SHD-005 暗影箭 and SPELL-SHD-014 骨槍; both remain disabled and pending independent review.
 - Catalogue publication is not the same as runtime implementation or approval.
 - The spell catalogue contains multiple mechanics families: direct/area damage, healing, shields, buffs/debuffs, control, DOT, summons, utility, spatial movement and rule interference.
 - The technique catalogue includes attacks, counters, defense/guard, control, movement, combos, armor break and other specialized actions.
@@ -42,7 +42,7 @@ Additional observations:
 - Legacy manual damage RPC guards for DSL-backed spells.
 - Character effects canonical table and shared effect dispatch for supported effect families.
 - Technique-aware attack rolls using server-read character proficiency and equipment bonuses.
-- Server-side technique damage resolver with server dice, MP charge, HP damage and duplicate-settlement guard.
+- Server-side technique damage resolver with server dice, MP charge, HP damage and duplicate-settlement guard.\n- Non-damage technique state ledger and lifecycle events; MAR-007 preparation physical mitigation and BOW-003 charge damage bonus are connected to damage settlement.\n- Charge state consumes on hit/miss/defended/countered and interrupts on actual HP damage.\n- Spell execution entrypoints now require the independent approval gate; spell AP cost is read from the approved server-side spec.\n- HP/MP resource sync now parses decimals safely and damage/heal settlement rounds before persistence.
 - Trusted counterattack path.
 - Grid combat movement and obstacle checks.
 - Skill spec validator and separate review UI.
@@ -68,7 +68,7 @@ Additional observations:
 - [ ] Verify idempotency and transaction rollback for each resolver.
 
 ### P2 — direct spell damage
-- [ ] Complete a single-target direct-damage reference spell end-to-end (starting with 暗影箭 only after independent review).
+- [x] Complete validator-valid direct-damage specs for 暗影箭 (SPELL-SHD-005) and 骨槍 (SPELL-SHD-014), with server formula evaluator smoke tests.\n- [ ] Complete signed-in runtime E2E for both direct-damage spells after independent review.
 - [ ] Add structured area/multi-target resolution only after its targeting, grid, range, LOS and per-target behavior are specified.
 - [ ] Add element, resistance, armor, shield and true-damage test matrix.
 - [ ] Keep spells without complete snapshots blocked from automatic execution.
@@ -87,8 +87,8 @@ Additional observations:
 - [ ] Define structured technique execution contracts, separate from spell damage DSL.
 - [ ] Add explicit weapon compatibility, target/range and action-condition contracts; current legacy attack resolver does not enforce all catalogue-specific conditions.
 - [ ] Single-target attacks and damage pipeline.
-- [ ] Counters, defense/guard and reactions.
-- [ ] Combos/multi-hit, area attacks, charge and movement techniques.
+- [ ] Counters, defense/guard and reactions (MAR-007 preparation mitigation is complete as one self-buff slice; PSM-002 reaction guard remains).
+- [x] Charge state damage bonus and interruption/consumption lifecycle for BOW-003.\n- [ ] Combos/multi-hit, area attacks and movement techniques.
 - [ ] Control, armor break, stagger/imbalance and other status effects.
 - [ ] Enforce weapon/category, learned status, conditions, AP/MP and proficiency from authoritative server data.
 - [ ] Ensure attack miss, interruption and reaction paths follow explicit source rules.
@@ -97,7 +97,7 @@ Additional observations:
 - [ ] Browser E2E with separate player and GM accounts.
 - [ ] Verify spell cast, player attack, defense, counterattack, damage, effect tick and encounter end.
 - [ ] Verify realtime updates across two browser sessions.
-- [ ] Verify admin review gate and ensure no unapproved skill is executable.
+- [x] Verify admin review gate and ensure no unapproved skill is executable. Four specs are pending review; zero are approved or auto-executable.
 - [ ] Document all remaining unsupported mechanics.
 
 ## Current implementation boundary
@@ -133,7 +133,7 @@ Measured state after the audit: 28/28 current effect components have a registry 
 - [ ] Obtain independent admin review for each complete skill; no review rows currently exist, so no skill may be enabled yet.
 - [ ] Reconcile direct SQL DDL into a versioned Supabase CLI migration and verify migration history.
 
-Current verified live counts remain 95 spells / 42 techniques; 0 techniques are implemented, enabled, or validator-valid. Runtime support does not imply skill activation.
+Current verified live counts: 95 spells / 42 techniques; 2 spell specs and 11 technique specs are validator-valid; 9 techniques have implementation_status=implemented and execution_allowed=true, but no independent approvals exist and 0 skills are auto-executable. Runtime support does not imply skill activation.
 
 
 ## Technique runtime v1.2 status (2026-12-16)
@@ -153,7 +153,7 @@ Current verified live counts remain 95 spells / 42 techniques; 0 techniques are 
 - [ ] Publish weapon items for 棍、槍／長柄武器、單手劍 before the three weapon-dependent candidates can be used.
 - [ ] Reconcile direct SQL DDL into a versioned Supabase CLI migration and verify migration history.
 
-Latest verified counts: 42 techniques total; 6 implemented and validator-valid; 36 remain `needs_specification`; 0 independently approved; 0 auto-executable. All 95 spells remain blocked. Validator validity does not bypass independent review.
+Historical 2026-12-16 snapshot superseded by the 2026-12-17 live reconciliation below. Validator validity does not bypass independent review.
 
 
 ## 2026-12-17 — Live technique status reconciliation
@@ -161,13 +161,13 @@ Latest verified counts: 42 techniques total; 6 implemented and validator-valid; 
 A fresh read of the live database supersedes the earlier 6-candidate snapshot:
 - [x] Recount all 42 technique specs and run the current full validator per spec.
 - [x] Confirm 9 specs currently have implementation_status=implemented, execution_allowed=true, empty missing_fields, and validator valid=true: BOW-001, BOW-004, MAR-001, MAR-002, MAR-003, PSM-001, SP-001, SWR-001, SWR-004.
-- [x] Confirm private.skill_execution_reviews contains 0 cases and 0 approvals.
+- [x] Confirm private.skill_execution_reviews contains 4 pending cases and 0 approvals.
 - [ ] Audit each of the 9 validator-valid specs against the exact supported runtime contract; validator-valid is not runtime compatibility or approval.
 - [ ] Keep auto-execution disabled until an independent reviewer approves the exact spec version.
 - [ ] Expand technique effect execution beyond movement_restriction and defense_break only after family-specific contracts and rollback fixtures exist.
 - [ ] Complete the signed-in browser/public RPC E2E and reconcile SQL DDL into versioned Supabase CLI migrations.
 
-Current interpretation: 9/42 are specification-validator-valid candidates; 0/42 are independently approved or auto-executable. Do not report the previous 6/42 count as current.
+Current interpretation: 11/42 are specification-validator-valid candidates; 0/42 are independently approved or auto-executable. Nine earlier specs retain implementation_status=implemented and execution_allowed=true; BOW-003 and MAR-007 are new valid drafts with execution disabled. Do not report the previous 6/42 or 9/42 counts as the latest validator-valid count.
 
 
 ## 2026-12-17 — Technique attribute modifier runtime
@@ -200,7 +200,7 @@ This adds runtime capability only; no technique spec values were invented or cha
 - [ ] Submit exact spec versions to independent admin review; never fabricate approvals.
 - [ ] Install/use Supabase CLI in project workspace and reconcile remote migration history with committed `supabase/migrations` files.
 
-Current live counts remain 42 total / 9 validator-valid candidates / 0 independently approved / 0 auto-executable.
+Current live counts at the time of this addendum were 42 total / 9 validator-valid candidates / 0 independently approved / 0 auto-executable; superseded by the latest reconciliation at the end of this file.
 
 
 ## 2026-12-17 — Technique effect executor hardening
@@ -217,7 +217,7 @@ Current live counts remain 42 total / 9 validator-valid candidates / 0 independe
 - [ ] Implement reaction windows for parry/counter/brace/intercept and grapple/throw/escape lifecycle.
 - [ ] Reconcile all remote SQL migrations with committed `supabase/migrations` files using Supabase CLI.
 
-Live count remains 42 published / 42 specs / 9 validator-valid / 0 independent reviews / 0 auto-executable.
+Live count at that audit point was 42 published / 42 specs / 9 validator-valid / 0 independent reviews / 0 auto-executable; later additions raise validator-valid to 11 and pending reviews to 4.
 
 
 ## 2026-12-17 — Technique effect source-attribution correction
@@ -229,7 +229,7 @@ Live count remains 42 published / 42 specs / 9 validator-valid / 0 independent r
 - [ ] Implement a distinct non-damage action context for stance, guard, charge, preparation and reaction techniques.
 - [ ] Implement typed effect/action states for self mitigation, armor penetration, multi-hit, AoE and control workflows.
 
-Current status remains 42 published / 9 validator-valid candidates / 0 independent approvals / 0 auto-executable. Function source correction is not a technique completion milestone.
+At the time of this source-attribution correction, status was 42 published / 9 validator-valid candidates / 0 independent approvals / 0 auto-executable. The later MAR-007 and BOW-003 state-action implementations are recorded below.
 
 
 ## 2026-12-17 — Non-damage technique state action engine
@@ -242,15 +242,15 @@ Current status remains 42 published / 9 validator-valid candidates / 0 independe
 - [x] Integrate round-advance expiry and append expiry events.
 - [x] Add foreign-key indexes after Performance Advisor review.
 - [x] Verify public/private function privilege boundaries and no fixture residue.
-- [x] Wire charge interruption to actual HP damage events (migration `20261217052400_interrupt_technique_charge_on_hp_damage`; misses/zero HP loss/shield-only absorption do not interrupt).
+- [x] Wire charge interruption to actual HP damage events (migration `20261217052400_interrupt_technique_charge_on_hp_damage`; misses/zero HP loss/shield-only absorption do not interrupt).\n- [x] Add BOW-003 charge damage bonus; consume on hit and attack failure outcomes; rollback fixtures passed.\n- [x] Add MAR-007 preparation physical damage mitigation; rollback fixture passed.
 - [ ] Wire guard/stance consumption to defense/reaction windows.
 - [ ] Implement grapple contest, maintenance and escape resolution.
 - [ ] Implement zone entry/exit trigger and intercept resolution.
 - [ ] Implement self-target buff/effect application and expiry integration.
-- [ ] Add full rollback-only positive/negative fixtures for approved spec execution, resource accounting and replay behavior.
+- [ ] Add full rollback-only positive/negative fixtures for approved spec execution, resource accounting and replay behavior.\n- [ ] Add shield-only/zero-damage negative fixture for charge interruption; actual HP-damage interruption fixture now passes.
 - [ ] Complete authenticated browser/public RPC E2E.
 
-No technique spec was changed or independently approved. Current live counts remain 42 published / 9 validator-valid candidates / 0 independent approvals / 0 auto-executable.
+BOW-003 and MAR-007 draft specs were added and submitted for independent review; no spec has been independently approved. Current live counts: 42 published / 11 validator-valid / 4 pending reviews / 0 independent approvals / 0 auto-executable.
 
 
 ### 2026-12-17 — Charge interruption event integration
@@ -264,3 +264,24 @@ No technique spec was changed or independently approved. Current live counts rem
 - [ ] Implement zone entry/exit trigger and intercept resolution.
 - [ ] Implement self-target buff/effect application and expiry integration.
 - [ ] Add full approved-technique execution fixtures and authenticated browser/public RPC E2E.
+
+
+## 2026-12-17 — Latest implementation handoff
+
+### New validated specs and review queue
+- [x] SPELL-SHD-005 暗影箭: direct shadow damage DSL, 10m, MP 6, AP 2; validator-valid, pending independent review.
+- [x] SPELL-SHD-014 骨槍: direct physical piercing damage DSL, 10m, MP 8, AP 2; validator-valid, pending independent review.
+- [x] MAR-007 鐵布衫: preparation state, 20% physical damage reduction for 1 round, AP 2; assistant_default values pending review.
+- [x] BOW-003 蓄力射擊: charge state, +1d6 physical damage, 1 AP charge + 2 AP attack, one-round duration; assistant_default values pending review.
+- [x] Fix spec validator deadlock: completeness no longer requires execution_allowed=true; activation still requires independent approval.
+- [x] Enforce server-side spell AP cost from approved spec.
+- [x] Add charge bonus execution and consume-on-attack-attempt trigger.
+- [x] Fix decimal HP/MP resource synchronization and round resource settlement.
+- [x] Commit seven new timestamped SQL migration files to `supabase/migrations/`.
+- [x] Rollback-only integration fixtures passed for MAR-007 mitigation, BOW-003 charge bonus on hit, charge consumption on miss, and HP-damage interruption.
+- [ ] Signed-in browser E2E for all four specs.
+- [ ] Obtain independent approvals from a reviewer different from the submitter. Current queue: 4 pending, 0 approved.
+- [ ] Continue implementing the remaining spell families and technique mechanics; no broad catalogue enablement.
+
+### Migration history caveat
+Live Supabase reports 102 migration records; the repository currently contains 29 matching migration SQL files. Seventy-three historical migration files remain absent, including earlier combat, spell and technique-state migrations. Do not use CLI replay/push or claim clean-room reproducibility until those historical migrations are recovered or a reviewed baseline/squash is created.
