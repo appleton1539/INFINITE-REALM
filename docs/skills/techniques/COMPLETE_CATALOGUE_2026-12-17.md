@@ -414,7 +414,7 @@
 - 階級：A；武器：弓；類型：魔力強化
 - MP：4；傷害基值：4；屬性：DEX × 0.75；骰式：2D6
 - 動作條件：消耗 MP；完整瞄準一回合
-- 規格版本：4；狀態：specified；Validator：通過
+- 規格版本：5；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 將魔力附著於箭矢，提升穿透與爆發；瞄準期間容易被打斷。
@@ -446,7 +446,9 @@
   "action_mode": "attack",
   "design_notes": "來源原文：將魔力附著於箭矢，提升穿透與爆發；瞄準期間容易被打斷。；動作條件：消耗 MP；完整瞄準一回合；武器：弓。距離採武器類別暫定值 10m（assistant_default），待獨立審核。",
   "range_meters": 10,
-  "missing_fields": [],
+  "missing_fields": [
+    "aiming_state_runtime_and_interruption"
+  ],
   "schema_version": "1.0",
   "execution_allowed": true,
   "weapon_requirement": "equipped_weapon",
@@ -460,7 +462,7 @@
 ```
 
 ### 驗證阻擋
-- 無
+- 仍有未解決規格欄位
 
 ### 啟用要求
 - 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
@@ -824,7 +826,7 @@
 - 階級：A；武器：刀；類型：魔力強化
 - MP：3；傷害基值：4；屬性：DEX × 0.65；骰式：2D6
 - 動作條件：消耗 MP；短暫蓄力
-- 規格版本：3；狀態：specified；Validator：通過
+- 規格版本：4；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 魔力強化的高速斬擊；具有較高爆發，但消耗 MP 且需近身。
@@ -856,7 +858,9 @@
   "action_mode": "attack",
   "design_notes": "來源原文：魔力強化的高速斬擊；具有較高爆發，但消耗 MP 且需近身。；動作條件：消耗 MP；短暫蓄力；武器：刀。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "charge_state_duration_and_interruption"
+  ],
   "schema_version": "1.0",
   "execution_allowed": true,
   "weapon_requirement": "equipped_weapon",
@@ -865,7 +869,7 @@
 ```
 
 ### 驗證阻擋
-- 無
+- 仍有未解決規格欄位
 
 ### 啟用要求
 - 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
@@ -1275,7 +1279,7 @@
 - 階級：A；武器：徒手；類型：魔力強化
 - MP：2；傷害基值：3；屬性：STR × 0.6；骰式：1D8
 - 動作條件：消耗 MP；近身蓄力
-- 規格版本：3；狀態：specified；Validator：通過
+- 規格版本：4；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以魔力強化肘擊造成高衝擊；需貼身並消耗 MP，作為少數爆發型體術。
@@ -1307,7 +1311,9 @@
   "action_mode": "attack",
   "design_notes": "來源原文：以魔力強化肘擊造成高衝擊；需貼身並消耗 MP，作為少數爆發型體術。；動作條件：消耗 MP；近身蓄力；武器：徒手。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "charge_state_duration_and_interruption"
+  ],
   "schema_version": "1.0",
   "execution_allowed": true,
   "weapon_requirement": "unarmed",
@@ -1316,7 +1322,7 @@
 ```
 
 ### 驗證阻擋
-- 無
+- 仍有未解決規格欄位
 
 ### 啟用要求
 - 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
@@ -1554,7 +1560,7 @@
 - 階級：B；武器：棍；類型：重擊／破勢
 - MP：0；傷害基值：2；屬性：STR × 0.45；骰式：1D6
 - 動作條件：主動攻擊；需雙手持棍
-- 規格版本：3；狀態：specified；Validator：通過
+- 規格版本：4；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以全身力量揮出重擊；可對護盾或防禦架勢施加較高破勢壓力，但前搖明顯。
@@ -1586,7 +1592,9 @@
   "action_mode": "attack",
   "design_notes": "來源原文：以全身力量揮出重擊；可對護盾或防禦架勢施加較高破勢壓力，但前搖明顯。；動作條件：主動攻擊；需雙手持棍；武器：棍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "two_handed_weapon_equipment_enforcement"
+  ],
   "schema_version": "1.0",
   "execution_allowed": true,
   "weapon_requirement": "equipped_weapon",
@@ -1595,7 +1603,7 @@
 ```
 
 ### 驗證阻擋
-- 無
+- 仍有未解決規格欄位
 
 ### 啟用要求
 - 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
@@ -2024,7 +2032,7 @@
 - 階級：A；武器：槍；類型：魔力強化
 - MP：4；傷害基值：4；屬性：STR × 0.7；骰式：2D6
 - 動作條件：消耗 MP；直線蓄力攻擊
-- 規格版本：3；狀態：specified；Validator：通過
+- 規格版本：4；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 魔力沿槍身集中後貫穿目標；高傷害但需直線空間與蓄力。
@@ -2056,7 +2064,9 @@
   "action_mode": "attack",
   "design_notes": "來源原文：魔力沿槍身集中後貫穿目標；高傷害但需直線空間與蓄力。；動作條件：消耗 MP；直線蓄力攻擊；武器：槍。距離採武器類別暫定值 2m（assistant_default），待獨立審核。",
   "range_meters": 2,
-  "missing_fields": [],
+  "missing_fields": [
+    "charge_state_and_linear_path_enforcement"
+  ],
   "schema_version": "1.0",
   "execution_allowed": true,
   "weapon_requirement": "equipped_weapon",
@@ -2065,7 +2075,7 @@
 ```
 
 ### 驗證阻擋
-- 無
+- 仍有未解決規格欄位
 
 ### 啟用要求
 - 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
@@ -2443,7 +2453,7 @@
 - 階級：A；武器：劍；類型：魔力強化
 - MP：3；傷害基值：4；屬性：STR × 0.7；骰式：2D6
 - 動作條件：消耗 MP；蓄勢後攻擊
-- 規格版本：3；狀態：specified；Validator：通過
+- 規格版本：4；狀態：needs_specification；Validator：未通過
 
 ### 原始效果
 以魔力強化劍刃形成高速斬擊；爆發較高，但仍受命中、防禦與 MP 成本限制。
@@ -2475,7 +2485,9 @@
   "action_mode": "attack",
   "design_notes": "來源原文：以魔力強化劍刃形成高速斬擊；爆發較高，但仍受命中、防禦與 MP 成本限制。；動作條件：消耗 MP；蓄勢後攻擊；武器：劍。距離採武器類別暫定值 1.5m（assistant_default），待獨立審核。",
   "range_meters": 1.5,
-  "missing_fields": [],
+  "missing_fields": [
+    "charge_state_duration_and_interruption"
+  ],
   "schema_version": "1.0",
   "execution_allowed": true,
   "weapon_requirement": "equipped_weapon",
@@ -2484,7 +2496,7 @@
 ```
 
 ### 驗證阻擋
-- 無
+- 仍有未解決規格欄位
 
 ### 啟用要求
 - 檢查武器種類、彈藥、AP／MP、動作條件、攻擊距離及目標合法性。
