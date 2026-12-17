@@ -251,3 +251,19 @@
 Advisor 回查：既有 10 項 private schema RLS 無 policy INFO、1 項 Auth leaked-password protection WARN；Performance Advisor 顯示既有 42 項未索引外鍵、3 項 RLS initplan WARN、41 項 unused index INFO、8 項 multiple permissive policies WARN。未將既有全庫問題誤報成本次新 helper 專屬問題。
 
 限制：本次新增的 migration 已存在於 Supabase 遠端 migration history；目前執行環境未安裝 Supabase CLI，尚未將 migration SQL 檔同步提交至 repository 的 `supabase/migrations`。其餘先前直接套用的多項 SQL 變更也需要整體 migration reconciliation。
+
+
+## 17. 戰技效果執行上下文與參數驗證加固（2026-12-17）
+
+新增遠端 Supabase migration：`20261217044434_harden_technique_effect_context_and_validation`。
+
+修正與加固：
+- technique-origin `movement_restriction`／`defense_break` dispatcher 寫入 `character_effects.source_instance_id` 時，改用 encounter 的 `instance_id`，不再誤用 action log UUID。
+- 屬性增益／減益 executor 對 null effect_type、duration_rounds、stack_policy 加上明確拒絕，避免 PL/pgSQL 三值邏輯讓缺值意外通過。
+- 驗證了 helper 與 dispatcher 的函式定義均包含正確 instance source 與 null guards。
+- Rollback-only 正向 fixture：MAR-001 暫時設定 STR +2、duration 1、independent 的 modify_attribute 元件，完整 skill validator 通過，交易已 rollback。
+- 初次 fixture 因缺少 resolved_parameters.source_id/effect_type 被 validator 正確拒絕；補齊必要欄位後通過。這是規格驗證結果，不是正式套用效果測試。
+
+本次 Advisor 回查仍顯示既有 10 項 private schema RLS-without-policy INFO、1 項 leaked-password protection WARN；Performance Advisor 仍顯示 42 項未索引外鍵、3 項 RLS initplan WARN、41 項 unused index INFO、8 項 multiple permissive policies WARN。這些是全庫既有事項，非本次新 migration 新增的專屬警示。
+
+即時狀態仍為 42 項已發布戰技／42 份規格／9 項 validator-valid／0 件獨立審核／0 項正式可自動執行。登入後戰鬥 E2E 尚未完成。
