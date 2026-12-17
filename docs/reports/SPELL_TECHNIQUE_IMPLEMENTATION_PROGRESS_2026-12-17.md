@@ -18,12 +18,12 @@
 
 | 類別 | 已發布目錄 | 規格數 | implemented | validator valid | 獨立核准 | 自動執行 |
 |---|---:|---:|---:|---:|---:|---:|
-| 法術 | 95 | 95 | 0 | 0 | 0 | 0 |
+| 法術 | 95 | 95 | 0 | 2 | 0 | 0 |
 | 戰技 | 42 | 42 | 9 | 9 | 0 | 0 |
 
 法術規格狀態：3 項 GM-only、92 項 needs_specification。
 戰技規格狀態：9 項 implemented、33 項 needs_specification。
-審核表目前 0 案件、0 核准。
+審核表目前有 2 件法術待審，0 件核准。
 
 以上是資料庫當下狀態。validator valid 不代表 runtime E2E 通過；implemented 或 execution_allowed=true 也不代表獨立審核已核准。
 
@@ -71,7 +71,35 @@ Rollback／負向 guard fixture 通過：
 - authenticated 可呼叫唯讀 readiness helper 與法術入口。
 - anon 不可呼叫 readiness helper 或法術入口。
 
-本次未建立或修改任何正式技能規格、審核紀錄、角色資源、HP/MP/AP、施法紀錄或角色效果；沒有製造管理員核准，也沒有啟用技能。
+本次安全閘門 migration 本身未修改角色資源、HP/MP/AP、施法紀錄或角色效果。後續依既有規格編輯器流程完成兩份法術草稿並送交獨立審核；沒有製造管理員核准，也沒有啟用技能。
+
+### 4.1 規格驗證與 AP 成本流程修正
+
+遠端 Supabase migrations：
+- `separate_skill_spec_validation_from_activation_gate`
+- `server_authoritative_spell_action_point_cost`
+
+修正：
+1. 規格 validator 的 `valid` 現在表示「規格完整且 runtime contract 可支援」，不再要求 `execution_allowed=true`。
+2. validator 回傳 `execution_gate_enabled`、`independent_approval_required` 與 `validation_scope`，將內容驗證與正式啟用明確分離。
+3. `spell` 規格必須提供整數 `action_point_cost`，範圍 0–10。
+4. `private.cast_character_spell` 戰鬥中不再信任客戶端傳入的 AP 數字；改讀目前通過獨立審核的規格版本，從伺服器端扣除 AP。
+
+Rollback-only 測試：
+- 一份內容完整、`execution_allowed=false` 的法術草稿可通過規格完整性 validator。
+- 同一份草稿仍被正式 runtime readiness gate 拒絕。
+- 測試交易已 rollback，未修改正式規格。
+
+### 4.2 已完成規格並送審的法術
+
+| 法術 | 規格內容 | Validator | 審核狀態 | 自動執行 |
+|---|---|---|---|---|
+| SPELL-SHD-005 暗影箭 | 單體暗影魔法傷害；B(4)+INT+2d6；10m；MP 6；AP 2 | 通過 | 待獨立管理員審核 | 停用 |
+| SPELL-SHD-014 骨槍 | 單體物理穿刺傷害；B(4)+INT×1.25+2d8；10m；MP 8；AP 2 | 通過 | 待獨立管理員審核 | 停用 |
+
+兩項傷害公式均已通過伺服器端公式 evaluator smoke test；這不是完整戰鬥 E2E。骨槍的穿刺傷害暫按 physical 分類，因此會套用一般物理護甲；這項來源解讀已記入 `design_notes`。AP 2 是沿用施法 RPC 原本預設值的 assistant_default，現在由伺服器規格控制。
+
+兩件審核案件均為 pending，提交者與審核者尚未分離；不得自行核准或開啟執行權限。
 
 ## 5. 尚未完成的實裝工作
 
@@ -79,7 +107,7 @@ Rollback／負向 guard fixture 通過：
 - 多效果元件的原子化整體結算與目標綁定。
 - healing／shield／control／DOT／HOT／summon／cleanse 等效果逐項確認 runtime 與生命週期一致。
 - 範圍、多目標、持續光束／區域危害、複合效果與元素互動。
-- 逐項補齊 95 份規格模板，缺少數值以 assistant_default 明確標示並留下來源說明。
+- 其餘 93 項法術仍需依模板補齊規格；已完成草稿也必須完成 runtime 測試及獨立審核。
 - 逐項 rollback tests、登入後 RPC/E2E、獨立審核。
 
 ### 戰技
@@ -107,9 +135,9 @@ Rollback／負向 guard fixture 通過：
 
 ## 7. Migration 與驗收界線
 
-- 本次 migration 已套用遠端 Supabase。
+- 本次三項 migrations 均已套用遠端 Supabase：法術入口審核閘門、規格驗證／啟用權限分離、伺服器端 AP 成本。
 - Supabase CLI 在目前執行環境不可用，SQL migration 檔尚未同步到 repository 的 `supabase/migrations`；需後續 reconciliation。
-- 本次測試是資料庫負向 guard fixture，不是瀏覽器 E2E。
+- 本次測試包含資料庫負向 guard、rollback-only draft validation 與傷害公式 evaluator smoke test；不是登入後瀏覽器 E2E。
 - 目前仍是 0/95 法術、0/42 戰技正式自動執行；不得將本次安全閘門加固描述成技能已完成。
 
 ## 8. 下一階段順序
