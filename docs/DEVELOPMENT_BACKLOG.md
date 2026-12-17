@@ -242,7 +242,7 @@ Current status remains 42 published / 9 validator-valid candidates / 0 independe
 - [x] Integrate round-advance expiry and append expiry events.
 - [x] Add foreign-key indexes after Performance Advisor review.
 - [x] Verify public/private function privilege boundaries and no fixture residue.
-- [ ] Wire charge interruption to damage resolution.
+- [x] Wire charge interruption to actual HP damage events (migration `20261217052400_interrupt_technique_charge_on_hp_damage`; misses/zero HP loss/shield-only absorption do not interrupt).
 - [ ] Wire guard/stance consumption to defense/reaction windows.
 - [ ] Implement grapple contest, maintenance and escape resolution.
 - [ ] Implement zone entry/exit trigger and intercept resolution.
@@ -251,3 +251,16 @@ Current status remains 42 published / 9 validator-valid candidates / 0 independe
 - [ ] Complete authenticated browser/public RPC E2E.
 
 No technique spec was changed or independently approved. Current live counts remain 42 published / 9 validator-valid candidates / 0 independent approvals / 0 auto-executable.
+
+
+### 2026-12-17 — Charge interruption event integration
+
+- [x] Add transactional damage-event trigger to interrupt same-encounter active charge states only when actual HP damage is greater than zero.
+- [x] Record append-only interrupted lifecycle events with source damage event and HP delta.
+- [x] Verify trigger/function definition and confirm no live state/event fixture rows.
+- [ ] Add rollback-only fixture coverage for actual HP damage vs shield-only absorption vs zero damage.
+- [ ] Wire guard/stance consumption to defense/reaction windows.
+- [ ] Implement grapple contest, maintenance, throw and escape resolution.
+- [ ] Implement zone entry/exit trigger and intercept resolution.
+- [ ] Implement self-target buff/effect application and expiry integration.
+- [ ] Add full approved-technique execution fixtures and authenticated browser/public RPC E2E.
