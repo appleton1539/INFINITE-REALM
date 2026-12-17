@@ -206,3 +206,28 @@
 **重要區分：** validator valid 僅表示規格通過目前規格檢查，不代表所有效果都已接入 runtime，更不代表可正式使用。BOW-001／BOW-004 等項目仍須逐一核對其 damage DSL 與現有單一 direct physical on-hit executor 的相容性；SWR-004 的 defense_break 與 MAR-002 的 movement_restriction 有專用效果執行路徑，但仍受獨立審核閘門限制。資料庫審核表為 0 案件、0 核准，故目前 auto-executable 仍為 0。
 
 本次沒有修改任何正式技能規格或審核狀態，也沒有把 validator-valid 直接轉成核准。
+
+
+## 15. 戰技屬性修正效果執行器（2026-12-17）
+
+### 本次實作
+- 新增內部函式 `private.ir_apply_technique_attribute_modifier(uuid,uuid,uuid,text)`，讓戰技命中後可以建立 buff／debuff 類型的屬性修正效果。
+- 僅允許 STR、DEX、CON、INT、WIS、CHA、WIL、LUK 八項屬性；每項數值必須是非零數值且絕對值不超過 100。
+- 必須有完整的 runtime 與 resolved_parameters，且兩者的 effect type、target、duration、stack policy、attribute_modifiers 必須一致。
+- 支援 independent、refresh、no_stack、replace 四種明確堆疊政策；持續時間限制 1–1000 回合。
+- 效果寫入既有 `character_effects`，使用 `metadata.attribute_modifiers`；沿用有效屬性聚合函式，避免直接改寫角色基礎屬性。
+- 以 `source_action_log_id`、source spec、target character 追蹤效果來源；相同 action log 的重複呼叫不重複建立效果。
+- 將屬性修正 helper 權限限制為內部呼叫；authenticated／anon 均不可直接執行。由既有受信任戰技效果 dispatcher 在已驗證攻擊上下文中呼叫。
+- 更新戰技效果 validator：允許 `modify_attribute` 的 buff 或 debuff contract；movement_restriction／defense_break 仍維持既有 debuff contract。
+
+### 測試
+- Rollback-only 規格 fixture：以 MAR-001 暫時附加 STR -1 的 modify_attribute 元件，完整 validator 通過；交易已 rollback。
+- 回查正式資料：MAR-001 沒有殘留測試 effect component；42 項戰技仍有 9 項設定候選；審核表 0 筆。
+- 權限檢查：authenticated／anon 均無法直接執行新 attribute helper。
+- Supabase Security Advisor：仍為 10 個 private schema RLS-without-policy INFO、1 個 leaked-password protection WARN；未發現本次新增 helper 的額外 Advisor finding。
+- 尚未執行真實登入後的命中戰鬥 RPC E2E，因此不能宣稱已通過正式角色效果套用流程。
+
+### 執行邊界
+本次只增加通用屬性修正效果執行能力，沒有替任何正式戰技新增屬性修正數值，也沒有修改技能規格、角色屬性、HP／MP／AP、正式戰鬥紀錄或審核狀態。這項 runtime 支援不代表任何技能已獲准執行。
+
+本次 SQL 直接套用於 Supabase live database，尚未產生／對帳 Supabase CLI migration。
