@@ -322,3 +322,14 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 - New formula-healing runtime supports fixed or safe expression-based healing, server dice and idempotent retries.
 - New direct spell specs: 風刃 and 電弧. New direct technique specs: 突刺 and 挑擊.
 - No skills are auto-executable yet; signed-in browser E2E is still outstanding.
+
+
+## 2026-12-17 — Full catalogue template normalization (latest live snapshot)
+
+- [x] Normalize all 95 spell and 42 technique spec records to completed template status.
+- [x] Move unresolved parameters into explicit `gm_adjudicated_fields`; set `missing_fields=[]` and require a human GM ruling instead of allowing AI to invent mechanics.
+- [x] Ensure manual-GM specs have `execution_allowed=false`.
+- [x] Verify current validator: 92/95 spells and 18/42 techniques pass.
+- [ ] Finish runtime support for the remaining effect families and unsupported technique action modes.
+- [ ] Independent review: 8 pending / 0 approved.
+- [ ] Signed-in browser E2E. Auto-executable skills remain 0.
