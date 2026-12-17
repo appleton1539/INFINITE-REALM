@@ -191,7 +191,7 @@ supabase.rpc('apply_skill_effect_component', {
 
 ## 瞬間治療效果契約（v1）
 
-目前只接受固定數值；治療骰式、屬性公式與百分比模式尚未接入：
+目前支援固定數值與安全公式解析器的骰式／屬性公式；百分比模式尚未接入：
 
 ```json
 {
@@ -205,7 +205,7 @@ supabase.rpc('apply_skill_effect_component', {
 }
 ```
 
-- amount 必須大於 0 且不超過 10000。
+- `amount` 與 `expression` 必須且只能擇一。固定 amount 或公式結果必須大於 0 且不超過 10000。\n- `expression` 使用與傷害相同的安全公式解析器，支援骰式、四則運算、括號及八項有效屬性；伺服器擲骰並保存骰值紀錄。\n- 公式完整計算後使用 PostgreSQL `round(numeric)` 四捨五入，再送入既有 HP 上限與死亡保護流程。
 - 只允許成功施法的伺服器快照與目前來源規格完全相符時執行。
 - 目標、遭遇、GM 權限、死亡狀態、最大 HP 上限與 HP／瀕死狀態更新沿用既有 `private.record_spell_effect`。
 - 治療不能復活正式死亡角色；復活仍須走獨立復活流程。
@@ -510,3 +510,12 @@ NPC 模板使用既有內容資料庫，不新增第二套 NPC 模板表：
 通用 `apply_skill_effect_component` 已新增 summon 分支，並由 `private.ir_apply_summon_component_trusted(...)` 建立召喚效果、按規格數量逐一建立 NPC、寫入召喚登記。召喚效果掛在施法者身上，依 `duration_rounds` 在回合輪替時遞減；效果到期或取消時，既有退場觸發器會將召喚 NPC 從參戰名單停用；召喚 NPC 正式死亡時，登記狀態會獨立標記為 dead，不會與 GM 主動解除召喚的 dismissed 混淆。施法紀錄、技能快照、模板發布狀態、GM 權限、參戰狀態與 spawn_index 冪等性均由資料庫驗證。
 
 **尚未完成：** 目前沒有已發布 NPC 模板、已核准可執行的 summon 技能規格，也沒有 active encounter，因此尚未完成正向召喚 E2E。網站尚未提供 NPC 模板管理介面；需先建立並發布符合 v1 契約的 NPC 模板，再完成一個實際召喚技能規格，才能進行真實戰鬥測試。
+
+
+### 2026-12-17：公式型瞬間治療支援
+
+- `private.ir_apply_instant_heal_trusted` 已擴充為固定值與公式兩種互斥輸入。
+- 公式使用既有伺服器端安全傷害公式解析器，取得施法者八項有效屬性並由伺服器 RNG 擲骰；結果先驗證範圍，再以 nearest-half-up 四捨五入。
+- 保留 exact spec snapshot、獨立核准、成功施法、GM 權限、目標存活、HP 上限與每施法／目標／元件冪等檢查。
+- rollback-free parser smoke tests passed for INT + dice formula and malicious/unsupported expression rejection; private function remains unavailable to anon/authenticated direct EXECUTE.
+- No live spell or character data was changed by these tests. A signed-in positive heal E2E remains blocked until a healing spec is completed and independently approved.
