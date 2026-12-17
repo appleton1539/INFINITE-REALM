@@ -82,20 +82,16 @@
 - 已有 rollback-only 測試覆蓋部分準備減傷、蓄力增傷、命中／未命中消耗與 HP 傷害中斷；尚無真實登入雙帳號瀏覽器 E2E。
 - 目前無技能具備獨立核准並可自動執行的狀態。
 
-## 安全阻礙（必須先處理）
+## 私有戰技狀態資料表安全審查
 
-最近 Supabase schema audit 顯示以下兩個 private schema 資料表停用 RLS：
-- `private.combat_technique_states`
-- `private.combat_technique_state_events`
-
-Supabase 回報為 critical。尚未確認這兩表的實際 API 暴露路徑與預期存取政策，因此本追蹤文件只記錄風險，不自行啟用 RLS（啟用但沒有政策會阻斷存取）。在進一步使用前，必須先核對 schema exposure、所有讀寫函式及預期權限，再設計最小權限政策。
-
-建議修正 SQL（先審核政策後再執行，不可直接盲目套用）：
-
-```sql
-ALTER TABLE private.combat_technique_states ENABLE ROW LEVEL SECURITY;
-ALTER TABLE private.combat_technique_state_events ENABLE ROW LEVEL SECURITY;
-```
+2026-12-17 已完成唯讀權限與函式依賴審查：
+- `private.combat_technique_states`、`private.combat_technique_state_events` 的 RLS 目前 disabled。
+- 兩表 ACL 僅有 `postgres`；未授予 `anon` 或 `authenticated` 直接 SELECT／INSERT／UPDATE／DELETE。
+- `anon` 沒有 `private` schema USAGE；`authenticated` 有 schema USAGE，但沒有兩表直接 ACL。
+- 直接引用兩表的函式均由 `postgres` 擁有、使用 `SECURITY DEFINER` 與空 `search_path`；`postgres` 具 BYPASSRLS。玩家可呼叫的 `advance_combat_turn` 會先檢查登入身分與本場 GM／管理員權限；狀態建立／轉換入口亦有角色擁有者或本場 GM／管理員檢查。
+- 因此目前沒有資料支持「玩家可直接存取這兩張表」的判斷。尚未查到 Data API 對 private schema 的專案設定，不能把 schema exposure 設定標示為已驗證。
+- 本輪未啟用 RLS、未修改 ACL、未改動函式；避免在沒有政策設計與回歸測試前破壞受控的 SECURITY DEFINER 存取流程。
+- 後續可評估以 RLS 作為 defense-in-depth，但需先確認 private schema API exposure 與所有 definer 函式依賴，再設計政策及測試；目前不是已確認的玩家直通漏洞。
 
 ## 每次任務更新規則
 
@@ -151,3 +147,34 @@ ALTER TABLE private.combat_technique_state_events ENABLE ROW LEVEL SECURITY;
 - 殘留函式呼叫：移除已刪除的 renderSpellSelect() 呼叫，靜態搜尋確認引用數為 0。
 - 技能批次狀態欄位：篩選與輸出分離。
 - GitHub Actions：此 commit 未回傳 push workflow run；尚不能視為 CI 或瀏覽器測試通過。
+
+
+## 2026-12-17 — 第二輪：私有狀態權限與普通攻擊呼叫鏈審查
+
+### 已完成檢查
+- [x] 重新讀取 Supabase 專用技能與 Postgres/RLS 最佳實務指引。
+- [x] 查詢兩張 technique state ledger 資料表的 RLS、owner、ACL，以及 private schema USAGE 權限。
+- [x] 查詢直接引用兩張資料表的 routines、SECURITY DEFINER、owner、search_path 與 anon/authenticated EXECUTE 權限。
+- [x] 追查普通攻擊入口、玩家攻擊申請、GM／管理員 trusted attack resolver、玩家防禦回應與傷害結算入口。
+- [x] 將舊的「RLS critical 必須先修」描述更新為實際權限審查結果；未盲目啟用 RLS。
+
+### 普通攻擊目前可追蹤的資料庫路徑
+1. 玩家可透過 `public.submit_combat_attack_request` 提交單一目標攻擊申請；資料庫檢查登入者、角色擁有權、有效參戰、回合、控制狀態、敵我關係與重複 pending request。
+2. `public.resolve_combat_attack_trusted` 是伺服器計算攻擊的入口之一；伺服器端計算角色屬性、熟練、武器加值、固定防禦、狀態防禦懲罰，並呼叫私有攻擊 resolver 建立 action log。玩家不能代替目標選主動防禦；玩家對其他玩家角色的攻擊會轉成 PVP request。
+3. `public.resolve_combat_player_defense` 供防禦角色擁有者或本場 GM 回應 pending defense request；扣 1 AP、擲防禦骰、更新原攻擊 log，並建立防禦 log。
+4. `public.resolve_combat_damage_roll` 由伺服器擲傷害骰，再呼叫私有傷害 resolver；傷害 resolver 會檢查本場 GM／管理員權限（或受控 AI attack 授權）、重複結算、目標存活，並依序處理裝備護甲、已實作的準備減傷、護盾吸收、HP／失能／死亡與 damage event。
+5. 上述資料庫函式鏈存在，但尚未通過登入玩家與 GM 的真實瀏覽器流程，不能宣稱普通攻擊垂直切片已完成。
+
+### 本輪發現、尚待處理
+- [ ] 普通攻擊 trusted resolver 目前固定攻擊成本 2 AP、反應成本 1 AP；這與每回合 3 AP 基線相容，但尚無「普通攻擊必定 2 AP」的正式設計裁定，不應將此值擴散成通用規則。
+- [ ] 舊版 `private.resolve_combat_attack` 及對應 public wrapper 目前 authenticated EXECUTE=false；需檢查前端是否仍呼叫舊 wrapper，避免無作用 UI。
+- [ ] 傷害 resolver 對一般 attack log 使用 physical mitigation；武器傷害 resolver 需另行追蹤，確認武器規格與該入口的整合。
+- [ ] 仍需檢查攻擊結果到傷害結算的 GM UI／前端事件串接、反擊機會後續攻擊流程，以及玩家攻擊申請由 GM 覆核的實際狀態轉換。
+- [ ] 仍需建立登入雙角色的攻擊命中、未命中、主動防禦成功／失敗、傷害與回滾測試。
+
+### 本輪驗收結果
+- technique state tables direct ACL：只有 postgres；anon/authenticated 無直接表權限。
+- private schema USAGE：anon=false、authenticated=true。
+- 相關 definer routine owner：postgres；search_path 固定空字串；postgres BYPASSRLS=true。
+- attack / defense / damage 函式與公開 wrapper 已查明簽章及 authenticated EXECUTE 狀態；未執行任何資料修改。
+- 未執行 signed-in browser E2E；0/13 端到端完成數維持不變。
