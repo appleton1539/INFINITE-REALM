@@ -333,3 +333,14 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 - [ ] Finish runtime support for the remaining effect families and unsupported technique action modes.
 - [ ] Independent review: 8 pending / 0 approved.
 - [ ] Signed-in browser E2E. Auto-executable skills remain 0.
+
+
+## 2026-12-17 — Verified catalogue-wide template completion
+
+- [x] All 95 spell and 42 technique database records have completed template status.
+- [x] Explicitly preserve unresolved mechanics as manual human-GM adjudication; AI must not invent missing rules.
+- [x] SPELL-HOL-002 治療術 has a validator-valid instant-heal component using the existing server resolver; activation remains disabled pending review.
+- [x] Current validator: 92/95 spells and 20/42 techniques.
+- [ ] Finish unsupported runtime families/action modes; template completion is not runtime completion.
+- [ ] Independent review: 10 pending / 0 approved.
+- [ ] Signed-in browser E2E; auto-executable skills remain 0.
