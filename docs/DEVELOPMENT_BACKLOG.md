@@ -284,4 +284,4 @@ BOW-003 and MAR-007 draft specs were added and submitted for independent review;
 - [ ] Continue implementing the remaining spell families and technique mechanics; no broad catalogue enablement.
 
 ### Migration history caveat
-Live Supabase reports 103 migration records; the repository currently contains 30 matching migration SQL files. Seventy-three historical migration files remain absent, including earlier combat, spell and technique-state migrations. Do not use CLI replay/push or claim clean-room reproducibility until those historical migrations are recovered or a reviewed baseline/squash is created.
+Live Supabase reports 103 migration records; the repository contains 30 migration SQL files, of which 12 have exact version/name matches. Ninety-one remote records lack an exact matching filename; some older files may be renamed or squashed baselines, but equivalence is unverified. The repository is not yet a verified clean-room replay source. Do not use CLI replay/push or claim clean-room reproducibility until those historical migrations are recovered or a reviewed baseline/squash is created.
