@@ -277,11 +277,11 @@ BOW-003 and MAR-007 draft specs were added and submitted for independent review;
 - [x] Enforce server-side spell AP cost from approved spec.
 - [x] Add charge bonus execution and consume-on-attack-attempt trigger.
 - [x] Fix decimal HP/MP resource synchronization and round resource settlement.
-- [x] Commit seven new timestamped SQL migration files to `supabase/migrations/`.
+- [x] Commit eight new timestamped SQL migration files to `supabase/migrations/`.
 - [x] Rollback-only integration fixtures passed for MAR-007 mitigation, BOW-003 charge bonus on hit, charge consumption on miss, and HP-damage interruption.
 - [ ] Signed-in browser E2E for all four specs.
 - [ ] Obtain independent approvals from a reviewer different from the submitter. Current queue: 4 pending, 0 approved.
 - [ ] Continue implementing the remaining spell families and technique mechanics; no broad catalogue enablement.
 
 ### Migration history caveat
-Live Supabase reports 102 migration records; the repository currently contains 29 matching migration SQL files. Seventy-three historical migration files remain absent, including earlier combat, spell and technique-state migrations. Do not use CLI replay/push or claim clean-room reproducibility until those historical migrations are recovered or a reviewed baseline/squash is created.
+Live Supabase reports 103 migration records; the repository currently contains 30 matching migration SQL files. Seventy-three historical migration files remain absent, including earlier combat, spell and technique-state migrations. Do not use CLI replay/push or claim clean-room reproducibility until those historical migrations are recovered or a reviewed baseline/squash is created.
