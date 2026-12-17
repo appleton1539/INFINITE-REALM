@@ -93,3 +93,20 @@
 A direct function-definition audit found and fixed a source-attribution defect in the technique effect dispatcher: the refresh path used encounter `instance_id`, but the INSERT path had incorrectly written the action-log UUID into `source_instance_id`. Remote migration was applied and verified; both paths now use `combat_encounters.instance_id`. This does not change any skill spec or approval state.
 
 The live catalog descriptions also confirm that non-damage workflows are not edge cases: KAT-004 is a stance, PSM-002 is a reaction guard, SP-002 is an intercept stance, SP-006 is zone denial, MAR-004/005 are throw/grapple workflows, and MAR-007 is a self-target physical mitigation buff. The current effect dispatcher is explicitly attack-hit/target-oriented and therefore cannot execute these correctly yet. They require a distinct authenticated non-damage action context and typed action state, not an artificial hit log.
+
+
+## 2026-12-17 — Non-damage state-action runtime foundation
+
+Remote Supabase migrations added a dedicated private state ledger and authenticated RPC entry points for non-damage technique actions.
+
+- Added `private.combat_technique_states` with typed states: stance, charge, guard, grapple, zone_control, preparation; statuses: active, consumed, interrupted, expired, released.
+- Added `private.combat_technique_state_events` as an append-only transition ledger.
+- Added authenticated `public.start_combat_technique_state` and `public.transition_combat_technique_state`; private SECURITY DEFINER executors are not directly executable by anon/authenticated.
+- Start action validates current turn, active participant, character ownership, learned technique, latest technique spec, independent approved review, validator report, explicit action_mode/state_kind, AP cost and duration. Costs are read from approved spec and technique catalog, never from client input. AP and MP are deducted atomically with the action log and state snapshot.
+- Request UUID is idempotent and bound to the original encounter/actor/technique/state kind; reuse for another action is rejected.
+- `advance_combat_turn` now expires active technique states at their declared round and records expiry events.
+- Added indexes for all newly introduced foreign keys after Performance Advisor flagged them.
+
+Verification: table/function definitions exist; authenticated can execute only public wrappers; anon cannot execute; authenticated cannot execute private internals; unauthenticated private calls reject; no live state or event rows were created during verification. Security Advisor remains at the same existing private-schema RLS INFO and leaked-password WARN counts. Performance Advisor initially flagged six new unindexed FK columns; indexes were added in a follow-up migration. A subsequent advisor recheck is still required to confirm those findings clear.
+
+Limitations: this is the generic state-action ledger and secure start/transition infrastructure, not yet the complete gameplay integration for each state. Damage-triggered charge interruption, reaction-window consumption, grapple contests/escape, zone entry triggers, guard mitigation, and automatic self-buff effect application remain to be wired to their combat events. No technique spec was changed or approved; 0/42 remain independently approved and 0 auto-executable.
