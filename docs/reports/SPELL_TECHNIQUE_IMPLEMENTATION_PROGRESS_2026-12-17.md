@@ -14,16 +14,16 @@
 
 既有設計採用共用效果定義與版本化 `public.combat_effect_specs`，不為每項技能建立獨立 executor。規格編輯器儲存草稿時必須保持停用；只有完整驗證、runtime 支援、逐項測試與不同管理員獨立核准全部通過，才能進入正式執行狀態。
 
-## 2. 即時資料庫狀態（本次重查）
+## 2. 即時資料庫狀態（2026-12-17 06:42 UTC 最後核實）
 
 | 類別 | 已發布目錄 | 規格數 | implemented | validator valid | 獨立核准 | 自動執行 |
 |---|---:|---:|---:|---:|---:|---:|
-| 法術 | 95 | 95 | 0 | 2 | 0 | 0 |
-| 戰技 | 42 | 42 | 9 | 11 | 0 | 0 |
+| 法術 | 95 | 95 | 0 | 4 | 0 | 0 |
+| 戰技 | 42 | 42 | 11 | 13 | 0 | 0 |
 
-法術規格狀態：3 項 GM-only、92 項 needs_specification。
-戰技規格狀態：9 項 implemented、33 項 needs_specification。
-審核表目前有 4 件待審（2 法術、2 戰技），0 件核准。
+法術規格狀態：3 項 GM-only、90 項 needs_specification、2 項 specified。
+戰技規格狀態：11 項 implemented、31 項 needs_specification。
+審核表目前有 8 件待審、0 件核准。最新四件為 SPELL-WND-002、SPELL-LGT-001、SWR-003、SP-003。
 
 以上是資料庫當下狀態。validator valid 不代表 runtime E2E 通過；implemented 或 execution_allowed=true 也不代表獨立審核已核准。
 
