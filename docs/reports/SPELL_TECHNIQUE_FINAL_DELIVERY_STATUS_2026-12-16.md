@@ -279,3 +279,26 @@ Fresh inspection of `private.ir_apply_technique_effect_component_trusted` found 
 - No live character effect, combat log, character resource, technique spec or review record was modified by this function-definition correction.
 
 This correction does not add a new technique family or change the current 42/9/0/0 status (published/specs/validator-valid/independently approved). It fixes source attribution only. The next implementation work remains the shared non-damage action context and atomic combat action pipeline. No authenticated browser E2E has been performed.
+
+
+## 19. Non-damage technique state-action runtime foundation (2026-12-17)
+
+Applied remote migrations:
+- `20261217050812_add_approved_technique_state_action_runtime`
+- `20261217050857_harden_technique_state_action_idempotency`
+- `202612170509xx_expire_technique_states_on_round_advance` (remote migration history is authoritative for generated version)
+- `202612170509xx_add_technique_state_lifecycle_transitions`
+- `202612170509xx_record_technique_state_expiry_events`
+- `202612170509xx_index_technique_state_foreign_keys`
+
+Implementation:
+- Dedicated private state ledger for stance, charge, guard, grapple, zone_control and preparation.
+- Event ledger records consumed/interrupted/released/expired transitions.
+- Authenticated public RPCs create and transition state records; internal SECURITY DEFINER functions are not callable directly by authenticated/anon.
+- Start RPC verifies player owns the active participant, correct turn, not dead/incapacitated/blocked, technique learned and published, exact latest spec independently approved by a different reviewer, validation report valid, execution_allowed, no missing fields, explicit state action contract and bounded AP/duration values.
+- AP and technique MP are deducted in the same transaction as the action log and state snapshot. Client cannot submit cost/duration/effect values.
+- Request UUID replay returns the original result only when encounter/actor/technique/state kind match; mismatched reuse is rejected.
+- Round advancement expires states and writes expiry events.
+- Added covering indexes for all new foreign keys after Advisor flagged them.
+
+Verification: tables and function source confirmed; public wrapper privilege matrix confirmed (authenticated allowed, anon denied, private internals denied); unauthenticated private calls rejected; no live state/event rows created. The state-action runtime remains gated by independent approval; current approval count is 0. No signed-in browser E2E has been performed. State-specific reactions and effect application are still incomplete.
