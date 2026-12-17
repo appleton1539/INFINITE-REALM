@@ -528,7 +528,7 @@ footer .wrap{line-height:1.9}
 <div class="card">
  <div class="fields">
   <div class="field"><label for="statusCatalogSearch">搜尋狀態</label><input id="statusCatalogSearch" type="search" placeholder="名稱、效果描述或識別碼"></div>
-  <div class="field"><label for="statusCatalogFamily">狀態分類</label><select id="statusCatalogFamily"><option value="">全部分類</option><option value="control">行動控制</option><option value="action_disruption">感知／行動干擾</option><option value="damage_over_time">持續傷害</option><option value="debuff">負面修正</option><option value="compound">複合／衍生狀態</option></select></div>
+  <div class="field"><label for="statusCatalogFamily">狀態分類</label><select id="statusCatalogFamily"><option value="">全部分類</option><option value="control">行動控制</option><option value="action_disruption">感知／行動干擾</option><option value="damage_over_time">持續傷害</option><option value="debuff">負面修正</option><option value="compound">複合／衍生狀態</option><option value="resource_drain">資源汲取</option></select></div>
  </div>
  <p id="statusCatalogStatus" class="muted" aria-live="polite">正在讀取標準狀態資料庫…</p>
  <div id="statusCatalogSummary" class="grid"></div>
@@ -1194,8 +1194,8 @@ async function loadSpellCatalog(){
  renderSpellCatalog();
 }
 window.loadSpellCatalog=loadSpellCatalog;
-const irStatusFamilies=['control','action_disruption','damage_over_time','debuff','compound'];
-const irStatusFamilyNames={control:'行動控制',action_disruption:'感知／行動干擾',damage_over_time:'持續傷害',debuff:'負面修正',compound:'複合／衍生狀態'};
+const irStatusFamilies=['control','action_disruption','damage_over_time','debuff','compound','resource_drain'];
+const irStatusFamilyNames={control:'行動控制',action_disruption:'感知／行動干擾',damage_over_time:'持續傷害',debuff:'負面修正',compound:'複合／衍生狀態',resource_drain:'資源汲取'};
 let irStatusDefinitionRows=[];
 function renderStatusCatalog(){
  const target=el('statusCatalogList'),summary=el('statusCatalogSummary'),status=el('statusCatalogStatus');
