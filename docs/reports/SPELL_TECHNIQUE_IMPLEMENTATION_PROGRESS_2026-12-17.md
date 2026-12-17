@@ -99,6 +99,10 @@ Rollback-only 測試：
 
 兩項傷害公式均已通過伺服器端公式 evaluator smoke test；這不是完整戰鬥 E2E。骨槍的穿刺傷害暫按 physical 分類，因此會套用一般物理護甲；這項來源解讀已記入 `design_notes`。AP 2 是沿用施法 RPC 原本預設值的 assistant_default，現在由伺服器規格控制。
 
+規格文件：
+- [暗影箭規格](../skills/spells/SPELL-SHD-005-暗影箭.md)
+- [骨槍規格](../skills/spells/SPELL-SHD-014-骨槍.md)
+
 兩件審核案件均為 pending，提交者與審核者尚未分離；不得自行核准或開啟執行權限。
 
 ### 4.3 戰技狀態效果實裝：鐵布衫（MAR-007）
@@ -120,6 +124,8 @@ Rollback-only 整合測試通過：
 - 整個交易 rollback，沒有建立正式戰鬥或改動玩家角色。
 
 同時發現並修正既有 `private.ir_sync_character_resources` 的小數解析問題：原 trigger 會移除小數點後直接轉 integer，可能把 69.0 解析成 690。現在改為先驗證 numeric 格式、round 後轉整數；通用物理傷害、法術傷害與 legacy spell effect 的 HP 結算也同步 round，避免 HP/MP sync trigger overflow。
+
+規格文件：[鐵布衫 MAR-007](../skills/techniques/MAR-007-鐵布衫.md)。
 
 MAR-007 已送交獨立審核，仍為 pending；未核准前 `start_combat_technique_state` 仍會拒絕啟動。
 
