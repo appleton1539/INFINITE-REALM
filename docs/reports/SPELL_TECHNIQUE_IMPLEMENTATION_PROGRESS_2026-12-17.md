@@ -345,3 +345,8 @@ Rechecked live Supabase records after applying the full JSONB normalization with
 - The migration snapshots all 137 current `combat_effect_specs` mechanics/status/rule_version rows (95 spells + 42 techniques) so the live catalogue data has a repository-tracked SQL representation.
 - The migration deliberately does not create approval records or enable skills.
 - Repository migration history is still incomplete relative to the remote Supabase migration history; this new snapshot does not make a clean-room replay safe by itself. Do not run a full migration replay/push until the baseline/history mismatch is reconciled.
+
+
+## Data reconciliation note
+
+During the full-catalogue normalization, the previous 21 partial spell `effect_components` drafts were not carried forward into the normalized mechanics objects. The original published spell descriptions remain intact in `public.spells` and the consolidated catalogue, but those partial component definitions must be reconstructed and revalidated before they can be considered preserved or executable. This is tracked as a restoration task, not counted as completed runtime work.
