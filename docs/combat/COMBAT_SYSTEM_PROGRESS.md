@@ -352,3 +352,43 @@
 - [x] 靜態確認輸入框仍使用原本 `trainingAiSendBtn` 送出事件及 `trainingAiPrompt` 鍵盤事件，不更動 AI API 呼叫邏輯。
 - [ ] 尚未在使用者的 Chrome 實際點擊輸入、輸入文字並傳送測試；需部署快取更新後由瀏覽器驗收。
 - 戰鬥端到端里程碑維持 **0 / 13（0%）**；此 UI 修正不屬於戰鬥子系統完成驗收。
+
+
+## 2026-12-17 — 第九輪：整數 HP 全庫寫入入口盤點
+
+### 盤點範圍
+- [x] 查詢 public/private schema 中與 current_hp、max_hp、HP.value、HP 傷害／回復欄位相關的資料庫函式。
+- [x] 檢查主要 HP 寫入函式、角色資源同步 trigger、復活與副本 GM 資源調整入口。
+- [x] 統計目前角色 JSONB HP 欄位的小數資料筆數。
+- [x] 確認 HP 相關資料表欄位型別及事件紀錄型別。
+
+### 已確認符合整數規則的入口
+- private.resolve_combat_damage：上一輪已修正，讀取及寫回 HP 均四捨五入。
+- private.ir_sync_character_resources：角色建立／更新時將 current_hp、max_hp 正規化為 integer，並限制在 -CON 至 max HP；角色初始化預設滿 HP。
+- private.ir_apply_instance_resource_change：HP 參數及結果變數為 integer，並限制 HP 範圍。
+- private.ir_revive_character_from_death：明確拒絕非正整數的復活 HP。
+- private.record_spell_effect：最終 HP 值已有 round()；但舊資料讀取基準值仍需先 round，避免事件前值帶小數。
+- private.resolve_combat_spell_damage：寫回 HP 已 round；讀取前值仍需統一 round。
+- private.ir_reconcile_con_after_effect_end：只依 HP 判斷死亡／失能並更新狀態，不改寫 HP 數值。
+
+### 找到需要修正的 HP 寫入／事件一致性風險
+- [ ] private.ir_apply_instant_damage_trusted：v_hp_before 與 v_hp_after 以 numeric 直接計算，沒有在函式本身明確 round。character trigger 會把最終儲存值 round，但 damage event／回傳摘要可能使用未正規化的中間值。
+- [ ] private.ir_tick_encounter_effects_trusted：DOT／HOT 直接以 numeric current HP 計算，部分 v_next 未明確 round；雖有 character trigger 正規化儲存值，仍需確保事件、結果摘要與實際 HP 完全一致。
+- [ ] private.tick_character_effect：DOT／HOT 同樣有未明確 round 的 HP 中間值及結果值。
+- [ ] private.record_spell_damage_batch：批次傷害的 v_next 未明確 round；trigger 可能只正規化資料列，造成傷害事件／回傳的 hp_before、hp_after 與實際 HP 不一致。
+- [ ] private.record_spell_effect：最終值已 round，但讀取的舊 current_hp 尚未在函式內正規化，需讓 damage event 的 hp_before 與實際 HP 一致。
+- [ ] private.resolve_combat_spell_damage：最終 HP 已 round，但 hp_before 的來源值尚未在讀取時 round，需確認傷害事件與 log 使用的前值語意一致。
+
+### 資料表與現況
+- public.characters.character_data 為 JSONB；HP 主要儲存於 derived_stats.current_hp，舊路徑 derived_stats.HP.value 作為 fallback。
+- private.combat_damage_events.hp_damage/hp_before/hp_after 與 public.character_life_events.hp_value 為 numeric 紀錄欄位，必須由寫入函式提供整數值。
+- public.instance_resource_events.hp_delta/hp_before/hp_after 為 integer。
+- 目前 public.characters 共 2 筆；current_hp 小數筆數 0、max_hp 小數筆數 0、舊版 HP.value 小數筆數 0。未修改任何玩家資料。
+
+### 本輪驗收與限制
+- [x] 取得 HP 相關函式清單及主要寫入函式定義。
+- [x] 確認角色現有 HP 欄位沒有小數資料。
+- [x] 確認角色資源同步 trigger 已具備整數 round 與範圍限制。
+- [ ] 本輪尚未部署 migration；上述函式的中間值／事件一致性修正待下一輪以精確函式定義替換並逐項驗證。
+- [ ] 尚未執行治療、復活、DOT／HOT、批次法術傷害的真實登入 E2E 或 rollback fixtures。
+- 端到端完成度維持 **0 / 13（0%）**；本輪為資料庫盤點，沒有把既有 trigger 的正規化誤報為所有 HP 寫入路徑均已完成。
