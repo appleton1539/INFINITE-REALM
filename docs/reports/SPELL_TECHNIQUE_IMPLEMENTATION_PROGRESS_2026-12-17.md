@@ -266,3 +266,18 @@ Both specs now contain complete `effect_components`, `resolved_parameters`, dama
 Validation tests passed for both formula ranges and confirmed that the activation gate rejects both unapproved revisions. No live character effects were created. The existing instant-damage resolver and public `apply_skill_effect_component` dispatcher already provide the runtime route once an independent reviewer approves the exact revision.
 
 Latest live counts after this batch: 95 spells / 4 validator-valid spell specs / 0 implemented spells / 0 execution-enabled spells; 42 techniques / 11 validator-valid / 9 implementation_status=implemented and execution_allowed=true; 4 independent reviews pending, 0 approved.
+
+
+## 2026-12-17 06:42 UTC — Two additional technique attack specs and review submissions
+
+- SWR-003 突刺: single-target physical DSL `1d6+2`, AP 2, 1.5m assistant_default; undefined unprepared-target advantage remains GM-adjudicated.
+- SP-003 挑擊: single-target physical DSL `1d4+2`, AP 2, 2m assistant_default; undefined size threshold / imbalance duration remain GM-adjudicated.
+- Both now have implementation_status=implemented, execution_allowed=true, complete targeting/range/weapon requirements and validator-valid damage DSL.
+- Both were submitted for independent review. A different administrator must approve the exact current revisions before runtime execution.
+- Rollback-free formula bounds and negative activation-gate tests passed. No live encounter or character data was changed.
+
+Latest live reconciliation:
+- Spells: 95 total / 4 validator-valid / 0 implemented / 0 execution-enabled.
+- Techniques: 42 total / 13 validator-valid / 11 implemented and execution_allowed=true.
+- Review queue: 8 pending / 0 approved. The four new submissions are SPELL-WND-002, SPELL-LGT-001, SWR-003 and SP-003; earlier four pending cases remain.
+- Auto-executable skills: 0. Signed-in browser E2E: not completed.
