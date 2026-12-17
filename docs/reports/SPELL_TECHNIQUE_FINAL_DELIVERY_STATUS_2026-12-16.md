@@ -302,3 +302,12 @@ Implementation:
 - Added covering indexes for all new foreign keys after Advisor flagged them.
 
 Verification: tables and function source confirmed; public wrapper privilege matrix confirmed (authenticated allowed, anon denied, private internals denied); unauthenticated private calls rejected; no live state/event rows created. The state-action runtime remains gated by independent approval; current approval count is 0. No signed-in browser E2E has been performed. State-specific reactions and effect application are still incomplete.
+
+
+## 20. Charge state interruption wired to damage events (2026-12-17)
+
+Applied remote migration `20261217052400_interrupt_technique_charge_on_hp_damage`.
+
+A database trigger now observes inserted combat damage events. It interrupts active charge states only when the same character in the same encounter actually loses HP (`hp_damage > 0`). It deliberately does not interrupt on a miss, zero damage, or damage fully absorbed by shields. Each interruption appends a lifecycle event containing the source damage event and HP delta. The state transition and event insert share the damage settlement transaction.
+
+Post-migration verification confirmed the trigger and function definition are installed and that no live state/event rows were created. No live character or combat data was modified. This is not yet an authenticated browser E2E test, and does not complete all charge-based techniques; remaining work includes guard/reaction, grapple/throw/escape, zone triggers, self-buffs, and per-technique execution tests.
