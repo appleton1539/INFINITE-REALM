@@ -110,3 +110,16 @@ Remote Supabase migrations added a dedicated private state ledger and authentica
 Verification: table/function definitions exist; authenticated can execute only public wrappers; anon cannot execute; authenticated cannot execute private internals; unauthenticated private calls reject; no live state or event rows were created during verification. Security Advisor remains at the same existing private-schema RLS INFO and leaked-password WARN counts. Performance Advisor initially flagged six new unindexed FK columns; indexes were added in a follow-up migration. A subsequent advisor recheck is still required to confirm those findings clear.
 
 Limitations: this is the generic state-action ledger and secure start/transition infrastructure, not yet the complete gameplay integration for each state. Damage-triggered charge interruption, reaction-window consumption, grapple contests/escape, zone entry triggers, guard mitigation, and automatic self-buff effect application remain to be wired to their combat events. No technique spec was changed or approved; 0/42 remain independently approved and 0 auto-executable.
+
+
+## 2026-12-17 — Charge interruption on actual HP damage
+
+Applied remote migration `20261217052400_interrupt_technique_charge_on_hp_damage`.
+
+- Added an AFTER INSERT trigger on `private.combat_damage_events`.
+- Only an event with `hp_damage > 0` interrupts active `charge` states belonging to the damaged character in the same encounter.
+- Fully shield-absorbed damage, zero damage, misses, and damage to another participant do not interrupt the charger's state.
+- Each interrupted state receives an append-only `interrupted` lifecycle event with the damage event ID, source type, HP damage and before/after HP values.
+- The trigger runs in the same transaction as damage-event insertion, so the state transition and event record roll back together if settlement fails.
+
+Verification: trigger and function definitions confirmed installed; live state and state-event tables both remain empty (0 rows). This is database-definition verification, not a signed-in combat E2E test. The next slices remain guard/reaction mitigation, grapple/throw/escape, zone triggers and self-buff execution.
