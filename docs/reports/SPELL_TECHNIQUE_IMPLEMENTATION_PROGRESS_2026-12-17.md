@@ -229,3 +229,17 @@ This implementation batch added eight timestamped SQL migration files under `sup
 NPC 施法入口原本已使用通用 skill readiness gate。失敗判定仍可記錄；成功判定與效果建立／tick 必須通過 exact-spec approval gate。
 
 Rollback-only 負向測試通過：以資料庫自動產生的未核准法術快照建立暫時施法紀錄，四個舊版 public RPC（record effect、damage batch、create effect、resolve success）全部拒絕執行；交易 rollback，沒有留下施法紀錄或效果紀錄。
+
+
+## Final verification snapshot — 2026-12-17 06:13 UTC
+
+- Spell specs: 95 total; 2 validator-valid; 0 implementation_status=implemented; 0 execution_allowed; 0 independently approved.
+- Technique specs: 42 total; 11 validator-valid; 9 implementation_status=implemented and execution_allowed; 0 independently approved; 0 auto-executable.
+- Review queue: 4 pending, 0 approved.
+- Rollback-only tests passed for direct-damage expression evaluation, unapproved spell and technique readiness rejection, legacy spell RPC rejection, MAR-007 preparation mitigation, BOW-003 charge bonus on hit, charge consumption on miss, and charge interruption on HP damage.
+- No test fixture encounter, action log, cast log, technique state, or spell effect row remains after rollback.
+- No signed-in browser E2E has been completed.
+
+Supabase Advisors at 2026-12-17 06:13 UTC:
+- Security: 10 INFO findings for private-schema RLS-enabled tables without policies; 1 WARN for leaked-password protection disabled.
+- Performance: 42 unindexed foreign keys, 3 auth_rls_initplan findings, 47 unused indexes, and 8 multiple-permissive-policy findings. These are database-wide findings and are not all introduced by this implementation batch; newly added indexes may appear unused because the combat runtime has not yet had production traffic.
