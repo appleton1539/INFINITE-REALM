@@ -184,3 +184,20 @@ Current interpretation: 9/42 are specification-validator-valid candidates; 0/42 
 - [ ] Reconcile the direct SQL change into a versioned Supabase CLI migration.
 
 This adds runtime capability only; no technique spec values were invented or changed, and no candidate was approved or enabled.
+
+
+## 2026-12-17 — Full 42-technique implementation track
+
+- [x] Inventory all 42 published techniques and document each mechanic family and missing runtime in `docs/reports/TECHNIQUE_FULL_IMPLEMENTATION_MATRIX_2026-12-17.md`.
+- [x] Identify runtime families still missing: multi-hit, AoE/cone targeting, charge/stance, weapon/ammunition validation, armor penetration, guard/reaction/counter, grapple/throw/escape, zone denial, rush/path collision.
+- [x] Correct technique attribute-effect source_instance_id to use combat_encounters.instance_id.
+- [x] Apply and verify remote migration `20261217043922_fix_technique_attribute_effect_instance_source`.
+- [ ] Build shared action context and atomic resource/weapon/ammunition validation.
+- [ ] Implement technique-specific attack modes: multi-hit, AoE, cone, line/rush, charge, stance.
+- [ ] Implement self-target defense buffs, one-hit guard reactions, armor penetration and status/control lifecycle for technique-origin action logs.
+- [ ] Implement grapple, throw, escape, counter and zone-denial reaction workflows.
+- [ ] Add per-technique runtime fixtures and signed-in browser/RPC E2E.
+- [ ] Submit exact spec versions to independent admin review; never fabricate approvals.
+- [ ] Install/use Supabase CLI in project workspace and reconcile remote migration history with committed `supabase/migrations` files.
+
+Current live counts remain 42 total / 9 validator-valid candidates / 0 independently approved / 0 auto-executable.
