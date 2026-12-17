@@ -316,7 +316,7 @@ footer .wrap{line-height:1.9}
 <header class="site-header"><div class="wrap header-inner">
  <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
  <nav class="nav" aria-label="主要導覽">
-  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="techniques">戰技資料庫</button><button data-page="spells">法術資料庫</button><button data-page="random">隨機抽取</button></div>
+  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="techniques">戰技資料庫</button><button data-page="spells">法術資料庫</button><button data-page="statusCatalog">異常狀態圖鑑</button><button data-page="random">隨機抽取</button></div>
   <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
   <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
   <div class="nav-group" aria-label="訓練"><span class="nav-label">訓練</span><button data-page="training">訓練中心</button></div>
@@ -521,6 +521,20 @@ footer .wrap{line-height:1.9}
  <div id="spellCatalog" class="grid"></div>
 </div>
 </section>
+<section id="statusCatalog" class="section">
+<h2>標準異常狀態圖鑑</h2>
+<p class="muted">標準狀態集合以資料庫的 combat_effect_definitions 為唯一來源。效果類型參考《賽爾號》等回合制遊戲的狀態設計，但不沿用其數值；傷害、公式、持續時間、抵抗與解除條件，均由施加該狀態的技能規格決定。</p>
+<div class="notice"><b>重要規則：</b>圖鑑代表平台認可的標準狀態類型，不代表每一種狀態都已接通自動執行器。缺少必要參數、技能來源或執行器支援時，AI GM 不得自行補值或執行，必須交由 GM 裁定。</div>
+<div class="card">
+ <div class="fields">
+  <div class="field"><label for="statusCatalogSearch">搜尋狀態</label><input id="statusCatalogSearch" type="search" placeholder="名稱、效果描述或識別碼"></div>
+  <div class="field"><label for="statusCatalogFamily">狀態分類</label><select id="statusCatalogFamily"><option value="">全部分類</option><option value="control">行動控制</option><option value="action_disruption">感知／行動干擾</option><option value="damage_over_time">持續傷害</option><option value="debuff">負面修正</option><option value="compound">複合／衍生狀態</option></select></div>
+ </div>
+ <p id="statusCatalogStatus" class="muted" aria-live="polite">正在讀取標準狀態資料庫…</p>
+ <div id="statusCatalogSummary" class="grid"></div>
+ <div id="statusCatalogList" class="grid"></div>
+</div>
+</section>
 <section id="techniques" class="section">
 <h2>戰技資料庫</h2>
 <p class="muted">正式戰技資料由雲端資料庫提供。戰技依武器類別、等級、MP 消耗與效果查閱；角色是否能使用，仍須符合武器、學習及戰鬥條件。</p>
@@ -703,7 +717,7 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='training')window.loadCombatEncounters?.();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='statusCatalog')window.loadStatusCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='training')window.loadCombatEncounters?.();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
 el('createInstanceBtn')?.addEventListener('click',createInstance);
@@ -1180,6 +1194,37 @@ async function loadSpellCatalog(){
  renderSpellCatalog();
 }
 window.loadSpellCatalog=loadSpellCatalog;
+const irStatusFamilies=['control','action_disruption','damage_over_time','debuff','compound'];
+const irStatusFamilyNames={control:'行動控制',action_disruption:'感知／行動干擾',damage_over_time:'持續傷害',debuff:'負面修正',compound:'複合／衍生狀態'};
+let irStatusDefinitionRows=[];
+function renderStatusCatalog(){
+ const target=el('statusCatalogList'),summary=el('statusCatalogSummary'),status=el('statusCatalogStatus');
+ if(!target||!summary)return;
+ const q=(el('statusCatalogSearch')?.value||'').trim().toLocaleLowerCase('zh-TW');
+ const family=el('statusCatalogFamily')?.value||'';
+ const rows=irStatusDefinitionRows.filter(row=>irStatusFamilies.includes(row.effect_family)&&(!family||row.effect_family===family)&&(!q||[row.effect_key,row.effect_name,row.definition,row.effect_family].join(' ').toLocaleLowerCase('zh-TW').includes(q)));
+ const counts=irStatusFamilies.map(key=>({key,count:irStatusDefinitionRows.filter(row=>row.effect_family===key).length}));
+ summary.innerHTML='<article class="card"><b>標準狀態總數</b><h2>'+irStatusDefinitionRows.filter(row=>irStatusFamilies.includes(row.effect_family)).length+'</h2><small class="muted">來自雲端狀態定義表</small></article>'+counts.map(x=>'<article class="card"><b>'+safe(irStatusFamilyNames[x.key])+'</b><h3>'+x.count+'</h3></article>').join('');
+ if(status)status.textContent='顯示 '+rows.length+' / '+irStatusDefinitionRows.filter(row=>irStatusFamilies.includes(row.effect_family)).length+' 種標準異常狀態。';
+ target.innerHTML=rows.map(row=>{
+  const required=Array.isArray(row.required_parameters)?row.required_parameters:[];
+  const prohibited=Array.isArray(row.prohibited_interpretations)?row.prohibited_interpretations:[];
+  const mech=row.mechanics&&typeof row.mechanics==='object'?row.mechanics:{};
+  const blocked=Array.isArray(mech.blocked_actions)?mech.blocked_actions.join('、'):null;
+  return '<article class="card status-catalog-card"><div class="row" style="justify-content:space-between;align-items:start;gap:8px"><h3>'+safe(row.effect_name)+'</h3><span class="tag">'+safe(irStatusFamilyNames[row.effect_family]||row.effect_family)+'</span></div><p class="muted">'+safe(row.effect_key)+'｜定義 v'+safe(row.definition_version)+'</p><p>'+safe(row.definition)+'</p>'+(blocked?'<p><b>明確封鎖行動：</b>'+safe(blocked)+'</p>':'')+'<details><summary>必要規格欄位與限制</summary><p><b>施加技能必須提供：</b></p><ul>'+required.map(x=>'<li><code>'+safe(x)+'</code></li>').join('')+'</ul>'+(prohibited.length?'<p><b>不可自行推定：</b></p><ul>'+prohibited.map(x=>'<li>'+safe(x.replaceAll('_',' '))+'</li>').join('')+'</ul>':'')+'</details></article>';
+ }).join('')||'<p class="muted">沒有符合條件的狀態。</p>';
+}
+async function loadStatusCatalog(){
+ const target=el('statusCatalogList'),status=el('statusCatalogStatus');if(!target)return;
+ if(status)status.textContent='正在讀取雲端標準異常狀態…';
+ const {data,error}=await db.from('combat_effect_definitions').select('effect_key,effect_name,effect_family,definition,mechanics,required_parameters,prohibited_interpretations,definition_version').in('effect_family',irStatusFamilies).order('effect_family').order('effect_name');
+ if(error){if(status)status.textContent='狀態資料庫讀取失敗：'+error.message;target.innerHTML='<p class="warning-text">無法載入狀態圖鑑，請稍後重新整理。</p>';return;}
+ irStatusDefinitionRows=data||[];
+ renderStatusCatalog();
+}
+window.loadStatusCatalog=loadStatusCatalog;
+el('statusCatalogSearch')?.addEventListener('input',renderStatusCatalog);
+el('statusCatalogFamily')?.addEventListener('change',renderStatusCatalog);
 el('spellSearch')?.addEventListener('input',renderSpellCatalog);
 el('spellAttributeFilter')?.addEventListener('change',renderSpellCatalog);
 el('spellRankFilter')?.addEventListener('change',renderSpellCatalog);
