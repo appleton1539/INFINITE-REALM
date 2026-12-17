@@ -148,5 +148,6 @@ ALTER TABLE private.combat_technique_state_events ENABLE ROW LEVEL SECURITY;
 - DOM ID 重複數：0。
 - 重複法術試算器：由 2 套整理為 1 套。
 - 重複事件綁定：移除一個失效的重複法術試算事件處理器。
+- 殘留函式呼叫：移除已刪除的 renderSpellSelect() 呼叫，靜態搜尋確認引用數為 0。
 - 技能批次狀態欄位：篩選與輸出分離。
 - GitHub Actions：此 commit 未回傳 push workflow run；尚不能視為 CI 或瀏覽器測試通過。
