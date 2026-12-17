@@ -245,3 +245,25 @@
 - `resolve_combat_technique_damage`：1 處（GM 戰技傷害分支）。
 - `submit_combat_attack_request`：0 處；僅能確認前端沒有呼叫，不能據此判斷 DB 函式可刪除。
 - 未執行瀏覽器 E2E；里程碑 5、6 仍為進行中，端到端完成度維持 0/13。
+
+
+## 2026-12-17 — 第四輪：GM 攻擊申請自動關聯攻擊紀錄
+
+### 查明原本已存在的資料庫能力
+- `public.combat_action_requests` 已有 `resolved_action_log_id` 欄位，且有指向 `combat_action_logs.id` 的 foreign key。
+- `private.ir_complete_combat_attack_request(uuid,uuid)` 已在資料庫端驗證申請狀態、GM／管理員權限、encounter、actor、target、action_type、執行者、建立時間與攻擊結果，再將正式 log id 寫入 `resolved_action_log_id`。
+- 因此不需要新增 migration 或資料庫欄位；原本問題是前端沒有利用已存在的關聯欄位／紀錄資料，反而要求 GM 手動貼 ID。
+
+### 已修改
+- GM 戰鬥面板讀取 action logs 時增加 `performed_by` 欄位。
+- 待處理申請會自動尋找同一 encounter、actor、target、由目前 GM 執行、時間不早於申請建立時間，且結果屬正式攻擊結果的紀錄。
+- 若只有一筆符合，直接預選該紀錄；若有多筆，顯示下拉選單讓 GM 選擇；若沒有，停用「完成攻擊申請」按鈕並提示先完成正式攻擊判定。
+- 移除手動輸入攻擊紀錄 UUID 的 prompt；仍呼叫既有 `complete_combat_attack_request`，保留資料庫端完整驗證。
+- 沒有新增猜測式「最新一筆攻擊」自動關聯，避免同一角色對同一目標多次攻擊時誤綁紀錄。
+
+### 驗收
+- 靜態確認前端 query 已包含 `performed_by`，候選條件與 DB function 驗證條件一致。
+- 靜態確認手動輸入 UUID 的 prompt 已移除，完成申請仍呼叫原有安全 RPC。
+- 本次只修改前端 `index.html`，沒有資料庫 schema／RPC 變更。
+- 尚未執行瀏覽器登入 E2E、GM 申請操作與即時同步測試；不能宣稱 UI 實際流程已通過。
+- 戰鬥端到端里程碑仍維持 0 / 13（0%）。
