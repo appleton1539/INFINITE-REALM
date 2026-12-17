@@ -1176,7 +1176,7 @@ async function loadSpellCatalog(){
  const attrs=el('spellAttributeFilter'),types=el('spellTypeFilter');
  if(attrs){const current=attrs.value;attrs.innerHTML='<option value="">全部屬性</option>'+[...new Set(irSpellRows.map(sp=>sp.attribute).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW')).map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');if([...attrs.options].some(o=>o.value===current))attrs.value=current;}
  if(types){const current=types.value;types.innerHTML='<option value="">全部類型</option>'+[...new Set(irSpellRows.map(sp=>sp.spell_type).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-TW')).map(x=>'<option value="'+safe(x)+'">'+safe(x)+'</option>').join('');if([...types.options].some(o=>o.value===current))types.value=current;}
- renderSpellSelect();renderSpellCatalog();
+ renderSpellCatalog();
 }
 window.loadSpellCatalog=loadSpellCatalog;
 el('spellSearch')?.addEventListener('input',renderSpellCatalog);
