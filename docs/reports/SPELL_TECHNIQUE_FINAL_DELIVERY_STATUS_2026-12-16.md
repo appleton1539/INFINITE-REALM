@@ -273,7 +273,7 @@ Advisor 回查：既有 10 項 private schema RLS 無 policy INFO、1 項 Auth l
 
 Fresh inspection of `private.ir_apply_technique_effect_component_trusted` found that the existing effect refresh path correctly used `combat_encounters.instance_id`, but the new-effect INSERT path still wrote `p_action_log_id` into `character_effects.source_instance_id`. This was a real data-lineage defect in technique-origin movement/debuff effects.
 
-- Applied remote migration `20261217000000_fix_technique_effect_insert_instance_source` (remote migration history records the generated version).
+- Applied remote migration `20261217045552_fix_technique_effect_insert_instance_source`.
 - The migration retrieves the current function definition, asserts the faulty SQL fragment occurs exactly once, replaces only that assignment with `v_enc.instance_id`, and recreates the function. It aborts if the expected fragment is not unique.
 - Verified after migration: INSERT path contains `v_spec.id,v_log.actor_character_id,v_enc.instance_id,`; the old `p_action_log_id` source assignment is absent.
 - No live character effect, combat log, character resource, technique spec or review record was modified by this function-definition correction.
