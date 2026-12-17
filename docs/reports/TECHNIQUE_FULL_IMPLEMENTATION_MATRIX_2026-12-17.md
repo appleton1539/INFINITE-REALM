@@ -86,3 +86,10 @@
 - 缺少 AP、射程、持續時間、命中修正、區域大小、減傷值等數值時，須在規格中標註 `assistant_default`，並在審核畫面顯示來源。
 - 本次矩陣不自行替 33 項未完成技能寫入猜測數值。
 - 獨立核准必須由不同於提交者的管理員完成，不可由開發流程自動製造審核紀錄。
+
+
+## 2026-12-17 runtime audit addendum
+
+A direct function-definition audit found and fixed a source-attribution defect in the technique effect dispatcher: the refresh path used encounter `instance_id`, but the INSERT path had incorrectly written the action-log UUID into `source_instance_id`. Remote migration was applied and verified; both paths now use `combat_encounters.instance_id`. This does not change any skill spec or approval state.
+
+The live catalog descriptions also confirm that non-damage workflows are not edge cases: KAT-004 is a stance, PSM-002 is a reaction guard, SP-002 is an intercept stance, SP-006 is zone denial, MAR-004/005 are throw/grapple workflows, and MAR-007 is a self-target physical mitigation buff. The current effect dispatcher is explicitly attack-hit/target-oriented and therefore cannot execute these correctly yet. They require a distinct authenticated non-damage action context and typed action state, not an artificial hit log.
