@@ -154,3 +154,17 @@ Current verified live counts remain 95 spells / 42 techniques; 0 techniques are 
 - [ ] Reconcile direct SQL DDL into a versioned Supabase CLI migration and verify migration history.
 
 Latest verified counts: 42 techniques total; 6 implemented and validator-valid; 36 remain `needs_specification`; 0 independently approved; 0 auto-executable. All 95 spells remain blocked. Validator validity does not bypass independent review.
+
+
+## 2026-12-17 — Live technique status reconciliation
+
+A fresh read of the live database supersedes the earlier 6-candidate snapshot:
+- [x] Recount all 42 technique specs and run the current full validator per spec.
+- [x] Confirm 9 specs currently have implementation_status=implemented, execution_allowed=true, empty missing_fields, and validator valid=true: BOW-001, BOW-004, MAR-001, MAR-002, MAR-003, PSM-001, SP-001, SWR-001, SWR-004.
+- [x] Confirm private.skill_execution_reviews contains 0 cases and 0 approvals.
+- [ ] Audit each of the 9 validator-valid specs against the exact supported runtime contract; validator-valid is not runtime compatibility or approval.
+- [ ] Keep auto-execution disabled until an independent reviewer approves the exact spec version.
+- [ ] Expand technique effect execution beyond movement_restriction and defense_break only after family-specific contracts and rollback fixtures exist.
+- [ ] Complete the signed-in browser/public RPC E2E and reconcile SQL DDL into versioned Supabase CLI migrations.
+
+Current interpretation: 9/42 are specification-validator-valid candidates; 0/42 are independently approved or auto-executable. Do not report the previous 6/42 count as current.
