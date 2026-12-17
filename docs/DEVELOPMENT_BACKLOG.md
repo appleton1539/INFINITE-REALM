@@ -230,3 +230,24 @@ Live count remains 42 published / 42 specs / 9 validator-valid / 0 independent r
 - [ ] Implement typed effect/action states for self mitigation, armor penetration, multi-hit, AoE and control workflows.
 
 Current status remains 42 published / 9 validator-valid candidates / 0 independent approvals / 0 auto-executable. Function source correction is not a technique completion milestone.
+
+
+## 2026-12-17 — Non-damage technique state action engine
+
+- [x] Add private state ledger for stance/charge/guard/grapple/zone_control/preparation.
+- [x] Add state transition event ledger for consume/interrupt/release/expiry.
+- [x] Add authenticated RPC start path gated by exact independent approval and validated spec contract.
+- [x] Make AP/MP costs and state duration server-derived from approved spec/catalog, not client parameters.
+- [x] Add request idempotency and payload binding.
+- [x] Integrate round-advance expiry and append expiry events.
+- [x] Add foreign-key indexes after Performance Advisor review.
+- [x] Verify public/private function privilege boundaries and no fixture residue.
+- [ ] Wire charge interruption to damage resolution.
+- [ ] Wire guard/stance consumption to defense/reaction windows.
+- [ ] Implement grapple contest, maintenance and escape resolution.
+- [ ] Implement zone entry/exit trigger and intercept resolution.
+- [ ] Implement self-target buff/effect application and expiry integration.
+- [ ] Add full rollback-only positive/negative fixtures for approved spec execution, resource accounting and replay behavior.
+- [ ] Complete authenticated browser/public RPC E2E.
+
+No technique spec was changed or independently approved. Current live counts remain 42 published / 9 validator-valid candidates / 0 independent approvals / 0 auto-executable.
