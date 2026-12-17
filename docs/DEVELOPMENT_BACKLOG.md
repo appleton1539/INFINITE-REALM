@@ -360,3 +360,7 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 
 
 Technique `execution_allowed` reflects the current per-spec flag only. It is not the same as independent approval; the live activation gate still rejects unapproved skills. Auto-executable remains 0.
+
+
+- [x] Add a versioned SQL snapshot migration for all 137 current spell/technique specification rows.
+- [ ] Reconcile the remote Supabase migration history with the repository baseline before any clean-room replay.
