@@ -193,7 +193,7 @@ BOW-003 已送交獨立審核，仍為 pending；未核准前不可啟動蓄力�
 
 ## 7. Migration 與驗收界線
 
-- 本次七項 migrations 均已套用遠端 Supabase：法術入口審核閘門、規格驗證／啟用權限分離、伺服器端 AP 成本、preparation physical-reduction state、HP/MP 小數同步修正、charge damage bonus runtime、attack-attempt charge consumption。
+- 本次八項 migrations 均已套用遠端 Supabase：法術入口審核閘門、規格驗證／啟用權限分離、伺服器端 AP 成本、preparation physical-reduction state、HP/MP 小數同步修正、charge damage bonus runtime、attack-attempt charge consumption。
 - Supabase CLI 在目前執行環境不可用，SQL migration 檔尚未同步到 repository 的 `supabase/migrations`；需後續 reconciliation。
 - 本次測試包含資料庫負向 guard、rollback-only draft validation、傷害公式 evaluator smoke test、preparation state 實際 damage resolver 整合測試，以及 charge hit/miss/HP interruption lifecycle rollback 測試；不是登入後瀏覽器 E2E。
 - 目前仍是 0/95 法術、0/42 戰技正式自動執行；不得將本次安全閘門加固描述成技能已完成。
@@ -210,4 +210,22 @@ BOW-003 已送交獨立審核，仍為 pending；未核准前不可啟動蓄力�
 
 ## Migration repository synchronization note
 
-This implementation batch added seven timestamped SQL migration files under `supabase/migrations/` and committed them to GitHub. A comparison against the live Supabase migration history found 102 remote migration records but only 29 matching SQL files in the repository; 73 historical migration files remain absent, including earlier combat, spell and technique-state migrations. Therefore the current repository migration directory is not yet a complete clean-room reconstruction of the live database. I did not fabricate missing historical SQL. Supabase CLI-based replay/push should remain disabled until those historical migrations are recovered or a reviewed baseline/squash strategy is established.
+This implementation batch added eight timestamped SQL migration files under `supabase/migrations/` and committed them to GitHub. A comparison against the live Supabase migration history found 102 remote migration records but only 29 matching SQL files in the repository; 73 historical migration files remain absent, including earlier combat, spell and technique-state migrations. Therefore the current repository migration directory is not yet a complete clean-room reconstruction of the live database. I did not fabricate missing historical SQL. Supabase CLI-based replay/push should remain disabled until those historical migrations are recovered or a reviewed baseline/squash strategy is established.
+
+
+### 4.5 關閉舊版法術效果 RPC 的核准繞過路徑
+
+遠端 Supabase migration：
+- `close_legacy_spell_effect_execution_gates`
+
+新增 `private.ir_assert_spell_cast_log_ready`，從施法紀錄的資料庫快照讀取 exact spec revision，並再次檢查該版本是否仍為最新且已通過獨立審核。已接入：
+- `record_spell_effect`
+- `record_spell_damage_batch`
+- `create_character_effect`
+- `resolve_spell_cast(success)`
+- `tick_character_effect` 的 spell-cast source 路徑
+- `tick_encounter_effects` 的 spell effect tick 路徑
+
+NPC 施法入口原本已使用通用 skill readiness gate。失敗判定仍可記錄；成功判定與效果建立／tick 必須通過 exact-spec approval gate。
+
+Rollback-only 負向測試通過：以資料庫自動產生的未核准法術快照建立暫時施法紀錄，四個舊版 public RPC（record effect、damage batch、create effect、resolve success）全部拒絕執行；交易 rollback，沒有留下施法紀錄或效果紀錄。
