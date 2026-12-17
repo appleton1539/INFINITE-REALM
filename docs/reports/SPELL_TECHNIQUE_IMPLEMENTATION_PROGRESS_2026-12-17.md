@@ -210,7 +210,7 @@ BOW-003 已送交獨立審核，仍為 pending；未核准前不可啟動蓄力�
 
 ## Migration repository synchronization note
 
-This implementation batch added eight timestamped SQL migration files under `supabase/migrations/` and committed them to GitHub. A comparison against the live Supabase migration history found 103 remote migration records but only 30 matching SQL files in the repository; 73 historical migration files remain absent, including earlier combat, spell and technique-state migrations. Therefore the current repository migration directory is not yet a complete clean-room reconstruction of the live database. I did not fabricate missing historical SQL. Supabase CLI-based replay/push should remain disabled until those historical migrations are recovered or a reviewed baseline/squash strategy is established.
+This implementation batch added eight timestamped SQL migration files under `supabase/migrations/` and committed them to GitHub. A comparison against the live Supabase migration history found 103 remote migration records and 30 repository migration files; only 12 have exact version/name matches, leaving 91 remote records without an exact matching filename. Some older repository files appear to be renamed or squashed baselines, but their equivalence has not been verified, including earlier combat, spell and technique-state migrations. Therefore the current repository migration directory is not yet a complete clean-room reconstruction of the live database. I did not fabricate missing historical SQL. Supabase CLI-based replay/push should remain disabled until those historical migrations are recovered or a reviewed baseline/squash strategy is established.
 
 
 ### 4.5 關閉舊版法術效果 RPC 的核准繞過路徑
