@@ -268,3 +268,42 @@
 - [ ] 尚未執行 signed-in browser E2E、真實武器攻擊、PVP、反擊及 GM 傷害表單測試。
 - [ ] 尚未執行 rollback fixtures 驗證 HP、護盾、action log 與 damage event 原子性。
 - 本輪未修改程式或資料庫；0/13 端到端完成度維持不變。
+
+
+## 2026-12-17 — 第六輪：共同傷害結算核心與交易原子性審查
+
+### 已檢查的執行順序
+`private.resolve_combat_damage(uuid,numeric,numeric,text)`：
+1. 驗證登入、傷害數值範圍、命中攻擊／施法紀錄及本場 GM／管理員（或受控 AI attack damage）權限。
+2. `combat_action_logs` 與 encounter 使用 `FOR UPDATE` 鎖定；拒絕已含 `damage_resolution` 的重複結算。
+3. 目標角色列使用 `FOR UPDATE`，再檢查目標存活狀態。
+4. 讀取有效裝備護甲，並呼叫 `ir_calculate_damage_mitigation`。
+5. 物理攻擊套用 active technique physical damage reduction。
+6. 依建立時間逐一鎖定護盾效果並扣除吸收量。
+7. 計算 HP，寫回 current_hp／incapacitated／dead／death_threshold。
+8. 更新 action log 為 `hit_damage_applied` 並寫入 `damage_resolution`。
+9. 呼叫 `ir_record_damage_event_and_retest` 建立 damage event，並處理受傷後控制效果抵抗重擲。
+10. 回傳完整傷害摘要。
+
+### 已確認的安全與一致性機制
+- 目標、攻擊紀錄、遭遇戰與護盾列有鎖定，能降低並發重複扣血／重複消耗護盾的競態。
+- action log 在完成結算前不先標記成功；同一 SQL 函式呼叫中任一未捕捉例外會使整個 PostgreSQL statement transaction rollback，包含 HP、護盾、action log、damage event 與 retest 寫入。
+- 角色死亡由 character_data 更新觸發效果取消、召喚 NPC 死亡標記及死亡紀錄等 trigger；若 trigger 失敗亦會使同一交易失敗回滾。
+- damage event helper 在建立事件後會處理符合條件的 after_any_damage 抵抗重擲；若重擲資料缺失而 raise exception，前面的事件與傷害變更也在同一交易回滾。
+- mitigation helper 目前明確支援 physical、non_elemental、fire、ice、lightning；元素抗性先於護甲計算，helper 將實際護甲套用上限限制為不超過抗性後傷害。
+
+### 發現的程式碼品質問題／待驗證項目
+- [ ] `resolve_combat_damage` 寫入 `damage_resolution` JSON 時，`damage_mitigation` key 重複出現；JSONB 會保留最後一個值，結果可能不變，但這是冗餘／易誤導程式碼，應在下一次函式整理時刪除重複 key。
+- [ ] 同一函式的 JSON 組裝區有異常縮排／空白片段，雖然 SQL 函式已成功建立且可被呼叫，仍應整理並做輸出回歸測試。
+- [ ] 目前共用 damage resolver 對 action_type='attack' 一律標記 physical，spellcasting 一律標記 non_elemental；元素法術必須確認其獨立法術傷害路徑是否會傳入正確元素 mitigation，不能假設這個共用入口已處理所有元素傷害。
+- [ ] 目標 HP 以 `round(v_hp_before - v_remaining)` 計算；需確認系統所有傷害數值採整數 HP，若允許小數傷害則會四捨五入，與事件中 `hp_damage` 及 `hp_before-hp_after` 可能不同。
+- [ ] 本輪沒有執行真實資料寫入測試或 rollback fixture；交易原子性是依 PostgreSQL 單一函式呼叫／例外語義與函式呼叫鏈檢查，尚非實測通過。
+- [ ] 需要補測：多護盾依序吸收、護甲大於傷害、HP 降至 0、HP 降至 -CON、並發重複結算、damage event retest 例外回滾。
+
+### 本輪驗收
+- [x] 取得共同 damage resolver 完整函式定義。
+- [x] 取得 mitigation helper 與 damage event/retest helper 函式定義。
+- [x] 查明 character death 相關 triggers。
+- [x] 確認 action log、encounter、target、shield row locks 與重複結算 guard。
+- [ ] 未執行 signed-in browser E2E 或可寫入的 rollback fixtures。
+- 0/13 端到端完成度維持不變；本輪沒有資料庫修改。
