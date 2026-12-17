@@ -19,10 +19,10 @@
 
 - 已有單一目標 direct physical on-hit damage DSL v1。
 - 已有 movement_restriction、defense_break 的 technique-origin effect executor。
-- 已新增 modify_attribute buff/debuff runtime；只支援明確列出的八項屬性修正。
+- 已新增 modify_attribute buff/debuff runtime；只支援明確列出的八項屬性修正。\n- 已接通 MAR-007 preparation physical-damage reduction 狀態與 damage resolver。\n- 已接通 BOW-003 charge damage bonus；命中時加成並消耗，miss／defended／countered 時消耗，實際 HP damage 會中斷蓄力。
 - 法術系統已有控制、護盾、持續效果、移除狀態、召喚等部分基礎執行器，但不能直接視為戰技來源已接通；必須建立 combat_action_logs 專用安全 adapter。
 - 現有戰技 resolver 不等於所有攻擊型態的完整處理器；多段、範圍、反應、架勢、蓄力、擒抱、摔投、迎擊與防禦反應仍需專用流程。
-- 目前 9 項規格 validator-valid；獨立審核 0 件，因此正式自動執行 0 項。
+- 目前 11 項規格 validator-valid；獨立審核 0 件，因此正式自動執行 0 項。
 
 ## 42 項逐項矩陣
 
@@ -30,7 +30,7 @@
 |---|---|---|---|
 | BOW-001 | 穩定射擊 | 單體遠程傷害、箭矢 | 規格驗證通過；仍需完整武器／彈藥／射程 E2E 與獨立審核 |
 | BOW-002 | 快速連射 | 兩段獨立命中、箭矢 | 多段攻擊、每段獨立命中與彈藥扣除 |
-| BOW-003 | 蓄力射擊 | 準備／蓄力後單體傷害 | 蓄力狀態、受干擾中斷、完成後攻擊 |
+| BOW-003 | 蓄力射擊 | 準備／蓄力後單體傷害 | 蓄力 bonus DSL、命中消耗、miss／defended／countered 消耗、HP damage 中斷已接通；規格 validator-valid，待 E2E 與獨立審核 |
 | BOW-004 | 牽制箭 | 傷害＋移動限制、箭矢 | 規格驗證通過；需確認移動限制與地圖移動整合及 E2E |
 | BOW-005 | 穿甲箭 | 部分護甲穿透、箭矢 | 傷害 mitigation pipeline 的來源限定穿甲修正 |
 | BOW-006 | 扇面散射 | 扇形多目標、每目標判定、多箭 | 區域幾何、掩體、目標逐一判定、彈藥原子扣除 |
@@ -48,7 +48,7 @@
 | MAR-004 | 摔投 | 擒抱距離、對抗、倒地 | 擒抱狀態、力量／敏捷對抗、倒地狀態 |
 | MAR-005 | 關節制壓 | 持續擒拿、掙脫對抗 | 維持／掙脫回合流程、肢體限制與解除 |
 | MAR-006 | 連環拳 | 三段獨立攻擊 | 多段命中、受擊中斷、每段資源與紀錄 |
-| MAR-007 | 鐵布衫 | 自身物理減傷 buff | 自身防禦效果、物理限定 mitigation、到期清除 |
+| MAR-007 | 鐵布衫 | 自身物理減傷 buff | preparation state 已接通物理攻擊 mitigation、最高值疊加與到期；規格 validator-valid，待 E2E 與獨立審核 |
 | MAR-008 | 崩山肘 | MP、近身蓄力、高衝擊 | MP 支付、蓄力、打斷、衝擊效果 |
 | PSM-001 | 棍擊 | 棍類單體傷害 | 規格驗證通過；需武器距離與正式 E2E |
 | PSM-002 | 架棍格擋 | 反應格擋、降低本次物理傷害 | 受擊 reaction window、單次 damage pipeline 修正 |
@@ -107,9 +107,9 @@ Remote Supabase migrations added a dedicated private state ledger and authentica
 - `advance_combat_turn` now expires active technique states at their declared round and records expiry events.
 - Added indexes for all newly introduced foreign keys after Performance Advisor flagged them.
 
-Verification: table/function definitions exist; authenticated can execute only public wrappers; anon cannot execute; authenticated cannot execute private internals; unauthenticated private calls reject; no live state or event rows were created during verification. Security Advisor remains at the same existing private-schema RLS INFO and leaked-password WARN counts. Performance Advisor initially flagged six new unindexed FK columns; indexes were added in a follow-up migration. A subsequent advisor recheck is still required to confirm those findings clear.
+Verification: table/function definitions exist; authenticated can execute only public wrappers; anon cannot execute; authenticated cannot execute private internals; unauthenticated private calls reject. All test encounter/action/state fixtures were transaction-scoped and rolled back; no persistent state/event fixture rows remain. Security Advisor continues to report existing private-schema RLS INFO findings and the leaked-password WARN. Performance Advisor still reports database-wide unindexed FK, auth_rls_initplan, unused-index and multiple-permissive-policy findings; these are not all attributable to the new state runtime.
 
-Limitations: this is the generic state-action ledger and secure start/transition infrastructure, not yet the complete gameplay integration for each state. Damage-triggered charge interruption, reaction-window consumption, grapple contests/escape, zone entry triggers, guard mitigation, and automatic self-buff effect application remain to be wired to their combat events. No technique spec was changed or approved; 0/42 remain independently approved and 0 auto-executable.
+Limitations: this is the generic state-action ledger plus two concrete state-action integrations, not complete gameplay integration for all states. Charge interruption on HP damage, charge damage bonus and MAR-007 physical mitigation are wired and rollback-tested. Reaction-window consumption for PSM-002, grapple contests/escape, zone entry triggers, other stance/preparation effects, and remaining self-buffs still need implementation. BOW-003 and MAR-007 specs were updated and submitted for independent review; 0/42 are independently approved and 0 auto-executable.
 
 
 ## 2026-12-17 — Charge interruption on actual HP damage
@@ -123,3 +123,12 @@ Applied remote migration `20261217052400_interrupt_technique_charge_on_hp_damage
 - The trigger runs in the same transaction as damage-event insertion, so the state transition and event record roll back together if settlement fails.
 
 Verification: trigger and function definitions confirmed installed; live state and state-event tables both remain empty (0 rows). This is database-definition verification, not a signed-in combat E2E test. The next slices remain guard/reaction mitigation, grapple/throw/escape, zone triggers and self-buff execution.
+
+
+## 2026-12-17 — Preparation mitigation and charge damage runtime
+
+- MAR-007 鐵布衫 now uses a `preparation` state. While active, it reduces physical attack damage after ordinary armor mitigation; spell and true damage are not affected. The current assistant_default is 20% for one round, max-stacking only; the spec is validator-valid and pending independent review.
+- BOW-003 蓄力射擊 now uses a `charge` state. It adds a separate damage DSL bonus to the matching technique attack, consumes the state on hit, and also consumes it on miss/defended/countered. Actual HP damage interrupts the charge. Current assistant_default: +1d6, 1 AP to charge, 2 AP to attack, one-round duration. The spec is validator-valid and pending independent review.
+- Rollback-only integration fixtures passed for preparation mitigation, charge bonus on hit, charge consumption on failed attack attempts, and charge interruption on HP damage.
+- Fixed `private.ir_sync_character_resources` decimal parsing: resource values are now validated as numeric and rounded before integer conversion. Generic damage, spell damage and legacy spell effect HP changes also round before persisting, preventing decimal-to-integer overflow.
+- Neither spec is enabled for player execution until a different administrator approves the exact current revision and signed-in E2E testing is completed.
