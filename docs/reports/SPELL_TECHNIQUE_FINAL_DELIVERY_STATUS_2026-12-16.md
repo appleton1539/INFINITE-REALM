@@ -185,3 +185,24 @@
 - PSM-001、SP-001、SWR-001 需要已發布且符合類別的武器；目前已發布武器數為 0。
 - 目前帳號角色只有一位 super-admin 與一位 player，沒有第二位 admin 可獨立核准；送審者不可核准自己的案件。前端已提供送審按鈕，仍需新增／提升另一位管理員後才能正式開放這六項。
 - 尚未完成登入後 public RPC／瀏覽器 E2E，亦未產生正式 Supabase CLI migration。Security Advisor 有一項新 warning：authenticated 可呼叫唯讀 SECURITY DEFINER 狀態 RPC；該函式有 auth.uid 檢查、空 search_path、anon 權限已撤銷，只回傳技能狀態布林值與版本資訊。
+
+
+## 14. 戰技規格即時重查與前版數字校正（2026-12-17）
+
+本次重新查詢 Supabase live database，發現第 13 節所列的 6 項是當時已完成完整驗證的候選數，但資料庫目前另有 3 筆較早或後續更新的候選規格已標記 implemented。為避免舊報告數字被誤當成當前狀態，以下列出本次查詢結果：
+
+| 即時欄位 | 數量 |
+|---|---:|
+| 戰技規格總數 | 42 |
+| implementation_status = implemented | 9 |
+| mechanics.execution_allowed = true | 9 |
+| mechanics.missing_fields 為空陣列 | 9 |
+| 完整規格 validator valid = true | 9 |
+| 私有審核表案件 | 0 |
+| 獨立核准案件 | 0 |
+
+9 筆 validator-valid 規格為：BOW-001 穩定射擊、BOW-004 牽制箭、MAR-001 直拳、MAR-002 低踢、MAR-003 肘擊、PSM-001 棍擊、SP-001 直刺、SWR-001 斜斬、SWR-004 破勢斬。
+
+**重要區分：** validator valid 僅表示規格通過目前規格檢查，不代表所有效果都已接入 runtime，更不代表可正式使用。BOW-001／BOW-004 等項目仍須逐一核對其 damage DSL 與現有單一 direct physical on-hit executor 的相容性；SWR-004 的 defense_break 與 MAR-002 的 movement_restriction 有專用效果執行路徑，但仍受獨立審核閘門限制。資料庫審核表為 0 案件、0 核准，故目前 auto-executable 仍為 0。
+
+本次沒有修改任何正式技能規格或審核狀態，也沒有把 validator-valid 直接轉成核准。
