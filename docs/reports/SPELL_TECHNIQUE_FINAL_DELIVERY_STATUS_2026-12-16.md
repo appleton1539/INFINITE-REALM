@@ -267,3 +267,15 @@ Advisor 回查：既有 10 項 private schema RLS 無 policy INFO、1 項 Auth l
 本次 Advisor 回查仍顯示既有 10 項 private schema RLS-without-policy INFO、1 項 leaked-password protection WARN；Performance Advisor 仍顯示 42 項未索引外鍵、3 項 RLS initplan WARN、41 項 unused index INFO、8 項 multiple permissive policies WARN。這些是全庫既有事項，非本次新 migration 新增的專屬警示。
 
 即時狀態仍為 42 項已發布戰技／42 份規格／9 項 validator-valid／0 件獨立審核／0 項正式可自動執行。登入後戰鬥 E2E 尚未完成。
+
+
+## 18. Technique effect dispatcher insert-path correction (2026-12-17)
+
+Fresh inspection of `private.ir_apply_technique_effect_component_trusted` found that the existing effect refresh path correctly used `combat_encounters.instance_id`, but the new-effect INSERT path still wrote `p_action_log_id` into `character_effects.source_instance_id`. This was a real data-lineage defect in technique-origin movement/debuff effects.
+
+- Applied remote migration `20261217000000_fix_technique_effect_insert_instance_source` (remote migration history records the generated version).
+- The migration retrieves the current function definition, asserts the faulty SQL fragment occurs exactly once, replaces only that assignment with `v_enc.instance_id`, and recreates the function. It aborts if the expected fragment is not unique.
+- Verified after migration: INSERT path contains `v_spec.id,v_log.actor_character_id,v_enc.instance_id,`; the old `p_action_log_id` source assignment is absent.
+- No live character effect, combat log, character resource, technique spec or review record was modified by this function-definition correction.
+
+This correction does not add a new technique family or change the current 42/9/0/0 status (published/specs/validator-valid/independently approved). It fixes source attribution only. The next implementation work remains the shared non-damage action context and atomic combat action pipeline. No authenticated browser E2E has been performed.
