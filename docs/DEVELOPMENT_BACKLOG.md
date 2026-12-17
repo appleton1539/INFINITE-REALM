@@ -357,3 +357,6 @@ Live Supabase reports 103 migration records; the repository contains 30 migratio
 - [ ] Independently review the 19 current pending exact revisions; 0 approved.
 - [ ] Add missing multi-target, periodic, shield, healing, control, summon, reaction, grapple and zone-control runtime executors.
 - [ ] Signed-in browser E2E with separate player and GM accounts.
+
+
+*Technique `execution_allowed` reflects the current per-spec flag only. It is not the same as independent approval; the live activation gate still rejects unapproved skills. Auto-executable remains 0.
