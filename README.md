@@ -31,6 +31,25 @@
 - 依難度區間與類型隨機抽取劇本
 - 法術書 Excel 外部連結（OneDrive）
 
+## AI 功能主流程
+
+訓練中心的個人助理與副本 GM Relay 是兩條獨立流程；個人 API 設定不會提供給 GM Relay。
+
+```mermaid
+flowchart TD
+    U[使用者在訓練中心輸入問題] --> P{個人 Provider}
+    P -->|OpenAI-compatible| O[瀏覽器以 Bearer key 呼叫設定的 Chat Completions endpoint]
+    O --> T[遠端 HTTPS；HTTP 僅限 localhost／loopback，服務需允許網站來源 CORS]
+    P -->|Ollama／LM Studio| L[瀏覽器呼叫使用者本機模型服務]
+    T --> R[訓練助理顯示文字回覆]
+    L --> R
+    R --> N[不讀取遊戲資料庫，不執行副本動作]
+
+    G[副本 AI GM 請求] --> A[驗證登入與副本授權的 GM Relay]
+    A --> M[GM 主機的本地模型]
+    M --> C[Relay 驗證提案並交由既有權威執行流程]
+```
+
 ## 重要限制
 
 目前已完成網站與 Supabase 的第一階段連線：帳號登入、角色／劇本提交、審核佇列與正式劇本讀取。尚未完成角色正式卡片查詢／編輯、GM 權限介面、完整規則瀏覽、AI RAG 與 AI GM。角色規則中的購點表為目前可確認的原型草案；V1.4 戰鬥、HP／MP 與傷害公式尚未整合。請以正式規則文件為準。

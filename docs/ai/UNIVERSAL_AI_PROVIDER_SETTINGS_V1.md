@@ -2,7 +2,7 @@
 
 ## Status
 
-Implemented in the GitHub Pages frontend as a memory-only configuration layer. This is **not yet a working model adapter** and does not make provider requests.
+Provider settings are held in page memory. The Training Center supports inference through Ollama, LM Studio, and OpenAI-compatible Chat Completions. Other personal provider profiles remain configuration-only. This does not add remote-provider support to the GM Relay.
 
 ## Supported configuration profiles
 
@@ -29,8 +29,10 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 
 ## Important limitations
 
-- Cloud protocol selections currently save configuration only; cloud inference adapters are not implemented.
-- Ollama and LM Studio local inference is implemented in the Training Center using OpenAI-compatible `POST /v1/chat/completions` requests. The room-level personal Provider profile still only saves configuration; a separate GM Relay panel now sends messages to the GM-hosted local model.
+- The Training Center's OpenAI-compatible adapter sends a non-streaming `POST /chat/completions` request directly from the browser to the configured endpoint, with the user's key in a Bearer authorization header. The Base URL may be either a service base path (such as `/v1`) or a complete `/chat/completions` endpoint.
+- OpenAI-compatible remote endpoints must use HTTPS. HTTP is accepted only for `localhost`, `127.0.0.1`, or `::1`. The configured service must allow CORS requests from the website origin.
+- Ollama and LM Studio local inference continues to use the OpenAI-compatible Chat Completions format. The room-level personal Provider profile still only saves configuration; the GM Relay remains a separate service and does not gain a remote-provider adapter.
+- The personal Training Center assistant does not read the game database or execute dungeon actions. Its prompts and responses stay in page memory.
 - No model discovery or standalone connection-test button is implemented; sending the first training message is the connection test.
 - Local endpoints are restricted client-side to localhost/loopback addresses; browser CORS settings may still block requests.
 - Custom protocol is a placeholder; arbitrary request schemas and authentication headers are not implemented.
@@ -44,13 +46,10 @@ Room configuration is isolated by instance ID. Training configuration is indepen
 
 ## Next implementation stages
 
-1. Add model discovery and explicit user-triggered connection tests for Ollama and LM Studio.
-2. Implement cloud protocol adapters for OpenAI-compatible, Anthropic Messages, and Gemini.
-3. Normalize provider responses into a strict AI GM action proposal schema.
-4. Validate action proposals in the frontend and execute only through the existing server-authoritative `execute_ai_combat_command` RPC.
-5. Keep AP, MP, movement, turn ownership, spell knowledge, target legality, and other game rules authoritative on the server.
-6. Add per-provider CORS and error diagnostics without logging API keys or Authorization headers.
-7. Add per-player revocable relay sessions and GM lifecycle controls; then connect authoritative AI combat context and route only validated action proposals to the server-authoritative executor.
+1. Add model discovery and explicit user-triggered connection tests for the Training Center's local models.
+2. Keep any future provider work scoped to its intended UI; do not route personal Training Center credentials through the GM Relay.
+3. If another provider protocol is added, implement and test its authentication, response parsing, CORS behavior, and error handling independently.
+4. Keep GM actions routed through the existing server-authoritative `execute_ai_combat_command` RPC.
 
 ## Related implementation
 

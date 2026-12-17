@@ -7,7 +7,7 @@ The platform will support both:
 1. **Personal local AI** — each user may run a local model on their own computer. The first intended surface is the Training Center, where it can help with private practice and experimentation.
 2. **Shared GM-hosted local AI** — one designated GM host runs the model for the entire instance. This single model produces shared narration and structured action proposals. All players in that instance observe the same GM output; proposed actions require explicit confirmation before the server executes them.
 
-Cloud BYOK providers remain supported alongside both local modes.
+The Training Center also supports a user-configured OpenAI-compatible BYOK endpoint. This is a separate, personal assistant feature and does not configure or provide remote inference for the GM Relay.
 
 ## Authority boundary
 
@@ -25,7 +25,9 @@ The AI must not write character, combat, or instance state directly.
 ## Personal local mode
 
 - Each browser connects to the local model service on that same user's computer.
-- The Training Center now sends non-streaming OpenAI-compatible chat completion requests to the configured local endpoint. The configured model identifier must match a model available in the local server.
+- Ollama and LM Studio use non-streaming OpenAI-compatible chat completion requests to the configured local endpoint. The configured model identifier must match a model available in the local server.
+- In addition, the Training Center personal assistant can send non-streaming Chat Completions requests to the user's configured OpenAI-compatible endpoint. Remote endpoints require HTTPS; HTTP is limited to loopback addresses. The user-supplied key is sent directly to that endpoint in a Bearer header, and the service must allow the website origin through CORS.
+- The Training Center personal assistant does not read the game database or execute dungeon actions. Its API key and conversation remain in page memory.
 - Default Ollama OpenAI-compatible endpoint: `http://localhost:11434/v1`.
 - Default LM Studio OpenAI-compatible endpoint: `http://localhost:1234/v1`.
 - Local profiles do not require an API key by default.
@@ -50,10 +52,11 @@ Implemented in the frontend:
 
 - Provider profile choices for Ollama local and LM Studio local in room and training settings.
 - Training Center local inference adapter using the OpenAI-compatible `POST /v1/chat/completions` request format (`stream:false`).
+- Training Center personal-assistant adapter for OpenAI-compatible Chat Completions endpoints, with HTTPS/loopback validation, CORS/network and timeout errors, and in-memory-only key handling.
 - Local training chat UI with in-memory conversation history (up to 10 previous messages sent per request; last 20 message entries retained locally).
 - Local endpoint validation restricts local profiles to `localhost`, `127.0.0.1`, or `::1`; requests time out after 90 seconds.
 - Clear error messages cover missing model ID, HTTP errors, CORS/connection failures, and timeout.
-- Provider settings and any cloud API key remain memory-only; no credentials are written to Supabase, localStorage, sessionStorage, cookies, or character data.
+- Provider settings and API keys remain memory-only; no credentials are written to Supabase, localStorage, sessionStorage, cookies, or character data.
 
 Implemented in the standalone GM relay prototype (`gm-ai-relay/`):
 
@@ -70,12 +73,12 @@ Implemented in the standalone GM relay prototype (`gm-ai-relay/`):
 Not implemented:
 
 - No standalone connection-test button or model discovery exists for personal local training; the first chat message is the practical connection test.
-- Streaming responses and cloud provider inference adapters are not implemented.
+- Streaming responses and Anthropic, Gemini, and custom-protocol adapters are not implemented.
 - The room UI has GM Relay URL/token inputs, a shared chat panel, a GM-only reset control, and explicit action confirmation/cancellation. Relay URL/token and the visible local transcript remain in browser memory only; the server-side shared conversation lives in relay memory.
 - Per-player revocable relay sessions, caller-authorized live combat context, strict JSON action proposals, and the Relay-to-database execution route are implemented. GM action proposals are restricted to NPC actors; player proposals are restricted to the caller's own character. GM start/pause/reconnect/stop controls and automatic spell-effect resolution are not implemented. Shared conversation history is volatile and not persisted.
 - Direct weapon and damaging-technique attack hits now resolve damage automatically through the existing server pipeline. Spell effects still require automatic dispatcher integration.
 
-Therefore, enabling Ollama or LM Studio in the Training Center allows actual local text inference when the local server is running and browser CORS permits it. This is a training assistant only, not connected to live instance actions. Shared GM inference is implemented through the authenticated Relay. AI action proposals are shown for explicit confirmation and then routed through the existing server-authoritative executor.
+Therefore, enabling Ollama or LM Studio in the Training Center allows local text inference when the local server is running and browser CORS permits it. Selecting OpenAI-compatible allows direct inference through the user's configured HTTPS service. Both are personal training assistance only and are not connected to live instance actions. Shared GM inference remains separate and uses the authenticated Relay; this change does not add remote providers to that Relay. AI action proposals are shown for explicit confirmation and then routed through the existing server-authoritative executor.
 
 ## Recommended next stages
 

@@ -352,8 +352,8 @@ footer .wrap{line-height:1.9}
 <div id="myCharacterContent"><div class="card muted">登入後載入角色資料。</div></div>
 </section>
 <section id="training" class="section">
-<h2>訓練中心</h2><p class="muted">管理局訓練設施：先進行基礎判定與傷害試算，再進入正式戰鬥演練。測試器不會修改角色資料或消耗正式資源。</p><div class="card" id="trainingAiKeyPanel"><h3>AI 訓練助理</h3><p class="muted">可在訓練場單獨輸入 API Key。未輸入金鑰時，所有訓練功能仍可手動使用。</p><div class="fields"><div class="field"><label for="trainingAiProtocol">API 協定</label><select id="trainingAiProtocol"><option value="openai-compatible">OpenAI 相容 API</option><option value="anthropic">Anthropic Messages</option><option value="gemini">Google Gemini</option><option value="custom">自訂協定（目前僅保存設定）</option><option value="ollama-local">Ollama 本地模型</option><option value="lmstudio-local">LM Studio 本地模型</option></select></div><div class="field"><label for="trainingAiBaseUrl">API Base URL／端點</label><input id="trainingAiBaseUrl" type="url" placeholder="例如 https://api.example.com/v1"></div><div class="field"><label for="trainingAiModel">模型 ID</label><input id="trainingAiModel" placeholder="輸入服務商提供的模型名稱"></div><div class="field"><label for="trainingAiApiKey">API Key（本地模型通常不需要）</label><input id="trainingAiApiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="雲端服務輸入 API Key；本地模型可留空"></div></div><div class="actions"><button type="button" id="trainingAiEnableBtn">暫存金鑰並啟用 AI 訓練模式</button><button type="button" id="trainingAiDisableBtn" class="secondary">退出 AI 模式並清除金鑰</button></div><p id="trainingAiKeyStatus" class="muted" aria-live="polite">目前為手動訓練模式。</p><small class="muted">本地模型請先在電腦啟動 Ollama 或 LM Studio，載入模型並開啟本機 API Server。第一次連線可能需要允許 CORS；模型服務只會接收你送出的對話內容。</small></div>
-<div class="card" id="training-ai-chat"><h3>本地 AI 訓練助理</h3><p class="muted">連線成功後，可用繁體中文詢問規則、角色設計或戰術問題。此階段不會讀取帳號資料，也不能執行副本動作。</p><div id="trainingAiChatLog" aria-live="polite" style="min-height:110px;max-height:360px;overflow:auto;white-space:pre-wrap;padding:12px;border:1px solid var(--border-color, #555);border-radius:10px;margin:10px 0">尚無對話。請先設定模型 ID、啟用 AI，再傳送訊息。</div><label for="trainingAiPrompt">輸入訊息</label><textarea id="trainingAiPrompt" rows="3" placeholder="例如：請解釋 D20 + 屬性修正的判定方式。"></textarea><div class="actions"><button type="button" id="trainingAiSendBtn">傳送給本地 AI</button><button type="button" class="secondary" id="trainingAiClearChatBtn">清除對話</button></div><p id="trainingAiChatStatus" class="muted" aria-live="polite">尚未連線。</p></div>
+<h2>訓練中心</h2><p class="muted">管理局訓練設施：先進行基礎判定與傷害試算，再進入正式戰鬥演練。測試器不會修改角色資料或消耗正式資源。</p><div class="card" id="trainingAiKeyPanel"><h3>AI 訓練助理</h3><p class="muted">可在訓練場單獨輸入 API Key。未輸入金鑰時，所有訓練功能仍可手動使用。</p><div class="fields"><div class="field"><label for="trainingAiProtocol">API 協定</label><select id="trainingAiProtocol"><option value="openai-compatible">OpenAI 相容 API</option><option value="anthropic">Anthropic Messages</option><option value="gemini">Google Gemini</option><option value="custom">自訂協定（目前僅保存設定）</option><option value="ollama-local">Ollama 本地模型</option><option value="lmstudio-local">LM Studio 本地模型</option></select></div><div class="field"><label for="trainingAiBaseUrl">API Base URL／端點</label><input id="trainingAiBaseUrl" type="url" placeholder="例如 https://api.example.com/v1 或完整 /chat/completions 端點"></div><div class="field"><label for="trainingAiModel">模型 ID</label><input id="trainingAiModel" placeholder="輸入服務商提供的模型名稱"></div><div class="field"><label for="trainingAiApiKey">API Key（本地模型通常不需要）</label><input id="trainingAiApiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="雲端服務輸入 API Key；本地模型可留空"></div></div><div class="actions"><button type="button" id="trainingAiEnableBtn">暫存金鑰並啟用 AI 訓練模式</button><button type="button" id="trainingAiDisableBtn" class="secondary">退出 AI 模式並清除金鑰</button></div><p id="trainingAiKeyStatus" class="muted" aria-live="polite">目前為手動訓練模式。</p><small class="muted">OpenAI 相容 API 請使用 HTTPS（僅 localhost／127.0.0.1／::1 可用 HTTP）；API Key 會以 Bearer header 傳送到你設定的服務端，服務須允許本網站來源的 CORS。Ollama／LM Studio 請在本機啟動 API Server 並允許 CORS。此個人訓練助理不讀取遊戲資料庫，也不執行副本動作。</small></div>
+<div class="card" id="training-ai-chat"><h3>AI 訓練助理</h3><p class="muted">連線成功後，可用繁體中文詢問規則、角色設計或戰術問題。此個人助理不會讀取遊戲資料庫，也不能執行副本動作。</p><div id="trainingAiChatLog" aria-live="polite" style="min-height:110px;max-height:360px;overflow:auto;white-space:pre-wrap;padding:12px;border:1px solid var(--border-color, #555);border-radius:10px;margin:10px 0">尚無對話。請先設定模型 ID、啟用 AI，再傳送訊息。</div><label for="trainingAiPrompt">輸入訊息</label><textarea id="trainingAiPrompt" rows="3" placeholder="例如：請解釋 D20 + 屬性修正的判定方式。"></textarea><div class="actions"><button type="button" id="trainingAiSendBtn">傳送給訓練 AI</button><button type="button" class="secondary" id="trainingAiClearChatBtn">清除對話</button></div><p id="trainingAiChatStatus" class="muted" aria-live="polite">尚未連線。</p></div>
 <div class="card ir-training-overview"><div class="ir-training-overview-head"><div><span class="tag">TRAINING FACILITY</span><h3>戰鬥訓練系統</h3><p class="muted">從單次判定到完整遭遇戰，逐步驗證角色能力與戰鬥流程。</p></div><span class="ir-training-emblem">⚔</span></div><div class="ir-training-shortcuts"><a href="#training-check">判定訓練</a><a href="#training-damage">傷害試算</a><a href="#training-encounters">戰鬥演練</a><a href="#training-rules">規則摘要</a></div><div class="ir-training-modules"><div><b>01｜判定訓練</b><small>固定防禦與主動反應對抗</small></div><div><b>02｜戰技試算</b><small>骰池、屬性加值與傷害預覽</small></div><div><b>03｜戰鬥演練</b><small>戰術地圖、狀態面板與回合管理</small></div></div></div>
 <p class="muted">採用混合制：一般攻擊對抗固定防禦值；目標主動閃避、格擋或嘗試反擊時，改採雙方 D20 對抗。本頁僅測試判定，不會修改角色或消耗資源。</p>
 <div class="card" id="training-check"><h3>Ⅰ．戰鬥判定訓練</h3><p class="muted">設定攻擊者屬性、技能與情境修正，選擇固定防禦或主動反應模式。</p><h4>攻擊者設定</h4><div class="fields">
@@ -786,6 +786,7 @@ renderScripts();
  });
 })();
 </script>
+<script src="scripts/training_ai_api.js">/* External adapter loaded before the app module. */</script>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 const SUPABASE_URL = 'https://rblbxkupztphkehhzojr.supabase.co';
@@ -1378,7 +1379,7 @@ async function irCallLocalModel(settings,messages){
  const endpoint=base+'/chat/completions';
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages,stream:false}),signal:controller.signal});
+  const response=await fetch(endpoint,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages,stream:false}),signal:controller.signal});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload?.error?.message||('本地模型回應 HTTP '+response.status));
   const answer=payload?.choices?.[0]?.message?.content;
@@ -1486,10 +1487,12 @@ window.irAIKeys={
  },
  async askTraining(prompt){
   if(!irTrainingAiMode)throw new Error('請先啟用訓練場 AI 模式。');
-  if(!['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol))throw new Error('目前第一階段只實作 Ollama／LM Studio 本地模型連線。');
+  if(!['openai-compatible','ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol))throw new Error('目前訓練助理只支援 OpenAI 相容 API、Ollama 或 LM Studio。');
   const userText=String(prompt||'').trim();if(!userText)throw new Error('請輸入問題。');
   const messages=[{role:'system',content:'你是 INFINITE REALM 無限輪迴的訓練助理。請以繁體中文回答，清楚區分已知規則、推測與建議。不要聲稱能讀取遊戲資料庫、修改角色或執行副本行動；你只能根據使用者提供的內容協助理解規則、設計角色、檢查戰術與整理想法。若資訊不足，明確指出。' },...irTrainingAiMessages.slice(-10),{role:'user',content:userText}];
-  const answer=await irCallLocalModel(irTrainingAiProvider,messages);
+  const answer=['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol)
+   ?await irCallLocalModel(irTrainingAiProvider,messages)
+   :await window.irTrainingAiApi.callOpenAiCompatible({...irTrainingAiProvider,apiKey:irTrainingAiKey},messages);
   irTrainingAiMessages.push({role:'user',content:userText},{role:'assistant',content:answer});
   if(irTrainingAiMessages.length>20)irTrainingAiMessages.splice(0,irTrainingAiMessages.length-20);
   return answer;
@@ -1681,10 +1684,14 @@ el('trainingAiEnableBtn')?.addEventListener('click',()=>{
  const input=el('trainingAiApiKey');if(input?.value.trim())window.irAIKeys.setTrainingKey(input.value);
  if(!window.irAIKeys.enableTraining()){el('trainingAiKeyStatus').textContent='目前選擇的是雲端服務，請先輸入 API Key；本地 Ollama／LM Studio 可不填金鑰。';return;}
  if(input)input.value='';
- el('trainingAiKeyStatus').textContent='已啟用訓練場 AI 模式設定（'+irProviderLabel(irTrainingAiProvider.protocol)+'）。'+(irProviderNeedsKey(irTrainingAiProvider)?'金鑰僅暫存於目前頁面。':'本地模型模式不要求 API Key。')+(['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol)?'可在下方對話區測試本地模型。':'此 Provider 的推論 Adapter 尚未實作，請使用手動模式。');
+ el('trainingAiKeyStatus').textContent='已啟用訓練場 AI 模式設定（'+irProviderLabel(irTrainingAiProvider.protocol)+'）。'+(irProviderNeedsKey(irTrainingAiProvider)?'金鑰僅暫存於目前頁面。':'本地模型模式不要求 API Key。')+(irTrainingAiProvider.protocol==='openai-compatible'?'可在下方對話區測試 OpenAI 相容 API。':['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol)?'可在下方對話區測試本地模型。':'此 Provider 的推論 Adapter 尚未實作，請使用手動模式。');
 });
 el('trainingAiDisableBtn')?.addEventListener('click',()=>{
  window.irAIKeys.disableTraining();if(el('trainingAiApiKey'))el('trainingAiApiKey').value='';
+ if(el('trainingAiProtocol'))el('trainingAiProtocol').value='openai-compatible';
+ if(el('trainingAiBaseUrl'))el('trainingAiBaseUrl').value='';
+ if(el('trainingAiModel'))el('trainingAiModel').value='';
+ irRenderTrainingAiChat();
  el('trainingAiKeyStatus').textContent='已退出 AI 模式並清除訓練場設定；目前為手動訓練模式。';
 });
 function irRenderTrainingAiChat(){
@@ -1697,8 +1704,8 @@ el('trainingAiSendBtn')?.addEventListener('click',async()=>{
  const prompt=el('trainingAiPrompt'),status=el('trainingAiChatStatus'),send=el('trainingAiSendBtn');
  const value=prompt?.value.trim();if(!value){if(status)status.textContent='請先輸入訊息。';return;}
  if(!irTrainingAiMode){if(status)status.textContent='請先設定模型並啟用訓練場 AI。';return;}
- if(!['ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol)){if(status)status.textContent='目前已實作本地 Ollama／LM Studio；雲端 API Adapter 尚未實作。';return;}
- if(send)send.disabled=true;if(status)status.textContent='正在呼叫本地模型……';
+ if(!['openai-compatible','ollama-local','lmstudio-local'].includes(irTrainingAiProvider.protocol)){if(status)status.textContent='目前訓練助理只支援 OpenAI 相容 API、Ollama 或 LM Studio。';return;}
+ if(send)send.disabled=true;if(status)status.textContent='正在呼叫訓練模型……';
  try{
   const answer=await window.irAIKeys.askTraining(value);
   if(prompt)prompt.value='';
