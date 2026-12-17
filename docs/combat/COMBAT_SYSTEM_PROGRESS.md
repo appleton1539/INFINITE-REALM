@@ -125,3 +125,28 @@ ALTER TABLE private.combat_technique_state_events ENABLE ROW LEVEL SECURITY;
 - 新增 `resolve_combat_technique_attack_batch_geometry`：已部署；`SECURITY DEFINER`、空 `search_path`、authenticated 可呼叫、anon 不可呼叫。
 - 未登入呼叫該 RPC：正確回傳「請先登入」並拒絕。
 - `private.combat_technique_states` 與 `private.combat_technique_state_events` 的 RLS 目前為 disabled；Supabase schema audit 標記 critical。尚未確認 schema exposure 與正確政策，因此未自動啟用 RLS。
+
+
+## 2026-12-17 — 第一輪程式碼盤點與前端重複項修正
+
+- [x] 檢查目前 index.html 的 DOM ID 唯一性。
+- [x] 移除法術資料庫區塊中重複的第二套法術試算器，保留原本較完整、可載入法術公式並編輯 B／INT／骰池的試算器。
+- [x] 移除只服務於已刪除重複試算器的選單函式與事件處理器。
+- [x] 將技能批次狀態篩選欄位改名為 skillBatchStatusFilter，保留 skillBatchStatus 作為狀態輸出區，修正篩選選單與驗證訊息共用同一 DOM ID 的問題。
+- [x] 靜態檢查目前 HTML：所有 id 唯一；法術試算器容器、按鈕、結果區各 1 個；戰鬥管理容器 1 個；技能狀態篩選與輸出各 1 個。
+- [x] 確認修改後仍保留正式戰鬥管理、角色規則書、副本大廳等原有頁面區塊。
+- [ ] 尚未完成瀏覽器實際操作測試及 GitHub Pages 部署後檢查；此任務不提高 0/13 端到端完成數。
+
+### 本次審查發現、尚待處理
+- [ ] 追查 110 份歷史 patch 與 117 筆遠端 migration history 的版本差異；不可直接重播或刪除。
+- [ ] 核對 private.combat_technique_states 與 private.combat_technique_state_events 的所有讀寫函式、schema 權限與 RLS 最小權限政策。
+- [ ] 逐一追蹤戰鬥攻擊、防禦、傷害、狀態與法術／戰技執行器的實際呼叫鏈，標記未呼叫、被 gate 阻擋及重複入口。
+- [ ] 建立登入玩家與 GM 的瀏覽器端到端測試。
+
+### 本次驗收結果
+- 修改 commit：17c6fe1bd3497a4252e9095822e3a1dbb42d39f6。
+- DOM ID 重複數：0。
+- 重複法術試算器：由 2 套整理為 1 套。
+- 重複事件綁定：移除一個失效的重複法術試算事件處理器。
+- 技能批次狀態欄位：篩選與輸出分離。
+- GitHub Actions：此 commit 未回傳 push workflow run；尚不能視為 CI 或瀏覽器測試通過。
