@@ -218,3 +218,15 @@ Current live counts remain 42 total / 9 validator-valid candidates / 0 independe
 - [ ] Reconcile all remote SQL migrations with committed `supabase/migrations` files using Supabase CLI.
 
 Live count remains 42 published / 42 specs / 9 validator-valid / 0 independent reviews / 0 auto-executable.
+
+
+## 2026-12-17 — Technique effect source-attribution correction
+
+- [x] Audit the trusted technique effect dispatcher INSERT path separately from its refresh path.
+- [x] Fix the INSERT path to store `combat_encounters.instance_id` in `character_effects.source_instance_id`.
+- [x] Apply remote migration and verify the old action-log UUID assignment is absent.
+- [x] Confirm the migration changes only the function definition; no live character effects, combat logs, resources, specs or reviews were modified.
+- [ ] Implement a distinct non-damage action context for stance, guard, charge, preparation and reaction techniques.
+- [ ] Implement typed effect/action states for self mitigation, armor penetration, multi-hit, AoE and control workflows.
+
+Current status remains 42 published / 9 validator-valid candidates / 0 independent approvals / 0 auto-executable. Function source correction is not a technique completion milestone.
