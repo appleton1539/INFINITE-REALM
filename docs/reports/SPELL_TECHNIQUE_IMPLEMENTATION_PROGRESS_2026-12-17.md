@@ -253,3 +253,16 @@ Supabase Advisors at 2026-12-17 06:13 UTC:
 - Fixed retry behavior: the existing resolution is checked before evaluating dice, and an idempotent retry returns the persisted healing amount instead of rerolling and reporting a different value.
 - Tests: formula parser valid dice/attribute expression bounds; malformed expression rejection; function definition confirms idempotency lookup precedes formula evaluation; direct EXECUTE denied to anon and authenticated.
 - Tests did not mutate live characters or spell records. No signed-in positive healing E2E is claimed because there is still no independently approved healing spec.
+
+
+## 2026-12-17 06:39 UTC — Two additional direct-damage spell specifications
+
+Completed the full v1 specification and database mechanics for:
+- SPELL-WND-002 風刃, spec revision 2: 4 + INT×0.8 + 1d8 wind magic damage, 12m, MP 4, AP 2 assistant_default. Environmental cutting remains GM-adjudicated; no armor bypass.
+- SPELL-LGT-001 電弧, spec revision 3: 2 + INT×0.4 + 1d6 lightning magic damage, 8m, MP 2, AP 2 assistant_default. No paralysis; the undefined natural-high-roll imbalance rider remains GM-adjudicated.
+
+Both specs now contain complete `effect_components`, `resolved_parameters`, damage DSL, exact targeting/range, and explicit missing_fields arrays. Both pass `private.ir_validate_skill_execution_spec`. They remain `implementation_status='specified'` and `execution_allowed=false`; no independent approval or runtime activation was granted.
+
+Validation tests passed for both formula ranges and confirmed that the activation gate rejects both unapproved revisions. No live character effects were created. The existing instant-damage resolver and public `apply_skill_effect_component` dispatcher already provide the runtime route once an independent reviewer approves the exact revision.
+
+Latest live counts after this batch: 95 spells / 4 validator-valid spell specs / 0 implemented spells / 0 execution-enabled spells; 42 techniques / 11 validator-valid / 9 implementation_status=implemented and execution_allowed=true; 4 independent reviews pending, 0 approved.
