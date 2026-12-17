@@ -76,7 +76,7 @@
 - 戰鬥 encounter、participant、action log、defense request、unit position、obstacle、effect、AI command 等資料表已存在。
 - 已有戰鬥建立／開始／結束、回合推進、移動、普通攻擊、玩家防禦、反擊、傷害結算、效果 tick 等資料庫函式。
 - 移動已建立動態格距與 AP 計算、位置紀錄及前端可達格顯示；尚欠實際登入瀏覽器移動驗收。
-- 多目標幾何攻擊已有 line、circle、fan、arc、front_arc 目標解析與 GM-only 批次判定入口；尚欠各形狀 fixture、真實登入 GM E2E，以及傷害／效果整合。
+- 多目標幾何攻擊已有 line、circle、fan、arc、front_arc 目標解析與 GM-only 批次判定入口。另已部署 `public.resolve_combat_technique_attack_batch_geometry`，負責戰技學習／武器／射程／彈藥／MP 預檢、核准閘門、AP 與每目標攻擊紀錄快照；尚欠有效戰技獨立核准後的正向測試、各形狀 fixture、真實登入 GM E2E，以及逐目標傷害／效果整合。未登入呼叫新入口會正確拒絕。
 - 法術已有部分傷害 DSL、治療、控制、護盾與效果入口；技能獨立核准閘門仍關閉，不能因為 resolver 存在而視為可施放。
 - 戰技已有傷害 DSL、狀態 ledger、蓄力與準備狀態等基礎；多段、完整區域、格擋反擊、擒拿、區域控制仍未完整接通。
 - 已有 rollback-only 測試覆蓋部分準備減傷、蓄力增傷、命中／未命中消耗與 HP 傷害中斷；尚無真實登入雙帳號瀏覽器 E2E。
@@ -108,3 +108,20 @@ ALTER TABLE private.combat_technique_state_events ENABLE ROW LEVEL SECURITY;
 6. 只有完成全部驗收條件才能將里程碑改為「已完成」並增加 0/13 計數。
 
 若只完成程式碼或資料庫部署，狀態維持「進行中」或「待測試」，不可提高端到端完成百分比。
+
+
+## 2026-12-17 — 建立戰鬥系統驗收追蹤基線
+
+- [x] 重新盤點 GDD、技能人工審核建議稿、先前已定案的移動／AP 規則與目前資料庫物件。
+- [x] 建立本文件，定義 13 個端到端里程碑、狀態定義、規則基線與每次任務更新規則。
+- [x] 將目前端到端完成數設為 0/13；此數字只統計通過登入玩家／GM E2E 的完整垂直切片，不抹除已存在的後端基礎。
+- [x] 記錄新戰技批次幾何攻擊入口及其未登入拒絕測試。
+- [ ] 真實登入 GM／玩家瀏覽器 E2E。
+- [ ] 修正或明確限制 technique state ledger 兩張資料表的 RLS／schema exposure 風險。
+
+### 本次資料庫檢查
+- 42 個戰技的完整 validator pass：0。
+- 獨立核准戰技：0；可自動執行戰技：0。
+- 新增 `resolve_combat_technique_attack_batch_geometry`：已部署；`SECURITY DEFINER`、空 `search_path`、authenticated 可呼叫、anon 不可呼叫。
+- 未登入呼叫該 RPC：正確回傳「請先登入」並拒絕。
+- `private.combat_technique_states` 與 `private.combat_technique_state_events` 的 RLS 目前為 disabled；Supabase schema audit 標記 critical。尚未確認 schema exposure 與正確政策，因此未自動啟用 RLS。
