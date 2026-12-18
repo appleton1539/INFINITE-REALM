@@ -795,3 +795,34 @@
 - [ ] 真實玩家帳號未授權；尚未進行瀏覽器 E2E。
 - [ ] AI 尚未自動產生可核准的 scene/clue state update proposal；GM 目前需手動保存狀態。
 - 戰鬥端到端完成度仍為 **0 / 13（0%）**。
+
+
+## 2026-12-18 — 第十九輪：AI 劇情更新提案與 GM 審核流程
+
+### 已完成
+- [x] 新增 `instance_story_proposals`，保存 AI 劇情提案、基礎 revision、狀態、審核者、時間與備註；啟用 RLS，authenticated／anon 無直接讀寫權限。
+- [x] 新增 service_role-only `create_ai_story_proposal` 與 `review_ai_story_proposal` RPC。提案建立時確認副本為 active test-mode、Runtime revision 一致、提出者是副本 GM 或唯一核准玩家。
+- [x] 限制提案欄位為既有場景 key、既有 clue key（僅允許解鎖 true）、既有 objective key（active/completed/failed）及 GM 審核理由。
+- [x] GM 核准時以資料列鎖定保護 Runtime 與 proposal，在同一資料庫交易套用允許的場景／線索／目標變更並遞增 revision；過期提案標記 stale、不套用；拒絕提案不修改 Runtime。
+- [x] Relay 新增 AI story_update schema 驗證、提案建立及 GM-only `POST /v1/story/proposals` list/approve/reject endpoint。
+- [x] 玩家回應的 action plan 與持久化 chat exchange 均移除 `story_update`，避免 GM 審核資料進入玩家對話歷史。
+- [x] 網站 GM 劇情面板新增待審核提案列表、核准並套用、拒絕及審核備註。
+- [x] 新增 Node integration tests：AI 提案應被保存、但不得出現在玩家 chat history；GM proposal list/approve 使用 revision。
+- [x] 更新 Relay README 與單人測試 Runtime 文件，明確說明目前只允許 scene/clue/objective 三類變更。
+- [x] Supabase 權限查詢：proposal table RLS=true；authenticated SELECT=false；service_role SELECT=true；authenticated 無審核 RPC EXECUTE；service_role 可執行。
+- [x] 以不存在的 instance UUID 呼叫提案 RPC，確認 SQL 函式已編譯並進入副本狀態檢查；未寫入任何 proposal。
+- [x] Relay server 靜態 JS parser 通過；測試檔靜態 parser 通過；網站 4 個 inline script blocks 以 module-aware parser 檢查通過；321 個固定 DOM IDs 無重複。
+
+### 尚未完成／風險
+- [ ] 尚未取得 GitHub Actions 的 `node --test` 執行結果；目前只確認測試檔語法可解析。
+- [ ] 尚未部署 Relay，也未設定主機端 `IR_SUPABASE_SECRET_KEY`；無法進行真實 AI 模型提案／GM 審核 E2E。
+- [ ] 資料庫驗證提案 key 存在，但尚未自動檢查各 clue 的全部場景前置條件；GM 必須核對證據再核准。
+- [ ] 目前不允許 AI 提案直接變更 NPC 狀態；後續須先定義救援、死亡、合作、位置等欄位與狀態機。
+- [ ] 單人測試副本仍未啟動，無玩家核准席位、無 Runtime row、無 proposal row。
+- [ ] 劇情 E2E 尚未執行；戰鬥端到端仍為 0/13。
+
+### 本輪驗收結果
+- DB migration 已成功套用，共新增 proposal table 與兩個審核 RPC；後續兩個修正 migration 修正提出者權限及 JSON 驗證邊界。
+- DB 權限與 RLS 查詢結果符合 server-only 存取設計。
+- 靜態語法驗證通過，但不能代替 Node test 執行或瀏覽器 E2E。
+- 本輪沒有建立、核准或拒絕任何真實劇情提案，也沒有啟動測試副本或發放獎勵。
