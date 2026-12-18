@@ -481,3 +481,21 @@
 ### 本輪 commits
 - 網站狀態圖鑑顯示執行狀態：`b3dd50238e73c1433b1198f1418167050e3a6a40`。
 - 狀態執行器覆蓋稽核文件：`c0d8532106ba7722d73bbb67ce7cfeb02b0dabaf`。
+
+
+## 2026-12-18 — 第十二輪：選定首個異常狀態垂直切片
+
+### 首個目標：寒冰箭（SPELL-ICE-001）的移動限制
+- [x] 查詢已發布 SPELL-ICE-001 寒冰箭的來源效果文字與目前效果元件。
+- [x] 確認來源文字：移動速度降低 20%、持續 1 回合、不疊加；目前只有 damage 元件，尚無 movement_restriction 元件。
+- [x] 確認既有 technique-origin movement_restriction RPC 不能直接處理 spell-origin，通用 spell effect component executor 目前只接受 DOT／HOT。
+- [x] 建立 `docs/combat/STATUS_FIRST_RUNTIME_SLICE.md`，列出來源元件契約、專用 RPC 驗證條件、伺服器端移動整合與 E2E 完成判準。
+- [x] 發現並記錄 SPELL-ICE-002 冰霜新星目前已發布效果文字仍描述完全凍結及 CON 抵抗，但標準 `ice_nova_root` 定義為只封鎖移動；在來源文字與標準狀態規格同步前不得接線。
+- [ ] 本輪尚未新增寒冰箭 movement_restriction 元件或部署執行器；先確保 1 回合到期邊界及伺服器移動/AP 計算有完整設計，避免做出施加後立刻到期或只在前端生效的假接線。
+- [ ] 尚未執行寒冰箭施加、移動倍率、AP、到期、重複施加及 rollback E2E。
+- 戰鬥端到端完成度維持 **0 / 13（0%）**。
+
+### 本輪 commits
+- 圖鑑顯示 runtime readiness：`b3dd50238e73c1433b1198f1418167050e3a6a40`。
+- 狀態執行器覆蓋稽核：`c0d8532106ba7722d73bbb67ce7cfeb02b0dabaf`。
+- 寒冰箭第一條狀態垂直切片規劃：本次新增文件。
