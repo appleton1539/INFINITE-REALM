@@ -442,8 +442,11 @@ function editorMapFor(state,key){
 function writeEditorMap(state,key,map){
  const currentKey=state.current_region_key||'default';
  const bundle={...(state.region_map||{})},regions={...(bundle.regions||{})};
- if(key===currentKey)state.region_map={...map,regions};
- else{regions[key]=map;state.region_map={...bundle,regions};}
+ if(key===currentKey){
+  const currentMap={...map};delete currentMap.regions;
+  regions[currentKey]=currentMap;
+  state.region_map={...currentMap,regions};
+ }else{regions[key]=map;state.region_map={...bundle,regions};}
 }
 function renderRegionEditor(){
  if(!$('regionEditorSelect'))return;
@@ -486,6 +489,12 @@ function createRegion(){
  if(!title)throw new Error('請輸入地區名稱。');
  if(!Number.isInteger(width)||width<1||width>40||!Number.isInteger(height)||height<1||height>40)throw new Error('地圖寬高必須是 1–40 的整數。');
  const map={title,width,height,tiles:[],locations:[]};
+ const currentKey=state.current_region_key||'default';
+ if(!state.region_map?.regions?.[currentKey]){
+  const currentMap={...(state.region_map||{})};delete currentMap.regions;
+  const bundle={...(state.region_map||{}),regions:{...(state.region_map?.regions||{}),[currentKey]:currentMap}};
+  state.region_map=bundle;
+ }
  writeEditorMap(state,key,map);regionEditorKey=key;updateMapEditor(state);
  $('regionEditorStatus').textContent='已建立地區「'+key+'」。目前隊伍位置未變動；記得儲存地圖。';
 }
