@@ -735,7 +735,7 @@
 - [x] 建立四名測試角色：沈曜（前線守衛）、許知夏（技術偵察員）、顧明澤（工程支援員）、葉青禾（醫療支援員）。
 - [x] 四名角色屬性均通過目前網站 27 點購點成本驗證；HP／MP 依 20+CON×5、10+INT×5 驗證正確。
 - [x] 新增 `get_developer_test_character_templates` 與 `create_developer_test_character` RPC。僅一般 player 帳號可使用；帳號已有角色時拒絕；鎖定 instance row，避免單人席位競態。
-- [x] 選擇角色會建立玩家自己的 character row，並在同一交易中核准唯一 player membership；角色範本不會被多名玩家共用。
+- [x] 選擇角色會建立玩家自己的 character row，並在同一交易中建立 pending player membership；由 GM／管理員審核核准後才能開始副本；角色範本不會被多名玩家共用。
 - [x] 私人測試副本狀態改為 recruiting，但仍維持 `visibility=private`、`test_mode=true`、`max_players=1`，不會出現在一般公開招募清單。
 - [x] 副本大廳新增開發者測試角色選擇卡片；不向瀏覽器提供 GM 隱藏劇情資料。
 - [x] 驗證四筆範本存在、27 點成本、HP／MP 公式正確；anon 無法讀取範本表或呼叫 RPC，authenticated 可呼叫受限 RPC。
@@ -743,3 +743,14 @@
 - [ ] 測試角色目前沒有立繪、正式背包物品、核准戰技或法術；實際戰鬥仍需先完成物品與敵方規格。
 - [ ] Relay 未部署、劇情 runtime 未初始化、未開始遊玩。
 - 戰鬥端到端完成度仍為 **0 / 13（0%）**。
+
+### 第十七輪追加驗收與權限修正
+- [x] 前端四個 inline script block 靜態語法檢查通過（module script 移除 import 宣告後以 async function parser 檢查）；HTML DOM ID 重複數為 0。
+- [x] 以一個尚未建立角色的普通 player profile 呼叫範本清單 RPC，成功取得四名角色資料。
+- [x] 首次測試發現既有 membership trigger 阻擋直接建立 approved membership；已改為建立 pending membership，保留原本 GM 審核流程。
+- [x] 修正 membership trigger：只對 test_mode=true、private、max_players=1 的副本允許受控測試 RPC 建立 pending membership；一般私人副本規則不變。
+- [x] 修正既有報名審核 RPC，允許 super_admin 審核其管理副本的報名；super_admin 仍不能以玩家身分加入。
+- [x] 以 rollback-only SQL 呼叫 create RPC 與重新讀取 picker 狀態，未留下任何角色、membership 或 runtime 資料。
+- [x] 驗證目前測試副本仍為 recruiting/private/test_mode=true，玩家席位 0、runtime 0。
+- [ ] 尚未使用真實瀏覽器帳號點擊角色卡片；尚未完成實際 GM 核准與 start flow。
+- [ ] Node/HTML 靜態解析通過不等於 GitHub Pages 已部署或瀏覽器 E2E 通過。
