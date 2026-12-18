@@ -120,7 +120,7 @@ The current database has 95 spell effect specs and zero that satisfy the automat
 The relay can now load a pinned published script version, GM-only story context, current scene state, and recent story events for a single-player developer-test instance. It persists each user/AI exchange in Postgres rather than relying only on the relay process memory.
 
 **Required server configuration for this feature:**
-- `IR_SUPABASE_SERVICE_ROLE_KEY`: Supabase secret/service-role key stored only in the GM relay host environment. Never place it in GitHub Pages, browser JavaScript, public issue comments, or a committed `.env` file. The relay uses it only for narrow story RPCs; player identity is still verified using the caller's access JWT and per-user Relay token. Opaque `sb_secret_...` keys are sent only in the `apikey` header (they are not JWTs); legacy `service_role` JWT keys are sent in both `apikey` and `Authorization`.
+- `IR_SUPABASE_SECRET_KEY`: Supabase secret/service-role key stored only in the GM relay host environment. Never place it in GitHub Pages, browser JavaScript, public issue comments, or a committed `.env` file. The relay uses it only for narrow story RPCs; player identity is still verified using the caller's access JWT and per-user Relay token. Opaque `sb_secret_...` keys are sent only in the `apikey` header (they are not JWTs); legacy `service_role` JWT keys are sent in both `apikey` and `Authorization`.
 - `IR_RELAY_REQUIRE_STORY_CONTEXT=true`: fail closed if a test instance's story runtime is not loaded. Do not set this to false for an actual developer test run.
 
 The database migrations add `instances.test_mode`. Set it to true while the instance is still a draft and set `max_players=1`; the database prevents changing test mode after leaving draft. Calling `/v1/story/initialize` repeatedly is non-destructive: it returns the already pinned version and current scene instead of resetting story progress. Ordinary production instances must use a published `scripts` version. A private `test_mode=true` developer instance may pin a draft, review, or published version without publishing it. In either case, story runtime initialization requires exactly one approved player.
@@ -146,3 +146,17 @@ Developer test access note (2026-12-18):
 - The solo scenario's player picker is hidden unless the player's normal account is explicitly allowlisted in `developer_test_instance_access`.
 - The instance GM or an administrator grants/revokes access from the website's instance management panel.
 - After character selection the membership is pending and must be approved before the instance is started.
+
+## GM story runtime controls in the website (2026-12-18)
+
+For a private single-player test instance:
+
+1. Approve exactly one normal player membership.
+2. Start the instance from GM management. The instance becomes active; the database initializer deliberately requires active status and exactly one approved player.
+3. In the active instance's GM Relay panel, set the HTTPS Relay URL.
+4. Issue a Relay session credential to **GM self** from the session manager, then enter that 64-character token in the GM Relay credential field.
+5. Click **Initialize / inspect story runtime**. The Relay pins the current eligible script version and creates scene S0. Repeating this call is non-destructive.
+6. Use **Load current state** before editing. The GM-only state editor can save the current scene and JSON story flags with optimistic revision checking. The browser never receives the private GM context; the Relay reads it server-side and preserves it when saving player-facing state.
+7. Use **Finish test instance** to record success, partial success, failure, or abandonment. The database records zero rewards and completes the instance.
+
+The browser state editor is a GM-controlled testing tool, not an automatic AI state-change approval system. AI-generated scene/clue changes still require a deliberate GM decision and save. Chat is blocked by the Relay when `IR_RELAY_REQUIRE_STORY_CONTEXT=true` and story runtime is unavailable.
