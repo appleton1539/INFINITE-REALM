@@ -205,7 +205,39 @@ async function loadStory(){
   else if(gmData?.status==='story_context_loaded'){
    $('gmRuntime').innerHTML='<p class="success">GM 私有上下文已載入｜Runtime 版本 '+esc(gmData.runtime?.revision??'—')+'</p><details><summary>檢視 GM 私有上下文（僅管理視角）</summary><pre>'+esc(JSON.stringify(gmData.runtime?.gm_context||{},null,2))+'</pre></details>';
   }else $('gmRuntime').innerHTML='<p class="muted">GM Runtime 狀態：'+esc(gmData?.status||'未初始化')+'</p>';
+  await loadGmProposals();
  }
+}
+let gmProposalRows=[];
+function renderGmProposals(rows){
+ gmProposalRows=Array.isArray(rows)?rows:[];
+ const root=$('gmProposalReview');root.replaceChildren();
+ if(!gmProposalRows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='目前沒有劇情提案。';root.append(empty);return;}
+ gmProposalRows.forEach(item=>{
+  const card=document.createElement('article');card.className='event';card.dataset.proposalId=item.id;
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent='提案 '+String(item.id).slice(0,8);
+  const status=document.createElement('span');status.className='tag';status.textContent=item.status==='pending'?'等待審核':item.status==='approved'?'已核准':item.status==='rejected'?'已拒絕':'已過期';
+  const revision=document.createElement('span');revision.textContent='基礎版本 '+item.base_revision;head.append(title,status,revision);
+  const rationale=document.createElement('p');rationale.textContent=item.proposal?.rationale||'未提供判定理由。';
+  const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='檢視提案資料（GM）';
+  const pre=document.createElement('pre');pre.textContent=JSON.stringify(item.proposal||{},null,2);details.append(summary,pre);card.append(head,rationale,details);
+  if(item.status==='pending'){
+   const controls=document.createElement('div');controls.className='actions';
+   const approve=document.createElement('button');approve.type='button';approve.textContent='核准並套用';approve.dataset.proposalDecision='approve';
+   const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='拒絕';reject.dataset.proposalDecision='reject';
+   controls.append(approve,reject);card.append(controls);
+  }
+  if(item.review_note){const note=document.createElement('p');note.className='muted';note.textContent='審核紀錄：'+item.review_note;card.append(note);}
+  root.append(card);
+ });
+}
+async function loadGmProposals(){
+ const root=$('gmProposalReview');
+ if(!isGm||!instance.test_mode||instance.gm_id!==user.id){root.textContent='僅此副本 GM 可讀取提案。';return;}
+ const {data,error}=await db.rpc('get_gm_ai_story_proposals',{p_instance_id:instance.id});
+ if(error){root.textContent='提案讀取失敗：'+(error.message||String(error));return;}
+ renderGmProposals(data?.proposals||[]);
 }
 async function loadMembers(){
  const {data,error}=await db.from('instance_members').select('user_id,member_role,status,character_id').eq('instance_id',instance.id);
