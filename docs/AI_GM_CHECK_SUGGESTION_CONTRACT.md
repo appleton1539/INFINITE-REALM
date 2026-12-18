@@ -41,7 +41,7 @@ Relay 必須先驗證瀏覽器傳入的 Supabase access token，從已驗證 ses
 Relay 取得受信任的 GM 劇情上下文後，應讀取當前 Runtime revision，並驗證目標角色屬於目前副本。只有在模型輸出完整且通過驗證時，才使用 server-side Supabase service-role client 呼叫：
 
 ```ts
-await supabase.schema('private').rpc('create_ai_instance_check_suggestion', {
+await supabase.rpc('create_ai_instance_check_suggestion', {
   p_instance_id: instanceId,
   p_gm_user_id: verifiedGmUserId,
   p_base_revision: runtimeRevision,
