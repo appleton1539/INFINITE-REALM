@@ -2034,8 +2034,9 @@ async function loadDeveloperTestCharacterPicker(){
    }
   }));
  }catch(error){
-  // The picker is intentionally absent for accounts that are not eligible or when the private test is closed.
-  if(status)status.textContent='';
+  choices.innerHTML='';
+  if(status)status.textContent='目前無法選擇測試角色：'+(error?.message||String(error))+'。若帳號已有角色，請使用尚未建立角色的一般玩家測試帳號。';
+  panel.style.display='block';
  }
 }
 async function applyToInstance(instanceId){
