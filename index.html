@@ -4185,11 +4185,25 @@ try{
  const overlay=document.getElementById('sidebarOverlay');
  const sidebar=document.getElementById('siteSidebar');
  if(!toggle||!overlay||!sidebar)return;
- const close=()=>{document.body.classList.remove('sidebar-open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','開啟導覽選單');};
- toggle.addEventListener('click',()=>{const open=!document.body.classList.contains('sidebar-open');document.body.classList.toggle('sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'關閉導覽選單':'開啟導覽選單');});
- overlay.addEventListener('click',close);
- sidebar.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',close));
- document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+ const mobile=()=>window.matchMedia('(max-width: 760px)').matches;
+ const closeMobile=()=>{document.body.classList.remove('sidebar-open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','開啟導覽選單');};
+ toggle.addEventListener('click',()=>{
+  if(mobile()){
+   const open=!document.body.classList.contains('sidebar-open');
+   document.body.classList.toggle('sidebar-open',open);
+   toggle.setAttribute('aria-expanded',String(open));
+   toggle.setAttribute('aria-label',open?'關閉導覽選單':'開啟導覽選單');
+  }else{
+   const collapsed=!document.body.classList.contains('sidebar-collapsed');
+   document.body.classList.toggle('sidebar-collapsed',collapsed);
+   toggle.setAttribute('aria-expanded',String(!collapsed));
+   toggle.setAttribute('aria-label',collapsed?'展開導覽選單':'收合導覽選單');
+  }
+ });
+ overlay.addEventListener('click',closeMobile);
+ sidebar.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',closeMobile));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMobile();});
+ window.addEventListener('resize',()=>{if(!mobile())closeMobile();});
 })();
 </script>
 </body></html>
