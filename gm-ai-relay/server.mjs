@@ -25,7 +25,7 @@ function loadConfig(env = process.env) {
   const supabaseUrl = env.IR_SUPABASE_URL || "";
   const supabaseKey = env.IR_SUPABASE_PUBLISHABLE_KEY || "";
   // This credential is server-only. It must never be placed in the browser or repository.
-  const serviceRoleKey = env.IR_SUPABASE_SERVICE_ROLE_KEY || "";
+  const serviceRoleKey = env.IR_SUPABASE_SECRET_KEY || env.IR_SUPABASE_SERVICE_ROLE_KEY || "";
   const requireStoryContext = env.IR_RELAY_REQUIRE_STORY_CONTEXT === "true";
   const origins = (env.IR_ALLOWED_ORIGINS || "https://appleton1539.github.io")
     .split(",").map((x) => x.trim()).filter(Boolean);
@@ -49,7 +49,7 @@ function loadConfig(env = process.env) {
     throw new Error("IR_SUPABASE_SERVICE_ROLE_KEY must be a server-side Supabase secret/service-role key");
   }
   if (requireStoryContext && !serviceRoleKey) {
-    throw new Error("IR_RELAY_REQUIRE_STORY_CONTEXT=true requires IR_SUPABASE_SERVICE_ROLE_KEY");
+    throw new Error("IR_RELAY_REQUIRE_STORY_CONTEXT=true requires IR_SUPABASE_SECRET_KEY (or legacy IR_SUPABASE_SERVICE_ROLE_KEY)");
   }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(instanceId)) {
     throw new Error("IR_RELAY_INSTANCE_ID must be a UUID");
@@ -493,7 +493,7 @@ export function createRelayServer(config) {
     }
     if (req.method !== "POST" || ![
       "/v1/chat/completions", "/v1/session/reset", "/v1/actions/execute",
-      "/v1/story/initialize", "/v1/story/state", "/v1/story/finish", "/v1/story/secrets"
+      "/v1/story/initialize", "/v1/story/status", "/v1/story/state", "/v1/story/finish", "/v1/story/secrets"
     ].includes(path)) {
       return json(res, 404, { error: "Not found" }, cors);
     }
@@ -530,6 +530,26 @@ export function createRelayServer(config) {
         if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can reset shared AI memory" }, cors);
         sharedHistory.splice(0, sharedHistory.length, systemMessage);
         return json(res, 200, { ok: true, message: "Shared AI conversation reset" }, cors);
+      }
+      if (path === "/v1/story/status") {
+        if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can inspect story state" }, cors);
+        const result = await getAiStoryContext(config, identity);
+        if (result.status !== "story_context_loaded" || !result.context?.runtime) {
+          return json(res, 409, { error: "Story runtime is not initialized", story_context_status: result.status }, cors);
+        }
+        return json(res, 200, {
+          ok: true,
+          scenario: {
+            title: result.context.scenario?.title || "",
+            version_label: result.context.scenario?.version_label || "",
+          },
+          story_runtime: {
+            status: "active",
+            current_scene_key: result.context.runtime.current_scene_key,
+            story_state: result.context.runtime.story_state,
+            revision: result.context.runtime.revision,
+          },
+        }, cors);
       }
       if (path === "/v1/story/secrets") {
         if (identity.memberRole !== "gm") return json(res, 403, { error: "Only an instance GM can submit scenario GM context" }, cors);
@@ -572,9 +592,17 @@ export function createRelayServer(config) {
         if (!input || typeof input.current_scene_key !== "string" ||
             !Number.isInteger(input.expected_revision) ||
             !input.story_state || typeof input.story_state !== "object" || Array.isArray(input.story_state) ||
-            !input.gm_context || typeof input.gm_context !== "object" || Array.isArray(input.gm_context)) {
-          return json(res, 400, { error: "Provide current_scene_key, story_state, gm_context and expected_revision" }, cors);
+            (input.gm_context !== undefined && (!input.gm_context || typeof input.gm_context !== "object" || Array.isArray(input.gm_context)))) {
+          return json(res, 400, { error: "Provide current_scene_key, story_state and expected_revision; gm_context is optional" }, cors);
         }
+        const currentStory = await getAiStoryContext(config, identity);
+        if (currentStory.status !== "story_context_loaded" || !currentStory.context?.runtime) {
+          return json(res, 409, { error: "Story runtime is not initialized", story_context_status: currentStory.status }, cors);
+        }
+        const persistedGmContext = currentStory.context.runtime.gm_context || {};
+        const nextGmContext = input.gm_context
+          ? { ...persistedGmContext, ...input.gm_context }
+          : persistedGmContext;
         const result = await serviceSupabaseRequest(config, "rpc/save_ai_story_state", {
           method: "POST",
           body: {
@@ -582,7 +610,7 @@ export function createRelayServer(config) {
             p_gm_user_id: identity.userId,
             p_current_scene_key: input.current_scene_key,
             p_story_state: input.story_state,
-            p_gm_context: input.gm_context,
+            p_gm_context: nextGmContext,
             p_expected_revision: input.expected_revision,
           },
         });
