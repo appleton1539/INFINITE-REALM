@@ -17,7 +17,7 @@ body{background:radial-gradient(ellipse at 15% -10%,#243c654d,transparent 36%),r
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
 .header-world-label{font-size:.68rem;letter-spacing:.18em;color:#8298b8}
 .account-shortcut{background:#1b2d47;border-color:#786746;color:var(--ir-gold-bright);font-size:.82rem}
-.sidebar-toggle{display:none;flex:0 0 auto;width:42px;height:42px;padding:0;font-size:1.15rem;background:#172741;border-color:#405a7b}
+.sidebar-toggle{display:grid;place-items:center;flex:0 0 auto;width:42px;height:42px;padding:0;font-size:1.15rem;background:#172741;border-color:#405a7b}
 .app-layout{display:grid;grid-template-columns:264px minmax(0,1fr);align-items:start;max-width:1680px;margin:0 auto;min-height:calc(100vh - 76px)}
 .site-sidebar{position:sticky;top:76px;height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:24px 16px 18px;background:linear-gradient(180deg,#101a2cfa,#0c1525fa);border-right:1px solid var(--ir-line-soft)}
 .sidebar-intro{padding:4px 12px 20px;border-bottom:1px solid var(--ir-line-soft);margin-bottom:14px;display:grid;gap:5px}
@@ -243,4 +243,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #hub .hub-stats>div{padding:9px 7px}
  #hub .hub-stats small{font-size:.6rem}
  #hub .hub-stats b{font-size:.74rem}
+}
+
+/* Desktop compact navigation mode. */
+@media(min-width:761px){
+ .app-layout{transition:grid-template-columns .2s ease}
+ body.sidebar-collapsed .app-layout{grid-template-columns:82px minmax(0,1fr)}
+ body.sidebar-collapsed .site-sidebar{padding-left:10px;padding-right:10px}
+ body.sidebar-collapsed .sidebar-intro{padding:4px 0 16px;align-items:center}
+ body.sidebar-collapsed .sidebar-intro strong,body.sidebar-collapsed .sidebar-intro small{display:none}
+ body.sidebar-collapsed .sidebar-kicker{font-size:.48rem;letter-spacing:.04em;writing-mode:vertical-rl}
+ body.sidebar-collapsed .site-sidebar .nav-label,body.sidebar-collapsed .site-sidebar .nav .sidebar-external,body.sidebar-collapsed .sidebar-bottom{display:none}
+ body.sidebar-collapsed .site-sidebar .nav button{justify-content:center;padding:12px 5px;font-size:0;gap:0}
+ body.sidebar-collapsed .site-sidebar .nav-icon{font-size:1.12rem}
+ body.sidebar-collapsed .site-sidebar .nav-group{gap:6px}
 }
