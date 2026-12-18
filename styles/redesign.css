@@ -24,7 +24,7 @@ body{background:radial-gradient(ellipse at 15% -10%,#243c654d,transparent 36%),r
 .sidebar-kicker{font-size:.58rem;letter-spacing:.16em;color:#8197b8}
 .sidebar-intro strong{font-size:1.05rem;color:var(--ir-gold-bright);letter-spacing:.06em}
 .sidebar-intro small{font-size:.76rem;color:var(--ir-muted)}
-.site-sidebar .nav{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:17px;width:100%;min-width:0}
+.site-sidebar .nav{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:17px;width:100%;min-width:0;overflow:visible;padding:0}
 .site-sidebar .nav-group{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%}
 .site-sidebar .nav-label{display:block;padding:0 12px 5px;color:#8298b8;font-size:.68rem;letter-spacing:.12em}
 .site-sidebar .nav button,.site-sidebar .nav .sidebar-external{width:100%;display:flex;align-items:center;gap:11px;text-align:left;white-space:normal;padding:10px 12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#c7d4e8;font-size:.88rem;font-weight:550;text-decoration:none;transform:none}
@@ -97,7 +97,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .account-shortcut{padding:8px 10px;font-size:.75rem}
  .app-layout{display:block;min-height:calc(100vh - 66px)}
  .site-sidebar{position:fixed;z-index:40;left:0;top:66px;bottom:0;width:min(310px,86vw);height:auto;transform:translateX(-105%);transition:transform .22s ease;box-shadow:20px 0 55px #0008}
- body.sidebar-open .site-sidebar{transform:translateX(0)}
+ body.sidebar-open{overflow:hidden}\n body.sidebar-open .site-sidebar{transform:translateX(0)}
  .sidebar-overlay{display:block;position:fixed;z-index:35;inset:66px 0 0;background:#020611aa;border:0;border-radius:0;padding:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}
  body.sidebar-open .sidebar-overlay{opacity:1;visibility:visible;pointer-events:auto}
  .app-main.wrap{padding:22px 15px 54px}
