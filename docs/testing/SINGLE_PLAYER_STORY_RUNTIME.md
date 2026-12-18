@@ -1,0 +1,103 @@
+# INFINITE REALM — 單人測試副本劇情 Runtime
+
+版本：0.1  
+日期：2026-12-18  
+狀態：資料庫結構與 Relay 介面已建立；尚未接入網站 UI、尚未部署／啟動實際 Relay、尚未完成登入 E2E。
+
+## 目的
+
+讓「灰燼下的第七號觀測站」能以單一玩家角色運行，並使劇本版本、GM 隱藏資訊、場景狀態及對話紀錄可持久化。所有開發者測試副本均不得發放任何正式獎勵。
+
+## 資料庫變更
+
+Migration：
+- `20261218170000_add_single_player_story_runtime_and_zero_reward_test_mode.sql`
+- `20261218173000_add_ai_story_exchange_persistence.sql`
+
+新增：
+- `instances.test_mode`：開發者測試標記；測試副本必須 `max_players=1`，且只能在仍為 draft 時變更。
+- `instance_story_runtime`：每個副本固定一個已發布劇本版本，保存當前場景、故事狀態、GM 私有上下文、revision 及狀態。
+- `instance_story_events`：保存聊天交換、線索、場景轉換、GM 備註等事件。
+- `developer_test_results`：保存結局與摘要，資料庫約束固定 `reward_awarded=false` 且獎勵 JSON 全為零。
+
+安全邊界：
+- 三張 runtime/result 表均啟用 RLS，沒有 anon/authenticated 直接讀寫權限，只授予 service_role。
+- 相關 public RPC 只授予 service_role 執行權；前端不得直接持有 service-role key。
+- Relay 先使用玩家自己的 Supabase JWT 驗證登入、Relay token 與副本成員資格，再以 server-only service-role credential 呼叫窄範圍 RPC。
+- Relay 不得把 service-role key 傳回瀏覽器或寫入 Git。
+- 一般 `settle_instance` 會先插入 `instance_settlements`；測試副本會由資料庫 trigger 阻擋。貨幣交易另有 trigger 阻擋測試副本交易，作為第二道保護。
+- 測試結束只允許 `finish_developer_test_instance`，該流程只寫入測試結果並標記副本完成，不寫貨幣帳戶／交易、不發物品與成長。
+
+## 劇本資料契約
+
+`entries` 必須是 `category='scripts'`，並且有已發布的 `entry_versions`。
+
+- `entry_versions.content_md`：只放玩家可見的劇情文字。
+- `entry_versions.structured_data.player_visible`：玩家可見場景、互動、可公開目標。
+- `entry_versions.structured_data.gm_only`：GM 隱藏真相、線索前置條件、NPC 私有知識、條件式揭露規則。
+- `instance_story_runtime.gm_context`：副本執行期間 GM 私有資訊與當前場景特有事實。
+- `instance_story_runtime.story_state`：目前場景、線索旗標、任務目標、NPC 狀態、分支旗標。
+- `instance_story_events`：事件及對話交換；對話交換以單一 event 原子保存 user message 與 AI response。
+
+建議的 `structured_data` 骨架：
+
+```json
+{
+  "player_visible": {
+    "opening": "玩家開場可見文字",
+    "scenes": [
+      {"key": "S0", "name": "外部對接口", "description": "玩家可見描述"}
+    ],
+    "objectives": ["確認求救訊號來源", "取回星核記錄匣"]
+  },
+  "gm_only": {
+    "truth": ["事故真相，不可直接揭露"],
+    "clues": [
+      {"key": "medical_log", "requires": ["enter_medical_area", "read_terminal"], "reveals": "醫療紀錄內容"}
+    ],
+    "npcs": [
+      {"key": "lin_che", "knows": ["親身經歷的維修事故"], "does_not_know": ["主神空間", "完整事故真相"]}
+    ]
+  }
+}
+```
+
+這是建議契約，不代表目前已有正式劇本 entry 或 knowledge chunks。正式投稿前需依此結構整理《灰燼下的第七號觀測站》。
+
+## Relay 設定與 API
+
+GM Relay 主機環境需新增：
+- `IR_SUPABASE_SERVICE_ROLE_KEY`：Supabase secret/service-role key，只能存放在 Relay 主機環境。
+- `IR_RELAY_REQUIRE_STORY_CONTEXT=true`：開發者測試時若劇本 Runtime 未載入，Relay 會回傳錯誤並停止推進，不會退回無上下文的自由敘事。
+
+GM 端點（需 GM JWT 與該副本 Relay session token）：
+- `POST /v1/story/initialize`：固定最新已發布劇本版本並建立 S0 runtime。
+- `POST /v1/story/state`：依 expected_revision 保存場景與狀態，避免覆蓋其他更新。
+- `POST /v1/story/finish`：結束副本並寫入零獎勵測試結果。
+
+玩家端：
+- `POST /v1/chat/completions`：讀取已鎖定劇本版本、GM context、狀態及最近 20 筆事件；回應後將對話交換寫入資料庫。
+- 若開啟 requireStoryContext 且 story context 未成功載入，Relay 回傳 409，不會讓 AI 假裝已讀取劇本。
+
+## 目前已驗證
+
+- 新增的三張資料表均存在，RLS 均為 true。
+- `authenticated` 無法直接 SELECT runtime 表，也無法執行 story-context RPC。
+- `service_role` 可以讀取 runtime 表並執行 story-context RPC。
+- 三張表目前都是空表；尚未建立測試副本或寫入測試劇本。
+- Supabase Security Advisor 顯示新增三張表為「RLS enabled, no policy」資訊項；這是刻意採用 service_role-only 存取，並非漏設玩家政策。另有既存的三個 combat SECURITY DEFINER 警告及 Auth 洩漏密碼保護設定提醒，需另行評估。
+
+## 尚未完成／阻擋
+
+1. 尚未將劇本正式投稿／發布為 `scripts` entry，且需整理 `content_md` 與 `structured_data` 的公開／隱藏資料。
+2. 尚未在網站建立測試副本 UI：draft 時需設定 `test_mode=true`、`max_players=1)、`scenario_entry_id)。
+3. 尚未將 GM initialize/state/finish API 接入網站管理介面。
+4. Relay server 已修改但尚未在實際 GM 主機部署；需安全設定 service-role secret，不能只用 publishable key。
+5. 尚未進行 Node syntax/runtime test、真實模型測試、玩家／GM Relay E2E 或重啟恢復測試。
+6. 尚未驗證測試結束 trigger 對真實副本的整合效果；目前僅完成結構、權限及函式定義檢查。
+7. 場景狀態目前由 GM endpoint 保存；AI 產生的線索／場景變更尚未實作提案→GM核准→保存流程。
+8. Relay 的共享對話目前以最近 20 筆事件回填；超出範圍的長期摘要／記憶尚未實作。
+
+## 不可宣稱已完成
+
+目前只是 P0 的資料庫與 Relay 基礎建設。未建立正式測試 instance、未建立四名測試角色、未跑完單人劇情、未完成零獎勵結算 E2E。戰鬥端到端仍為 0/13。
