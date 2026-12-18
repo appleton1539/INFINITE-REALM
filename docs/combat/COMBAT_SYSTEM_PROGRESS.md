@@ -777,3 +777,21 @@
 - [ ] 尚未確認 GitHub Pages 最新部署完成；GitHub Actions 未回傳本次 commit workflow run。
 - [ ] Relay 尚未部署／設定 `IR_SUPABASE_SERVICE_ROLE_KEY`；尚未初始化劇情 Runtime、測試對話保存或結束副本。
 - 戰鬥端到端完成度仍為 **0 / 13（0%）**。
+
+## 2026-12-18 — 第十八輪：GM 劇情 Runtime 管理與測試
+
+- [x] `startInstance()` 對 test_mode 副本檢查唯一已核准玩家與 max_players=1。
+- [x] super_admin 可在管理清單看到自己管理的副本。
+- [x] 前端新增 GM 專用初始化 S0、讀取狀態、保存 story_state、結束副本零獎勵控制。
+- [x] Relay 新增 `/v1/story/status`，只回傳 GM 用場景狀態與 revision，不回傳 gm_context。
+- [x] Relay `/v1/story/state` 會先讀取伺服器端既有 GM context，再將其保留給資料庫，不再要求瀏覽器提交隱藏資料。
+- [x] 新增 Node test 檔，測試 GM status 隱私與 story state 保存時 GM context 保留。
+- [x] 新增 validate workflow step：`node --test gm-ai-relay/story-runtime.test.mjs`。
+- [x] 靜態解析前端四個 script blocks：無語法錯誤、無重複 DOM ID；Relay server parser 亦通過。
+- [x] Supabase instance 狀態只讀確認：仍為 recruiting/private/test_mode=true/max_players=1、approved player=0、runtime=0；沒有啟動或建立角色。
+- [ ] GitHub Pages 最新 build 尚在排隊；上一個 commit build success，但不代表最新前端已部署。
+- [ ] GitHub Actions 尚未回傳 validate workflow 的 Node test 結果。
+- [ ] Relay 未部署、`IR_SUPABASE_SECRET_KEY` 未配置於主機；未進行真實 Relay RPC。
+- [ ] 真實玩家帳號未授權；尚未進行瀏覽器 E2E。
+- [ ] AI 尚未自動產生可核准的 scene/clue state update proposal；GM 目前需手動保存狀態。
+- 戰鬥端到端完成度仍為 **0 / 13（0%）**。
