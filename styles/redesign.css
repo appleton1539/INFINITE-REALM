@@ -519,3 +519,56 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #training .ir-training-emblem{width:48px;height:48px;font-size:1.5rem;flex:0 0 auto}
  #economy>.grid{grid-template-columns:1fr!important}
 }
+
+
+/* Submission portal, account center and moderation workspace. */
+#submit>.card,#account>.card{padding:clamp(16px,2.5vw,27px);margin:16px 0;background:linear-gradient(145deg,#192c47,#101a2c);border-color:#3a5273}
+#submit>.card .fields,#account>.card .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#submit .field,#account .field{min-width:0}
+#submit .field label,#account .field label{display:block;margin-bottom:7px;color:#dce6f4;font-size:.8rem;font-weight:650}
+#submit input,#submit select,#submit textarea,#account input,#account select,#account textarea{width:100%;min-width:0;max-width:100%}
+#submit textarea,#account textarea{min-height:95px;line-height:1.7}
+#submit .field.wide,#account .field.wide{grid-column:1/-1}
+#submit .actions,#account .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+#submit #submsg,#account #authStatus,#account #displayNameStatus{margin-top:10px;overflow-wrap:anywhere}
+#account #authCredentialsPanel,#account #authSessionPanel{padding:16px;border:1px solid #405979;border-radius:12px;background:#0d192b}
+#account .account-session{display:grid;gap:13px}
+#account .account-session>div:first-child{display:flex;align-items:center;gap:9px;color:#dce8f6}
+#account .session-indicator{width:9px;height:9px;border-radius:50%;background:#73c69a;box-shadow:0 0 12px #73c69a80}
+#account .session-identity{color:#f0d9ad;font-size:.9rem;overflow-wrap:anywhere}
+#account .wallet-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#account .wallet-currency{min-width:0;padding:13px;border:1px solid #806b4b;border-radius:10px;background:linear-gradient(145deg,#1c304d,#101a2c)}
+#account .wallet-currency small{display:block;color:#d6c39e;font-size:.7rem}
+#account .wallet-currency b{display:block;margin-top:5px;color:#f2d79e;font-size:1.35rem;font-variant-numeric:tabular-nums}
+#account #passwordRecoveryPanel{padding:16px;border:1px solid #806b4b;background:#171f30}
+#account #mySubmissions,#account #reviewQueue{display:grid;gap:12px;min-width:0}
+#account #mySubmissions>.card,#account #reviewQueue>.card,#account #reviewQueue>article{min-width:0;padding:15px;margin:0;border:1px solid #3a5273;border-radius:12px;background:#0d192b}
+#account #mySubmissions h3,#account #reviewQueue h3,#account #reviewQueue h4{color:#efd8ac;overflow-wrap:anywhere}
+#account #mySubmissions p,#account #reviewQueue p{color:#b7c7dc;line-height:1.75;overflow-wrap:anywhere}
+#account .admin-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:15px 0}
+#account .admin-metric{min-width:0;padding:14px;border:1px solid #405979;border-radius:11px;background:linear-gradient(145deg,#1c304d,#101a2c)}
+#account .admin-metric small{display:block;color:#9eb1cb;font-size:.7rem}
+#account .admin-metric b{display:block;margin-top:7px;color:#f0d49a;font-size:1.35rem;font-variant-numeric:tabular-nums}
+#account .admin-filterbar{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(170px,.6fr);gap:12px;margin:16px 0}
+#account #adminPanel{border-color:#806b4b;background:radial-gradient(ellipse at 95% 0%,#b48e5320,transparent 35%),linear-gradient(145deg,#1b2d46,#101a2c)}
+#account #adminPanel>h3{color:#f0d9ad}
+#account #adminPanel .card{padding:15px;border:1px solid #405979;border-radius:11px;background:#0d192b}
+#account #adminPanel .card h4,#account #adminPanel .card h5{color:#e8d4ac}
+#account #adminPanel .card .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+#account #adminPanel pre,#account #adminPanel textarea{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#account #adminPanel .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2e435f}
+#account #adminPanel .stat>span{min-width:0;overflow-wrap:anywhere}
+#account #adminPanel details{padding:12px;border:1px solid #344b69;border-radius:10px;background:#0a1627}
+#account #adminPanel summary{cursor:pointer;color:#e5d4b2}
+#account #adminPanel hr{border-color:#344b69!important}
+#account #adminPanel button:disabled{opacity:.48;cursor:not-allowed}
+#account #adminPanel .notice{padding:12px;border:1px solid #455b78;border-radius:10px;background:#0b1729;color:#cad8e9;line-height:1.75}
+@media(max-width:760px){
+ #submit>.card,#account>.card{padding:15px}
+ #submit .fields,#account .fields{grid-template-columns:1fr}
+ #submit .field.wide,#account .field.wide{grid-column:auto}
+ #account .admin-filterbar{grid-template-columns:1fr}
+ #account .wallet-summary{grid-template-columns:1fr 1fr}
+ #account #adminPanel .card{padding:12px}
+ #account #adminPanel .stat{align-items:flex-start}
+}
