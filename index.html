@@ -1708,10 +1708,11 @@ async function irLoadStoryProposals(instanceId,root){
  const proposals=result.proposals||[];
  if(!proposals.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='目前沒有待審核的 AI 劇情提案。';target.appendChild(empty);return;}
  const npcNames={lin_che:'林澈',qiongdeng:'穹燈',luo_wenyue:'羅文嶽',zhou_yining:'周以寧',chen_yuchuan:'陳雨川'};
- const npcFieldNames={status:'目前狀態',relationship:'對玩家關係',location:'所在位置',memory_note:'新增互動記憶'};
+ const npcFieldNames={status:'目前狀態',relationship:'對玩家關係',location:'所在位置',memory_note:'新增互動記憶',action:'自主行動',action_note:'行動理由／摘要'};
  const npcValueNames={
   unknown:'未知',present:'在場',trapped:'受困',rescued:'已救援',missing:'失聯',deceased:'已確認死亡',inactive:'暫不活動',
   wary:'戒備',neutral:'普通',cooperative:'合作',hostile:'敵對',unavailable:'無法互動',
+  wait:'等待',move:'移動至相鄰場景',investigate:'調查',assist:'協助',speak:'交談',interact:'操作／互動',withdraw:'撤退',
   offscreen:'未在目前場景',S0:'S0｜外部接駁區',S1:'S1｜接待／醫療區',S2:'S2｜維修走廊',
   S3:'S3｜控制室',S4:'S4｜中央觀測室',S5:'S5｜撤離接駁區'
  };
