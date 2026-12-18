@@ -277,7 +277,7 @@ function validateMapState(state){
    const checkCoords=(list,label,map)=>{
     if(!Array.isArray(list)){issues.push(label+' 必須是陣列。');return;}
     list.forEach((key,index)=>{
-     if(typeof key!=='string'||!/^\\d+,\\d+$/.test(key)){issues.push(label+'['+index+'] 必須使用「x,y」格式。');return;}
+     if(typeof key!=='string'||!/^\d+,\d+$/.test(key)){issues.push(label+'['+index+'] 必須使用「x,y」格式。');return;}
      if(map&&object(map)){
       const [x,y]=key.split(',').map(Number);
       if(x>=Number(map.width)||y>=Number(map.height))issues.push(label+'['+index+'] 超出地圖範圍。');
@@ -297,7 +297,7 @@ function validateMapState(state){
 async function saveMapState(){
  let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
  const issues=validateMapState(state);
- if(issues.length)throw new Error('地圖資料未通過檢查：\\n• '+issues.slice(0,12).join('\\n• ')+(issues.length>12?'\\n…另有 '+(issues.length-12)+' 項問題。':''));
+ if(issues.length)throw new Error('地圖資料未通過檢查：\\n• '+issues.slice(0,12).join('\n• ')+(issues.length>12?'\n…另有 '+(issues.length-12)+' 項問題。':''));
  const {data,error}=await db.rpc('gm_save_instance_world_state',{p_instance_id:instance.id,p_map_state:state});
  if(error)throw error;
  $('mapSaveStatus').textContent='地圖與探索紀錄已儲存。';$('mapSaveStatus').className='success';await loadWorldState();
