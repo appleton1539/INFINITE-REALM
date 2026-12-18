@@ -168,7 +168,7 @@ test("AI story update is stored as a private proposal and excluded from player c
   globalThis.fetch = async (input, options = {}) => {
     const url = String(input);
     if (url.endsWith("/chat/completions")) {
-      calls.push({ url, body: JSON.parse(options.body) });
+      calls.push({ url, headers: options.headers || {}, body: JSON.parse(options.body) });
       return response({ choices: [{ message: { role: "assistant", content: JSON.stringify({
         narration: "你讀取了醫療終端，取得一份紀錄。",
         actions: [],
@@ -202,12 +202,17 @@ test("AI story update is stored as a private proposal and excluded from player c
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   try {
     const result = await postJson(server.address().port, "/v1/chat/completions", {
-      instance_id: instanceId, message: "讀取醫療終端"
-    });
+      instance_id: instanceId,
+      message: "讀取醫療終端",
+      provider: { protocol: "openai-compatible", baseUrl: "https://api.openai.com/v1", model: "gpt-test" },
+    }, { "x-ir-model-api-key": "sk-test-chat" });
     assert.equal(result.status, 200);
     assert.equal(result.body.ir_story_proposal.status, "pending");
     assert.equal(result.body.ir_action_plan.story_update, undefined);
     const modelCall = calls.find((call) => call.url.endsWith("/chat/completions"));
+    assert.equal(modelCall.headers.authorization, "Bearer sk-test-chat");
+    assert.equal(modelCall.body.model, "gpt-test");
+    assert.equal(modelCall.body.messages.some((message) => message.content.includes("private scenario truth")), true);
     const systemPrompt = modelCall.body.messages.find((message) => message.role === "system")?.content || "";
     assert.match(systemPrompt, /不得描述尚未抵達的未來場景/);
     assert.match(systemPrompt, /玩家猜測正確、要求你劇透/);
