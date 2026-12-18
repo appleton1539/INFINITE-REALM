@@ -100,7 +100,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
   <aside class="stack">
    <section class="panel"><h2>本場角色</h2><div id="characterPanel"><p class="muted">正在載入角色…</p></div></section>
    <section class="panel"><h2>參與席位</h2><div id="memberList"><p class="muted">正在讀取…</p></div></section>
-   <section class="panel" id="gmPanel"><h2>GM／觀察員控制台</h2><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div></section></section>
+   <section class="panel" id="gmPanel"><h2>GM／觀察員控制台</h2><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div><h3>AI GM 檢定建議</h3><p class="muted">AI 只能建議檢定屬性與理由，不能指定 DC 或直接擲骰。由 GM 決定是否採納及難度。</p><div id="gmAiCheckSuggestions"><p class="muted">目前沒有 AI 檢定建議。</p></div><p id="gmAiCheckStatus" class="muted" aria-live="polite"></p></section></section>
   </aside>
  </div>
 </section>
@@ -265,6 +265,35 @@ async function loadGmCheckOverview(){
   root.append(card);
  });
 }
+async function loadGmAiCheckSuggestions(){
+ const root=$('gmAiCheckSuggestions');
+ if(instance.gm_id!==user.id){root.textContent='只有本場 GM 能審核 AI 檢定建議。';return;}
+ const {data,error}=await db.rpc('get_gm_instance_check_suggestions',{p_instance_id:instance.id});
+ if(error){root.textContent='AI 檢定建議讀取失敗：'+(error.message||String(error));return;}
+ const rows=data?.suggestions||[];root.replaceChildren();
+ if(!rows.length){root.textContent='目前沒有 AI 檢定建議。';return;}
+ rows.forEach(s=>{
+  const card=document.createElement('article');card.className='event';card.dataset.aiCheckSuggestion=s.id;
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent=s.character_name+'｜'+s.attribute+' 屬性檢定';
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=s.status==='pending'?'等待 GM 審核':s.status==='accepted'?'已採納':s.status==='rejected'?'已拒絕':'已過期';
+  head.append(title,tag);
+  const reason=document.createElement('p');reason.textContent='檢定原因：'+s.reason;
+  const rationale=document.createElement('p');rationale.textContent='AI 判斷理由：'+s.rationale;
+  card.append(head,reason,rationale);
+  if(s.status==='pending'){
+   const dcLabel=document.createElement('label');dcLabel.textContent='由 GM 設定 DC（1–300）';
+   const dc=document.createElement('input');dc.type='number';dc.min='1';dc.max='300';dc.step='1';dc.value='12';dc.className='ai-check-dc';dcLabel.append(dc);
+   const actions=document.createElement('div');actions.className='actions';
+   const accept=document.createElement('button');accept.type='button';accept.textContent='採納並發出檢定';accept.dataset.aiCheckDecision='accept';
+   const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='拒絕';reject.dataset.aiCheckDecision='reject';
+   actions.append(accept,reject);card.append(dcLabel,actions);
+  }else if(s.check_request_id){
+   const note=document.createElement('p');note.textContent='已建立正式檢定要求：'+s.check_request_id.slice(0,8);card.append(note);
+  }
+  root.append(card);
+ });
+}
 async function loadPlayerCheckRequests(){
  const root=$('playerCheckList');
  if(!membership||membership.member_role!=='player'||membership.status!=='approved'){hide('playerCheckPanel');return;}
@@ -285,7 +314,7 @@ async function loadPlayerCheckRequests(){
 }
 async function refreshCheckPanels(){
  if(instance.status!=='active'){hide('playerCheckPanel');$('gmCheckList').textContent='副本正式開始後才能發出或執行檢定。';return;}
- await Promise.all([loadPlayerCheckRequests(),loadGmCheckOverview()]);
+ await Promise.all([loadPlayerCheckRequests(),loadGmCheckOverview(),loadGmAiCheckSuggestions()]);
 }
 async function loadMembers(){
  const {data,error}=await db.from('instance_members').select('user_id,member_role,status,character_id').eq('instance_id',instance.id);
@@ -757,6 +786,25 @@ $('aiPendingActions').addEventListener('click',async e=>{
  if(e.target.id==='confirmAiActions'){const b=e.target;b.disabled=true;$('aiStatus').textContent='正在由伺服器重新驗證並執行…';try{await executeAiActions();}catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';b.disabled=false;}}
 });
 
+$('gmAiCheckSuggestions').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ai-check-decision]');if(!b)return;
+ const card=b.closest('[data-ai-check-suggestion]');if(!card)return;
+ const decision=b.dataset.aiCheckDecision,dcInput=card.querySelector('.ai-check-dc');
+ const dc=decision==='accept'?Number(dcInput?.value):null;
+ if(decision==='accept'&&(!Number.isInteger(dc)||dc<1||dc>300)){
+  $('gmAiCheckStatus').textContent='請由 GM 設定 1–300 的 DC。';$('gmAiCheckStatus').className='error';return;
+ }
+ b.disabled=true;$('gmAiCheckStatus').textContent=decision==='accept'?'正在採納 AI 建議…':'正在拒絕 AI 建議…';
+ try{
+  const {data,error}=await db.rpc('review_gm_instance_check_suggestion',{
+   p_instance_id:instance.id,p_suggestion_id:card.dataset.aiCheckSuggestion,
+   p_decision:decision,p_dc:dc,p_review_note:''
+  });if(error)throw error;
+  $('gmAiCheckStatus').textContent=decision==='accept'?'已採納，並建立正式檢定要求。':'已拒絕此 AI 檢定建議。';
+  $('gmAiCheckStatus').className='success';
+  await Promise.all([refreshCheckPanels(),loadStory()]);
+ }catch(err){$('gmAiCheckStatus').textContent=err.message||String(err);$('gmAiCheckStatus').className='error';b.disabled=false;}
+});
 $('createInstanceCheck').addEventListener('click',async()=>{
  const b=$('createInstanceCheck'),characterId=$('gmCheckCharacter').value,attribute=$('gmCheckAttribute').value,dc=Number($('gmCheckDc').value),reason=$('gmCheckReason').value.trim();
  if(!characterId||!Number.isInteger(dc)||dc<1||dc>300||!reason){$('gmCheckStatus').textContent='請選擇角色、填入 1–300 的 DC 與檢定原因。';$('gmCheckStatus').className='error';return;}
