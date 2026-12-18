@@ -24,3 +24,5 @@ jobs:
           node-version: "22"
       - name: Validate inline JavaScript
         run: python scripts/validate_html.py index.html
+      - name: Validate GM AI Relay syntax
+        run: node --check gm-ai-relay/server.mjs
