@@ -1,7 +1,4 @@
--- Validated one-cell party movement on the current region map.
--- Exploration is shared by the party. This RPC deliberately does not advance
--- the game clock: travel duration must come from scenario rules or GM input.
-
+-- Persist named-location discovery when the shared party enters its cell.
 create or replace function public.move_instance_party(
   p_instance_id uuid,
   p_x integer,
@@ -146,45 +143,12 @@ begin
   v_regions := jsonb_set(v_regions, array[v_region_key], v_cells, true);
   v_explored := jsonb_set(v_explored, '{regions}', v_regions, true);
 
-  -- Stepping onto a named location permanently discovers it for the party.
   if jsonb_typeof(v_map->'locations') = 'array' then
     select coalesce(
       jsonb_agg(
         case
-          when coalesce(l->>'x', '') ~ '^[0-9]+
-      updated_at = now(),
-      updated_by = v_user
-  where instance_id = p_instance_id;
-
-  return jsonb_build_object(
-    'status', 'moved',
-    'current_region_key', v_region_key,
-    'current_position', jsonb_build_object('x', p_x, 'y', p_y),
-    'explored_cells', v_cells
-  );
-end;
-$function$;
-
-revoke all on function public.move_instance_party(uuid, integer, integer) from public, anon;
-grant execute on function public.move_instance_party(uuid, integer, integer) to authenticated;
-
-           and coalesce(l->>'y', '') ~ '^[0-9]+
-      updated_at = now(),
-      updated_by = v_user
-  where instance_id = p_instance_id;
-
-  return jsonb_build_object(
-    'status', 'moved',
-    'current_region_key', v_region_key,
-    'current_position', jsonb_build_object('x', p_x, 'y', p_y),
-    'explored_cells', v_cells
-  );
-end;
-$function$;
-
-revoke all on function public.move_instance_party(uuid, integer, integer) from public, anon;
-grant execute on function public.move_instance_party(uuid, integer, integer) to authenticated;
-
+          when coalesce(l->>'x', '') ~ '^[0-9]+$'
+           and coalesce(l->>'y', '') ~ '^[0-9]+$'
            and (l->>'x')::integer = p_x
            and (l->>'y')::integer = p_y
           then jsonb_set(l, '{discovered}', 'true'::jsonb, true)
