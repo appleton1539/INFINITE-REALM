@@ -435,3 +435,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #myCharacterContent .fields{grid-template-columns:1fr}
  #characterRules .rulebook-content{padding:15px}
 }
+
+
+/* Knowledge archive: spells, techniques and status definitions. */
+#spells>.card,#techniques>.card,#statusCatalog>.card{padding:clamp(16px,2.4vw,26px);background:linear-gradient(145deg,#192c47,#101a2c);border-color:#3a5273}
+#spells>.card>.fields,#techniques>.card>.fields,#statusCatalog>.card>.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+#spells>.card .field label,#techniques>.card .field label,#statusCatalog>.card .field label{display:block;margin-bottom:7px;color:#dce6f4;font-size:.8rem;font-weight:650}
+#spells input[type=search],#techniques input[type=search],#statusCatalog input[type=search],#spells select,#techniques select,#statusCatalog select{width:100%;min-width:0}
+#spellCatalog,#techniqueCatalog,#statusCatalogList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));align-items:start;gap:14px;margin-top:18px}
+#spellCatalog>.card,#techniqueCatalog>.card,#statusCatalogList>.card{min-width:0;display:flex;flex-direction:column;gap:8px;padding:18px;margin:0;background:linear-gradient(150deg,#1b304d,#101a2c);border:1px solid #3a5273;border-radius:14px;box-shadow:0 8px 24px #02091425}
+#spellCatalog>.card h3,#techniqueCatalog>.card h3,#statusCatalogList>.card h3{margin:0;color:#f0d9ad;font-size:1.06rem;line-height:1.5;overflow-wrap:anywhere}
+#spellCatalog>.card p,#techniqueCatalog>.card p,#statusCatalogList>.card p{margin:2px 0;color:#c1cee0;font-size:.82rem;line-height:1.8;overflow-wrap:anywhere}
+#spellCatalog>.card p.muted,#techniqueCatalog>.card p.muted,#statusCatalogList>.card p.muted{color:#8fa4c1;font-size:.73rem}
+#spellCatalog>.card .tag,#techniqueCatalog>.card .tag,#statusCatalogList>.card .tag{display:inline-flex;align-items:center;max-width:100%;padding:4px 9px;border:1px solid #806b4b;border-radius:999px;color:#edcf93;background:#d7b77912;font-size:.67rem;line-height:1.4;overflow-wrap:anywhere}
+#spellCatalog details,#statusCatalogList details{margin-top:auto;padding:11px 12px;border:1px solid #344b69;border-radius:10px;background:#0c1729}
+#spellCatalog summary,#statusCatalogList summary{cursor:pointer;color:#e5d4b2;font-size:.8rem;font-weight:650}
+#spellCatalog details p,#statusCatalogList details p{margin-top:10px;white-space:pre-wrap}
+#statusCatalogSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px;margin:16px 0}
+#statusCatalogSummary>.card{min-width:0;margin:0;padding:14px;background:linear-gradient(145deg,#1c304d,#101a2c);border:1px solid #3a5273}
+#statusCatalogSummary>.card b{display:block;color:#d9c49e;font-size:.78rem}
+#statusCatalogSummary>.card h2,#statusCatalogSummary>.card h3{margin:7px 0 2px;color:#f1d9a9;font-size:1.5rem}
+#statusCatalogSummary>.card small{font-size:.68rem}
+#statusCatalogList>.status-catalog-card{border-left:3px solid #9a8057}
+#statusCatalogList>.status-catalog-card details ul{margin:8px 0;padding-left:20px;color:#b9c8dc;font-size:.78rem;line-height:1.8}
+#statusCatalogList>.status-catalog-card details code{color:#e8d2a6;overflow-wrap:anywhere}
+#spells #spellCatalogStatus,#techniques #techniqueCatalogStatus,#statusCatalog #statusCatalogStatus{display:block;margin:14px 0;color:#9fb2cc;font-size:.78rem}
+#spells .warning-text,#techniques .warning-text,#statusCatalog .warning-text{padding:11px 13px;border:1px solid #8c5b52;border-radius:10px;background:#7e32241c;color:#f1b2a7}
+#spells .notice,#techniques .notice,#statusCatalog .notice{background:#0d192b;border-color:#455b78}
+@media(max-width:760px){
+ #spellCatalog,#techniqueCatalog,#statusCatalogList{grid-template-columns:minmax(0,1fr);gap:11px}
+ #spellCatalog>.card,#techniqueCatalog>.card,#statusCatalogList>.card{padding:15px}
+ #statusCatalogSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #spells>.card,#techniques>.card,#statusCatalog>.card{padding:14px}
+}
