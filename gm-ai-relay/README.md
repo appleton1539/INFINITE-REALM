@@ -113,3 +113,30 @@ The AI combat context includes equipped weapon snapshots. After an attack hits, 
 After a confirmed action batch is committed, the Relay asks the local model for narration-only JSON based on the authoritative result. It cannot propose a second action during this call. The room UI displays the narration together with the structured execution record. If the narration call fails, the already-committed action remains successful and its result is still returned.
 
 The current database has 95 spell effect specs and zero that satisfy the automatic-execution approval gate. Spell casts therefore still record the cast and deduct AP/MP without automatically applying effects. This is intentional fail-closed behavior until each spell has a complete, reviewed runtime specification.
+
+
+## Single-player developer story runtime (2026-12-18)
+
+The relay can now load a pinned published script version, GM-only story context, current scene state, and recent story events for a single-player developer-test instance. It persists each user/AI exchange in Postgres rather than relying only on the relay process memory.
+
+**Required server configuration for this feature:**
+- `IR_SUPABASE_SERVICE_ROLE_KEY`: Supabase secret/service-role key stored only in the GM relay host environment. Never place it in GitHub Pages, browser JavaScript, public issue comments, or a committed `.env` file. The relay uses it only for narrow story RPCs; player identity is still verified using the caller's access JWT and per-user Relay token.
+- `IR_RELAY_REQUIRE_STORY_CONTEXT=true`: fail closed if a test instance's story runtime is not loaded. Do not set this to false for an actual developer test run.
+
+The database migration adds `instances.test_mode`. Set it to true while the instance is still a draft and set `max_players=1`; the database prevents changing test mode after leaving draft. The instance must reference a published `scripts` entry and have exactly one approved player before story runtime initialization.
+
+GM-only Relay endpoints (all require the GM's Supabase JWT and individual Relay session token):
+- `POST /v1/story/initialize` with optional `{"gm_context":{...}}`: pins the latest published version and initializes scene S0.
+- `POST /v1/story/state` with `current_scene_key`, `story_state`, `gm_context`, and `expected_revision`: saves state using optimistic concurrency.
+- `POST /v1/story/finish` with `outcome` (`success`, `partial_success`, `failure`, `abandoned`) and optional `summary`: records the test result and ends the instance without issuing rewards.
+
+Player chat is persisted as one idempotent exchange per request UUID. The story context RPC returns the pinned scenario version and GM-only context only to the trusted server credential; the client-facing roles have no direct table or RPC grants. The standard settlement path is blocked by a database trigger for test-mode instances, and instance-reward currency transactions are blocked as a second guard.
+
+The story JSON contract is:
+- `entry_versions.content_md`: player-visible scenario text only.
+- `entry_versions.structured_data.player_visible`: player-facing scene and interaction data.
+- `entry_versions.structured_data.gm_only`: hidden truth, clue prerequisites, NPC private knowledge and conditional reveal rules.
+- `instance_story_runtime.gm_context`: runtime-only GM facts/overrides; never put player-visible transcript here.
+- `instance_story_runtime.story_state`: current scene, discovered clue flags, objective flags, NPC state and branch state.
+
+The AI model receives both public and GM-only material as trusted GM context, but the system prompt explicitly prohibits revealing hidden data until the saved story state or current player action authorizes disclosure. This is an AI-level secrecy guard, not a cryptographic guarantee against a compromised relay/model; do not store unrelated personal secrets in scenario context.
