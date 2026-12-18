@@ -2,7 +2,7 @@
 
 版本：0.1  
 日期：2026-12-18  
-狀態：資料庫結構與 Relay 介面已建立；尚未接入網站 UI、尚未部署／啟動實際 Relay、尚未完成登入 E2E。
+狀態：資料庫、Relay API、GM 劇情管理介面及 AI 提案審核介面已建立；Relay 尚未部署／啟動，尚未完成真實登入 E2E。
 
 ## 目的
 
@@ -13,10 +13,14 @@
 Migration：
 - `20261218170000_add_single_player_story_runtime_and_zero_reward_test_mode.sql`
 - `20261218173000_add_ai_story_exchange_persistence.sql`
-- `20261218180000_strengthen_zero_reward_currency_guard.sql`
+- `20261218174500_strengthen_zero_reward_currency_guard.sql`
 - `20261218183000_make_story_initialization_non_destructive.sql`
 - `20261218190000_isolate_gm_scenario_secrets_from_published_entries.sql`
 - `20261218193000_allow_private_draft_scripts_in_developer_test_runtime.sql`
+- `20261218210000_add_gm_reviewed_story_proposals.sql`
+- `20261218211500_allow_player_ai_story_proposals.sql`
+- `20261218213000_fix_story_proposal_json_validation.sql`
+- `20261218214500_reject_empty_story_proposals.sql`
 
 新增：
 - `instances.test_mode`：開發者測試標記；測試副本必須 `max_players=1`，且只能在仍為 draft 時變更。
@@ -91,8 +95,31 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 4. Relay server 已修改但尚未在實際 GM 主機部署；需安全設定 service-role secret，不能只用 publishable key。
 5. 已新增 Node test 覆蓋 GM 狀態讀取不洩漏隱藏資料，以及保存玩家狀態時保留伺服器端 GM context；尚未取得 GitHub Actions 執行結果，也未進行真實模型／玩家 GM E2E 或 Relay 重啟恢復測試。
 6. 尚未驗證測試結束 trigger 對真實副本的整合效果；目前僅完成結構、權限及函式定義檢查。
-7. 場景狀態目前由 GM endpoint 保存；AI 產生的線索／場景變更尚未實作提案→GM核准→保存流程。
+7. AI 劇情提案與 GM 審核路徑已建立；仍待真實 Relay／模型環境驗證，並補上線索前置條件的資料庫級自動檢查。
 8. Relay 的共享對話目前以最近 20 筆事件回填；超出範圍的長期摘要／記憶尚未實作。
+
+## AI 劇情更新提案與 GM 審核（2026-12-18）
+
+新增 `instance_story_proposals`，保存 AI 提案、提出時的 Runtime revision、審核狀態、審核者與備註。資料表啟用 RLS，authenticated／anon 沒有直接存取權；只有 Relay server-side secret 可讀寫。
+
+提案目前只允許三類狀態變更：
+- `scene_key`：只能指向目前鎖定劇本中存在的場景。
+- `clues`：只能列出 GM 私有線索登錄表中已存在的 clue key，值必須是 `true`。
+- `objectives`：只能列出玩家可見劇本中已存在的 objective key，狀態只能是 `active`、`completed` 或 `failed`。
+- `rationale`：GM 審核用簡短理由，不會放入玩家對話紀錄。
+
+執行流程：
+1. AI 回應可附帶 `story_update`；Relay 依鎖定劇本與 GM clue registry 驗證 key。
+2. Relay 呼叫 `create_ai_story_proposal` 寫入 pending proposal，記錄當時 revision；不直接更新 Runtime。
+3. 玩家聊天紀錄與回傳給前端的行動計畫會移除 `story_update`，避免把 GM 審核內容放入玩家可讀歷史。
+4. GM 透過網站「載入 AI 劇情提案」查看內容，可選擇核准或拒絕。
+5. 核准時由 `review_ai_story_proposal` 鎖定 Runtime 與提案資料列，在同一交易中重新驗證場景／線索／目標 key，套用允許的欄位並遞增 revision。
+6. 若提案基礎 revision 已過期，資料庫將其標記為 stale，不套用任何變更；拒絕提案也不會修改 Runtime。
+
+重要限制：
+- AI 不具備直接寫入正式劇情狀態的權限；只有 GM 可呼叫審核流程。
+- 資料庫會驗證 key 是否存在，但目前不會自動判斷每條線索的全部情境前置條件；GM 核准前仍必須檢查現場證據與 GM 隱藏規則。
+- 目前尚未把 NPC 狀態變更列入 AI 提案白名單，避免過早讓模型改動 NPC 生死、合作或位置等關鍵狀態。
 
 ## 不可宣稱已完成
 
