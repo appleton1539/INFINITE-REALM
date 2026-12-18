@@ -445,6 +445,13 @@ footer .wrap{line-height:1.9}
 <h2>副本大廳</h2><p class="muted">尋找正在招募的副本、使用已核准角色報名，或由 GM 管理自己的副本。</p>
 <div class="actions"><button type="button" id="reloadInstanceLobby">重新整理副本列表</button></div>
 <div id="instanceLobbyList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:16px 0">登入後載入副本列表。</div>
+<div class="card" id="developerTestCharacterPanel" style="display:none;margin:16px 0;border-color:#8b7046">
+ <span class="tag">DEVELOPER TEST｜單人副本</span>
+ <h3 id="developerTestCharacterTitle">開發者測試角色選擇</h3>
+ <p class="muted">此測試副本一次只允許一名玩家。請選擇一名測試角色；系統會為你的帳號建立獨立角色資料並直接登記席位。帳號必須尚未持有其他角色，且本測試不發放任何獎勵。</p>
+ <div id="developerTestCharacterChoices" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
+ <p id="developerTestCharacterStatus" class="muted" aria-live="polite"></p>
+</div>
 <div class="card" id="instanceDicePanel" style="margin-top:18px">
  <h3>副本即時擲骰</h3>
  <p class="muted">僅限該場副本的 GM 與已核准玩家使用。支援 1d20、3d6+2、2d100-5、1d20+2d6 等格式；每次擲骰都由資料庫伺服器產生並留下紀錄。</p>
@@ -1598,6 +1605,7 @@ async function loadInstanceLobby(){
  }).join('');
  if(tools)tools.style.display=(currentRole==='gm'||currentRole==='admin')?'block':'none';
  if(tools&&tools.style.display!=='none')await loadGmInstanceManagement();
+ await loadDeveloperTestCharacterPicker();
 }
 // Memory-only AI key controls. No network request is made by these handlers.
 function irRenderRoomAiChat(id){
@@ -1985,6 +1993,50 @@ async function createInstance(){
   await loadInstanceLobby();
  }catch(e){if(status)status.textContent='建立失敗：'+(e?.message||String(e));}
  finally{if(button){button.disabled=false;button.textContent='建立並開放招募';}}
+}
+const IR_DEVELOPER_TEST_INSTANCE_ID='13b2168c-fd3f-45d8-9508-c75255b14a24';
+async function loadDeveloperTestCharacterPicker(){
+ const panel=el('developerTestCharacterPanel'),choices=el('developerTestCharacterChoices'),status=el('developerTestCharacterStatus');
+ if(!panel||!choices)return;
+ panel.style.display='none';
+ if(!currentUser||currentRole!=='player')return;
+ try{
+  const {data,error}=await db.rpc('get_developer_test_character_templates',{p_instance_id:IR_DEVELOPER_TEST_INSTANCE_ID});
+  if(error)throw error;
+  const payload=data||{},templates=Array.isArray(payload.templates)?payload.templates:[];
+  if(!templates.length)return;
+  el('developerTestCharacterTitle').textContent=payload.instance_title||'開發者測試角色選擇';
+  choices.innerHTML=templates.map(t=>{
+   const attrs=t.attributes||{},statKeys=['STR','DEX','CON','INT','WIS','CHA','WIL','LUK'];
+   const statHtml=statKeys.map(k=>'<span class="tag">'+k+' '+safe(attrs[k]??'—')+'</span>').join(' ');
+   const focus=Array.isArray(t.test_focus)?'<ul>'+t.test_focus.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>':'';
+   return '<article class="card"><span class="tag">'+safe(t.role_title)+'</span><h4>'+safe(t.display_name)+'</h4><p>'+safe(t.description)+'</p><div style="display:flex;flex-wrap:wrap;gap:5px">'+statHtml+'</div><p class="muted">HP '+safe(t.max_hp)+'｜MP '+safe(t.max_mp)+'</p><b>測試重點</b>'+focus+'<button type="button" data-dev-test-template="'+safe(t.template_key)+'" style="width:100%;margin-top:10px">選擇此角色並加入</button></article>';
+  }).join('');
+  if(status)status.textContent='角色選擇會建立一筆屬於你帳號的正式角色資料。每個帳號仍維持一名角色限制。';
+  panel.style.display='block';
+  choices.querySelectorAll('[data-dev-test-template]').forEach(button=>button.addEventListener('click',async()=>{
+   const key=button.getAttribute('data-dev-test-template');
+   const template=templates.find(t=>t.template_key===key);
+   if(!template)return;
+   if(!confirm('確定選擇「'+template.display_name+'｜'+template.role_title+'」？選擇後會建立你的角色並占用本副本唯一玩家席位。'))return;
+   choices.querySelectorAll('button').forEach(b=>b.disabled=true);
+   if(status)status.textContent='正在建立角色與登記玩家席位…';
+   try{
+    const {data:created,error:createError}=await db.rpc('create_developer_test_character',{p_instance_id:IR_DEVELOPER_TEST_INSTANCE_ID,p_template_key:key});
+    if(createError)throw createError;
+    if(status)status.textContent='角色建立成功：'+(created?.character_name||template.display_name)+'。已登記為本副本唯一玩家；目前副本仍須由 GM 啟動。';
+    panel.style.display='block';
+    await loadMyCharacter();
+    await loadInstanceLobby();
+   }catch(error){
+    if(status)status.textContent='角色建立失敗：'+(error?.message||String(error));
+    choices.querySelectorAll('button').forEach(b=>b.disabled=false);
+   }
+  }));
+ }catch(error){
+  // The picker is intentionally absent for accounts that are not eligible or when the private test is closed.
+  if(status)status.textContent='';
+ }
 }
 async function applyToInstance(instanceId){
  const select=[...document.querySelectorAll('.instance-character-choice')].find(x=>x.dataset.instanceId===instanceId);
