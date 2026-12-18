@@ -125,7 +125,7 @@ async function loadStory(){
  if(data?.status==='story_context_loaded'){renderScene(data);renderEvents(data.recent_events||[]);}
  else if(data?.status==='story_runtime_not_initialized'){ $('sceneRevision').textContent='Runtime 尚未初始化';$('currentScene').innerHTML='<p class="muted">GM 尚未初始化劇情 Runtime。副本已開始，但尚未建立可供玩家閱讀的場景狀態。</p>';renderEvents([]);}
  else $('currentScene').textContent='目前沒有可讀取的劇情狀態。';
- if(isGm&&instance.test_mode){
+ if(isGm&&instance.test_mode&&instance.gm_id===user.id){
   const {data:gmData,error:gmError}=await db.rpc('get_ai_story_context',{p_instance_id:instance.id,p_user_id:user.id});
   if(gmError){$('gmRuntime').innerHTML='<p class="error">'+esc(gmError.message)+'</p>';}
   else if(gmData?.status==='story_context_loaded'){
