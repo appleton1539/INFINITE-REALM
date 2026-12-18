@@ -373,3 +373,47 @@ test("pre-start script preflight rejects unapproved provider hosts", async () =>
     globalThis.fetch = originalFetch;
   }
 });
+
+test("NPC movement proposals cannot teleport or move while trapped", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  const fallback = mockSupabaseFetch(calls, "player");
+  globalThis.fetch = async (input, options = {}) => {
+    const url = String(input);
+    if (url.endsWith("/chat/completions")) {
+      return response({ choices: [{ message: { content: JSON.stringify({
+        narration: "林澈似乎想離開維修走廊。",
+        actions: [],
+        needs_clarification: false,
+        clarification_question: null,
+        story_update: {
+          npc_updates: {
+            lin_che: {
+              action: "move",
+              action_note: "林澈自行前往中央觀測室。",
+              location: "S4",
+            },
+          },
+          rationale: "NPC 自主行動測試",
+        },
+      }) } }] });
+    }
+    if (url.includes("/rest/v1/combat_encounters?")) return response([]);
+    return fallback(input, options);
+  };
+  const server = createRelayServer(config);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const result = await postJson(server.address().port, "/v1/chat/completions", {
+      instance_id: instanceId,
+      message: "讓林澈自己移動到中央觀測室",
+    });
+    assert.equal(result.status, 502);
+    assert.match(result.body.error, /invalid NPC state\/action update/);
+    assert.equal(calls.some((call) => call.url.endsWith("/rpc/create_ai_story_proposal")), false);
+    assert.equal(calls.some((call) => call.url.endsWith("/rpc/append_ai_story_exchange")), false);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    globalThis.fetch = originalFetch;
+  }
+});
