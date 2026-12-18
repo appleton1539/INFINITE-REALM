@@ -940,3 +940,36 @@ GitHub repository 為 public。所有公開文件只記錄玩家可見資料與�
 - [x] 原始 JSON 仍保留在卡片內，方便 GM 核對完整提案；所有資料以 `textContent` 寫入 DOM，避免把 AI 產生內容當作 HTML 執行。
 - [x] 網站 4 個 script blocks 以 module-aware 靜態 parser 檢查，無語法錯誤；327 個固定 DOM IDs 無重複。
 - [ ] 最新 Pages build #1025（commit `52942d2`）仍在執行；尚未確認部署完成。
+
+
+## 2026-12-18 — 第二十二輪：開局前 AI 金鑰與劇本預檢 v0.9
+
+### 已完成
+- [x] 新增資料庫 migration `20261218160000_prestart_ai_story_preview_and_relay_access.sql`。
+- [x] 新增 service-role-only RPC `get_ai_story_preview_context`：允許副本 GM 在 `test_mode=true` 且狀態為 recruiting 時讀取目前可用劇本版本、公開劇本內容與獨立 GM 私有資料；不建立 Runtime、不改變副本狀態。
+- [x] Relay session 權限調整：recruiting 階段只允許測試副本 GM 為自己核發／使用／撤銷 Relay 憑證；玩家憑證仍只能在副本 active 且玩家已核准後使用。
+- [x] 新增 `POST /v1/story/preview`：Relay 伺服器以 service-role 取得完整劇本上下文，將內容交給選定模型預檢；模型必須精確回傳劇本標題、版本標籤與場景 key，才算預檢成功。
+- [x] 預檢 API 回傳只包含劇本標題、版本標籤、公開場景 key 與成功狀態；GM 私有資料不會回到瀏覽器。
+- [x] 網站 API Key 現在會經 HTTPS header `X-IR-Model-API-Key` 單次送至 Relay，供該次模型請求使用；不寫入資料庫、不保存到 Relay 對話或回應。刷新頁面／退出 AI 模式後即清除瀏覽器記憶體中的金鑰。
+- [x] 共用 Relay 支援 OpenAI-compatible 雲端 API 的明確 HTTPS host/path allowlist（OpenAI、OpenRouter、DeepSeek、Groq、Together、Fireworks、Mistral、Perplexity、xAI）；任意 URL、非 HTTPS、非標準路徑與未核准 host 一律拒絕，避免 Relay 變成 SSRF 代理。
+- [x] Ollama／LM Studio 使用 GM Relay 主機端設定的本地模型；Anthropic 原生、Gemini 原生與自訂協定尚未接入共用 Relay，介面已說明限制。
+- [x] 後續 `/v1/chat/completions` 會沿用該房間選定的 Provider、模型與 API Key，確保預檢通過後正式 AI GM 對話使用同一模型。
+- [x] 新增 Node 測試案例：預檢確實把完整 GM 私有上下文送到模型、瀏覽器回應不含私有真相、API Key 以 Bearer header 傳給模型供應商、未核准 host 會被拒絕；既有劇情聊天測試也驗證 API Key 與模型選擇有被沿用。
+- [x] README 更新開局前流程及安全界線。
+- [x] 資料庫實際驗證：目前 recruiting 的測試副本可取得 `story_preview_context_loaded`，版本為 `v0.7-dev`，GM 私有上下文存在；RPC ACL 確認 authenticated 無 EXECUTE、service_role 有 EXECUTE。
+- [x] 靜態語法檢查：Relay、Node 測試檔及網站 4 個 script blocks 均通過 parser；網站固定 DOM ID 無重複（327 個）。
+- [x] 本輪沒有建立 Runtime、加入玩家、開始副本或寫入劇情事件。
+
+### 尚未完成／限制
+- [ ] Relay 尚未部署到實際 GM 主機，`IR_SUPABASE_SECRET_KEY` 尚未配置；目前只驗證資料庫 RPC 與程式路徑，尚未真實連線雲端模型。
+- [ ] 尚未取得 GitHub Actions 的 `node --test` 實際執行結果；靜態 parser 不等於測試通過。
+- [ ] 尚未在瀏覽器實際輸入使用者 API Key、核發 recruiting GM Relay session 並完成真實預檢。
+- [ ] 雲端 Provider 目前只支援列出的 OpenAI-compatible host/path；Anthropic/Gemini 原生協定需另做 adapter。
+- [ ] 預檢選用最新符合條件的劇本版本；若預檢後作者更新劇本，開始時可能會選到更新版本，應在正式開局前重新預檢。
+- [ ] NPC 自主行動與場景移動仍待下一輪完成：目前既有 NPC 狀態提案可保存狀態／位置，但尚未有 action enum、場景相鄰驗證、NPC 初始 Runtime 狀態 seed 與行動審核流程。
+- [ ] 單人測試副本仍維持 recruiting/private/test_mode=true/max_players=1，沒有玩家席位，Runtime=0，proposal=0。
+- [ ] 戰鬥端到端仍為 0 / 13；本輪聚焦開局前劇本／模型連線。
+
+### 驗收界線
+- 資料庫預覽 RPC 回傳正確，只能證明 Relay 具備取得劇本的安全資料來源；未部署 Relay、未實際使用 API Key 與模型之前，不宣稱「使用者的金鑰已在瀏覽器成功讀取劇本」。
+- 真正驗收需：recruiting GM 核發自己 Relay session → 輸入雲端 API Key → 點選「開局前預檢」→ 模型回傳完全相符的 title/version/scene keys → 確認瀏覽器回應無 GM 私有資料 → 再開始副本及初始化 S0。
