@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1b"><title>副本進行中｜INFINITE REALM</title>
+<link rel="stylesheet" href="./styles/redesign.css">
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111b30;--line:#293d5d;--ink:#edf3ff;--muted:#a6b6d2;--gold:#edc77f;--blue:#8ebcff;--cyan:#83d8e7;--danger:#f08d9a;--green:#8ed6b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -8%,#243b68 0,transparent 34%),linear-gradient(180deg,#080d1b,#0b1426 60%,#080d1b);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans TC",sans-serif}
+a{color:var(--blue)}button{cursor:pointer;border:1px solid #61799f;background:#29456e;color:#fff;border-radius:9px;padding:9px 13px;font:inherit}button:hover{background:#3b5e8d}button:disabled{opacity:.5;cursor:not-allowed}
+header{position:sticky;top:0;z-index:5;background:#080d1bf0;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.head{max-width:1440px;margin:auto;padding:12px 22px;display:flex;align-items:center;gap:14px}.brand{font-weight:900;letter-spacing:.12em;color:var(--gold);text-decoration:none;margin-right:auto}.head a:not(.brand){text-decoration:none}
+main{max-width:1440px;margin:auto;padding:24px 22px 70px}.eyebrow{color:var(--gold);font-size:.75rem;letter-spacing:.16em;font-weight:800}.muted{color:var(--muted)}.hidden{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.75fr);gap:16px;align-items:start}.stack{display:grid;gap:14px}.panel{background:linear-gradient(145deg,#14213a,#0d1729);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 16px 40px #02061144}.panel h2,.panel h3{color:var(--gold);margin:0 0 10px}.panel h2{font-size:1.25rem}.panel h3{font-size:1.05rem}.hero{padding:22px;background:linear-gradient(120deg,#172746,#10192c 65%,#1c2940);border-color:#4d6386}.hero h1{font-size:clamp(25px,4vw,40px);margin:4px 0;color:#fff}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tag{display:inline-flex;border:1px solid #526783;border-radius:99px;padding:3px 10px;color:#cbd8eb;font-size:.78rem}.tag.live{border-color:#3e8068;color:var(--green)}.tag.test{border-color:#98794b;color:var(--gold)}
+select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid #405574;border-radius:8px;padding:10px;font:inherit}textarea{min-height:120px;resize:vertical}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:.88rem;color:#c5d2e8}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button.secondary{background:transparent}
+.event{padding:12px 0;border-bottom:1px solid #293d5d}.event:last-child{border-bottom:0}.event-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.event p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}.scene{padding:15px;border-radius:12px;background:#0b1729;border:1px solid #344866}.scene h3{margin:0 0 6px}.scene p{white-space:pre-wrap;margin:6px 0}
+.character{display:flex;gap:13px;align-items:flex-start}.portrait{width:74px;height:92px;flex:0 0 74px;object-fit:cover;border-radius:10px;border:1px solid #526783;background:#091426}.resource{margin:10px 0}.resource-top{display:flex;justify-content:space-between;font-size:.85rem}.track{height:9px;background:#27364b;border-radius:20px;overflow:hidden}.track i{display:block;height:100%;background:linear-gradient(90deg,#a53e52,#ef7881)}.track.mp i{background:linear-gradient(90deg,#315bb1,#73baff)}
+.combat{border:1px solid #344866;border-radius:12px;padding:14px;margin:12px 0;background:#0c1729}.map{display:grid;grid-template-columns:repeat(var(--cols,10),minmax(22px,1fr));gap:3px;margin-top:12px;max-width:100%;overflow:auto}.cell{aspect-ratio:1;min-width:22px;border:1px solid #263a56;background:#111e32;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.72rem;position:relative}.cell.ally{background:#17433d;border-color:#4d9a80}.cell.enemy{background:#512b3b;border-color:#a65b70}.cell.neutral{background:#39445b;border-color:#7384a4}.cell small{position:absolute;bottom:-1px;right:2px;font-size:8px;color:#fff}
+.notice{border-left:3px solid var(--gold);background:#252439;padding:12px 14px;border-radius:5px}.error{color:#ff9b9b}.success{color:var(--green)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091426;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:360px;overflow:auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}@media(max-width:560px){main{padding:15px 12px 50px}.head{padding:10px 13px}.panel{padding:14px}.character{gap:10px}.portrait{width:60px;height:78px;flex-basis:60px}}
+</style>
+</head>
+<body>
+<header><div class="head"><a class="brand" href="./index.html">INFINITE REALM</a><span class="muted">副本進行中</span><a href="./index.html">返回主網站 ↗</a></div></header>
+<main>
+<section id="loginGate" class="panel hidden"><h2>請先登入</h2><p class="muted">副本遊戲頁會使用主網站目前的登入狀態。請先登入，再返回此頁。</p><a href="./index.html#account">前往帳號中心</a></section>
+<section id="picker" class="panel hidden"><div class="eyebrow">ACTIVE OPERATIONS</div><h1>進行中的副本</h1><p class="muted">只列出你已核准加入、由你主持，或你有權觀察的進行中副本。</p><div id="instanceChoices">正在讀取…</div></section>
+<section id="game" class="hidden">
+ <div class="panel hero"><div class="row"><div><div class="eyebrow">INFINITE REALM · INSTANCE SESSION</div><h1 id="instanceTitle">載入副本中…</h1><p id="instanceDescription" class="muted"></p></div><div><span id="instanceStatus" class="tag live">進行中</span> <span id="instanceMode" class="tag">一般副本</span></div></div><div class="row"><small id="instanceMeta" class="muted"></small><button id="refreshAll" class="secondary">重新整理</button></div></div>
+ <div class="layout" style="margin-top:15px">
+  <div class="stack">
+   <section class="panel"><div class="row"><h2>當前場景</h2><span id="sceneRevision" class="tag">Runtime 尚未初始化</span></div><div id="currentScene" class="scene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></section>
+   <section class="panel"><div class="row"><h2>劇情紀錄</h2><span class="muted">僅顯示公開事件</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
+   <section class="panel" id="actionPanel"><h2>玩家行動</h2><p class="muted">描述角色想採取的行動。系統會將內容記錄為公開行動事件，交由 GM／AI GM 流程處理；此階段不會自行判定成功、擲骰或改寫角色數值。</p><div class="field"><label for="playerAction">行動描述</label><textarea id="playerAction" maxlength="4000" placeholder="例如：我先觀察走廊兩側，確認是否有新鮮的腳印或異常痕跡。"></textarea></div><div class="actions"><button id="submitAction">提交行動</button><span id="actionStatus" class="muted" aria-live="polite"></span></div></section>
+   <section class="panel"><div class="row"><h2>戰鬥與戰術地圖</h2><span class="muted">依資料庫戰鬥狀態顯示</span></div><div id="combatList"><p class="muted">正在讀取戰鬥…</p></div></section>
+  </div>
+  <aside class="stack">
+   <section class="panel"><h2>本場角色</h2><div id="characterPanel"><p class="muted">正在載入角色…</p></div></section>
+   <section class="panel"><h2>副本成員</h2><div id="memberList"><p class="muted">正在讀取…</p></div></section>
+   <section class="panel" id="gmPanel"><h2>GM／觀察員控制台</h2><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div></section>
+  </aside>
+ </div>
+</section>
+<p id="pageStatus" class="muted" role="status" aria-live="polite"></p>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+const db=createClient('https://rblbxkupztphkehhzojr.supabase.co','sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO');
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,storyContext=null;
+const params=new URLSearchParams(location.search),requestedId=params.get('instance');
+function statusText(s){return ({recruiting:'招募中',active:'進行中',ended:'已結束',draft:'草稿'})[s]||s||'未知';}
+function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'系統'})[k]||k||'系統';}
+function eventText(e){const p=e.payload||{};return p.message||p.user_message||p.ai_response||p.narration||p.text||p.content||p.summary||JSON.stringify(p);}
+function show(id){$(id).classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+function fail(message){$('pageStatus').textContent=message;$('pageStatus').className='error';}
+async function init(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!session?.user){show('loginGate');return;}
+ user=session.user;
+ const {data:profile,error:profileError}=await db.from('profiles').select('role,display_name').eq('id',user.id).single();
+ if(profileError)throw profileError;role=profile.role||'player';
+ await loadPicker();
+}
+async function loadPicker(){
+ const [membersRes,instancesRes]=await Promise.all([
+  db.from('instance_members').select('instance_id,status,member_role,character_id').eq('user_id',user.id),
+  db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at').eq('status','active').order('started_at',{ascending:false})
+ ]);
+ if(membersRes.error)throw membersRes.error;if(instancesRes.error)throw instancesRes.error;
+ const memberRows=membersRes.data||[],memberMap=new Map(memberRows.map(m=>[m.instance_id,m]));
+ const visible=(instancesRes.data||[]).filter(i=>i.gm_id===user.id||['admin','super_admin'].includes(role)||['approved','active','joined'].includes(memberMap.get(i.id)?.status));
+ const target=$('instanceChoices');
+ if(!visible.length){target.innerHTML='<p class="muted">目前沒有你可進入或觀察的進行中副本。</p>';show('picker');return;}
+ target.innerHTML=visible.map(i=>'<article class="combat"><div class="row"><b>'+esc(i.title)+'</b><span class="tag live">'+statusText(i.status)+'</span></div><p class="muted">'+esc(i.description||'尚無副本簡介')+'</p><div class="row"><small class="muted">'+(i.test_mode?'開發者測試副本':'一般副本')+'｜名額 '+esc(i.max_players)+'</small><button type="button" data-enter="'+esc(i.id)+'">進入副本</button></div></article>').join('');
+ target.querySelectorAll('[data-enter]').forEach(b=>b.addEventListener('click',()=>openInstance(b.dataset.enter)));
+ show('picker');
+}
+async function openInstance(id){
+ $('pageStatus').textContent='正在載入副本工作區…';hide('picker');
+ const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at,scenario_entry_id').eq('id',id).single();
+ if(error)throw error;if(!i||i.status!=='active')throw new Error('此副本目前不是進行中狀態。');
+ instance=i;isGm=i.gm_id===user.id||['admin','super_admin'].includes(role);
+ const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
+ if(memberError)throw memberError;membership=m;
+ if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
+ $('instanceTitle').textContent=i.title;$('instanceDescription').textContent=i.description||'此副本尚未提供簡介。';
+ $('instanceMode').textContent=i.test_mode?'開發者測試副本':'一般副本';$('instanceMode').classList.toggle('test',!!i.test_mode);
+ $('instanceStatus').textContent=statusText(i.status);$('instanceMeta').textContent='副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(isGm?'GM／管理觀察視角':'玩家視角');
+ if(membership?.character_id){
+  const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character').eq('id',membership.character_id).maybeSingle();
+  if(charError)throw charError;character=c;
+ }else character=null;
+ show('game');$('actionPanel').classList.toggle('hidden',!membership||membership.member_role!=='player'||membership.status!=='approved');
+ $('gmPanel').classList.toggle('hidden',!isGm);
+ await refreshAll();
+}
+function renderCharacter(){
+ const target=$('characterPanel');
+ if(!character){target.innerHTML='<p class="muted">'+(isGm?'目前以觀察員身分查看，沒有綁定角色。':'此副本尚未綁定角色。')+'</p>';return;}
+ const d=character.character_data||{},ds=d.derived_stats||{},name=d.cname||d.name||d.character_name||'未命名角色';
+ const read=(k)=>ds[k]??d[k]?.value??d[k]??'—',hp=read('current_hp'),maxHp=read('max_hp'),mp=read('current_mp'),maxMp=read('max_mp');
+ const pct=(v,m)=>Number(m)>0?Math.max(0,Math.min(100,Number(v)/Number(m)*100)):0;
+ const portrait=character.portrait_path?'<img class="portrait" src="'+esc(character.portrait_path)+'" alt="角色立繪">':'<div class="portrait" aria-hidden="true"></div>';
+ target.innerHTML='<div class="character">'+portrait+'<div><b>'+esc(name)+'</b><p class="muted">'+esc([d.race||d.crace,d.class||d.cclass].filter(Boolean).join(' · '))+'</p><span class="tag">'+(character.is_test_character?'臨時測試角色':'正式角色')+'</span></div></div><div class="resource"><div class="resource-top"><b>HP</b><span>'+esc(hp)+' / '+esc(maxHp)+'</span></div><div class="track"><i style="width:'+pct(hp,maxHp)+'%"></i></div></div><div class="resource"><div class="resource-top"><b>MP</b><span>'+esc(mp)+' / '+esc(maxMp)+'</span></div><div class="track mp"><i style="width:'+pct(mp,maxMp)+'%"></i></div></div><p class="muted">角色資料以本場副本綁定的 character_id 為準，不會用正式角色查詢結果覆蓋臨時角色。</p>';
+}
+function renderScene(ctx){
+ const target=$('currentScene'),rt=ctx.runtime||{},scene=rt.scene||{},pv=ctx.scenario?.player_visible||{};
+ $('sceneRevision').textContent=rt.current_scene_key?'場景 '+rt.current_scene_key+'｜版本 '+(rt.revision??'—'):'Runtime 尚未初始化';
+ if(!rt.current_scene_key){target.innerHTML='<p class="muted">GM 尚未初始化劇情 Runtime。請由 GM 在副本大廳完成 S0 初始化。</p>';return;}
+ const title=scene.title||scene.name||rt.current_scene_key,body=scene.description||scene.content||scene.narrative||scene.text||'目前場景尚未提供公開描述。';
+ target.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>';
+ const objectives=Array.isArray(pv.objectives)?pv.objectives:[];
+ $('objectiveList').innerHTML=objectives.length?'<h3 style="margin:14px 0 6px">公開目標</h3>'+objectives.map(o=>'<p class="muted">◇ '+esc(o.title||o.name||o.description||o.key||'目標')+'</p>').join(''):'';
+}
+function renderEvents(events){
+ const target=$('storyEvents');
+ if(!events?.length){target.innerHTML='<p class="muted">尚無公開劇情事件。</p>';return;}
+ target.innerHTML=[...events].reverse().map(e=>'<article class="event"><div class="event-head"><b>'+actorLabel(e.actor_kind)+'</b><span>'+esc(e.event_type)+'</span><span>'+new Date(e.created_at).toLocaleString()+'</span></div><p>'+esc(eventText(e))+'</p></article>').join('');
+}
+async function loadStory(){
+ const {data,error}=await db.rpc('get_player_instance_story_context',{p_instance_id:instance.id});
+ if(error)throw error;storyContext=data;
+ if(data?.status==='story_context_loaded'){renderScene(data);renderEvents(data.recent_events||[]);}
+ else if(data?.status==='story_runtime_not_initialized'){ $('sceneRevision').textContent='Runtime 尚未初始化';$('currentScene').innerHTML='<p class="muted">GM 尚未初始化劇情 Runtime。副本已開始，但尚未建立可供玩家閱讀的場景狀態。</p>';renderEvents([]);}
+ else $('currentScene').textContent='目前沒有可讀取的劇情狀態。';
+ if(isGm&&instance.test_mode){
+  const {data:gmData,error:gmError}=await db.rpc('get_ai_story_context',{p_instance_id:instance.id,p_user_id:user.id});
+  if(gmError){$('gmRuntime').innerHTML='<p class="error">'+esc(gmError.message)+'</p>';}
+  else if(gmData?.status==='story_context_loaded'){
+   $('gmRuntime').innerHTML='<p class="success">GM 私有上下文已載入｜Runtime 版本 '+esc(gmData.runtime?.revision??'—')+'</p><details><summary>檢視 GM 私有上下文（僅管理視角）</summary><pre>'+esc(JSON.stringify(gmData.runtime?.gm_context||{},null,2))+'</pre></details>';
+  }else $('gmRuntime').innerHTML='<p class="muted">GM Runtime 狀態：'+esc(gmData?.status||'未初始化')+'</p>';
+ }
+}
+async function loadMembers(){
+ const {data,error}=await db.from('instance_members').select('user_id,member_role,status,character_id').eq('instance_id',instance.id);
+ if(error){$('memberList').innerHTML='<p class="muted">成員清單依資料庫權限不可讀取。</p>';return;}
+ const rows=data||[];$('memberList').innerHTML=rows.length?rows.map(m=>'<div class="event"><b>'+esc(m.member_role==='player'?'玩家':'GM')+'</b><span class="tag">'+esc(m.status)+'</span>'+(m.user_id===user.id?' <span class="success">（你）</span>':'')+'</div>').join(''):'<p class="muted">尚無副本成員。</p>';
+}
+async function loadCombat(){
+ const target=$('combatList');
+ const {data:encs,error}=await db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,elapsed_game_seconds,grid_cell_meters').eq('instance_id',instance.id).order('created_at',{ascending:false});
+ if(error){target.innerHTML='<p class="muted">戰鬥資料目前不可讀取：'+esc(error.message)+'</p>';return;}
+ if(!encs?.length){target.innerHTML='<p class="muted">目前沒有與此副本連結的戰鬥遭遇。</p>';return;}
+ const {data:parts,error:partsError}=await db.from('combat_participants').select('encounter_id,character_id,side,turn_order,is_active,current_action_points,max_action_points,characters(character_data)').in('encounter_id',encs.map(e=>e.id));
+ const {data:positions}=await db.from('combat_unit_positions').select('encounter_id,character_id,x,y').in('encounter_id',encs.map(e=>e.id));
+ if(partsError){target.innerHTML='<p class="error">戰鬥單位載入失敗：'+esc(partsError.message)+'</p>';return;}
+ target.innerHTML=encs.map(e=>{
+  const ps=(parts||[]).filter(p=>p.encounter_id===e.id),pos=(positions||[]).filter(p=>p.encounter_id===e.id);
+  const maxX=Math.max(9,...pos.map(p=>Number(p.x)||0)),maxY=Math.max(7,...pos.map(p=>Number(p.y)||0)),cols=Math.min(16,maxX+1),rows=Math.min(12,maxY+1);
+  let cells='';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const p=pos.find(q=>Number(q.x)===x&&Number(q.y)===y),unit=p&&ps.find(q=>q.character_id===p.character_id),d=unit?.characters?.character_data||{},label=d.cname||d.name||'單位';
+   cells+='<div class="cell '+(unit?.side==='ally'?'ally':unit?.side==='enemy'?'enemy':'neutral')+'" title="'+esc(label)+'">'+(unit?esc(label.slice(0,2)):'')+'</div>';
+  }
+  return '<article class="combat"><div class="row"><b>'+esc(e.title||'未命名遭遇')+'</b><span class="tag">'+esc(e.status)+'</span></div><p class="muted">第 '+esc(e.round_number||0)+' 回合｜遊戲時間 '+esc(e.elapsed_game_seconds||0)+' 秒｜每格 '+esc(e.grid_cell_meters||1)+' 公尺｜'+ps.length+' 個單位</p><div class="map" style="--cols:'+cols+'">'+cells+'</div><p class="muted">我方／友方為青綠色，敵方為暗紅色。此版先提供戰場讀取與位置檢視，移動、施法及 AP 行動控制會在下一階段接入既有伺服器結算流程。</p></article>';
+ }).join('');
+}
+async function refreshAll(){
+ if(refreshBusy)return;refreshBusy=true;
+ try{await Promise.all([loadStory(),loadMembers(),loadCombat()]);renderCharacter();}
+ finally{refreshBusy=false;}
+}
+$('submitAction').addEventListener('click',async()=>{
+ const message=$('playerAction').value.trim();if(!message)return;
+ const button=$('submitAction');button.disabled=true;$('actionStatus').textContent='正在提交…';
+ try{
+  const {data,error}=await db.rpc('submit_instance_player_action',{p_instance_id:instance.id,p_message:message,p_request_id:crypto.randomUUID()});
+  if(error)throw error;
+  $('playerAction').value='';$('actionStatus').textContent='已記錄行動（事件 #'+(data?.event_id??'—')+'）。等待 GM／AI GM 處理。';$('actionStatus').className='success';
+  await loadStory();
+ }catch(e){$('actionStatus').textContent=e.message||String(e);$('actionStatus').className='error';}
+ finally{button.disabled=false;}
+});
+$('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err)});});
+async function boot(){
+ try{
+  await init();
+  if(requestedId&&user){hide('picker');await openInstance(requestedId);}
+ }catch(e){fail(e.message||String(e));if(user&&!instance)show('picker');}
+}
+boot();
+</script>
+</body></html>
