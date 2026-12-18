@@ -169,7 +169,11 @@ async function serviceSupabaseRequest(config, path, options = {}) {
       method: options.method || "GET",
       headers: {
         apikey: config.serviceRoleKey,
-        authorization: `Bearer ${config.serviceRoleKey}`,
+        // Opaque sb_secret keys are API keys, not JWTs: send them only via apikey.
+        // Legacy service_role keys are JWTs and may also be sent as Authorization.
+        ...(config.serviceRoleKey.startsWith("eyJ")
+          ? { authorization: `Bearer ${config.serviceRoleKey}` }
+          : {}),
         accept: "application/json",
         ...(options.body ? { "content-type": "application/json" } : {}),
       },
