@@ -219,7 +219,7 @@ function renderMap(){
  const seen=new Set(isWorld?(explored.world||[]):((explored.regions||{})[regionKey]||[]));
  const tiles=new Map((Array.isArray(map.tiles)?map.tiles:[]).map(t=>[mapCoordKey(t.x,t.y),t]));
  const locations=Array.isArray(map.locations)?map.locations:[];
- const pos=state.current_position||{};
+ const pos=isWorld?(map.current_position||{x:-1,y:-1}):(state.current_position||{});
  let html='';
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,known=!isWorld||seen.has(key)||isCurrent;
@@ -229,7 +229,7 @@ function renderMap(){
   html+='<div class="world-cell '+(!known?'fog ':'')+(isCurrent?'current ':'')+(loc?'location':'')+'" title="'+esc(label)+'">'+glyph+'</div>';
  }
  root.style.setProperty('--cols',cols);root.innerHTML=html;
- const visibleLocations=locations.filter(l=>!isWorld||l.discovered===true||seen.has(mapCoordKey(l.x,l.y)));
+ const visibleLocations=locations.filter(l=>isWorld?(l.discovered===true||seen.has(mapCoordKey(l.x,l.y))):(l.discovered===true||(Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y))));
  $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map(l=>'<span class="location-chip">'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</span>').join(''):'<span class="muted">尚無已發現的重要地點。</span>';
 }
 function validateMapState(state){
