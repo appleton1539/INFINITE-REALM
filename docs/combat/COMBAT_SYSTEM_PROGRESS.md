@@ -833,3 +833,30 @@
 - 前端在玩家收到 AI 回覆時，若有劇情更新提案，會提示「已送交 GM 審核」；不顯示提案內容。
 - 再次執行靜態 parser：Relay server、Node test file、網站 4 個 inline script blocks 均無語法錯誤；321 個固定 DOM IDs 無重複。
 - 最新 Pages build 對應 commit `3823f5f`，查詢時仍在執行中；此 workflow 是 Pages 部署，不代表 `node --test` 已執行。Node tests 結果仍待取得。
+
+
+## 2026-12-18 — 劇本設計 v0.6：場景、NPC、道具與敵方草案
+
+### 本輪完成
+- [x] 建立玩家安全版劇本文件 `docs/story/ASHES_OBSERVATORY_PLAYER_SAFE_DESIGN.md`，補足六個場景的玩家可見描述、可互動物件、任務目標、敘事基調與道具外觀。
+- [x] 在 Supabase 私有 `scenario_gm_secrets` 擴充 GM 劇本至 v0.6；公開 GitHub 文件不保存事故真相、NPC 私有動機、怪物弱點或隱藏結局。
+- [x] 重要 NPC 私有設定：林澈、站務 AI「穹燈」、值班主管羅文嶽、醫療官周以寧、天文觀測員陳雨川。包含個性、價值觀、恐懼／目標、說話方式、已知與未知資訊、關係變化及揭露條件。
+- [x] 核心主線分成進站、追查、核心、撤離四幕；補充玩家可選擇的調查順序、救援分支、非戰鬥通關方式及證據強度限制。
+- [x] 設計道具：星核記錄匣、醫療診斷資料匣、備用電力芯、維修權限識別牌、主管語音紀錄、緊急信標。尚未建立正式背包物品者明確標記為劇情道具，不得假裝取得正式 item。
+- [x] 設計 D-07 環域防衛機與 M-04 維修微型機群，以及非生物異常「七脈訊號殘響」。本次單人測試只啟用一台 D-07；M-04 不加入 encounter。
+- [x] D-07 初步屬性提案 STR12／DEX10／CON13／INT11／WIS10／CHA8／WIL12／LUK8，依角色公式估算 HP85、MP65；明確標示尚未建成正式敵方資料、尚未核准攻擊／命中／傷害規格，不可直接進入真實傷害結算。
+- [x] Relay system prompt 加強防劇透限制：不描述未抵達場景、未登場 NPC、未觸發怪物能力／弱點、未取得道具內容或未解鎖結局；玩家猜中或要求劇透不構成解鎖；GM rationale 不可進入 narration。
+- [x] Node 測試增加防劇透 prompt assertions。
+- [x] DB 驗證：劇本版本仍為 draft；私有 GM context 已包含 v0.6、NPC／場景／道具／怪物資料；`scenario_gm_secrets` authenticated SELECT 權限仍為 false；公開劇本內容未包含 `private_truth` 或 `actual_truth` 欄位。
+- [x] Supabase changelog 檢查：本輪只更新既有 draft JSON 資料，未新增 schema；未涉及 2026-12 的 CLI v3 遠端執行變更。
+
+### 尚未完成／注意事項
+- [ ] D-07 屬性只是依現有角色 HP／MP 公式推估的設計提案，仍需對照完整戰鬥 NPC schema、命中、防禦、武器與 AP 規則後才能正式建檔。
+- [ ] M-04 與七脈訊號殘響是後續／環境設計，未加入目前 encounter。
+- [ ] 劇情道具尚未轉成正式 inventory items；沒有正式 item definition 前不執行背包、消耗或效果結算。
+- [ ] 目前防劇透主要由私有資料分層與 Relay system prompt 約束；仍須透過真實模型對話測試各種誘導劇透、NPC 越權知情與跳關情境。
+- [ ] 劇本版本仍為 draft，未發布；測試 instance 未啟動，沒有建立 Runtime 或戰鬥 encounter。
+- [ ] Relay 尚未部署及設定 server-side Supabase secret，故真實 AI E2E 尚未執行。
+
+### 公開文件安全聲明
+GitHub repository 為 public。所有公開文件只記錄玩家可見資料與開發狀態；任何可導致劇透的真相、NPC 私有動機、怪物數值／弱點與隱藏結局，必須留在受 RLS 保護的 Supabase 私有 GM 資料，不得提交至公開 repository。
