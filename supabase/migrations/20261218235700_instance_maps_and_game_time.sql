@@ -184,8 +184,9 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
-declare v_delta bigint;
-declare v_total bigint;
+declare
+  v_delta bigint;
+  v_total bigint;
 begin
   v_delta := greatest(coalesce(new.elapsed_game_seconds,0)-coalesce(old.elapsed_game_seconds,0),0);
   if v_delta>0 and new.instance_id is not null then
