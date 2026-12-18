@@ -258,3 +258,43 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  body.sidebar-collapsed .site-sidebar .nav-icon{font-size:1.12rem}
  body.sidebar-collapsed .site-sidebar .nav-group{gap:6px}
 }
+
+
+/* Consistent functional workspaces for character, scenario and account pages. */
+#character>.card,#submit>.card,#account>.card,#training>.card,#economy>.card{padding:clamp(18px,2.5vw,28px);margin:18px 0}
+#character>.card h3,#submit>.card h3,#account>.card h3,#training>.card h3,#economy>.card h3{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--ir-line-soft)}
+#character>.card h3:before,#submit>.card h3:before,#account>.card h3:before{content:"✧";color:var(--ir-gold);font-size:.9rem}
+.app-main .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.app-main .field{min-width:0}
+.app-main .field label{display:block;margin-bottom:7px;color:#d5e0ef;font-size:.82rem;font-weight:650}
+.app-main .field small,.app-main .field .muted{color:#93a8c4;font-size:.72rem;line-height:1.65}
+.app-main input:not([type=checkbox]):not([type=radio]),.app-main select,.app-main textarea{width:100%;max-width:100%;min-height:43px;padding:10px 12px;background:#091426;border:1px solid #354d6e;border-radius:9px;color:#edf3ff;font:inherit;font-size:.87rem}
+.app-main textarea{min-height:112px;resize:vertical;line-height:1.7}
+.app-main input::placeholder,.app-main textarea::placeholder{color:#7186a4}
+.app-main input[type=file]{padding:8px}
+.app-main input[type=checkbox],.app-main input[type=radio]{accent-color:#d7b779}
+.app-main .wide{grid-column:1/-1}
+.app-main .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.app-main button:not(.nav button):not(.sidebar-toggle):not(.home-feature-card):not(.hub-facility){min-height:40px;padding:9px 15px}
+.app-main button.secondary,.app-main .btn.secondary{background:#172943;border-color:#425a7c;color:#dce7f6}
+#myCharacterContent>.card,#publicCharacters>.card,#scriptlist>.card,#instanceLobbyList>.card,#spellCatalog>.card,#techniqueCatalog>.card,#statusCatalogList>.card{padding:18px;border-color:#354d6e;background:linear-gradient(145deg,#172741,#101a2c)}
+#publicCharacters img,#myCharacterContent img{max-width:100%;height:auto;object-fit:contain;border-radius:12px}
+#publicCharacters .card h3,#scriptlist .card h3,#instanceLobbyList .card h3{color:#ead9b8}
+#instanceLobbyList .card{position:relative}
+#account .account-session{padding:18px;border-radius:13px;background:#0c1729;border:1px solid #3d5c58}
+#account .session-identity{color:#e3ebf7;overflow-wrap:anywhere}
+#account .wallet-summary{gap:10px}
+#account .wallet-currency,#economy .wallet-currency{padding:16px;border-radius:12px;background:linear-gradient(145deg,#1d304c,#101a2d);border:1px solid #3a5272}
+#account .wallet-currency small,#economy .wallet-currency small{color:#aabbd2}
+#account .wallet-currency b,#economy .wallet-currency b{color:#f0d49a}
+#character details,#training details,#account details{border:1px solid #344b6b;border-radius:10px;padding:12px;background:#0c1729}
+#character summary,#training summary,#account summary{cursor:pointer;color:#e3d3b1}
+#submit .notice,#character .notice{margin:14px 0}
+#characterRules .rulebook-toc a,#characterRules .rulebook-results a{color:#d7e5f8}
+@media(max-width:760px){
+ .app-main .fields{grid-template-columns:1fr}
+ .app-main .wide{grid-column:auto}
+ #character>.card,#submit>.card,#account>.card,#training>.card,#economy>.card{padding:16px}
+ .app-main .actions{display:grid;grid-template-columns:1fr}
+ .app-main .actions button{width:100%}
+}
