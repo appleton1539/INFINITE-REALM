@@ -99,3 +99,19 @@ If no eligible worker remains, pause that AI task and notify the GM. Do not sile
 - It does not implement this worker protocol, Supabase JWT validation, pairing, task leasing, heartbeat, revocation, GM story context, action execution, or AI check-suggestion creation.
 - The proposed worker CLI cannot connect to the game until the coordinator endpoints above exist.
 - No production migration or formal-instance feature flag should be enabled until the security and E2E milestones pass.
+
+
+## 10. Database foundation status (2026-12-19)
+
+The first private database layer is now applied and included in PR #20:
+
+- `private.ai_workers`: owner-bound Worker identity, provider metadata, capability allowlist, hashed credential and revocation state.
+- `private.ai_worker_pairing_codes`: one-time pairing-code hash, instance/owner scope, expiry and failed-attempt counter.
+- `private.ai_worker_instance_grants`: per-instance role allowlist and explicit GM-private-context grant.
+- `private.ai_worker_jobs`: queued/leased/completed/failed/cancelled task state, lease hash/expiry, bounded retries and idempotency key.
+- `private.ai_worker_job_results`: one JSON draft per job with pending/accepted/rejected review status.
+- `private.ai_worker_events`: audit events for worker lifecycle and job lifecycle.
+
+All six tables are in the non-exposed `private` schema, have RLS enabled, have no direct policies, and grant no table privileges to `anon`, `authenticated`, or `service_role`. Credential, pairing and lease values are represented as 32-byte hashes. No provider API keys are stored in Supabase.
+
+**This is a schema foundation only.** Pairing RPCs, Worker gateway/Edge Functions, lease operations, GM grant/revoke UI, output validation and live Worker execution remain pending. The local Worker CLI must not be connected to the game coordinator until those endpoints are implemented and tested.
