@@ -1,6 +1,6 @@
 # INFINITE REALM Local AI Relay (development)
 
-This is the first, local-only inference bridge between the INFINITE REALM development workflow and Ollama. It is deliberately **not** the production game Relay yet.
+This is the first, local-only inference bridge for testing the Ollama model. It is deliberately **not** the production game Relay yet.
 
 ## Requirements
 
@@ -15,23 +15,19 @@ From the repository root:
 
 ```powershell
 Copy-Item ai-relay/.env.example ai-relay/.env
-$token = -join ((1..64) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
-(Get-Content ai-relay/.env -Raw).Replace('replace_with_64_hex_characters', $token) | Set-Content ai-relay/.env
-```
-
-Set-Content may add a UTF-8 BOM on older Windows PowerShell. The current server does not parse .env automatically; export the values into the current PowerShell session instead:
-
-```powershell
-$env:IR_RELAY_TOKEN = $token
-$env:IR_RELAY_HOST = '127.0.0.1'
-$env:IR_RELAY_PORT = '8787'
-$env:OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
-$env:OLLAMA_MODEL = 'hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M'
-$env:ALLOWED_ORIGINS = 'https://appleton1539.github.io'
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$token = -join ($bytes | ForEach-Object { $_.ToString('x2') })
+$path = 'ai-relay/.env'
+$content = Get-Content $path -Raw
+$content = $content.Replace('replace_with_64_hex_characters', $token)
+[System.IO.File]::WriteAllText((Resolve-Path $path), $content, [System.Text.UTF8Encoding]::new($false))
 node ai-relay/server.mjs
 ```
 
-Keep this PowerShell window open while testing. The secret token is only held in the environment; never commit it or put it in the website.
+Keep this PowerShell window open while testing. The server reads `ai-relay/.env` automatically. The token is a local development secret; never commit it or put it in the website.
 
 ## Smoke test (a second PowerShell window)
 
