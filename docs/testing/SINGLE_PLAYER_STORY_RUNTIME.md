@@ -16,6 +16,7 @@ Migration：
 - `20261218180000_strengthen_zero_reward_currency_guard.sql`
 - `20261218183000_make_story_initialization_non_destructive.sql`
 - `20261218190000_isolate_gm_scenario_secrets_from_published_entries.sql`
+- `20261218193000_allow_private_draft_scripts_in_developer_test_runtime.sql`
 
 新增：
 - `instances.test_mode`：開發者測試標記；測試副本必須 `max_players=1`，且只能在仍為 draft 時變更。
@@ -106,3 +107,11 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 - 公開內容已放入 `content_md` 與 `structured_data.player_visible`。
 - GM 隱藏真相、4 條線索、1 名 NPC 與單人替代路徑已獨立放入 `scenario_gm_secrets`。
 - 尚未建立 test-mode instance；由於版本未發布，`start_ai_story_runtime` 目前應拒絕初始化。
+
+## 測試副本草稿（2026-12-18）
+
+- Instance ID：`13b2168c-fd3f-45d8-9508-c75255b14a24`
+- 狀態：`draft`，`visibility=private`，`test_mode=true`，`max_players=1`，時長 6 小時。
+- 綁定劇本 Entry：`35ada177-b456-424d-91db-6e5ed2ecbe3a`。
+- 目前沒有玩家成員、尚未啟動，故沒有 story runtime row。
+- 開發者測試模式現在允許 Relay 固定 draft/review/published 版本；這些資料不會因測試用途而被公開發布。
