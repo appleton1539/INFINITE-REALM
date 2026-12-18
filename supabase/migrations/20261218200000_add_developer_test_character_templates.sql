@@ -254,15 +254,3 @@ on conflict (scenario_entry_id, template_key) do update set
   character_data=excluded.character_data,
   is_active=true,
   updated_at=now();
-
-create or replace function public.create_developer_test_character(
-  p_instance_id uuid,
-  p_template_key text
-)
-returns jsonb
-language sql
-security invoker
-set search_path = ''
-as $function$
-  select private.ir_create_developer_test_character(p_instance_id, p_template_key);
-$function$;
