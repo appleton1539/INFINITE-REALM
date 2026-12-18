@@ -476,7 +476,7 @@ footer .wrap{line-height:1.9}
 <div class="card" id="developerTestCharacterPanel" style="display:none;margin:16px 0;border-color:#8b7046">
  <span class="tag">DEVELOPER TEST｜單人副本</span>
  <h3 id="developerTestCharacterTitle">開發者測試角色選擇</h3>
- <p class="muted">此測試副本一次只允許一名玩家。請選擇一名測試角色；系統會為你的帳號建立獨立角色資料並直接登記席位。帳號必須尚未持有其他角色，且本測試不發放任何獎勵。</p>
+ <p class="muted">此測試副本一次只允許一名玩家。請選擇系統提供的臨時測試角色；角色資料只屬於本次副本，不會取代、修改或占用你的正式角色。本測試不發放任何正式獎勵。</p>
  <div id="developerTestCharacterChoices" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
  <p id="developerTestCharacterStatus" class="muted" aria-live="polite"></p>
 </div>
@@ -2212,11 +2212,11 @@ async function loadDeveloperTestPlayerOptions(){
   select.innerHTML='<option value="">請選擇玩家帳號</option>'+players.map(player=>{
    const name=player.display_name||'未設定暱稱';
    const email=player.email||'未提供電子郵件';
-   const state=player.has_character?(player.is_authorized?'已有角色（已授權，可撤銷）':'已有角色（不可授權）'):(player.is_authorized?'已授權':'可進行測試');
-   const disabled=player.has_character&&!player.is_authorized;
+   const state=(player.account_role||'帳號')+'｜'+(player.has_character?'已有正式角色':'尚無正式角色')+'｜'+(player.is_authorized?'已授權':'可授權');
+   const disabled=false;
    return '<option value="'+safe(player.user_id)+'" '+(disabled?'disabled':'')+'>'+safe(name)+'｜'+safe(email)+'｜'+state+'</option>';
   }).join('');
-  if(status)status.textContent='已載入 '+players.length+' 個普通玩家帳號；已有角色的帳號會停用，無法選取。';
+  if(status)status.textContent='已載入 '+players.length+' 個註冊帳號；是否已有正式角色不影響測試授權。';
  }catch(error){
   select.innerHTML='<option value="">玩家名單載入失敗</option>';
   if(status)status.textContent='載入玩家名單失敗：'+(error?.message||String(error));
@@ -2237,7 +2237,7 @@ async function setDeveloperTestAccess(enabled){
   await loadDeveloperTestPlayerOptions();
   const refreshed=el('developerTestAccessPlayerSelect');
   if(refreshed)refreshed.value=userId;
-  if(status)status.textContent=enabled?'已授權此普通玩家帳號。對方重新整理副本大廳後即可選擇角色。':'已撤銷此玩家的測試副本存取權。';
+  if(status)status.textContent=enabled?'已授權此帳號。對方重新整理副本大廳後即可選擇臨時測試角色。':'已撤銷此帳號的測試副本存取權。';
  }catch(error){
   if(status)status.textContent='更新授權失敗：'+(error?.message||String(error));
  }finally{
@@ -2251,7 +2251,7 @@ async function loadDeveloperTestCharacterPicker(){
  const panel=el('developerTestCharacterPanel'),choices=el('developerTestCharacterChoices'),status=el('developerTestCharacterStatus');
  if(!panel||!choices)return;
  panel.style.display='none';
- if(!currentUser||currentRole!=='player')return;
+ if(!currentUser||!['player','gm','admin','super_admin'].includes(currentRole))return;
  try{
   const {data,error}=await db.rpc('get_developer_test_character_templates',{p_instance_id:IR_DEVELOPER_TEST_INSTANCE_ID});
   if(error)throw error;
@@ -2278,15 +2278,14 @@ async function loadDeveloperTestCharacterPicker(){
    const key=button.getAttribute('data-dev-test-template');
    const template=templates.find(t=>t.template_key===key);
    if(!template)return;
-   if(!confirm('確定選擇「'+template.display_name+'｜'+template.role_title+'」？選擇後會建立你的角色並占用本副本唯一玩家席位。'))return;
+   if(!confirm('確定選擇「'+template.display_name+'｜'+template.role_title+'」作為本次測試的臨時角色？不會影響你的正式角色，並會占用本副本唯一玩家席位。'))return;
    choices.querySelectorAll('button').forEach(b=>b.disabled=true);
-   if(status)status.textContent='正在建立角色與登記玩家席位…';
+   if(status)status.textContent='正在建立臨時測試角色並加入副本…';
    try{
     const {data:created,error:createError}=await db.rpc('create_developer_test_character',{p_instance_id:IR_DEVELOPER_TEST_INSTANCE_ID,p_template_key:key});
     if(createError)throw createError;
-    if(status)status.textContent='角色建立成功：'+(created?.character_name||template.display_name)+'。已送出唯一玩家席位申請，等待 GM 核准後才能開始副本。';
+    if(status)status.textContent='臨時測試角色「'+(created?.character_name||template.display_name)+'」已建立並加入副本，可由 GM 開始測試。正式角色資料不會受到影響。';
     panel.style.display='block';
-    await loadMyCharacter();
     await loadInstanceLobby();
    }catch(error){
     if(status)status.textContent='角色建立失敗：'+(error?.message||String(error));
@@ -2295,7 +2294,7 @@ async function loadDeveloperTestCharacterPicker(){
   }));
  }catch(error){
   choices.innerHTML='';
-  if(status)status.textContent='目前無法選擇測試角色：'+(error?.message||String(error))+'。若帳號已有角色，請使用尚未建立角色的一般玩家測試帳號。';
+  if(status)status.textContent='目前無法選擇臨時測試角色：'+(error?.message||String(error))+'。請確認管理員已授予此帳號測試副本權限。';
   panel.style.display='block';
  }
 }
