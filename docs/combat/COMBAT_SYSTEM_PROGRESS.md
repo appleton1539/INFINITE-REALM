@@ -754,3 +754,13 @@
 - [x] 驗證目前測試副本仍為 recruiting/private/test_mode=true，玩家席位 0、runtime 0。
 - [ ] 尚未使用真實瀏覽器帳號點擊角色卡片；尚未完成實際 GM 核准與 start flow。
 - [ ] Node/HTML 靜態解析通過不等於 GitHub Pages 已部署或瀏覽器 E2E 通過。
+
+### 第十七輪 Allowlist 安全收尾
+- [x] 新增 `developer_test_instance_access`，RLS enabled，anon/authenticated 無直接表格讀寫權限。
+- [x] 新增 `set_developer_test_instance_access`，只有副本 GM 或 admin/super_admin 可授權／撤銷普通 player；目標帳號需無既有角色。
+- [x] 範本清單 RPC 與角色建立 RPC 均檢查 allowlist；未授權帳號只取得 unavailable，不會讀到範本資料。
+- [x] 前端 GM 管理區新增玩家 UUID 授權與撤銷介面；super_admin 可管理自己建立的測試副本，但不能作為玩家加入。
+- [x] rollback-only SQL 完整模擬授權、讀取四名角色、建立 pending character/membership、super_admin 審核、玩家讀取 approved 狀態；結果全通過。
+- [x] rollback 後驗證 access rows=0、test characters=0、memberships=0、runtime=0；未留下測試資料。
+- [x] Security Advisor 未新增 authenticated SECURITY DEFINER 警告；allowlist 表為 RLS enabled/no policy，屬刻意 service_role-only 設計。
+- [ ] 尚未由真實瀏覽器登入測試帳號進行授權與選角；尚未部署後驗收。
