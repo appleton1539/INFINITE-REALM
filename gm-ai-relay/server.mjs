@@ -493,7 +493,7 @@ export function createRelayServer(config) {
     }
     if (req.method !== "POST" || ![
       "/v1/chat/completions", "/v1/session/reset", "/v1/actions/execute",
-      "/v1/story/initialize", "/v1/story/state", "/v1/story/finish"
+      "/v1/story/initialize", "/v1/story/state", "/v1/story/finish", "/v1/story/secrets"
     ].includes(path)) {
       return json(res, 404, { error: "Not found" }, cors);
     }
@@ -530,6 +530,24 @@ export function createRelayServer(config) {
         if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can reset shared AI memory" }, cors);
         sharedHistory.splice(0, sharedHistory.length, systemMessage);
         return json(res, 200, { ok: true, message: "Shared AI conversation reset" }, cors);
+      }
+      if (path === "/v1/story/secrets") {
+        if (identity.memberRole !== "gm") return json(res, 403, { error: "Only an instance GM can submit scenario GM context" }, cors);
+        const input = await readJson(req, config.maxBodyBytes);
+        const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!input || typeof input.version_id !== "string" || !uuidPattern.test(input.version_id) ||
+            !input.gm_context || typeof input.gm_context !== "object" || Array.isArray(input.gm_context)) {
+          return json(res, 400, { error: "Provide a version_id UUID and gm_context object" }, cors);
+        }
+        const result = await serviceSupabaseRequest(config, "rpc/save_scenario_gm_context", {
+          method: "POST",
+          body: {
+            p_version_id: input.version_id,
+            p_user_id: identity.userId,
+            p_gm_context: input.gm_context,
+          },
+        });
+        return json(res, 200, { ok: true, scenario_secrets: result }, cors);
       }
       if (path === "/v1/story/initialize") {
         if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can initialize story runtime" }, cors);
