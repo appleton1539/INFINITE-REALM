@@ -189,6 +189,11 @@ test("AI story update is stored as a private proposal and excluded from player c
     assert.equal(result.status, 200);
     assert.equal(result.body.ir_story_proposal.status, "pending");
     assert.equal(result.body.ir_action_plan.story_update, undefined);
+    const modelCall = calls.find((call) => call.url.endsWith("/chat/completions"));
+    const systemPrompt = modelCall.body.messages.find((message) => message.role === "system")?.content || "";
+    assert.match(systemPrompt, /不得描述尚未抵達的未來場景/);
+    assert.match(systemPrompt, /玩家猜測正確、要求你劇透/);
+    assert.match(systemPrompt, /story_update.rationale 是 GM 私有內容/);
     const proposalCall = calls.find((call) => call.url.endsWith("/rpc/create_ai_story_proposal"));
     assert.deepEqual(proposalCall.body.p_proposal.clues, { medical_log: true });
     assert.equal(proposalCall.body.p_base_revision, 4);
