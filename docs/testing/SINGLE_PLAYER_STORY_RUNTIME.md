@@ -52,7 +52,7 @@ Migration：
       {"key": "S0", "name": "外部對接口", "description": "玩家可見描述"}
     ],
     "objectives": ["確認求救訊號來源", "取回星核記錄匣"]
-  },
+  }
 }
 ```
 
@@ -76,16 +76,16 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 
 ## 目前已驗證
 
-- 新增的三張資料表均存在，RLS 均為 true。
+- 新增的四張資料表（runtime、events、test results、scenario GM secrets）均存在，RLS 均為 true。
 - `authenticated` 無法直接 SELECT runtime 表，也無法執行 story-context RPC。
 - `service_role` 可以讀取 runtime 表並執行 story-context RPC。
-- 三張表目前都是空表；尚未建立測試副本或寫入測試劇本。
+- 四張表目前都是空表；尚未建立測試副本或寫入測試劇本。
 - Supabase Security Advisor 顯示新增三張表為「RLS enabled, no policy」資訊項；這是刻意採用 service_role-only 存取，並非漏設玩家政策。另有既存的三個 combat SECURITY DEFINER 警告及 Auth 洩漏密碼保護設定提醒，需另行評估。
 
 ## 尚未完成／阻擋
 
-1. 尚未將劇本正式投稿／發布為 `scripts` entry，且需整理 `content_md` 與 `structured_data` 的公開／隱藏資料。
-2. 尚未在網站建立測試副本 UI：draft 時需設定 `test_mode=true`、`max_players=1)、`scenario_entry_id)。
+1. 尚未將劇本正式投稿／發布為 `scripts` entry，且需將 `content_md`／`structured_data` 僅整理為玩家可見資料，GM 隱藏內容另存 `scenario_gm_secrets`。
+2. 尚未在網站建立測試副本 UI：draft 時需設定 `test_mode=true`、`max_players=1`、`scenario_entry_id`。
 3. 尚未將 GM initialize/state/finish API 接入網站管理介面。
 4. Relay server 已修改但尚未在實際 GM 主機部署；需安全設定 service-role secret，不能只用 publishable key。
 5. 尚未進行 Node syntax/runtime test、真實模型測試、玩家／GM Relay E2E 或重啟恢復測試。
