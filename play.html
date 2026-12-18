@@ -702,7 +702,7 @@ $('mapLocations').addEventListener('click',e=>{
  }
  const prompt='我想調查「'+String(poi.name||'這個地點')+'」。請根據目前已公開的場景與副本資料，描述我能觀察或確認的內容；若需要檢定，請先提出檢定需求，不要預先判定結果。';
  const field=$('playerAction');
- field.value=field.value.trim()?field.value.trim()+'\\n'+prompt:prompt;
+ field.value=field.value.trim()?field.value.trim()+'\n'+prompt:prompt;
  $('actionStatus').textContent='已填入調查行動；確認內容後再按「提交行動」。';
  $('actionStatus').className='muted';
  field.focus();
