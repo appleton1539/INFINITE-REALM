@@ -468,3 +468,54 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #statusCatalogSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
  #spells>.card,#techniques>.card,#statusCatalog>.card{padding:14px}
 }
+
+
+/* Training facility and world economy. */
+#training>.card{padding:clamp(16px,2.5vw,26px);margin:16px 0;background:linear-gradient(145deg,#192c47,#101a2c);border-color:#3a5273}
+#training>.card>h3,#training>.card>h4{color:#efd8ac}
+#training .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:13px}
+#training .field{min-width:0}
+#training .field label{display:block;margin-bottom:7px;color:#dce6f4;font-size:.8rem;font-weight:650}
+#training .field input,#training .field select,#training .field textarea{width:100%;min-width:0}
+#training .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+#training .notice{padding:13px 15px;border:1px solid #455b78;border-radius:11px;background:#0d192b;color:#cbd8e8;line-height:1.8;overflow-wrap:anywhere}
+#training .ir-training-overview{overflow:hidden;background:radial-gradient(ellipse at 90% 0%,#b38a4730,transparent 42%),linear-gradient(145deg,#1b3150,#101a2c);border-color:#806b4b}
+#training .ir-training-overview-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+#training .ir-training-overview-head h3{margin:8px 0;color:#f0d9ad;font-size:1.45rem}
+#training .ir-training-emblem{display:grid;place-items:center;width:64px;height:64px;border:1px solid #a68a5e;border-radius:50%;background:#c59d4a16;color:#e8c98e;font-size:2rem}
+#training .ir-training-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+#training .ir-training-shortcuts a{display:inline-flex;padding:8px 12px;border:1px solid #526989;border-radius:9px;background:#0b1729;color:#d9e4f3;text-decoration:none;font-size:.78rem}
+#training .ir-training-shortcuts a:hover{border-color:#c3a36b;color:#f1d9a9}
+#training .ir-training-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#training .ir-training-modules>div{padding:13px;border:1px solid #405979;border-radius:10px;background:#0b1729}
+#training .ir-training-modules b{display:block;color:#e9d5ad;font-size:.8rem}
+#training .ir-training-modules small{display:block;margin-top:6px;color:#92a7c4;font-size:.7rem;line-height:1.6}
+#training #trainingAiChatLog{background:#0a1424!important;border-color:#405979!important;color:#d3deec}
+#training #trainingAiPrompt{min-height:100px}
+#training #damageRollResult,#training #spellDamageResult,#training #combatRollResult{min-height:56px;margin-top:12px}
+#training #training-check,#training #training-damage,#training #damageCalculator,#training #spellDamageCalculator{border-left:3px solid #8d754f}
+#training input[type=number]{font-variant-numeric:tabular-nums}
+#training .muted{line-height:1.7}
+#economy>.card{padding:clamp(16px,2.5vw,26px);margin:16px 0;background:linear-gradient(145deg,#192c47,#101a2c);border-color:#3a5273}
+#economy>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important}
+#economy .wallet-currency{position:relative;overflow:hidden;min-width:0;padding:19px;border:1px solid #806b4b;border-radius:13px;background:radial-gradient(ellipse at 95% 0%,#d7b7791c,transparent 45%),linear-gradient(145deg,#1c304d,#101a2c)}
+#economy .wallet-currency small{display:block;color:#d6c39e;font-size:.75rem;letter-spacing:.06em}
+#economy .wallet-currency b{display:block;margin:8px 0;color:#f2d79e;font-size:clamp(1.4rem,3vw,2rem);font-variant-numeric:tabular-nums}
+#economy .wallet-currency p{margin:0;color:#9eb0c8;font-size:.75rem}
+#economy .wallet-currency.echo{border-color:#9b865d}
+#economy .wallet-currency.heart{border-color:#8a6a82;background:radial-gradient(ellipse at 95% 0%,#9d6f9d26,transparent 45%),linear-gradient(145deg,#302642,#151a2c)}
+#economy #currencyHistory{max-width:100%;overflow-x:auto;color:#c6d4e6;line-height:1.8}
+#economy #gmSettlementPanel{border-color:#8c7048;background:linear-gradient(145deg,#202e45,#111a2b)}
+#economy #gmSettlementPanel h3{color:#f0d9ad}
+#economy #gmSettlementPanel .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+#economy #contributionRoster{display:grid;gap:9px}
+#economy #contributionRoster>.card,#economy #contributionRoster>div{min-width:0;padding:12px;border:1px solid #3a5273;border-radius:10px;background:#0c1729}
+#economy #settlementPreview{padding:14px;border:1px solid #806b4b;border-radius:11px;background:#0d192b;color:#e0d2b5;line-height:1.8}
+#economy #settlementStatus{margin-top:12px;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #training>.card,#economy>.card{padding:15px}
+ #training .ir-training-modules{grid-template-columns:1fr}
+ #training .ir-training-overview-head{align-items:flex-start}
+ #training .ir-training-emblem{width:48px;height:48px;font-size:1.5rem;flex:0 0 auto}
+ #economy>.grid{grid-template-columns:1fr!important}
+}
