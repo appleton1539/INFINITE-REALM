@@ -298,3 +298,62 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .app-main .actions{display:grid;grid-template-columns:1fr}
  .app-main .actions button{width:100%}
 }
+
+
+/* Adventure hall: preserve dense GM tools while making the lobby scannable. */
+#instances>#instanceLobbyList{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))!important;align-items:start}
+#instances>#instanceLobbyList>.card{min-width:0;padding:19px;background:linear-gradient(150deg,#1a2d49,#101a2c);border-color:#3a5273}
+#instances>#instanceLobbyList>.card>h3{margin:12px 0 8px;color:#f0d9ad;font-size:1.2rem;line-height:1.4}
+#instances>#instanceLobbyList>.card>p{color:#b6c5d9;font-size:.84rem;line-height:1.75;overflow-wrap:anywhere}
+#instances>#instanceLobbyList>.card>.row{gap:10px;flex-wrap:wrap}
+#instances>#instanceLobbyList .badge,#instances .tag{display:inline-flex;align-items:center;min-height:24px;padding:4px 9px;border-radius:999px;border:1px solid #806b4b;background:#d7b77912;color:#edcf93;font-size:.68rem;letter-spacing:.03em}
+#instances .instance-character-choice{display:block;margin:7px 0}
+#instances .apply-instance-btn{width:100%;margin-top:8px;background:linear-gradient(135deg,#b48e53,#e7c986);border-color:#f0d9a4;color:#172033;font-weight:750}
+#instances #instanceGmTools{display:grid;gap:16px}
+#instances #instanceGmTools>.card{min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c)}
+#instances #instanceGmTools>.card h3{color:#efd8ac}
+#instances #instanceGmTools .card{min-width:0}
+#instances #instanceGmTools .card[style*="margin:12px 0"]{border-color:#405979;background:#0d192b;padding:15px}
+#instances #gmInstanceManagement .row{flex-wrap:wrap}
+#instances #gmInstanceManagement .row>span:last-child{font-size:.7rem}
+#instances #gmInstanceManagement .review-instance-btn{min-height:34px;padding:6px 10px}
+#instances #instanceDicePanel{padding:clamp(16px,2.5vw,25px);border-color:#756448;background:radial-gradient(ellipse at 90% 0%,#354d7033,transparent 40%),linear-gradient(145deg,#172741,#101a2c)}
+#instances #instanceDicePanel>h3,#instances #instanceDicePanel>h4{color:#eed8b1}
+#instances #instanceDicePanel>.card{padding:16px;border-color:#344b6b}
+#instances .dice-stage{position:relative;min-height:125px;margin:15px 0;padding:20px;border:1px dashed #536a8b;border-radius:13px;background:radial-gradient(ellipse at center,#20395a,#0a1424);overflow:hidden}
+#instances .dice-stage-caption{color:#8299b9;font-size:.65rem;letter-spacing:.22em;text-align:center}
+#instances #instanceDiceResult,#instances #instanceCheckResult{min-height:48px;overflow-wrap:anywhere}
+#instances #instanceDiceHistory{max-height:300px;overflow:auto}
+#instances #developerTestCharacterPanel{padding:20px;background:linear-gradient(145deg,#29253a,#151b2d);border:1px solid #8b7046;border-radius:14px}
+#instances #developerTestCharacterPanel h3{color:#f0d49a}
+#instances #developerTestCharacterChoices{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#instances .fields{align-items:start}
+#instances textarea{min-height:88px}
+#instances [data-ai-room-chatlog]{max-height:300px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#instances [data-ai-room-action-proposals],#instances [data-ai-room-story-proposals]{display:grid;gap:10px;margin-top:12px}
+#instances .card hr{border-color:#354b68!important}
+#scripts #scriptlist{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:stretch;margin-top:20px}
+#scripts #scriptlist>.card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:21px;background:linear-gradient(150deg,#192c47,#101a2c);border-color:#3a5273}
+#scripts #scriptlist>.card h3{margin:5px 0;color:#f0d9ad;font-size:1.2rem;line-height:1.45;overflow-wrap:anywhere}
+#scripts #scriptlist>.card p{margin:0;color:#b6c5d9;font-size:.84rem;line-height:1.8;overflow-wrap:anywhere}
+#scripts #scriptlist>.card details{margin-top:5px;padding:11px 13px;border:1px solid #344b6b;border-radius:10px;background:#0b1729}
+#scripts #scriptlist>.card details summary{cursor:pointer;color:#e3d3b1;font-size:.82rem}
+#scripts #scriptlist>.card details p{margin-top:9px}
+#scripts #scriptlist>.card button{align-self:flex-start;margin-top:auto}
+#scripts #scriptlist>.card .tag{align-self:flex-start}
+#random>.card{max-width:980px;padding:clamp(18px,3vw,30px);background:linear-gradient(145deg,#192c47,#101a2c)}
+#random #drawresult{margin-top:18px}
+#random #drawresult>.result{padding:20px;border:1px solid #806b4b;border-radius:13px;background:radial-gradient(ellipse at 90% 0%,#455b7c33,transparent 40%),#0d192b}
+#random #drawresult h3{margin:12px 0;color:#f0d9ad}
+#random #drawresult p{color:#c0cde0;line-height:1.8}
+#random #drawresult .tag{display:inline-flex;margin:3px 5px 3px 0;padding:4px 9px;border:1px solid #806b4b;border-radius:999px;color:#edcf93;background:#d7b77912;font-size:.7rem}
+@media(max-width:760px){
+ #instances>#instanceLobbyList,#scripts #scriptlist{grid-template-columns:minmax(0,1fr)!important}
+ #instances #instanceDicePanel>.card{padding:12px}
+ #instances #instanceGmTools>.card{padding:15px}
+ #instances #gmInstanceManagement .row{align-items:flex-start!important}
+ #instances #gmInstanceManagement .row>span:last-child{display:flex;flex-wrap:wrap;gap:6px}
+ #instances #gmInstanceManagement .review-instance-btn{margin:2px}
+ #scripts #scriptlist>.card{padding:16px}
+ #random>.card{padding:16px}
+}
