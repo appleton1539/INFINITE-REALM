@@ -978,3 +978,33 @@ GitHub repository 為 public。所有公開文件只記錄玩家可見資料與�
 ### 第二十二輪補充：GM 憑證介面說明
 - [x] 網站 GM Relay 憑證管理文字已區分開局前 GM 自己的預檢憑證，以及開局後核發給已核准玩家的個別憑證，避免使用者誤以為 recruiting 階段也能核發玩家憑證。
 - [x] API Key 設定區已移除「尚未接入共用 GM」的過時說明，改為說明雲端 Key 經 HTTPS header 單次送 Relay；本地模型由 Relay 主機設定。
+
+
+## 2026-12-18 — 第二十三輪：NPC 自主行動與場景移動限制 v1.0
+
+### 已完成
+- [x] 私有劇本 GM context 新增 NPC Runtime 初始狀態、每名 NPC 可用行動清單，以及 S0–S5 場景相鄰表。
+- [x] `start_ai_story_runtime` 首次建立 Runtime 時，會從私有劇本資料 seed NPC 狀態；重複初始化仍回傳既有 Runtime，不重設任何 NPC 狀態。
+- [x] 本篇測試 NPC 初始狀態：林澈受困、戒備、位於 S2；穹燈為場外站務系統；只透過紀錄出現的人物保持未知／無法互動，不推定死亡或生還。
+- [x] `npc_updates` 新增 `action` 與必填 `action_note`；支援 wait/move/investigate/assist/speak/interact/withdraw。
+- [x] 每名 NPC 的行動必須符合私有 `npc_action_rules.actions_by_npc` allowlist。
+- [x] 移動必須提出 `action=move`，從已知目前場景移動到相鄰表列出的一個場景；禁止跳場、禁止受困 NPC 移動、禁止非移動行動偷偷改位置。
+- [x] 玩家切換場景不會自動帶動 NPC；NPC 行動與位置改變都必須經 GM 核准。
+- [x] Postgres 的 create/review proposal RPC 雙重驗證行動類型、每名 NPC allowlist、行動摘要、目前位置、目前狀態與一跳相鄰關係。
+- [x] GM 核准後會將 NPC 行動寫入 `story_state.npcs.<npc>.last_action`；拒絕或 stale 提案不會改變 NPC 狀態。
+- [x] Relay validator 與 System Prompt 加入相同規則；新增受困角色移動／遠距跳場拒絕測試案例。
+- [x] GM 提案 UI 會顯示自主行動及行動理由；玩家安全版劇本同步說明 NPC 會依自身目標提出行動，但不會瞬間移動或自動跟隨玩家。
+- [x] 新 migration 已以唯一檔名保存：`20261218214000_seed_npc_runtime_and_gm_reviewed_actions.sql`；避免與既有 `20261218170000_add_single_player_story_runtime_and_zero_reward_test_mode.sql` 發生版本前綴衝突。
+
+### 尚未完成／限制
+- [ ] 尚未在真正 active 的測試副本中執行 NPC action proposal → GM approve → Runtime last_action/location 的完整流程。
+- [ ] 尚未完成真實 AI 模型對 NPC 目標、個性、資訊來源與行動時機的長回合測試。
+- [ ] NPC 行動目前是 GM 審核提案，不是背景排程自動執行；每回合行動頻率與觸發節奏仍待遊玩測試調整。
+- [ ] API Key 預檢功能雖已接入程式與 DB，Relay 尚未部署、雲端模型金鑰尚未實際驗證；詳見第二十二輪驗收界線。
+- [ ] GitHub Actions 的 Node `node --test` 尚未取得實際執行結果；本輪只完成靜態 parser 與資料庫函式定義檢查。
+- [ ] 測試副本仍維持 recruiting/private/test_mode=true/max_players=1；Runtime=0、proposal=0、events=0，尚未開始遊戲。
+- [ ] 戰鬥端到端仍為 0 / 13。
+
+### 本輪驗收界線
+- DB 函式定義檢查已確認 create/review 都包含一跳移動與 action_note 驗證，review 函式包含 last_action 寫入；這不是完整 NPC 遊戲流程 E2E。
+- 真正驗收需在副本開始後測試：林澈受困時移動提案遭拒 → GM 核准救援 → 再提出 S2 到 S1 的相鄰移動 → GM 核准 → Runtime 更新 location 與 last_action；並測試 S2 直接移至 S4、非 allowlist NPC 行動、stale revision 等拒絕情境。
