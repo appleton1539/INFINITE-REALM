@@ -39,7 +39,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <div class="scene" style="margin-top:14px"><div class="row"><b>副本遊戲時間</b><span id="clockLastUpdated" class="muted">尚無紀錄</span></div><div id="gameClock" class="clock-total">第 1 天 00:00:00</div><div id="timeLogs"><p class="muted">尚無時間經過紀錄。</p></div></div>
     <div id="mapGmControls" class="hidden">
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
-     <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。跨地區設定：在 region_map.regions 中以地區代碼建立其他地區地圖；目前地區的出口地點可加上 transition:{to_region_key,x,y,travel_seconds,reason}。只有隊伍站在該出口時，GM 才能確認切換；旅行秒數必須由劇本明確設定。</p>
+     <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。跨地區設定：在 region_map.regions 中以地區代碼建立其他地區地圖；目前地區的出口地點可加上 transition:{to_region_key,x,y,travel_seconds,reason}。只有隊伍站在該出口時，GM 才能確認切換；旅行秒數必須由劇本明確設定；若出口有設定 world_x、world_y，切換時也會同步大世界位置與探索紀錄。</p>
      <label for="mapStateEditor">地圖狀態 JSON</label><textarea id="mapStateEditor" class="map-editor" spellcheck="false" placeholder='{"current_region_key":"starter-town","current_position":{"x":2,"y":3},"region_map":{"title":"起始地區","width":10,"height":8,"tiles":[],"locations":[]},"world_map":{"title":"世界地圖","width":20,"height":14,"tiles":[],"locations":[]},"explored":{"world":["0,0"],"regions":{"starter-town":["2,3"]}}}'></textarea>
      <div class="actions"><button type="button" id="importScenarioMap" class="secondary">匯入劇本地圖</button><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div><p id="scenarioMapNote" class="muted">正在讀取劇本地圖設定…</p>
      <div id="timeAdvanceControls">
@@ -364,6 +364,9 @@ function validateMapState(state){
     for(const field of ['x','y','travel_seconds'])if(!Number.isInteger(Number(tr[field]))||Number(tr[field])<0)issues.push(label+'.locations['+index+'] 的出口 '+field+' 必須是非負整數。');
     if(tr.travel_seconds!==undefined&&Number(tr.travel_seconds)>31536000)issues.push(label+'.locations['+index+'] 的 travel_seconds 不可超過一年。');
     if(tr.reason!==undefined&&(typeof tr.reason!=='string'||tr.reason.length>200))issues.push(label+'.locations['+index+'] 的 reason 最多 200 字元。');
+    if((tr.world_x!==undefined)!==(tr.world_y!==undefined))issues.push(label+'.locations['+index+'] 的世界地圖座標必須同時提供 world_x、world_y。');
+    for(const field of ['world_x','world_y'])if(tr[field]!==undefined&&(!Number.isInteger(Number(tr[field]))||Number(tr[field])<0))issues.push(label+'.locations['+index+'] 的 '+field+' 必須是非負整數。');
+    if(tr.world_x!==undefined&&object(state.world_map)&&Number.isInteger(Number(state.world_map.width))&&Number.isInteger(Number(state.world_map.height))&&(Number(tr.world_x)>=Number(state.world_map.width)||Number(tr.world_y)>=Number(state.world_map.height)))issues.push(label+'.locations['+index+'] 的世界地圖座標超出 world_map 範圍。');
    });
   };
   checkTransitions(state.region_map,'region_map');
