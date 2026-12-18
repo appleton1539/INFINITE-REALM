@@ -123,14 +123,14 @@ The relay can now load a pinned published script version, GM-only story context,
 - `IR_SUPABASE_SERVICE_ROLE_KEY`: Supabase secret/service-role key stored only in the GM relay host environment. Never place it in GitHub Pages, browser JavaScript, public issue comments, or a committed `.env` file. The relay uses it only for narrow story RPCs; player identity is still verified using the caller's access JWT and per-user Relay token.
 - `IR_RELAY_REQUIRE_STORY_CONTEXT=true`: fail closed if a test instance's story runtime is not loaded. Do not set this to false for an actual developer test run.
 
-The database migration adds `instances.test_mode`. Set it to true while the instance is still a draft and set `max_players=1`; the database prevents changing test mode after leaving draft. The instance must reference a published `scripts` entry and have exactly one approved player before story runtime initialization.
+The database migrations add `instances.test_mode`. Set it to true while the instance is still a draft and set `max_players=1`; the database prevents changing test mode after leaving draft. Calling `/v1/story/initialize` repeatedly is non-destructive: it returns the already pinned version and current scene instead of resetting story progress. The instance must reference a published `scripts` entry and have exactly one approved player before story runtime initialization.
 
 GM-only Relay endpoints (all require the GM's Supabase JWT and individual Relay session token):
 - `POST /v1/story/initialize` with optional `{"gm_context":{...}}`: pins the latest published version and initializes scene S0.
 - `POST /v1/story/state` with `current_scene_key`, `story_state`, `gm_context`, and `expected_revision`: saves state using optimistic concurrency.
 - `POST /v1/story/finish` with `outcome` (`success`, `partial_success`, `failure`, `abandoned`) and optional `summary`: records the test result and ends the instance without issuing rewards.
 
-Player chat is persisted as one idempotent exchange per request UUID. The story context RPC returns the pinned scenario version and GM-only context only to the trusted server credential; the client-facing roles have no direct table or RPC grants. The standard settlement path is blocked by a database trigger for test-mode instances, and instance-reward currency transactions are blocked as a second guard.
+Player chat is persisted as one idempotent exchange per request UUID. The story context RPC returns the pinned scenario version and GM-only context only to the trusted server credential; the client-facing roles have no direct table or RPC grants. The standard settlement path is blocked by a database trigger for test-mode instances, and all currency transactions carrying a test instance_id are blocked as a second guard.
 
 The story JSON contract is:
 - `entry_versions.content_md`: player-visible scenario text only.
