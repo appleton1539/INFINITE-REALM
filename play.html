@@ -191,7 +191,7 @@ function renderScene(ctx){
 function renderEvents(events){
  const target=$('storyEvents');
  if(!events?.length){target.innerHTML='<p class="muted">尚無公開劇情事件。</p>';return;}
- target.innerHTML=[...events].reverse().map(e=>'<article class="event"><div class="event-head"><b>'+actorLabel(e.actor_kind)+'</b><span>'+esc(e.event_type)+'</span><span>'+new Date(e.created_at).toLocaleString()+'</span></div><p>'+esc(eventText(e))+'</p></article>').join('');
+ target.innerHTML=[...events].reverse().map(e=>{const interaction=e.payload?.interaction,action=interaction?.action;return '<article class="event"><div class="event-head"><b>'+actorLabel(e.actor_kind)+'</b><span>'+esc(e.event_type)+'</span>'+(action?'<span class="tag">地點互動：'+esc(action.label||'未命名')+'</span>':'')+'<span>'+new Date(e.created_at).toLocaleString()+'</span></div><p>'+esc(eventText(e))+'</p></article>';}).join('');
 }
 async function loadStory(){
  const {data,error}=await db.rpc('get_player_instance_story_context',{p_instance_id:instance.id});
@@ -614,7 +614,7 @@ async function refreshAll(){
  }finally{refreshBusy=false;}
 }
 
-let aiPending=null,aiEntries=[];
+let aiPending=null,aiEntries=[],pendingLocationInteraction=null;
 function renderAiLog(){
  const root=$('aiChatLog');root.replaceChildren();
  if(!aiEntries.length){root.innerHTML='<p class="muted">尚無 AI GM 對話。</p>';return;}
@@ -681,8 +681,16 @@ $('submitAction').addEventListener('click',async()=>{
  const message=$('playerAction').value.trim();if(!message)return;
  const button=$('submitAction');button.disabled=true;$('actionStatus').textContent='正在提交…';
  try{
-  const {data,error}=await db.rpc('submit_instance_player_action',{p_instance_id:instance.id,p_message:message,p_request_id:crypto.randomUUID()});
+  const requestId=crypto.randomUUID();
+  let data,error;
+  if(pendingLocationInteraction){
+   const selected=pendingLocationInteraction;
+   ({data,error}=await db.rpc('submit_instance_location_interaction',{p_instance_id:instance.id,p_message:message,p_request_id:requestId,p_x:selected.x,p_y:selected.y,p_type:selected.type,p_label:selected.label}));
+  }else{
+   ({data,error}=await db.rpc('submit_instance_player_action',{p_instance_id:instance.id,p_message:message,p_request_id:requestId}));
+  }
   if(error)throw error;
+  pendingLocationInteraction=null;
   $('playerAction').value='';$('actionStatus').textContent='已記錄行動（事件 #'+(data?.event_id??'—')+'）。等待 GM／AI GM 處理。';$('actionStatus').className='success';
   await loadStory();
  }catch(e){$('actionStatus').textContent=e.message||String(e);$('actionStatus').className='error';}
@@ -719,6 +727,7 @@ $('mapLocations').addEventListener('click',e=>{
   if(!poi||Number(poi.x)!==Number(pos.x)||Number(poi.y)!==Number(pos.y))return;
   prompt='我想調查「'+String(poi.name||'這個地點')+'」。請根據目前已公開的場景與副本資料，描述我能觀察或確認的內容；若需要檢定，請先提出檢定需求，不要預先判定結果。';
  }
+ pendingLocationInteraction=interactionButton?{x:Number(poi.x),y:Number(poi.y),type:String(poi.interactions[Number(interactionButton.dataset.poiInteraction)].type),label:String(poi.interactions[Number(interactionButton.dataset.poiInteraction)].label)}:null;
  const field=$('playerAction');
  field.value=field.value.trim()?field.value.trim()+'\n'+prompt:prompt;
  $('actionStatus').textContent='已填入地點互動行動；確認內容後再按「提交行動」。';
