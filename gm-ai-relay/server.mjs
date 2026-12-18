@@ -487,7 +487,10 @@ export function createRelayServer(config) {
     if (req.method === "GET" && path === "/health") {
       return json(res, 200, { ok: true, instance_id: config.instanceId }, cors);
     }
-    if (req.method !== "POST" || !["/v1/chat/completions", "/v1/session/reset", "/v1/actions/execute"].includes(path)) {
+    if (req.method !== "POST" || ![
+      "/v1/chat/completions", "/v1/session/reset", "/v1/actions/execute",
+      "/v1/story/initialize", "/v1/story/state", "/v1/story/finish"
+    ].includes(path)) {
       return json(res, 404, { error: "Not found" }, cors);
     }
     if (Number(req.headers["content-length"] || 0) > config.maxBodyBytes) {
@@ -523,6 +526,63 @@ export function createRelayServer(config) {
         if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can reset shared AI memory" }, cors);
         sharedHistory.splice(0, sharedHistory.length, systemMessage);
         return json(res, 200, { ok: true, message: "Shared AI conversation reset" }, cors);
+      }
+      if (path === "/v1/story/initialize") {
+        if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can initialize story runtime" }, cors);
+        const input = await readJson(req, config.maxBodyBytes);
+        if (!input || (input.gm_context !== undefined &&
+            (!input.gm_context || typeof input.gm_context !== "object" || Array.isArray(input.gm_context)))) {
+          return json(res, 400, { error: "gm_context must be a JSON object" }, cors);
+        }
+        const result = await serviceSupabaseRequest(config, "rpc/start_ai_story_runtime", {
+          method: "POST",
+          body: {
+            p_instance_id: config.instanceId,
+            p_gm_user_id: identity.userId,
+            p_gm_context: input.gm_context || {},
+          },
+        });
+        return json(res, 200, { ok: true, story_runtime: result }, cors);
+      }
+      if (path === "/v1/story/state") {
+        if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can save story state" }, cors);
+        const input = await readJson(req, config.maxBodyBytes);
+        if (!input || typeof input.current_scene_key !== "string" ||
+            !Number.isInteger(input.expected_revision) ||
+            !input.story_state || typeof input.story_state !== "object" || Array.isArray(input.story_state) ||
+            !input.gm_context || typeof input.gm_context !== "object" || Array.isArray(input.gm_context)) {
+          return json(res, 400, { error: "Provide current_scene_key, story_state, gm_context and expected_revision" }, cors);
+        }
+        const result = await serviceSupabaseRequest(config, "rpc/save_ai_story_state", {
+          method: "POST",
+          body: {
+            p_instance_id: config.instanceId,
+            p_gm_user_id: identity.userId,
+            p_current_scene_key: input.current_scene_key,
+            p_story_state: input.story_state,
+            p_gm_context: input.gm_context,
+            p_expected_revision: input.expected_revision,
+          },
+        });
+        return json(res, 200, { ok: true, story_runtime: result }, cors);
+      }
+      if (path === "/v1/story/finish") {
+        if (identity.memberRole !== "gm") return json(res, 403, { error: "Only the instance GM can finish the developer test" }, cors);
+        const input = await readJson(req, config.maxBodyBytes);
+        if (!input || !["success", "partial_success", "failure", "abandoned"].includes(input.outcome) ||
+            (input.summary !== undefined && typeof input.summary !== "string")) {
+          return json(res, 400, { error: "Provide a valid outcome and optional summary" }, cors);
+        }
+        const result = await serviceSupabaseRequest(config, "rpc/finish_developer_test_instance", {
+          method: "POST",
+          body: {
+            p_instance_id: config.instanceId,
+            p_gm_user_id: identity.userId,
+            p_outcome: input.outcome,
+            p_summary: input.summary || "",
+          },
+        });
+        return json(res, 200, { ok: true, test_result: result }, cors);
       }
       if (path === "/v1/actions/execute") {
         const input = await readJson(req, config.maxBodyBytes);
