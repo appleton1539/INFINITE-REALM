@@ -692,3 +692,21 @@
 - [x] 新增 Relay `/v1/story/secrets`，並將已發布的 `content_md`／`structured_data` 限定為玩家可見資料；GM 隱藏真相只放 `scenario_gm_secrets` 與 instance runtime 私有欄位。
 - [x] 最新 Security Advisor：新增四張 public runtime/result/secrets 表均為 RLS enabled/no policy INFO（刻意 service_role-only）；既存三個戰鬥 SECURITY DEFINER WARN 與 Auth leaked-password protection WARN 仍待另案處理。
 - [ ] Node syntax CI 尚未取得 GitHub Actions run/status 證據；Relay server 尚未實際部署及連線驗證。
+
+## 2026-12-18 — 第十五輪：建立首輪單人測試劇本資料庫草稿
+
+- [x] 建立 `scripts` entry：`ash-under-observatory-07`，標題「灰燼下的第七號觀測站」。
+- [x] 建立 version `v0.3-dev`，目前狀態為 `draft`，未發布。
+- [x] 將玩家可見的開場、S0–S5 場景、目標與零獎勵政策寫入 `content_md`／`structured_data`。
+- [x] 將事故真相、四條線索解鎖條件、林澈 NPC 知識邊界、單人替代路徑、敵方規格 gate 及結局條件寫入獨立 `scenario_gm_secrets`。
+- [x] 驗證 entry category=scripts、version status=draft、published_at=null、公開 structured_data 不含 gm_only、private GM context 存在、4 個 clue keys、1 個 NPC。
+- [x] 本次建立的資料沒有新增正式角色、獎勵、貨幣交易或 encounter。
+- [ ] 劇本尚未發布；需要完成劇本內容審核後才能讓單人測試 instance 固定該版本。
+- [ ] 尚未建立 test_mode instance、單一玩家角色或網站建立流程。
+- [ ] 尚未設定 Relay 主機 service-role secret，也未完成 Relay runtime／玩家與 GM E2E。
+- 戰鬥端到端完成度仍為 **0 / 13（0%）**。
+
+### 資料庫識別
+- Entry ID：`35ada177-b456-424d-91db-6e5ed2ecbe3a`。
+- Version ID：`c93364df-118b-438d-95f5-4d3040114306`。
+- Scenario draft commit：`9ec2e05b4151a5c3506ccdfc1d2d6a53ca83eed9`。
