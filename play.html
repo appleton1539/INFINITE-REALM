@@ -42,8 +42,11 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
      <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。</p>
      <label for="mapStateEditor">地圖狀態 JSON</label><textarea id="mapStateEditor" class="map-editor" spellcheck="false" placeholder='{"current_region_key":"starter-town","current_position":{"x":2,"y":3},"region_map":{"title":"起始地區","width":10,"height":8,"tiles":[],"locations":[]},"world_map":{"title":"世界地圖","width":20,"height":14,"tiles":[],"locations":[]},"explored":{"world":["0,0"],"regions":{"starter-town":["2,3"]}}}'></textarea>
      <div class="actions"><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div>
-     <div class="fields"><div class="field"><label for="timeAdvanceSeconds">經過時間（秒）</label><input id="timeAdvanceSeconds" type="number" min="1" max="31536000" step="1" value="3600"></div><div class="field"><label for="timeAdvanceReason">時間經過原因</label><input id="timeAdvanceReason" maxlength="200" placeholder="例如：隊伍步行前往北方森林"></div></div>
-     <div class="actions"><button type="button" id="advanceGameTime">記錄時間經過</button><span id="timeAdvanceStatus" class="muted"></span></div>
+     <div id="timeAdvanceControls">
+      <div class="fields"><div class="field"><label for="timeAdvanceSeconds">經過時間（秒）</label><input id="timeAdvanceSeconds" type="number" min="1" max="31536000" step="1" value="3600"></div><div class="field"><label for="timeAdvanceReason">時間經過原因</label><input id="timeAdvanceReason" maxlength="200" placeholder="例如：隊伍步行前往北方森林"></div></div>
+      <div class="actions"><button type="button" id="advanceGameTime">記錄時間經過</button><span id="timeAdvanceStatus" class="muted"></span></div>
+     </div>
+     <p id="testPreviewClockNote" class="muted hidden">測試預覽期間只檢視地圖與初始時鐘；副本正式開始後才能推進遊戲時間。</p>
     </div>
    </section>
    <section class="panel"><div class="row"><h2>當前場景</h2><span id="sceneRevision" class="tag">Runtime 尚未初始化</span></div><div id="currentScene" class="scene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></section>
@@ -121,7 +124,7 @@ async function openInstance(id){
   const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character').eq('id',membership.character_id).maybeSingle();
   if(charError)throw charError;character=c;
  }else character=null;
- show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
+ show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('timeAdvanceControls').classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote').classList.toggle('hidden',!testPreview);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
  $('gmPanel').classList.toggle('hidden',!isGm);
  await refreshAll();
 }
@@ -338,8 +341,11 @@ async function loadCombat(){
 }
 async function refreshAll(){
  if(refreshBusy)return;refreshBusy=true;
- try{await Promise.all([loadStory(),loadMembers(),loadWorldState(),loadCombat()]);renderCharacter();}
- finally{refreshBusy=false;}
+ try{
+  if(instance.status==='active')await loadStory();
+  else{$('sceneRevision').textContent='測試預覽｜Runtime 尚未啟動';$('currentScene').innerHTML='<p class="muted">此測試副本尚在招募階段。正式開始並初始化劇情 Runtime 後，這裡才會顯示場景內容。</p>';renderEvents([]);}
+  await Promise.all([loadMembers(),loadWorldState(),loadCombat()]);renderCharacter();
+ }finally{refreshBusy=false;}
 }
 
 let aiPending=null,aiEntries=[];
