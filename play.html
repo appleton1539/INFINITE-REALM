@@ -106,19 +106,22 @@ async function subscribeLiveUpdates(){
 async function openInstance(id){
  $('pageStatus').textContent='正在載入副本工作區…';hide('picker');
  const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at,scenario_entry_id').eq('id',id).single();
- if(error)throw error;if(!i||i.status!=='active')throw new Error('此副本目前不是進行中狀態。');
- instance=i;isGm=i.gm_id===user.id||['admin','super_admin'].includes(role);await subscribeLiveUpdates();
+ if(error)throw error;
+ isGm=!!i&&(i.gm_id===user.id||['admin','super_admin'].includes(role));
+ const testPreview=!!i&&i.test_mode&&i.status==='recruiting'&&isGm;
+ if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本的 GM／管理員可在招募階段預覽地圖。');
+ instance=i;await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
  if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
  $('instanceTitle').textContent=i.title;$('instanceDescription').textContent=i.description||'此副本尚未提供簡介。';
  $('instanceMode').textContent=i.test_mode?'開發者測試副本':'一般副本';$('instanceMode').classList.toggle('test',!!i.test_mode);
- $('instanceStatus').textContent=statusText(i.status);$('instanceMeta').textContent='副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(isGm?'GM／管理觀察視角':'玩家視角');
+ $('instanceStatus').textContent=statusText(i.status)+(testPreview?'｜測試預覽':'');$('instanceMeta').textContent='副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(testPreview?'GM 測試預覽（尚未開始，遊戲時間不會推進）':isGm?'GM／管理觀察視角':'玩家視角');
  if(membership?.character_id){
   const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character').eq('id',membership.character_id).maybeSingle();
   if(charError)throw charError;character=c;
  }else character=null;
- show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('actionPanel').classList.toggle('hidden',!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
+ show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
  $('gmPanel').classList.toggle('hidden',!isGm);
  await refreshAll();
 }
