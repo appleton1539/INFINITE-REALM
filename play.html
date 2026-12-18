@@ -240,13 +240,16 @@ async function advanceGameTime(){
 }
 
 async function loadCombat(){
- const target=$('combatList');
+ const target=$('combatList');activeEncounterData=null;
  const {data:encs,error}=await db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,elapsed_game_seconds,grid_cell_meters').eq('instance_id',instance.id).order('created_at',{ascending:false});
  if(error){target.innerHTML='<p class="muted">戰鬥資料目前不可讀取：'+esc(error.message)+'</p>';return;}
- if(!encs?.length){target.innerHTML='<p class="muted">目前沒有與此副本連結的戰鬥遭遇。</p>';return;}
+ if(!encs?.length){target.innerHTML='<p class="muted">目前沒有與此副本連結的戰鬥遭遇。</p>';renderMap();return;}
  const {data:parts,error:partsError}=await db.from('combat_participants').select('encounter_id,character_id,side,turn_order,is_active,current_action_points,max_action_points,characters(character_data)').in('encounter_id',encs.map(e=>e.id));
  const {data:positions}=await db.from('combat_unit_positions').select('encounter_id,character_id,x,y').in('encounter_id',encs.map(e=>e.id));
  if(partsError){target.innerHTML='<p class="error">戰鬥單位載入失敗：'+esc(partsError.message)+'</p>';return;}
+ const active=encs.find(e=>['active','in_progress','ongoing'].includes(String(e.status).toLowerCase()));
+ if(active)activeEncounterData={encounter:active,participants:(parts||[]).filter(p=>p.encounter_id===active.id),positions:(positions||[]).filter(p=>p.encounter_id===active.id)};
+ renderMap();
  target.innerHTML=encs.map(e=>{
   const ps=(parts||[]).filter(p=>p.encounter_id===e.id),pos=(positions||[]).filter(p=>p.encounter_id===e.id);
   const maxX=Math.max(9,...pos.map(p=>Number(p.x)||0)),maxY=Math.max(7,...pos.map(p=>Number(p.y)||0)),cols=Math.min(16,maxX+1),rows=Math.min(12,maxY+1);
@@ -260,7 +263,7 @@ async function loadCombat(){
 }
 async function refreshAll(){
  if(refreshBusy)return;refreshBusy=true;
- try{await Promise.all([loadStory(),loadMembers(),loadCombat()]);renderCharacter();}
+ try{await Promise.all([loadStory(),loadMembers(),loadWorldState(),loadCombat()]);renderCharacter();}
  finally{refreshBusy=false;}
 }
 
@@ -338,6 +341,10 @@ $('submitAction').addEventListener('click',async()=>{
  }catch(e){$('actionStatus').textContent=e.message||String(e);$('actionStatus').className='error';}
  finally{button.disabled=false;}
 });
+
+document.querySelectorAll('[data-map-mode]').forEach(b=>b.addEventListener('click',()=>{mapMode=b.dataset.mapMode;renderMap();}));
+$('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;$('mapSaveStatus').textContent='儲存中…';try{await saveMapState();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
+$('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;$('timeAdvanceStatus').textContent='記錄中…';try{await advanceGameTime();}catch(e){$('timeAdvanceStatus').textContent=e.message||String(e);$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err))});});
 async function boot(){
