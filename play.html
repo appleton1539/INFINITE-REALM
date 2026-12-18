@@ -39,7 +39,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <div class="scene" style="margin-top:14px"><div class="row"><b>副本遊戲時間</b><span id="clockLastUpdated" class="muted">尚無紀錄</span></div><div id="gameClock" class="clock-total">第 1 天 00:00:00</div><div id="timeLogs"><p class="muted">尚無時間經過紀錄。</p></div></div>
     <div id="mapGmControls" class="hidden">
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
-     <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。</p>
+     <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。跨地區設定：在 region_map.regions 中以地區代碼建立其他地區地圖；目前地區的出口地點可加上 transition:{to_region_key,x,y,travel_seconds,reason}。只有隊伍站在該出口時，GM 才能確認切換；旅行秒數必須由劇本明確設定。</p>
      <label for="mapStateEditor">地圖狀態 JSON</label><textarea id="mapStateEditor" class="map-editor" spellcheck="false" placeholder='{"current_region_key":"starter-town","current_position":{"x":2,"y":3},"region_map":{"title":"起始地區","width":10,"height":8,"tiles":[],"locations":[]},"world_map":{"title":"世界地圖","width":20,"height":14,"tiles":[],"locations":[]},"explored":{"world":["0,0"],"regions":{"starter-town":["2,3"]}}}'></textarea>
      <div class="actions"><button type="button" id="importScenarioMap" class="secondary">匯入劇本地圖</button><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div><p id="scenarioMapNote" class="muted">正在讀取劇本地圖設定…</p>
      <div id="timeAdvanceControls">
@@ -347,7 +347,28 @@ function validateMapState(state){
  if(state.current_position!==undefined){
   if(!object(state.current_position)||!Number.isInteger(Number(state.current_position.x))||!Number.isInteger(Number(state.current_position.y))||Number(state.current_position.x)<0||Number(state.current_position.y)<0)issues.push('current_position 必須包含非負整數 x、y。');
  }
- if(state.region_map!==undefined)checkMap(state.region_map,'region_map');
+ if(state.region_map!==undefined){
+  checkMap(state.region_map,'region_map');
+  if(state.region_map&&object(state.region_map.regions)){
+   Object.entries(state.region_map.regions).forEach(([key,map])=>{
+    if(!/^[a-zA-Z0-9_-]{1,80}$/.test(key))issues.push('region_map.regions 的地區代碼只能使用英數、底線與連字號（最多 80 字元）。');
+    checkMap(map,'region_map.regions.'+key);
+   });
+  }else if(state.region_map?.regions!==undefined)issues.push('region_map.regions 必須是以地區代碼為鍵的物件。');
+  const checkTransitions=(map,label)=>{
+   if(!Array.isArray(map?.locations))return;
+   map.locations.forEach((location,index)=>{
+    const tr=location?.transition;if(tr===undefined)return;
+    if(!object(tr)){issues.push(label+'.locations['+index+'].transition 必須是物件。');return;}
+    if(typeof tr.to_region_key!=='string'||!tr.to_region_key.trim())issues.push(label+'.locations['+index+'] 的出口缺少 to_region_key。');
+    for(const field of ['x','y','travel_seconds'])if(!Number.isInteger(Number(tr[field]))||Number(tr[field])<0)issues.push(label+'.locations['+index+'] 的出口 '+field+' 必須是非負整數。');
+    if(tr.travel_seconds!==undefined&&Number(tr.travel_seconds)>31536000)issues.push(label+'.locations['+index+'] 的 travel_seconds 不可超過一年。');
+    if(tr.reason!==undefined&&(typeof tr.reason!=='string'||tr.reason.length>200))issues.push(label+'.locations['+index+'] 的 reason 最多 200 字元。');
+   });
+  };
+  checkTransitions(state.region_map,'region_map');
+  if(object(state.region_map.regions))Object.entries(state.region_map.regions).forEach(([key,map])=>checkTransitions(map,'region_map.regions.'+key));
+ }
  if(state.world_map!==undefined)checkMap(state.world_map,'world_map');
  if(state.current_position&&object(state.region_map)&&Number.isInteger(Number(state.region_map.width))&&Number.isInteger(Number(state.region_map.height))){
   if(Number(state.current_position.x)>=Number(state.region_map.width)||Number(state.current_position.y)>=Number(state.region_map.height))issues.push('current_position 超出 region_map 範圍。');
