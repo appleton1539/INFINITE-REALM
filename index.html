@@ -1196,6 +1196,20 @@ async function loadSpellCatalog(){
 window.loadSpellCatalog=loadSpellCatalog;
 const irStatusFamilies=['control','action_disruption','damage_over_time','debuff','compound','resource_drain'];
 const irStatusFamilyNames={control:'行動控制',action_disruption:'感知／行動干擾',damage_over_time:'持續傷害',debuff:'負面修正',compound:'複合／衍生狀態',resource_drain:'資源汲取'};
+const irStatusRuntimeSupport={
+ freezing:{label:'有專用執行器；尚無可執行來源規格',kind:'partial'},
+ ice_nova_root:{label:'有專用執行器；尚無可執行來源規格',kind:'partial'},
+ paralysis:{label:'有專用執行器；尚無可執行來源規格',kind:'partial'},
+ stun:{label:'有專用執行器；尚無可執行來源規格',kind:'partial'},
+ movement_restriction:{label:'有戰技執行入口；來源規格尚未核准',kind:'partial'},
+ defense_break:{label:'有戰技執行入口；來源規格尚未核准',kind:'partial'}
+};
+function irStatusRuntimeInfo(row){
+ const known=irStatusRuntimeSupport[row.effect_key];
+ if(known)return known;
+ if(row.effect_family==='damage_over_time')return {label:'有通用 DOT 基礎；此狀態尚無可執行來源元件',kind:'partial'};
+ return {label:'尚未接入專用自動執行器',kind:'unavailable'};
+}
 let irStatusDefinitionRows=[];
 function renderStatusCatalog(){
  const target=el('statusCatalogList'),summary=el('statusCatalogSummary'),status=el('statusCatalogStatus');
@@ -1211,7 +1225,9 @@ function renderStatusCatalog(){
   const prohibited=Array.isArray(row.prohibited_interpretations)?row.prohibited_interpretations:[];
   const mech=row.mechanics&&typeof row.mechanics==='object'?row.mechanics:{};
   const blocked=Array.isArray(mech.blocked_actions)?mech.blocked_actions.join('、'):null;
-  return '<article class="card status-catalog-card"><div class="row" style="justify-content:space-between;align-items:start;gap:8px"><h3>'+safe(row.effect_name)+'</h3><span class="tag">'+safe(irStatusFamilyNames[row.effect_family]||row.effect_family)+'</span></div><p class="muted">'+safe(row.effect_key)+'｜定義 v'+safe(row.definition_version)+'</p><p>'+safe(row.definition)+'</p>'+(blocked?'<p><b>明確封鎖行動：</b>'+safe(blocked)+'</p>':'')+'<details><summary>必要規格欄位與限制</summary><p><b>施加技能必須提供：</b></p><ul>'+required.map(x=>'<li><code>'+safe(x)+'</code></li>').join('')+'</ul>'+(prohibited.length?'<p><b>不可自行推定：</b></p><ul>'+prohibited.map(x=>'<li>'+safe(x.replaceAll('_',' '))+'</li>').join('')+'</ul>':'')+'</details></article>';
+  const runtimeInfo=irStatusRuntimeInfo(row);
+  const runtimeLabel=runtimeInfo.kind==='partial'?'部分接線／待來源規格':'尚未支援自動執行';
+  return '<article class="card status-catalog-card"><div class="row" style="justify-content:space-between;align-items:start;gap:8px"><h3>'+safe(row.effect_name)+'</h3><span class="tag">'+safe(irStatusFamilyNames[row.effect_family]||row.effect_family)+'</span></div><p class="muted">'+safe(row.effect_key)+'｜定義 v'+safe(row.definition_version)+'</p><p>'+safe(row.definition)+'</p><p><b>系統執行狀態：</b><span class="tag">'+safe(runtimeLabel)+'</span> '+safe(runtimeInfo.label)+'</p>'+(blocked?'<p><b>明確封鎖行動：</b>'+safe(blocked)+'</p>':'')+'<details><summary>必要規格欄位與限制</summary><p><b>施加技能必須提供：</b></p><ul>'+required.map(x=>'<li><code>'+safe(x)+'</code></li>').join('')+'</ul>'+(prohibited.length?'<p><b>不可自行推定：</b></p><ul>'+prohibited.map(x=>'<li>'+safe(x.replaceAll('_',' '))+'</li>').join('')+'</ul>':'')+'</details></article>';
  }).join('')||'<p class="muted">沒有符合條件的狀態。</p>';
 }
 async function loadStatusCatalog(){
