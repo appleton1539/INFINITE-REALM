@@ -96,3 +96,13 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 ## 不可宣稱已完成
 
 目前只是 P0 的資料庫與 Relay 基礎建設。未建立正式測試 instance、未建立四名測試角色、未跑完單人劇情、未完成零獎勵結算 E2E。戰鬥端到端仍為 0/13。
+
+## 首輪劇本草稿資料（2026-12-18）
+
+已在資料庫建立開發者測試劇本草稿：
+- Entry：`ash-under-observatory-07`（`35ada177-b456-424d-91db-6e5ed2ecbe3a`）
+- Version：`v0.3-dev`（`c93364df-118b-438d-95f5-4d3040114306`）
+- 狀態：`draft`，未發布。
+- 公開內容已放入 `content_md` 與 `structured_data.player_visible`。
+- GM 隱藏真相、4 條線索、1 名 NPC 與單人替代路徑已獨立放入 `scenario_gm_secrets`。
+- 尚未建立 test-mode instance；由於版本未發布，`start_ai_story_runtime` 目前應拒絕初始化。
