@@ -446,3 +446,38 @@
 - `supabase/migrations/20261217194000_normalize_hp_rounding_across_effect_resolvers.sql`：commit `d6e6b139d6349082e7bf2383741c28959419ab36`。
 - HP migration 已透過 Supabase apply_migration 成功部署；狀態目錄匿名讀取權限 migration 亦已部署。
 - 端到端戰鬥完成度維持 **0 / 13（0%）**；本輪資料庫修正與圖鑑頁面尚未通過登入玩家／GM 的完整戰鬥 E2E。
+
+
+## 2026-12-18 — 第十一輪：標準異常狀態執行器覆蓋盤點
+
+### 資料庫來源元件統計
+- [x] 重新盤點 137 筆 `combat_effect_specs` 的 `effect_components`：
+  - damage：61（法術 23、戰技 38）。
+  - text_rule：72（法術 68、戰技 4）；文字契約，不是 runtime。
+  - heal：1（法術 1）。
+  - movement_restriction：2（戰技 2）。
+  - defense_break：1（戰技 1）。
+- [x] 確認 movement_restriction 的 BOW-004、MAR-002 及 defense_break 的 SWR-004 都有 `independent_approval_and_runtime_integration` missing field，且 `execution_allowed=false`。
+- [x] 確認目前標準異常狀態中，沒有任何一個具有已核准且完整的來源技能效果元件；不能將定義表存在或 generic tick 函式存在誤報為可執行。
+- [x] 法術控制執行器 allowlist 僅有 freezing、ice_nova_root、paralysis、stun；這四種目前也沒有完整來源技能元件。
+- [x] generic DOT/HOT 執行器存在，但目前標準 bleeding、burning、frostbite、poison 等均沒有可執行來源元件。
+- [x] 確認 technique-origin executor 只允許 movement_restriction、defense_break（另有 modify_attribute 專用入口），並且來源規格仍未核准。
+
+### 已修改網站
+- [x] 異常狀態圖鑑每張卡片新增「系統執行狀態」。
+- [x] 已有部分執行器入口但無已核准來源規格者，顯示「部分接線／待來源規格」。
+- [x] 沒有專用執行器者，顯示「尚未支援自動執行」。
+- [x] 不再讓圖鑑使用者將標準定義誤解為已可施加或自動結算。
+- [x] 新增 `docs/combat/STATUS_RUNTIME_AUDIT.md`，列出元件統計、執行器 allowlist、不可執行原因及後續實作順序。
+
+### 驗收
+- [x] 靜態檢查網站狀態圖鑑、runtime 對照函式及卡片顯示欄位。
+- [x] 重新查詢資料庫函式定義及效果元件，確認上述 allowlist 與規格狀態。
+- [ ] 尚未執行登入玩家／GM 真實施加控制、DOT、解除及狀態 tick 的 E2E。
+- [ ] 尚未建立狀態執行器 rollback fixtures。
+- 本輪沒有修改既有技能的執行核准狀態，亦未新增不具來源規格的狀態數值。
+- 戰鬥端到端完成度維持 **0 / 13（0%）**。
+
+### 本輪 commits
+- 網站狀態圖鑑顯示執行狀態：`b3dd50238e73c1433b1198f1418167050e3a6a40`。
+- 狀態執行器覆蓋稽核文件：`c0d8532106ba7722d73bbb67ce7cfeb02b0dabaf`。
