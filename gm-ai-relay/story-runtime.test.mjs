@@ -9,6 +9,7 @@ const relayToken = "a".repeat(64);
 const privateGmContext = {
   truth: "private scenario truth",
   clues: { medical_log: { requires: ["medical_terminal"] } },
+  npc: { lin_che: { display_name: "林澈" } },
 };
 
 function response(payload, status = 200) {
@@ -59,7 +60,7 @@ function mockSupabaseFetch(calls, memberRole = "gm") {
         scenario: {
           title: "Ash Observatory", version_label: "v0.3-dev",
           structured_data: { player_visible: {
-            scenes: [{ key: "S0" }, { key: "S1" }],
+            scenes: [{ key: "S0" }, { key: "S1" }, { key: "S2" }],
             objectives: [{ key: "signal_source" }, { key: "star_core_record" }],
           } },
         },
@@ -163,6 +164,10 @@ test("AI story update is stored as a private proposal and excluded from player c
         story_update: {
           clues: { medical_log: true },
           objectives: { signal_source: "completed" },
+          npc_updates: { lin_che: {
+            status: "rescued", relationship: "wary", location: "S2",
+            memory_note: "玩家解除門框阻擋並救出林澈。",
+          } },
           rationale: "玩家已完成終端讀取並確認內容。",
         },
       }) } }] });
@@ -200,6 +205,10 @@ test("AI story update is stored as a private proposal and excluded from player c
     assert.match(systemPrompt, /任何持久狀態改變都只能提出可審核提案/);
     const proposalCall = calls.find((call) => call.url.endsWith("/rpc/create_ai_story_proposal"));
     assert.deepEqual(proposalCall.body.p_proposal.clues, { medical_log: true });
+    assert.deepEqual(proposalCall.body.p_proposal.npc_updates.lin_che, {
+      status: "rescued", relationship: "wary", location: "S2",
+      memory_note: "玩家解除門框阻擋並救出林澈。",
+    });
     assert.equal(proposalCall.body.p_base_revision, 4);
     const exchangeCall = calls.find((call) => call.url.endsWith("/rpc/append_ai_story_exchange"));
     assert.equal(exchangeCall.body.p_ai_response.includes("story_update"), false);
