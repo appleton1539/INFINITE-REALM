@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -22,6 +24,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Validate redesign integrity against main
+        run: python scripts/validate_redesign.py --base-ref origin/main
       - name: Validate inline JavaScript
         run: python scripts/validate_html.py index.html
       - name: Validate GM AI Relay syntax
