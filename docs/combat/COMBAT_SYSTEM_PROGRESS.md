@@ -674,3 +674,7 @@
 - [ ] GitHub API 尚未回傳該 commit 的 workflow run／status；不能宣稱 Node syntax CI 已通過。
 - [ ] 尚未在實際 Relay 主機設定 service-role secret，故 service-role RPC 尚未由 Node Relay 真實呼叫。
 - [ ] 尚未建立正式劇本 entry、測試 instance、玩家角色或實際結束測試。
+
+- [x] 依 Supabase 2026-12-16 API key 文件修正 Relay：新的 `sb_secret_...` 只透過 `apikey` header 傳送；舊式 JWT `service_role` 才加入 Bearer Authorization。不可把新的 secret key 當 JWT。
+- [x] 劇情 Runtime 技術文件新增：`docs/testing/SINGLE_PLAYER_STORY_RUNTIME.md`；補充資料契約、權限、API、設定與限制。
+- [x] 已將 Relay syntax check 加入 GitHub Actions workflow；目前 GitHub 工具尚未回傳可確認的 workflow run/status，故仍待 CI 證據。
