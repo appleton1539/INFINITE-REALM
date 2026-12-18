@@ -629,3 +629,35 @@
 - `docs/testing/FIRST_STORY_AND_COMBAT_TEST_SCENARIO.md`：新增 v0.3 單人模式修訂，覆蓋舊雙人設定。
 - `docs/combat/COMBAT_SYSTEM_PROGRESS.md`：記錄單人副本、四名測試角色與阻礙。
 - 本輪僅修改設計文件及唯讀 schema 盤點；未修改資料庫 schema、RPC、正式玩家資料或網站執行流程。
+
+## 2026-12-18 — 第十四輪：P0 單人劇情 Runtime 與零獎勵底層
+
+### 已完成
+- [x] 新增 `instances.test_mode`；測試模式副本必須 `max_players=1`，且離開 draft 後不可切換測試模式。
+- [x] 新增 `instance_story_runtime`，保存固定劇本版本、當前場景、線索／目標／NPC 狀態、GM 私有上下文及 revision。
+- [x] 新增 `instance_story_events`，保存副本事件；新增原子對話交換 RPC，保存玩家輸入與 AI GM 回覆。
+- [x] 新增 `developer_test_results`，資料庫約束保證 `reward_awarded=false`、獎勵資料全為零。
+- [x] 新增初始化劇情、讀取 AI GM 劇情上下文、保存狀態、追加事件、結束測試副本 RPC。
+- [x] 一般 `settle_instance` 所使用的 instance_settlements insert 受到 trigger 阻擋；測試副本的貨幣交易另有 trigger 阻擋。
+- [x] 新增 Relay server-only service-role 呼叫流程；仍先以玩家 JWT 與個人 Relay token 驗證身分，再讀取 GM 隱藏劇情上下文。
+- [x] Relay 增加單人劇情 initialize/state/finish endpoints；測試模式啟用 requireStoryContext 時，劇情上下文未成功載入則 fail-closed。
+- [x] Relay 將最近 20 筆劇情事件回填上下文，玩家／AI GM 對話交換寫入資料庫。
+- [x] 更新 `gm-ai-relay/README.md`、`.env.example`，說明 service-role key 僅能放在 Relay 主機端。
+- [x] Supabase 驗證：runtime/events/results 三表存在、RLS=true；authenticated 不能讀取 runtime 或執行 story context RPC；service_role 權限正常；目前三表均為 0 rows。
+- [x] 執行 Security Advisor：新三表回報 RLS enabled/no policy INFO，符合 service_role-only 設計；另有既存 combat SECURITY DEFINER WARN 及 Auth leaked-password protection WARN，未在本輪修改。
+
+### 尚未完成
+- [ ] 尚未建立／發布《灰燼下的第七號觀測站》正式 scripts entry/version 與公開／隱藏資料。
+- [ ] 尚未把 test_mode 單人副本建立、GM initialize/state/finish API 接入網站 UI。
+- [ ] Relay service-role secret 尚未設定到實際 GM 主機；Relay 尚未部署。
+- [ ] 尚未執行 Node syntax/runtime、模型、登入玩家／GM E2E、重啟恢復及零獎勵 trigger 真實副本測試。
+- [ ] AI 產生的場景／線索狀態尚未有提案→GM核准→保存流程；目前狀態更新由 GM API 控制。
+- [ ] 尚未建立四名正式測試角色或測試 instance。
+- 戰鬥端到端完成度仍為 **0 / 13（0%）**。
+
+### 本輪修改
+- DB migration：`20261218170000_add_single_player_story_runtime_and_zero_reward_test_mode.sql`。
+- DB migration：`20261218173000_add_ai_story_exchange_persistence.sql`。
+- Relay：`gm-ai-relay/server.mjs` 增加 service-role story context、對話持久化及 GM story endpoints。
+- 文件：`gm-ai-relay/README.md`、`gm-ai-relay/.env.example`、`docs/testing/SINGLE_PLAYER_STORY_RUNTIME.md`。
+- 本輪尚未修改網站前端，也未建立任何正式測試資料。
