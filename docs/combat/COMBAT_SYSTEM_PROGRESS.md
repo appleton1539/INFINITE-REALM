@@ -661,3 +661,16 @@
 - Relay：`gm-ai-relay/server.mjs` 增加 service-role story context、對話持久化及 GM story endpoints。
 - 文件：`gm-ai-relay/README.md`、`gm-ai-relay/.env.example`、`docs/testing/SINGLE_PLAYER_STORY_RUNTIME.md`。
 - 本輪尚未修改網站前端，也未建立任何正式測試資料。
+
+
+### 第十四輪追加修正與驗收
+- [x] 修正貨幣保護 trigger：不只擋 `instance_reward`，而是擋所有帶有測試副本 `instance_id` 的貨幣交易。
+- [x] 修正劇情初始化為非破壞性：若 runtime 已存在，重複 initialize 只回傳既有版本／場景／revision，不會重設線索、NPC 或任務狀態。
+- [x] 對話交換 RPC 回傳已保存的 AI 回應，支援相同 request UUID 的冪等重試。
+- [x] 驗證四組資料庫 migration 均已出現在遠端 migration history。
+- [x] 再次驗證權限：authenticated 無法執行 initialize／append exchange／finish RPC，亦不能直接讀取 events/results；service_role 可執行必要 RPC。
+- [x] 驗證目前 test_mode instances、runtime、events、results 都是 0 筆；本輪沒有建立正式測試資料。
+- [x] 在 GitHub Actions 增加 `node --check gm-ai-relay/server.mjs` 步驟，讓後續 push 自動檢查 Relay 語法。
+- [ ] GitHub API 尚未回傳該 commit 的 workflow run／status；不能宣稱 Node syntax CI 已通過。
+- [ ] 尚未在實際 Relay 主機設定 service-role secret，故 service-role RPC 尚未由 Node Relay 真實呼叫。
+- [ ] 尚未建立正式劇本 entry、測試 instance、玩家角色或實際結束測試。
