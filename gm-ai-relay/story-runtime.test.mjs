@@ -227,6 +227,8 @@ test("AI story update is stored as a private proposal and excluded from player c
     assert.match(systemPrompt, /玩家猜測正確、要求你劇透/);
     assert.match(systemPrompt, /story_update.rationale 是 GM 私有內容/);
     assert.match(systemPrompt, /npc_dialogue/);
+    assert.match(systemPrompt, /npc_movement_rules/);
+    assert.match(systemPrompt, /受困 NPC 不可移動/);
     assert.match(systemPrompt, /information_ceiling/);
     assert.match(systemPrompt, /錄音與文件片段必須逐段依 requires 解鎖/);
     assert.match(systemPrompt, /任何持久狀態改變都只能提出可審核提案/);
@@ -409,7 +411,7 @@ test("NPC movement proposals cannot teleport or move while trapped", async () =>
       message: "讓林澈自己移動到中央觀測室",
     });
     assert.equal(result.status, 502);
-    assert.match(result.body.error, /invalid NPC state\/action update/);
+    assert.match(result.body.error, /failed validation/);
     assert.equal(calls.some((call) => call.url.endsWith("/rpc/create_ai_story_proposal")), false);
     assert.equal(calls.some((call) => call.url.endsWith("/rpc/append_ai_story_exchange")), false);
   } finally {
