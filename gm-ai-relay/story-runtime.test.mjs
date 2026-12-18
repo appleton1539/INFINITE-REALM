@@ -194,6 +194,10 @@ test("AI story update is stored as a private proposal and excluded from player c
     assert.match(systemPrompt, /不得描述尚未抵達的未來場景/);
     assert.match(systemPrompt, /玩家猜測正確、要求你劇透/);
     assert.match(systemPrompt, /story_update.rationale 是 GM 私有內容/);
+    assert.match(systemPrompt, /npc_dialogue/);
+    assert.match(systemPrompt, /information_ceiling/);
+    assert.match(systemPrompt, /錄音與文件片段必須逐段依 requires 解鎖/);
+    assert.match(systemPrompt, /任何持久狀態改變都只能提出可審核提案/);
     const proposalCall = calls.find((call) => call.url.endsWith("/rpc/create_ai_story_proposal"));
     assert.deepEqual(proposalCall.body.p_proposal.clues, { medical_log: true });
     assert.equal(proposalCall.body.p_base_revision, 4);
