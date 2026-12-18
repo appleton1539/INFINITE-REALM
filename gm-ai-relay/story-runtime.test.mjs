@@ -44,23 +44,32 @@ function postJson(port, path, body = {}) {
   });
 }
 
-function mockSupabaseFetch(calls) {
+function mockSupabaseFetch(calls, memberRole = "gm") {
   return async (input, options = {}) => {
     const url = String(input);
     calls.push({ url, headers: options.headers || {}, body: options.body ? JSON.parse(options.body) : null });
     if (url.endsWith("/auth/v1/user")) return response({ id: userId });
     if (url.endsWith("/rpc/validate_ai_relay_session")) {
-      return response({ ok: true, user_id: userId, member_role: "gm" });
+      return response({ ok: true, user_id: userId, member_role: memberRole });
     }
     if (url.endsWith("/rpc/get_ai_story_context")) {
       return response({
         status: "story_context_loaded",
         instance: { id: instanceId, title: "Story test" },
-        scenario: { title: "Ash Observatory", version_label: "v0.3-dev" },
+        scenario: {
+          title: "Ash Observatory", version_label: "v0.3-dev",
+          structured_data: { player_visible: {
+            scenes: [{ key: "S0" }, { key: "S1" }],
+            objectives: [{ key: "signal_source" }, { key: "star_core_record" }],
+          } },
+        },
         runtime: {
           current_scene_key: "S0",
           story_state: { scene_flags: {}, clues: {}, objectives: {}, npcs: {} },
-          gm_context: privateGmContext,
+          gm_context: {
+            ...privateGmContext,
+            clues: { medical_log: {}, maintenance_log: {} },
+          },
           revision: 4,
         },
         recent_events: [],
@@ -136,6 +145,100 @@ test("saving player-facing story state preserves server-side GM context", async 
     assert.equal(saveCall.body.p_expected_revision, 4);
     assert.equal(saveCall.headers.apikey, "sb_secret_test");
     assert.equal(saveCall.headers.authorization, undefined);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    globalThis.fetch = originalFetch;
+  }
+});
+ 
+test("AI story update is stored as a private proposal and excluded from player chat history", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input, options = {}) => {
+    const url = String(input);
+    if (url.endsWith("/chat/completions")) {
+      calls.push({ url, body: JSON.parse(options.body) });
+      return response({ choices: [{ message: { role: "assistant", content: JSON.stringify({
+        narration: "你讀取了醫療終端，取得一份紀錄。",
+        actions: [],
+        needs_clarification: false,
+        clarification_question: null,
+        story_update: {
+          clues: { medical_log: true },
+          objectives: { signal_source: "completed" },
+          rationale: "玩家已完成終端讀取並確認內容。",
+        },
+      }) } }] });
+    }
+    if (url.endsWith("/rest/v1/combat_encounters?select=id,title,round_number,active_turn_index,grid_cell_meters,started_at&instance_id=eq." + instanceId + "&status=eq.active&order=started_at.desc&limit=10")) {
+      return response([]);
+    }
+    if (url.endsWith("/rpc/create_ai_story_proposal")) {
+      calls.push({ url, headers: options.headers || {}, body: JSON.parse(options.body) });
+      return response({ proposal_id: "33333333-3333-4333-8333-333333333333", status: "pending", base_revision: 4 });
+    }
+    if (url.endsWith("/rpc/append_ai_story_exchange")) {
+      calls.push({ url, body: JSON.parse(options.body) });
+      return response({ event_id: 9 });
+    }
+    return mockSupabaseFetch(calls, "player")(input, options);
+  };
+  const server = createRelayServer(config);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const result = await postJson(server.address().port, "/v1/chat/completions", {
+      instance_id: instanceId, message: "讀取醫療終端"
+    });
+    assert.equal(result.status, 200);
+    assert.equal(result.body.ir_story_proposal.status, "pending");
+    assert.equal(result.body.ir_action_plan.story_update, undefined);
+    const proposalCall = calls.find((call) => call.url.endsWith("/rpc/create_ai_story_proposal"));
+    assert.deepEqual(proposalCall.body.p_proposal.clues, { medical_log: true });
+    assert.equal(proposalCall.body.p_base_revision, 4);
+    const exchangeCall = calls.find((call) => call.url.endsWith("/rpc/append_ai_story_exchange"));
+    assert.equal(exchangeCall.body.p_ai_response.includes("story_update"), false);
+    assert.equal(exchangeCall.body.p_ai_response.includes("medical_log"), false);
+    assert.equal(proposalCall.headers.apikey, "sb_secret_test");
+    assert.equal(proposalCall.headers.authorization, undefined);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("only GM can list and approve proposals; review uses optimistic revision", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (input, options = {}) => {
+    const url = String(input);
+    if (url.endsWith("/rest/v1/instance_story_proposals?select=id,base_revision,proposal,status,created_at,review_note&instance_id=eq." + instanceId + "&status=eq.pending&order=created_at.asc")) {
+      calls.push({ url, headers: options.headers || {} });
+      return response([{ id: "33333333-3333-4333-8333-333333333333", base_revision: 4, proposal: { clues: { medical_log: true } }, status: "pending" }]);
+    }
+    if (url.endsWith("/rpc/review_ai_story_proposal")) {
+      calls.push({ url, body: JSON.parse(options.body) });
+      return response({ proposal_id: "33333333-3333-4333-8333-333333333333", status: "approved", revision: 5, state_changed: true });
+    }
+    return mockSupabaseFetch(calls, "gm")(input, options);
+  };
+  const server = createRelayServer(config);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const port = server.address().port;
+    const listed = await postJson(port, "/v1/story/proposals", { action: "list" });
+    assert.equal(listed.status, 200);
+    assert.equal(listed.body.proposals.length, 1);
+    const approved = await postJson(port, "/v1/story/proposals", {
+      action: "approve",
+      proposal_id: "33333333-3333-4333-8333-333333333333",
+      expected_revision: 4,
+      note: "前置條件已確認",
+    });
+    assert.equal(approved.status, 200);
+    assert.equal(approved.body.review.status, "approved");
+    const reviewCall = calls.find((call) => call.url.endsWith("/rpc/review_ai_story_proposal"));
+    assert.equal(reviewCall.body.p_expected_revision, 4);
+    assert.equal(reviewCall.body.p_decision, "approve");
   } finally {
     await new Promise((resolve) => server.close(resolve));
     globalThis.fetch = originalFetch;
