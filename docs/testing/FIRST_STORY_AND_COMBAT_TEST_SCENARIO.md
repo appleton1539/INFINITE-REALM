@@ -352,3 +352,17 @@ P2（提高測試完整度）：
 
 ### 修訂後聲明
 一個 instance 僅一名玩家角色；四名角色為不同測試選項。每次結束皆零獎勵。本版不要求雙玩家 E2E，改驗證單一玩家帳號與 GM／Relay 權限流程。本文件不代表角色／副本已建立或 E2E 已通過。
+
+
+---
+
+## 2026-12-18 — v0.4 資料庫劇本草稿建立紀錄
+
+- 已建立 `scripts` entry：`ash-under-observatory-07`。
+- Entry ID：`35ada177-b456-424d-91db-6e5ed2ecbe3a`。
+- Version ID：`c93364df-118b-438d-95f5-4d3040114306`。
+- 版本標籤：`v0.3-dev`；目前狀態為 `draft`，尚未發布。
+- 玩家可見的 `content_md` 與 `structured_data.player_visible` 已建立；GM 隱藏真相、四條線索、林澈 NPC 知識邊界、單人替代路徑、敵方規格 gate 與零獎勵規則已獨立寫入 `scenario_gm_secrets`。
+- 驗證結果：entry category=scripts、version=draft、published_at=null、公開 structured_data 不含 gm_only、private GM context 存在、4 個 clue entries、1 個 NPC。
+- 尚未發布劇本版本，因此目前不能初始化 story runtime；尚未建立測試 instance、玩家角色、敵方 NPC、encounter 或地圖。
+- 此次只建立開發者測試劇本草稿與隱藏資料，沒有建立任何獎勵或玩家正式角色資料。
