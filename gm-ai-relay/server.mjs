@@ -193,10 +193,16 @@ async function serviceSupabaseRequest(config, path, options = {}) {
   return payload;
 }
 
-const MODEL_PROVIDER_HOSTS = new Set([
-  "api.openai.com", "openrouter.ai", "api.deepseek.com", "api.groq.com",
-  "api.together.xyz", "api.fireworks.ai", "api.mistral.ai", "api.perplexity.ai",
-  "api.x.ai"
+const MODEL_PROVIDER_PATHS = new Map([
+  ["api.openai.com", "/v1"],
+  ["openrouter.ai", "/api/v1"],
+  ["api.deepseek.com", "/v1"],
+  ["api.groq.com", "/openai/v1"],
+  ["api.together.xyz", "/v1"],
+  ["api.fireworks.ai", "/inference/v1"],
+  ["api.mistral.ai", "/v1"],
+  ["api.perplexity.ai", "/v1"],
+  ["api.x.ai", "/v1"],
 ]);
 
 function resolveRequestModel(config, provider, apiKey) {
@@ -223,9 +229,10 @@ function resolveRequestModel(config, provider, apiKey) {
   try { base = new URL(provider.baseUrl); } catch {
     throw Object.assign(new Error("Provider Base URL is invalid"), { status: 400 });
   }
-  if (base.protocol !== "https:" || !MODEL_PROVIDER_HOSTS.has(base.hostname) ||
+  const allowedPath = MODEL_PROVIDER_PATHS.get(base.hostname);
+  if (base.protocol !== "https:" || !allowedPath ||
       base.port || base.username || base.password || base.search || base.hash ||
-      !["/v1", "/v1/"].includes(base.pathname)) {
+      ![allowedPath, allowedPath + "/"].includes(base.pathname)) {
     throw Object.assign(new Error("Provider URL is not on the approved HTTPS provider allowlist"), { status: 400 });
   }
   return {
