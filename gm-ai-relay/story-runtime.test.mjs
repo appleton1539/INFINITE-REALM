@@ -66,10 +66,7 @@ function mockSupabaseFetch(calls, memberRole = "gm") {
         runtime: {
           current_scene_key: "S0",
           story_state: { scene_flags: {}, clues: {}, objectives: {}, npcs: {} },
-          gm_context: {
-            ...privateGmContext,
-            clues: { medical_log: {}, maintenance_log: {} },
-          },
+          gm_context: privateGmContext,
           revision: 4,
         },
         recent_events: [],
