@@ -756,6 +756,22 @@ $('aiPendingActions').addEventListener('click',async e=>{
  if(e.target.id==='confirmAiActions'){const b=e.target;b.disabled=true;$('aiStatus').textContent='正在由伺服器重新驗證並執行…';try{await executeAiActions();}catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';b.disabled=false;}}
 });
 
+$('createInstanceCheck').addEventListener('click',async()=>{
+ const b=$('createInstanceCheck'),characterId=$('gmCheckCharacter').value,attribute=$('gmCheckAttribute').value,dc=Number($('gmCheckDc').value),reason=$('gmCheckReason').value.trim();
+ if(!characterId||!Number.isInteger(dc)||dc<1||dc>300||!reason){$('gmCheckStatus').textContent='請選擇角色、填入 1–300 的 DC 與檢定原因。';$('gmCheckStatus').className='error';return;}
+ b.disabled=true;$('gmCheckStatus').textContent='正在建立檢定要求…';
+ try{const {data,error}=await db.rpc('gm_create_instance_check_request',{p_instance_id:instance.id,p_character_id:characterId,p_attribute:attribute,p_dc:dc,p_reason:reason});if(error)throw error;
+  $('gmCheckReason').value='';$('gmCheckStatus').textContent='已發出檢定要求（'+data.request_id.slice(0,8)+'）。';$('gmCheckStatus').className='success';
+  await Promise.all([refreshCheckPanels(),loadStory()]);
+ }catch(e){$('gmCheckStatus').textContent=e.message||String(e);$('gmCheckStatus').className='error';}finally{b.disabled=false;}
+});
+$('playerCheckList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-roll-check-request]');if(!b)return;b.disabled=true;
+ try{const {data,error}=await db.rpc('resolve_my_instance_check_request',{p_request_id:b.dataset.rollCheckRequest});if(error)throw error;
+  const result=data?.result||{};$('actionStatus').textContent='檢定完成：總值 '+(result.total??'—')+'，'+(result.outcome==='success'?'成功':'失敗')+'。';$('actionStatus').className='success';
+  await Promise.all([refreshCheckPanels(),loadStory()]);
+ }catch(err){$('actionStatus').textContent=err.message||String(err);$('actionStatus').className='error';b.disabled=false;}
+});
 $('refreshGmProposals').addEventListener('click',async()=>{const b=$('refreshGmProposals');b.disabled=true;try{await loadGmProposals();}finally{b.disabled=false;}});
 $('gmProposalReview').addEventListener('click',async e=>{
  const button=e.target.closest('[data-proposal-decision]');if(!button)return;
