@@ -860,3 +860,32 @@
 
 ### 公開文件安全聲明
 GitHub repository 為 public。所有公開文件只記錄玩家可見資料與開發狀態；任何可導致劇透的真相、NPC 私有動機、怪物數值／弱點與隱藏結局，必須留在受 RLS 保護的 Supabase 私有 GM 資料，不得提交至公開 repository。
+
+
+## 2026-12-18 — 第二十輪：重要 NPC 對話樹與互動狀態 v0.7
+
+### 已完成
+- [x] 在 Supabase 私有 `scenario_gm_secrets.gm_context.npc_dialogue` 建立 v0.7 對話資料；劇本版本更新為 `v0.7-dev`，仍為 draft。
+- [x] 林澈：初次接觸、救援成功／放棄、友善合作、威脅、謊言被察覺、主線提問，以及維修／控制室／醫療／主管錄音線索解鎖後的分支回應。
+- [x] 穹燈：問候、未知請求、資料損毀、人員生死、玩家身分、主管動機與訊號查詢回應；醫療、維修、控制室、星核資料分別設置查詢前置條件。
+- [x] 羅文嶽：語音紀錄拆成三段，必須由玩家實際取得並選擇播放；每段列出能證明與不能證明的事項。
+- [x] 周以寧、陳雨川：建立醫療紀錄與觀測資料註記片段；不生成不存在的私人對話、死亡訊息或遺言。
+- [x] 加入全域對話規則：角色知識範圍、信任不能瞬間變化、對話不會自動修改位置／道具／數值／線索、跨場景記憶只依已保存事件。
+- [x] Relay system prompt 新增 `npc_dialogue` 執行要求：依 state_model、觸發條件、requires、information_ceiling 揭露；文件／錄音逐段解鎖；持久狀態只能提出審核提案。
+- [x] Node 測試增加 NPC 對話門檻與狀態變更限制的 system prompt assertions。
+- [x] 公開玩家安全版劇本補充 NPC 互動原則，不包含任何私有對話、錄音內容或隱藏動機。
+- [x] DB 驗證：版本 `v0.7-dev`、狀態 draft、私有對話版本 v0.7；authenticated 對 `scenario_gm_secrets` 的 SELECT 仍為 false；測試副本 Runtime=0、proposal=0，沒有啟動遊戲。
+- [x] 靜態 parser 驗證 Relay server 與 Node test file 無語法錯誤（此檢查不等同實際執行 Node tests）。
+
+### 尚未完成／風險
+- [ ] 尚未取得本輪 commit 對應 GitHub Actions 的 `node --test` 結果。
+- [ ] Relay 尚未部署／設定 server-side Supabase secret，真實模型對話及對話揭露測試尚未執行。
+- [ ] 林澈的救援、合作、敵對等狀態目前有設計規格，但 AI proposal RPC 仍只支援 scene/clue/objective，尚不能安全地核准 NPC 狀態變更。
+- [ ] NPC 對話仍屬 GM 私有資料，尚未經正式 Runtime 載入後的模型行為驗證。
+- [ ] 測試副本仍未啟動；沒有玩家授權、Runtime 或對話紀錄。
+- 戰鬥端到端完成度仍為 **0 / 13（0%）**。
+
+### 安全驗收
+- 私有 NPC 對話沒有寫入公開 GitHub 文件。
+- 對話不會直接改變正式遊戲狀態；林澈救援與信任分支只定義預期狀態，仍需 GM 審核及後續 NPC state schema 支援。
+- 錄音與文件內容依 clue flags 分段揭露，未取得、未讀取或未選擇播放時不得輸出。
