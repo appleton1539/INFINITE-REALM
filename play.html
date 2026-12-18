@@ -209,13 +209,13 @@ function importScenarioMap(){
 }
 async function movePartyTo(x,y){
  if(movementBusy)return;
- movementBusy=true;$('movementStatus').textContent='正在確認移動…';
+ movementBusy=true;$('movementStatus').className='muted';$('movementStatus').textContent='正在確認移動…';
  try{
   const {data,error}=await db.rpc('move_instance_party',{p_instance_id:instance.id,p_x:x,p_y:y});
   if(error)throw error;
   if(data?.status!=='moved')throw new Error('移動沒有完成，請重新整理地圖。');
   await loadWorldState();
-  $('movementStatus').textContent='隊伍已移動至 ('+x+', '+y+')；探索紀錄已同步。';
+  $('movementStatus').textContent='隊伍已移動至 ('+x+', '+y+')；探索紀錄已同步。';$('movementStatus').className='success';
   if(liveChannel){try{await liveChannel.send({type:'broadcast',event:'map_moved',payload:{instance_id:instance.id}});}catch(e){}}
  }catch(e){$('movementStatus').textContent=e.message||String(e);$('movementStatus').className='error';}
  finally{movementBusy=false;renderMap();}
