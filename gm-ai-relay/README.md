@@ -126,7 +126,8 @@ The relay can now load a pinned published script version, GM-only story context,
 The database migrations add `instances.test_mode`. Set it to true while the instance is still a draft and set `max_players=1`; the database prevents changing test mode after leaving draft. Calling `/v1/story/initialize` repeatedly is non-destructive: it returns the already pinned version and current scene instead of resetting story progress. The instance must reference a published `scripts` entry and have exactly one approved player before story runtime initialization.
 
 GM-only Relay endpoints (all require the GM's Supabase JWT and individual Relay session token):
-- `POST /v1/story/initialize` with optional `{"gm_context":{...}}`: pins the latest published version and initializes scene S0.
+- `POST /v1/story/secrets` with `version_id` and `gm_context`: the script author or admin stores GM-only material while the entry version is still draft/review. Published versions are immutable.
+- `POST /v1/story/initialize` with optional `{"gm_context":{...}}`: pins the latest published version, copies its private GM context into the instance runtime, and initializes scene S0.
 - `POST /v1/story/state` with `current_scene_key`, `story_state`, `gm_context`, and `expected_revision`: saves state using optimistic concurrency.
 - `POST /v1/story/finish` with `outcome` (`success`, `partial_success`, `failure`, `abandoned`) and optional `summary`: records the test result and ends the instance without issuing rewards.
 
@@ -135,7 +136,7 @@ Player chat is persisted as one idempotent exchange per request UUID. The story 
 The story JSON contract is:
 - `entry_versions.content_md`: player-visible scenario text only.
 - `entry_versions.structured_data.player_visible`: player-facing scene and interaction data.
-- `entry_versions.structured_data.gm_only`: hidden truth, clue prerequisites, NPC private knowledge and conditional reveal rules.
+- `scenario_gm_secrets.gm_context`: hidden truth, clue prerequisites, NPC private knowledge and conditional reveal rules. Never put these in a published `entry_versions` row; published versions are visible to ordinary users.
 - `instance_story_runtime.gm_context`: runtime-only GM facts/overrides; never put player-visible transcript here.
 - `instance_story_runtime.story_state`: current scene, discovered clue flags, objective flags, NPC state and branch state.
 
