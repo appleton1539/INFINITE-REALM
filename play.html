@@ -39,7 +39,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <h3 id="mapTitle" style="margin:12px 0 4px">尚未載入地圖</h3>
     <p id="mapDescription" class="muted">地圖由本副本 GM 根據劇本與探索進度設定。未探索區域不會向玩家顯示。</p>
     <div class="map-frame"><div id="explorationMap" class="map" style="--cols:10"><p class="muted">正在載入地圖…</p></div></div>
-    <div id="mapLocations" class="location-list"></div><div id="regionTransitionPanel" class="notice hidden" style="margin-top:10px"><div class="row"><b id="regionTransitionTitle">地區出口</b><button type="button" id="confirmRegionTransition">確認切換地區</button></div><p id="regionTransitionDescription" class="muted"></p><p id="regionTransitionStatus" class="muted" role="status" aria-live="polite"></p></div><p id="movementStatus" class="muted" role="status" aria-live="polite">移動會更新整支隊伍的目前位置；每次只能移動上下左右一格。移動本身暫不自動推進遊戲時間。</p>
+    <div class="location-list" aria-label="地圖圖例"><span class="location-chip">■ 已探索</span><span class="location-chip" style="background:#050a13">■ 未探索迷霧</span><span class="location-chip" style="border-color:#edc77f">♟ 隊伍位置</span><span class="location-chip" style="border-color:#8ac9b0">綠框：可移動</span></div><div id="mapLocations" class="location-list"></div><div id="regionTransitionPanel" class="notice hidden" style="margin-top:10px"><div class="row"><b id="regionTransitionTitle">地區出口</b><button type="button" id="confirmRegionTransition">確認切換地區</button></div><p id="regionTransitionDescription" class="muted"></p><p id="regionTransitionStatus" class="muted" role="status" aria-live="polite"></p></div><p id="movementStatus" class="muted" role="status" aria-live="polite">移動會更新整支隊伍的目前位置；每次只能移動上下左右一格。移動本身暫不自動推進遊戲時間。</p>
     <div class="scene" style="margin-top:14px"><div class="row"><b>副本遊戲時間</b><span id="clockLastUpdated" class="muted">尚無紀錄</span></div><div id="gameClock" class="clock-total">第 1 天 00:00:00</div><div id="timeLogs"><p class="muted">尚無時間經過紀錄。</p></div></div>
     <div id="mapGmControls" class="hidden">
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
@@ -317,7 +317,7 @@ function renderMap(){
  }
  const cols=Math.max(1,Math.min(40,Number(map.width)||1)),rows=Math.max(1,Math.min(40,Number(map.height)||1));
  $('mapTitle').textContent=map.title||(isWorld?'大世界地圖':'目前地區地圖');
- $('mapDescription').textContent=isWorld?'黑色迷霧代表尚未探索的區域。已探索區域與已發現的重要地點會保留紀錄。':'目前地區的地形與重要地點；金色外框標示角色目前位置。';
+ $('mapDescription').textContent=isWorld?'黑色迷霧代表尚未探索的區域。已探索格、目前位置與已發現的重要地點會顯示；各地區探索紀錄彼此獨立。':'黑色迷霧代表尚未探索的格子。移動只會揭露隊伍實際抵達的格子；不預設視野半徑。金色外框標示隊伍目前位置。';
  const explored=state.explored||{},regionKey=state.current_region_key||map.key||'default';
  const seen=new Set(isWorld?(explored.world||[]):((explored.regions||{})[regionKey]||[]));
  const tiles=new Map((Array.isArray(map.tiles)?map.tiles:[]).map(t=>[mapCoordKey(t.x,t.y),t]));
@@ -327,8 +327,8 @@ function renderMap(){
  const canMove=!isWorld&&!combat&&instance?.status==='active'&&Number(persistedRegion.width)>0&&(isGm||(membership?.member_role==='player'&&['approved','active','joined'].includes(membership?.status)));
  let html='';
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,known=!isWorld||seen.has(key)||isCurrent;
-  const loc=known?locations.find(l=>Number(l.x)===x&&Number(l.y)===y&&(l.discovered!==false||isCurrent)):null;
+  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,point=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),known=seen.has(key)||isCurrent||point?.discovered===true;
+  const loc=known&&point&&(point.discovered!==false||isCurrent)?point:null;
   const glyph=!known?'':(isCurrent?'♟':loc?(loc.symbol||'◆'):tile?terrainGlyph(tile.terrain):'·');
   const label=!known?'尚未探索':[tile?.label,tile?.terrain,loc?.name,isCurrent?'隊伍目前位置':''].filter(Boolean).join('｜');
   const blocked=tile?.passable===false||tile?.blocked===true||loc?.blocked===true;
