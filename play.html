@@ -41,7 +41,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
      <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。</p>
      <label for="mapStateEditor">地圖狀態 JSON</label><textarea id="mapStateEditor" class="map-editor" spellcheck="false" placeholder='{"current_region_key":"starter-town","current_position":{"x":2,"y":3},"region_map":{"title":"起始地區","width":10,"height":8,"tiles":[],"locations":[]},"world_map":{"title":"世界地圖","width":20,"height":14,"tiles":[],"locations":[]},"explored":{"world":["0,0"],"regions":{"starter-town":["2,3"]}}}'></textarea>
-     <div class="actions"><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div>
+     <div class="actions"><button type="button" id="importScenarioMap" class="secondary">匯入劇本地圖</button><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div><p id="scenarioMapNote" class="muted">正在讀取劇本地圖設定…</p>
      <div id="timeAdvanceControls">
       <div class="fields"><div class="field"><label for="timeAdvanceSeconds">經過時間（秒）</label><input id="timeAdvanceSeconds" type="number" min="1" max="31536000" step="1" value="3600"></div><div class="field"><label for="timeAdvanceReason">時間經過原因</label><input id="timeAdvanceReason" maxlength="200" placeholder="例如：隊伍步行前往北方森林"></div></div>
       <div class="actions"><button type="button" id="advanceGameTime">記錄時間經過</button><span id="timeAdvanceStatus" class="muted"></span></div>
@@ -68,7 +68,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 const db=createClient('https://rblbxkupztphkehhzojr.supabase.co','sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,storyContext=null,worldState=null,mapMode='region',activeEncounterData=null,liveChannel=null;
+let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,storyContext=null,worldState=null,scenarioMapData=null,mapMode='region',activeEncounterData=null,liveChannel=null;
 const params=new URLSearchParams(location.search),requestedId=params.get('instance');
 function statusText(s){return ({recruiting:'招募中',active:'進行中',ended:'已結束',draft:'草稿'})[s]||s||'未知';}
 function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'系統'})[k]||k||'系統';}
@@ -113,7 +113,7 @@ async function openInstance(id){
  isGm=!!i&&(i.gm_id===user.id||['admin','super_admin'].includes(role));
  const testPreview=!!i&&i.test_mode&&i.status==='recruiting'&&isGm;
  if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本的 GM／管理員可在招募階段預覽地圖。');
- instance=i;await subscribeLiveUpdates();
+ instance=i;scenarioMapData=null;await loadScenarioMap();await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
  if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
@@ -182,6 +182,23 @@ function renderClock(data){
  const logs=data?.time_logs||[];
  $('timeLogs').innerHTML=logs.length?logs.map(log=>'<div class="time-log"><div class="row"><b>+'+esc(formatGameTime(log.seconds_delta).replace(/^第 1 天 /,''))+'</b><small class="muted">'+(log.source==='combat'?'戰鬥自動紀錄':'GM 紀錄')+'</small></div><div>'+esc(log.reason)+'</div><small class="muted">累計至 '+esc(formatGameTime(log.total_after_seconds))+'｜'+new Date(log.created_at).toLocaleString()+'</small></div>').join(''):'<p class="muted">尚無時間經過紀錄。戰鬥時間會依戰鬥遭遇的 elapsed_game_seconds 自動累計；旅行、休息與探索時間由 GM 記錄。</p>';
 }
+async function loadScenarioMap(){
+ if(!instance?.scenario_entry_id){$('scenarioMapNote').textContent='此副本未連結劇本資料，無法匯入劇本地圖。';return;}
+ const {data,error}=await db.from('published_knowledge').select('title,structured_data').eq('entry_id',instance.scenario_entry_id).eq('category','scripts').maybeSingle();
+ if(error){$('scenarioMapNote').textContent='無法讀取已發布劇本地圖：'+error.message;return;}
+ const map=data?.structured_data?.map;
+ if(map&&typeof map==='object'&&!Array.isArray(map)){
+  scenarioMapData=map;
+  const issues=validateMapState(map);
+  $('scenarioMapNote').textContent=issues.length?'劇本「'+(data.title||'未命名')+'」含有地圖資料，但格式尚未通過檢查：'+issues.slice(0,4).join('；'):'已讀取劇本「'+(data.title||'未命名')+'」的地圖設定。可按「匯入劇本地圖」載入副本，再由 GM 儲存探索進度。';
+ }else $('scenarioMapNote').textContent='劇本尚未提供地圖配置。請由劇本作者在「劇本投稿」補上地圖 JSON，或由 GM 依已確認的場景資料建立。系統不會自動猜測地形與座標。';
+}
+function importScenarioMap(){
+ if(!scenarioMapData)throw new Error('此劇本沒有可匯入的地圖資料。');
+ const issues=validateMapState(scenarioMapData);if(issues.length)throw new Error('劇本地圖未通過檢查：'+issues.slice(0,8).join('；'));
+ $('mapStateEditor').value=JSON.stringify(scenarioMapData,null,2);
+ $('mapSaveStatus').textContent='已載入劇本地圖草稿；按「儲存地圖與探索紀錄」後才會套用至本副本。';$('mapSaveStatus').className='success';
+}
 async function loadWorldState(){
  const {data,error}=await db.rpc('get_instance_world_state',{p_instance_id:instance.id});
  if(error)throw error;
@@ -195,7 +212,7 @@ function terrainGlyph(terrain){
  return ({forest:'🌲',wood:'🌲',mountain:'⛰️',hill:'▲',water:'🌊',river:'≈',lake:'🌊',road:'·',city:'🏙️',town:'🏘️',village:'⌂',desert:'♨',swamp:'♧',plain:'·',dungeon:'▣',ruins:'⌑'})[String(terrain||'').toLowerCase()]||'·';
 }
 function renderMap(){
- const state=worldState?.map_state||{},root=$('explorationMap'),combat=activeEncounterData;
+ const persisted=worldState?.map_state||{},hasSavedRegion=!!Number(persisted.region_map?.width),state={...scenarioMapData,...persisted,region_map:hasSavedRegion?persisted.region_map:(scenarioMapData?.region_map||persisted.region_map),world_map:!!Number(persisted.world_map?.width)?persisted.world_map:(scenarioMapData?.world_map||persisted.world_map),current_region_key:hasSavedRegion?persisted.current_region_key:(scenarioMapData?.current_region_key||persisted.current_region_key),current_position:hasSavedRegion?persisted.current_position:(scenarioMapData?.current_position||persisted.current_position),explored:persisted.explored||scenarioMapData?.explored||{}},root=$('explorationMap'),combat=activeEncounterData;
  if(combat){
   $('mapModeTag').textContent='戰鬥中';$('mapTitle').textContent=combat.encounter.title||'戰鬥地圖';$('mapDescription').textContent='戰鬥期間自動切換為戰術地圖。每格代表 '+(combat.encounter.grid_cell_meters||1)+' 公尺；戰鬥遊戲時間會自動計入副本總時間。';
   $('mapModeButtons').classList.add('hidden');
@@ -424,6 +441,7 @@ $('submitAction').addEventListener('click',async()=>{
 });
 
 document.querySelectorAll('[data-map-mode]').forEach(b=>b.addEventListener('click',()=>{mapMode=b.dataset.mapMode;renderMap();}));
+$('importScenarioMap').addEventListener('click',()=>{try{importScenarioMap();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}});
 $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;$('mapSaveStatus').textContent='儲存中…';try{await saveMapState();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;$('timeAdvanceStatus').textContent='記錄中…';try{await advanceGameTime();}catch(e){$('timeAdvanceStatus').textContent=e.message||String(e);$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
