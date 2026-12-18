@@ -889,3 +889,37 @@ GitHub repository 為 public。所有公開文件只記錄玩家可見資料與�
 - 私有 NPC 對話沒有寫入公開 GitHub 文件。
 - 對話不會直接改變正式遊戲狀態；林澈救援與信任分支只定義預期狀態，仍需 GM 審核及後續 NPC state schema 支援。
 - 錄音與文件內容依 clue flags 分段揭露，未取得、未讀取或未選擇播放時不得輸出。
+
+
+## 2026-12-18 — 第二十一輪：NPC 狀態提案與 GM 核准持久化 v0.8
+
+### 已完成
+- [x] 確認既有 Runtime 已包含 `story_state.npcs` JSONB 欄位，沿用原欄位保存 NPC 狀態，不另建重複資料表。
+- [x] Supabase migration `20261218210000_add_gm_reviewed_npc_state_proposals` 已成功套用；擴充 `create_ai_story_proposal` 與 `review_ai_story_proposal`。
+- [x] 提案格式新增 `npc_updates`，只接受 GM 私有 NPC registry 中已存在的 key。
+- [x] NPC 狀態欄位：`status`（unknown/present/trapped/rescued/missing/deceased/inactive）、`relationship`（unknown/wary/neutral/cooperative/hostile/unavailable）、`location`（既有場景 key/offscreen/unknown）、`memory_note`（最多 300 字）。
+- [x] 每次最多更新五名 NPC；記憶只在 GM 核准時追加，Runtime 最多保留每名 NPC 最近 20 筆已核准摘要。
+- [x] GM 核准與既有 revision optimistic locking 整合；過期提案標記 stale，不會覆蓋新狀態；拒絕提案不修改 Runtime。
+- [x] Relay validator 新增 NPC key、欄位、列舉值、場景位置與記憶長度驗證；System Prompt 已說明 NPC 更新需有可觀察行動或已保存事件依據。
+- [x] Node 測試 fixture 加入私有 NPC registry，並擴充正常提案案例，驗證 NPC 狀態提案會傳入 service-only RPC。
+- [x] README 更新提案／審核／NPC 狀態持久化規格。
+- [x] 本輪未啟動測試副本，沒有新增 Runtime、提案或正式 NPC 狀態資料。
+
+### 初步安全設計
+- NPC 未建立狀態紀錄時，應視為未知，不代表已出現、已離開、已獲救或已死亡。
+- AI 只能提出狀態，不可直接修改 Runtime；玩家聊天歷史不包含私有 `story_update`。
+- GM 核准時再次驗證 NPC key 與狀態值；只允許 GM 執行審核 RPC。
+- 記憶摘要只保存經 GM 核准的互動結果，不保存 AI 私有推理 rationale。
+
+### 尚未完成／風險
+- [ ] 本輪 Node `node --test` 尚未取得 GitHub Actions 實際執行結果；目前需等待 CI。
+- [ ] SQL migration 已套用，但尚未在一個隔離的 active 測試副本內實際建立、提出、核准、拒絕及 stale NPC 提案。
+- [ ] NPC 初始狀態仍需由 GM 初始化或首次核准提案建立；尚未自動把劇本初始狀態 seed 到 Runtime。
+- [ ] 網站 GM 提案 UI 目前需確認是否能清楚顯示 NPC 狀態差異與 memory_note，若尚未支援，下一輪需補齊。
+- [ ] Relay 尚未部署及設定 server-side Supabase secret，尚無真實模型 NPC 對話 E2E。
+- [ ] 單人測試副本仍未啟動；沒有玩家席位、Runtime row 或提案資料。
+- [ ] 戰鬥端到端仍為 0 / 13；本輪只完成劇情 NPC 狀態持久化基礎。
+
+### 本輪驗收界線
+- Migration 套用成功代表函式定義已被資料庫接受，不等於完整 RPC 行為已端到端測試。
+- Relay 與測試檔尚待 GitHub Actions 執行；不得把靜態 parser 通過當成 Node tests 通過。
