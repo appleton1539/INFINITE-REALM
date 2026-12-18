@@ -35,7 +35,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <h3 id="mapTitle" style="margin:12px 0 4px">尚未載入地圖</h3>
     <p id="mapDescription" class="muted">地圖由本副本 GM 根據劇本與探索進度設定。未探索區域不會向玩家顯示。</p>
     <div class="map-frame"><div id="explorationMap" class="map" style="--cols:10"><p class="muted">正在載入地圖…</p></div></div>
-    <div id="mapLocations" class="location-list"></div><p id="movementStatus" class="muted" role="status" aria-live="polite">移動會更新整支隊伍的目前位置；每次只能移動上下左右一格。移動本身暫不自動推進遊戲時間。</p>
+    <div id="mapLocations" class="location-list"></div><div id="regionTransitionPanel" class="notice hidden" style="margin-top:10px"><div class="row"><b id="regionTransitionTitle">地區出口</b><button type="button" id="confirmRegionTransition">確認切換地區</button></div><p id="regionTransitionDescription" class="muted"></p><p id="regionTransitionStatus" class="muted" role="status" aria-live="polite"></p></div><p id="movementStatus" class="muted" role="status" aria-live="polite">移動會更新整支隊伍的目前位置；每次只能移動上下左右一格。移動本身暫不自動推進遊戲時間。</p>
     <div class="scene" style="margin-top:14px"><div class="row"><b>副本遊戲時間</b><span id="clockLastUpdated" class="muted">尚無紀錄</span></div><div id="gameClock" class="clock-total">第 1 天 00:00:00</div><div id="timeLogs"><p class="muted">尚無時間經過紀錄。</p></div></div>
     <div id="mapGmControls" class="hidden">
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
@@ -220,6 +220,23 @@ async function movePartyTo(x,y){
  }catch(e){$('movementStatus').textContent=e.message||String(e);$('movementStatus').className='error';}
  finally{movementBusy=false;renderMap();}
 }
+async function transitionRegion(){
+ if(!isGm||instance?.status!=='active')throw new Error('只有正式進行中的副本 GM／管理員可以切換地區。');
+ const button=$('confirmRegionTransition');button.disabled=true;
+ $('regionTransitionStatus').textContent='正在驗證出口、目的地與旅行時間…';
+ try{
+  const {data,error}=await db.rpc('gm_transition_instance_region',{p_instance_id:instance.id});
+  if(error)throw error;
+  if(data?.status!=='transitioned')throw new Error('地區切換未完成，請重新整理。');
+  $('regionTransitionStatus').textContent='已抵達 '+(data.region_key||'新地區')+'；旅行經過 '+formatGameTime(data.travel_seconds)+'。';
+  $('regionTransitionStatus').className='success';
+  await loadWorldState();
+  if(liveChannel){try{await liveChannel.send({type:'broadcast',event:'map_moved',payload:{instance_id:instance.id,region_transition:true}});}catch(e){}}
+ }catch(error){
+  $('regionTransitionStatus').textContent=error.message||String(error);
+  $('regionTransitionStatus').className='error';
+ }finally{button.disabled=false;}
+}
 async function loadWorldState(){
  const {data,error}=await db.rpc('get_instance_world_state',{p_instance_id:instance.id});
  if(error)throw error;
@@ -284,6 +301,17 @@ function renderMap(){
  $('movementStatus').textContent=canMove?'點擊綠框相鄰格即可移動隊伍；移動後會同步更新所有玩家的地圖。':(isWorld?'切換回「目前地區」才能移動。':instance?.status!=='active'?'副本尚未正式開始，不能移動。':!Number(persistedRegion.width)?'請先由 GM 匯入並儲存地區地圖，才能開始探索。':'目前沒有可移動的隊伍席位。');
  const visibleLocations=locations.filter(l=>isWorld?(l.discovered===true||seen.has(mapCoordKey(l.x,l.y))):(l.discovered===true||(Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y))));
  $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map(l=>'<span class="location-chip">'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</span>').join(''):'<span class="muted">尚無已發現的重要地點。</span>';
+ const exitLocation=!isWorld&&!combat?locations.find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.transition&&typeof l.transition==='object'):null;
+ const transitionPanel=$('regionTransitionPanel');
+ const canTransition=!!exitLocation&&isGm&&instance?.status==='active';
+ transitionPanel.classList.toggle('hidden',!canTransition);
+ if(canTransition){
+  const tr=exitLocation.transition;
+  $('regionTransitionTitle').textContent='出口：'+(exitLocation.name||'未命名地點');
+  $('regionTransitionDescription').textContent='目的地：'+(tr.to_region_key||'未設定')+'｜抵達座標：'+(Number.isInteger(Number(tr.x))&&Number.isInteger(Number(tr.y))?'('+tr.x+', '+tr.y+')':'未設定')+'｜旅行時間：'+(Number.isInteger(Number(tr.travel_seconds))?formatGameTime(Number(tr.travel_seconds)):'未設定')+(tr.reason?'｜'+tr.reason:'');
+  $('regionTransitionStatus').textContent='切換只會在 GM 確認後執行；目的地、座標與時間皆以劇本地圖設定為準。';
+  $('regionTransitionStatus').className='muted';
+ }
 }
 function validateMapState(state){
  const issues=[];
@@ -477,6 +505,7 @@ $('explorationMap').addEventListener('click',e=>{
  const [x,y]=cell.dataset.mapMove.split(',').map(Number);
  if(Number.isInteger(x)&&Number.isInteger(y))movePartyTo(x,y);
 });
+$('confirmRegionTransition').addEventListener('click',async()=>{const b=$('confirmRegionTransition');b.disabled=true;try{await transitionRegion();}finally{b.disabled=false;}});
 $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;$('mapSaveStatus').textContent='儲存中…';try{await saveMapState();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;$('timeAdvanceStatus').textContent='記錄中…';try{await advanceGameTime();}catch(e){$('timeAdvanceStatus').textContent=e.message||String(e);$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
