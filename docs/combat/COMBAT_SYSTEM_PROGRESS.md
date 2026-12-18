@@ -678,3 +678,12 @@
 - [x] 依 Supabase 2026-12-16 API key 文件修正 Relay：新的 `sb_secret_...` 只透過 `apikey` header 傳送；舊式 JWT `service_role` 才加入 Bearer Authorization。不可把新的 secret key 當 JWT。
 - [x] 劇情 Runtime 技術文件新增：`docs/testing/SINGLE_PLAYER_STORY_RUNTIME.md`；補充資料契約、權限、API、設定與限制。
 - [x] 已將 Relay syntax check 加入 GitHub Actions workflow；目前 GitHub 工具尚未回傳可確認的 workflow run/status，故仍待 CI 證據。
+
+### 劇本隱藏資料隔離修正（P0 安全必要項）
+- [x] 發現已發布的 `entry_versions` 對一般使用者可讀；因此不能把 `gm_only` 放在已發布的 `structured_data`，否則會直接洩漏劇本真相。
+- [x] 新增 `scenario_gm_secrets`，獨立保存每個劇本版本的 GM 隱藏上下文；RLS=true，authenticated 無 SELECT／寫入權限，僅 service_role 可存取。
+- [x] 新增 `save_scenario_gm_context`：只允許劇本投稿者或 admin/super_admin 在版本仍為 draft/review 時保存；發布後不可修改該版本秘密，需建立新版本。
+- [x] 更新 `start_ai_story_runtime`：初始化時必須找到該 published version 對應的 secrets row，並複製到 instance runtime；缺少秘密資料時 fail-closed。
+- [x] 新增 Relay `POST /v1/story/secrets` GM 端點；固定 system prompt 改為將 published content_md／structured_data 視為玩家可見，僅 runtime.gm_context 為 GM 隱藏資料。
+- [x] 驗證 scenario_gm_secrets 存在、RLS=true、authenticated SELECT=false、authenticated 無 save RPC 權限、service_role 權限正常；目前 0 rows。
+- [ ] 尚未正式建立 scripts entry、GM secrets row 或 published test script；尚未完成真實秘密隔離 E2E。
