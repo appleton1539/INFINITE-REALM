@@ -759,11 +759,11 @@ var presets=[];
 function drafts(){try{return JSON.parse(localStorage.getItem('ir_scripts')||'[]')}catch(e){return []}}
 function all(include){return (window.irCloudScripts||[]).concat(include?drafts():[])}
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='statusCatalog')window.loadStatusCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='training')window.loadCombatEncounters?.();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')loadInstanceLobby()}
+function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='statusCatalog')window.loadStatusCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='training')window.loadCombatEncounters?.();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')window.loadInstanceLobby?.()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
 el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
 el('createInstanceBtn')?.addEventListener('click',createInstance);
-el('reloadInstanceLobby')?.addEventListener('click',loadInstanceLobby);
+el('reloadInstanceLobby')?.addEventListener('click',()=>window.loadInstanceLobby?.());
 document.addEventListener('click',e=>{
  const t=e.target;
  if(t?.classList?.contains('apply-instance-btn'))applyToInstance(t.dataset.instanceId);
@@ -1672,6 +1672,8 @@ async function loadInstanceLobby(){
  if(tools&&tools.style.display!=='none')await loadGmInstanceManagement();
  await loadDeveloperTestCharacterPicker();
 }
+// Expose the module-scoped lobby loader to the classic navigation script.
+window.loadInstanceLobby=loadInstanceLobby;
 // Memory-only AI key controls. No network request is made by these handlers.
 function irRenderRoomAiChat(id){
  const target=document.querySelector('[data-ai-room-chatlog="'+CSS.escape(id)+'"]');
