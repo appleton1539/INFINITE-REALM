@@ -15,7 +15,6 @@ Migration：
 - `20261218173000_add_ai_story_exchange_persistence.sql`
 - `20261218180000_strengthen_zero_reward_currency_guard.sql`
 - `20261218183000_make_story_initialization_non_destructive.sql`
-- `20261218183000_make_story_initialization_non_destructive.sql`
 
 新增：
 - `instances.test_mode`：開發者測試標記；測試副本必須 `max_players=1`，且只能在仍為 draft 時變更。
