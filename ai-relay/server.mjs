@@ -1,5 +1,19 @@
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
+
+// Load a local .env file without adding a runtime dependency. Existing process
+// environment variables always take precedence.
+try {
+  const envText = readFileSync(new URL('./.env', import.meta.url), 'utf8');
+  for (const line of envText.split(/\\r?\\n/)) {
+    const match = line.match(/^\\s*([A-Z0-9_]+)\\s*=\\s*(.*?)\\s*$/);
+    if (!match || match[1] in process.env) continue;
+    process.env[match[1]] = match[2].replace(/^(['\"])(.*)\\1$/, '$2');
+  }
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 
 const HOST = process.env.IR_RELAY_HOST || '127.0.0.1';
 const PORT = Number(process.env.IR_RELAY_PORT || 8787);
