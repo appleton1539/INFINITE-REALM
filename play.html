@@ -154,7 +154,7 @@ async function openInstance(id){
  isGm=!!i&&(i.gm_id===user.id||['admin','super_admin'].includes(role));
  const testPreview=!!i&&i.test_mode&&i.status==='recruiting'&&isGm;
  if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本的 GM／管理員可在招募階段預覽地圖。');
- instance=i;scenarioMapData=null;await loadScenarioMap();await subscribeLiveUpdates();
+ instance=i;scenarioMapData=null;if(isGm)await loadScenarioMap();else $('scenarioMapNote').textContent='玩家端不載入完整劇本地圖；地形與地點只會由伺服器回傳已探索或已發現的資訊。';await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
  if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
