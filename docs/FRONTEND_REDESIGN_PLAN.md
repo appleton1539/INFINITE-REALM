@@ -199,3 +199,18 @@
 - [x] 保留原有結算資料來源、按鈕、欄位與獎勵邏輯。
 
 本階段只增加 `styles/redesign.css`，未修改上述 section 的 HTML、JavaScript、Supabase schema 或遊戲資料。
+
+
+## 13. 投稿、帳號與管理中心（2026-12-18）
+
+- [x] 劇本投稿表單：主副標題、難度、類型、作者、背景、明線、暗線、特殊規則欄位整理。
+- [x] 帳號中心：登入／註冊、密碼重設、玩家暱稱、登入身份及貨幣摘要。
+- [x] 我的提交：個人提交卡片與審核狀態呈現。
+- [x] 管理員審核中心：待審核統計、搜尋／類型篩選、審核佇列、技能規格編輯器、AI 草稿助手及批次驗證面板樣式。
+- [x] 保留原有帳號登入、註冊、重設密碼、暱稱儲存、投稿送審、管理員權限判斷、技能規格儲存與審核流程。
+
+### 全站第一輪樣式覆蓋範圍
+目前 17 個原有頁面均已納入第一輪視覺整理：
+`home`、`hub`、`world`、`instances`、`scripts`、`random`、`training`、`economy`、`character`、`myCharacter`、`characters`、`characterRules`、`spells`、`techniques`、`statusCatalog`、`submit`、`account`。
+
+以上仍屬第一輪 CSS／版面整理，不代表所有動態狀態、資料載入與操作流程均已通過實測。
