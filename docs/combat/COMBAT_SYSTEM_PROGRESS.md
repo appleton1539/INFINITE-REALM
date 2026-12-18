@@ -687,3 +687,8 @@
 - [x] 新增 Relay `POST /v1/story/secrets` GM 端點；固定 system prompt 改為將 published content_md／structured_data 視為玩家可見，僅 runtime.gm_context 為 GM 隱藏資料。
 - [x] 驗證 scenario_gm_secrets 存在、RLS=true、authenticated SELECT=false、authenticated 無 save RPC 權限、service_role 權限正常；目前 0 rows。
 - [ ] 尚未正式建立 scripts entry、GM secrets row 或 published test script；尚未完成真實秘密隔離 E2E。
+
+- [x] 追加 migration `20261218190000_isolate_gm_scenario_secrets_from_published_entries.sql`；遠端 migration history 已確認此項已套用。
+- [x] 新增 Relay `/v1/story/secrets`，並將已發布的 `content_md`／`structured_data` 限定為玩家可見資料；GM 隱藏真相只放 `scenario_gm_secrets` 與 instance runtime 私有欄位。
+- [x] 最新 Security Advisor：新增四張 public runtime/result/secrets 表均為 RLS enabled/no policy INFO（刻意 service_role-only）；既存三個戰鬥 SECURITY DEFINER WARN 與 Auth leaked-password protection WARN 仍待另案處理。
+- [ ] Node syntax CI 尚未取得 GitHub Actions run/status 證據；Relay server 尚未實際部署及連線驗證。
