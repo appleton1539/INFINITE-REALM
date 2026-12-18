@@ -1,4 +1,4 @@
--- GM-confirmed region transitions; destination and travel duration must be authored in map JSON.
+-- GM-confirmed region transitions; destinations, travel duration, and optional world coordinates are scenario-authored.
 CREATE OR REPLACE FUNCTION public.gm_transition_instance_region(p_instance_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -23,6 +23,11 @@ declare
   v_explored jsonb;
   v_region_cells jsonb;
   v_cell_key text;
+  v_world_map jsonb;
+  v_world_cells jsonb;
+  v_world_key text;
+  v_world_x integer;
+  v_world_y integer;
 begin
   if v_user is null then raise exception '請先登入。' using errcode='42501'; end if;
   select * into v_instance from public.instances i
@@ -92,7 +97,26 @@ begin
     then v_explored->'regions'->v_destination_key else '[]'::jsonb end;
   if not (v_region_cells @> jsonb_build_array(v_cell_key)) then v_region_cells:=v_region_cells||jsonb_build_array(v_cell_key); end if;
   v_explored:=jsonb_set(v_explored,array['regions',v_destination_key],v_region_cells,true);
-  update private.instance_world_states set current_region_key=v_destination_key,current_position=v_position,
+  -- Optional world coordinates are synchronized only when explicitly authored in the exit metadata.
+  v_world_map:=v_state.world_map;
+  if (v_transition ? 'world_x') or (v_transition ? 'world_y') then
+    if coalesce(v_transition->>'world_x','') !~ '^[0-9]+$' or coalesce(v_transition->>'world_y','') !~ '^[0-9]+$' then
+      raise exception '世界地圖座標必須同時提供非負整數 world_x、world_y。' using errcode='22023';
+    end if;
+    if coalesce(v_world_map->>'width','') !~ '^[0-9]+$' or coalesce(v_world_map->>'height','') !~ '^[0-9]+$' then
+      raise exception '出口設定世界座標，但本副本尚未建立有效的大世界地圖。' using errcode='22023';
+    end if;
+    v_world_x:=(v_transition->>'world_x')::integer; v_world_y:=(v_transition->>'world_y')::integer;
+    if v_world_x >= (v_world_map->>'width')::integer or v_world_y >= (v_world_map->>'height')::integer then
+      raise exception '出口的世界地圖座標超出大世界範圍。' using errcode='22023';
+    end if;
+    v_world_map:=jsonb_set(v_world_map,'{current_position}',jsonb_build_object('x',v_world_x,'y',v_world_y),true);
+    v_world_key:=v_world_x::text||','||v_world_y::text;
+    v_world_cells:=case when jsonb_typeof(v_explored->'world')='array' then v_explored->'world' else '[]'::jsonb end;
+    if not (v_world_cells @> jsonb_build_array(v_world_key)) then v_world_cells:=v_world_cells||jsonb_build_array(v_world_key); end if;
+    v_explored:=jsonb_set(v_explored,'{world}',v_world_cells,true);
+  end if;
+  update private.instance_world_states set current_region_key=v_destination_key,current_position=v_position,world_map=coalesce(v_world_map,world_map),
     region_map=v_destination,explored=v_explored,updated_at=now(),updated_by=v_user
   where instance_id=p_instance_id;
   insert into private.instance_game_clocks(instance_id) values(p_instance_id) on conflict(instance_id) do nothing;
