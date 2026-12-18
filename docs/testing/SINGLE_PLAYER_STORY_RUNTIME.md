@@ -15,6 +15,7 @@ Migration：
 - `20261218173000_add_ai_story_exchange_persistence.sql`
 - `20261218180000_strengthen_zero_reward_currency_guard.sql`
 - `20261218183000_make_story_initialization_non_destructive.sql`
+- `20261218190000_isolate_gm_scenario_secrets_from_published_entries.sql`
 
 新增：
 - `instances.test_mode`：開發者測試標記；測試副本必須 `max_players=1`，且只能在仍為 draft 時變更。
@@ -36,7 +37,7 @@ Migration：
 
 - `entry_versions.content_md`：只放玩家可見的劇情文字。
 - `entry_versions.structured_data.player_visible`：玩家可見場景、互動、可公開目標。
-- `entry_versions.structured_data.gm_only`：GM 隱藏真相、線索前置條件、NPC 私有知識、條件式揭露規則。
+- `scenario_gm_secrets.gm_context`：GM 隱藏真相、線索前置條件、NPC 私有知識、條件式揭露規則。此表沒有 anon/authenticated 權限，只能由可信 Relay server 透過 RPC 存取。
 - `instance_story_runtime.gm_context`：副本執行期間 GM 私有資訊與當前場景特有事實。
 - `instance_story_runtime.story_state`：目前場景、線索旗標、任務目標、NPC 狀態、分支旗標。
 - `instance_story_events`：事件及對話交換；對話交換以單一 event 原子保存 user message 與 AI response。
@@ -52,19 +53,10 @@ Migration：
     ],
     "objectives": ["確認求救訊號來源", "取回星核記錄匣"]
   },
-  "gm_only": {
-    "truth": ["事故真相，不可直接揭露"],
-    "clues": [
-      {"key": "medical_log", "requires": ["enter_medical_area", "read_terminal"], "reveals": "醫療紀錄內容"}
-    ],
-    "npcs": [
-      {"key": "lin_che", "knows": ["親身經歷的維修事故"], "does_not_know": ["主神空間", "完整事故真相"]}
-    ]
-  }
 }
 ```
 
-這是建議契約，不代表目前已有正式劇本 entry 或 knowledge chunks。正式投稿前需依此結構整理《灰燼下的第七號觀測站》。
+GM 隱藏內容不可放入已發布的 `entry_versions.structured_data`，因該表的已發布版本可被一般使用者讀取。隱藏資料必須另存 `scenario_gm_secrets.gm_context`，並在劇本發布前完成設定；初始化副本時會複製到該 instance 的 `instance_story_runtime.gm_context`。這是建議契約，不代表目前已有正式劇本 entry 或 secrets row。
 
 ## Relay 設定與 API
 
@@ -73,7 +65,8 @@ GM Relay 主機環境需新增：
 - `IR_RELAY_REQUIRE_STORY_CONTEXT=true`：開發者測試時若劇本 Runtime 未載入，Relay 會回傳錯誤並停止推進，不會退回無上下文的自由敘事。
 
 GM 端點（需 GM JWT 與該副本 Relay session token）：
-- `POST /v1/story/initialize`：固定最新已發布劇本版本並建立 S0 runtime。
+- `POST /v1/story/secrets`：劇本投稿者或管理員在版本尚未發布（draft/review）時設定 GM 隱藏資料。
+- `POST /v1/story/initialize`：固定最新已發布劇本版本、複製對應 GM 隱藏資料並建立 S0 runtime。
 - `POST /v1/story/state`：依 expected_revision 保存場景與狀態，避免覆蓋其他更新。
 - `POST /v1/story/finish`：結束副本並寫入零獎勵測試結果。
 
