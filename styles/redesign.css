@@ -357,3 +357,81 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #scripts #scriptlist>.card{padding:16px}
  #random>.card{padding:16px}
 }
+
+
+/* Character studio and character dossier: readable creation, portrait and record sections. */
+#character>.card{position:relative;overflow:hidden;padding:clamp(18px,2.5vw,28px);margin:17px 0;background:linear-gradient(145deg,#192c47,#101a2c)}
+#character>.card>h3{margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid #3b5271;color:#f0d9ad}
+#character .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#character .field{min-width:0}
+#character .field label{display:block;margin-bottom:7px;color:#dce6f4;font-size:.82rem;font-weight:650}
+#character .field input,#character .field textarea{width:100%;max-width:100%}
+#character .field.wide{grid-column:1/-1}
+#character details{margin-top:8px}
+#character #characterPhotoPreview{background:radial-gradient(ellipse at center,#1d3453,#0a1424);color:#91a5c2;overflow:hidden}
+#character #characterPhotoPreview img{display:block;max-width:100%;max-height:420px;margin:auto;object-fit:contain;border-radius:8px}
+#character #stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+#character #stats>.field,#character #stats>div{min-width:0;padding:13px;border:1px solid #344c6d;border-radius:11px;background:#0d192b}
+#character #stats label{color:#d6c29c;font-size:.75rem}
+#character #stats input{width:100%;min-width:0}
+#character .admin-metric{min-width:0;padding:15px;border:1px solid #344c6d;border-radius:12px;background:linear-gradient(145deg,#1c304d,#101a2c)}
+#character .admin-metric small{display:block;color:#9eb1cb;font-size:.7rem}
+#character .admin-metric b{display:block;margin:7px 0;color:#f0d49a;font-size:1.35rem}
+#character #points{font-size:1.25rem}
+#character .actions{display:flex;flex-wrap:wrap;gap:10px}
+#myCharacterContent>.card{padding:clamp(16px,2.5vw,28px);background:linear-gradient(145deg,#192c47,#101a2c);border-color:#3a5273}
+#myCharacterContent>.card>div:first-child{gap:20px}
+#myCharacterContent #myCharacterPortraitWrap{min-width:0;padding:10px;border:1px solid #405979;border-radius:14px;background:radial-gradient(ellipse at center,#243d60,#0a1424)}
+#myCharacterContent #myCharacterPortraitWrap img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:9px}
+#myCharacterContent>.card>div:first-child h3{margin:12px 0 8px;color:#f0d9ad;font-size:clamp(1.45rem,3vw,2rem)}
+#myCharacterContent>.card>section{padding:4px 0}
+#myCharacterContent>.card>section h3{margin:0 0 15px;color:#efd8ac;font-size:1.12rem}
+#myCharacterContent>.card>section h4{color:#e5d2ad}
+#myCharacterContent .fields>div{min-width:0}
+#myCharacterContent .fields>div>b{color:#c6d5e8;font-size:.8rem}
+#myCharacterContent .fields>div>p{color:#edf3ff;line-height:1.75;overflow-wrap:anywhere}
+#myCharacterContent .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:11px}
+#myCharacterContent .grid>.card{min-width:0;padding:14px;background:#0e1a2c;border-color:#344b69;box-shadow:none}
+#myCharacterContent .grid>.card h4{margin:0 0 8px;color:#ead8b5}
+#myCharacterContent .grid>.card p,#myCharacterContent .grid>.card li{color:#b8c7da;font-size:.82rem;line-height:1.75;overflow-wrap:anywhere}
+#myCharacterContent .admin-metric{min-width:0;padding:15px;border:1px solid #344c6d;border-radius:12px;background:linear-gradient(145deg,#1c304d,#101a2c)}
+#myCharacterContent .admin-metric small{display:block;color:#9eb1cb;font-size:.7rem}
+#myCharacterContent .admin-metric b{display:block;margin:7px 0;color:#f0d49a;font-size:1.3rem}
+#myCharacterContent .tag{display:inline-flex;align-items:center;margin:3px 4px 3px 0;padding:4px 9px;border:1px solid #806b4b;border-radius:999px;color:#edcf93;background:#d7b77912;font-size:.68rem}
+#myCharacterContent .table-wrap{max-width:100%;overflow-x:auto;border:1px solid #344b69;border-radius:10px}
+#myCharacterContent table{min-width:520px;width:100%;border-collapse:collapse}
+#myCharacterContent th{background:#1a2c46;color:#e7d5b2}
+#myCharacterContent td,#myCharacterContent th{padding:10px 12px;border-bottom:1px solid #2e435f;text-align:left;font-size:.78rem}
+#myCharacterContent details{padding:12px;border:1px solid #344b69;border-radius:10px;background:#0c1729}
+#myCharacterContent summary{cursor:pointer;color:#e4d2ae}
+#myCharacterContent .warning-text{padding:12px 14px;border:1px solid #8c5b52;border-radius:10px;background:#7e32241c;color:#f1b2a7}
+#publicCharacters{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start;margin-top:20px}
+#publicCharacters>.card{min-width:0;max-width:none!important;padding:16px;background:linear-gradient(145deg,#192c47,#101a2c)}
+#publicCharacters img{display:block;width:100%;max-height:380px;object-fit:contain;background:#0a1424;border-radius:10px}
+#publicCharacters details{margin-top:12px;padding:11px;border:1px solid #344b69;border-radius:10px;background:#0c1729}
+#publicCharacters summary{cursor:pointer;color:#e3d3b1}
+#characterRules .rulebook-tools{display:grid;grid-template-columns:minmax(220px,.75fr) minmax(0,1.25fr);gap:20px;padding:20px;background:linear-gradient(145deg,#192c47,#101a2c)}
+#characterRules .rulebook-toc{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#characterRules .rulebook-toc a{display:inline-flex;padding:6px 10px;border:1px solid #405979;border-radius:8px;background:#0d192b;color:#c9d8ea;text-decoration:none;font-size:.78rem}
+#characterRules .rulebook-toc a:hover{border-color:#b99a67;color:#f0d49a}
+#characterRules .rulebook-results{grid-column:1/-1}
+#characterRules .rulebook-results>div{padding:12px 14px;margin:8px 0;border:1px solid #344b69;border-radius:10px;background:#0d192b}
+#characterRules .rulebook-content{padding:clamp(18px,3vw,30px);line-height:1.9}
+#characterRules .rulebook-content h2,#characterRules .rulebook-content h3,#characterRules .rulebook-content h4{color:#efd8ac;scroll-margin-top:100px}
+#characterRules .rulebook-content table{display:block;max-width:100%;overflow-x:auto}
+@media(max-width:900px){
+ #character #stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #characterRules .rulebook-tools{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+ #character>.card{padding:16px}
+ #character .fields{grid-template-columns:1fr}
+ #character .field.wide{grid-column:auto}
+ #character #stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #myCharacterContent>.card{padding:14px}
+ #myCharacterContent>.card>div:first-child{grid-template-columns:1fr!important}
+ #myCharacterContent #myCharacterPortraitWrap{max-width:100%;margin:0 auto;width:100%}
+ #myCharacterContent #myCharacterPortraitWrap img{max-height:480px}
+ #myCharacterContent .fields{grid-template-columns:1fr}
+ #characterRules .rulebook-content{padding:15px}
+}
