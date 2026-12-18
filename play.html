@@ -40,6 +40,34 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <div id="mapGmControls" class="hidden">
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
      <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。跨地區設定：在 region_map.regions 中以地區代碼建立其他地區地圖；目前地區的出口地點可加上 transition:{to_region_key,x,y,travel_seconds,reason}。只有隊伍站在該出口時，GM 才能確認切換；旅行秒數必須由劇本明確設定；若出口有設定 world_x、world_y，切換時也會同步大世界位置與探索紀錄。</p>
+     <div class="scene" id="regionBuilder" style="margin:12px 0">
+      <h4 style="margin:0 0 8px">地區與出口編輯器</h4>
+      <p class="muted">先選擇要編輯的地區，再設定地圖尺寸或出口。新增地區不會直接移動隊伍；只有隊伍實際抵達出口並由 GM 確認後才會切換。</p>
+      <div class="fields">
+       <div class="field"><label for="regionEditorSelect">編輯地區</label><select id="regionEditorSelect"></select></div>
+       <div class="field"><label for="regionEditorKey">新地區代碼</label><input id="regionEditorKey" maxlength="80" placeholder="例如 north_forest"></div>
+       <div class="field"><label for="regionEditorTitle">地區名稱</label><input id="regionEditorTitle" maxlength="120" placeholder="例如 北方森林"></div>
+       <div class="field"><label for="regionEditorWidth">地圖寬度</label><input id="regionEditorWidth" type="number" min="1" max="40" step="1" value="10"></div>
+       <div class="field"><label for="regionEditorHeight">地圖高度</label><input id="regionEditorHeight" type="number" min="1" max="40" step="1" value="8"></div>
+      </div>
+      <div class="actions"><button type="button" id="applyRegionDetails" class="secondary">套用地區資料</button><button type="button" id="createRegion">新增地區</button><span id="regionEditorStatus" class="muted" role="status" aria-live="polite"></span></div>
+      <div class="divider" style="margin:12px 0"></div>
+      <h4 style="margin:0 0 8px">在此地區設定出口</h4>
+      <p class="muted">出口位置使用目前編輯地區的格線座標。若世界座標留空，切換地區時不會改變大世界位置。</p>
+      <div class="fields">
+       <div class="field"><label for="exitName">出口／地點名稱</label><input id="exitName" maxlength="100" placeholder="例如 北側山門"></div>
+       <div class="field"><label for="exitX">出口 X</label><input id="exitX" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitY">出口 Y</label><input id="exitY" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitTargetRegion">目的地區</label><select id="exitTargetRegion"></select></div>
+       <div class="field"><label for="exitTargetX">抵達 X</label><input id="exitTargetX" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitTargetY">抵達 Y</label><input id="exitTargetY" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitTravelSeconds">旅行時間（秒）</label><input id="exitTravelSeconds" type="number" min="0" max="31536000" step="1" value="0"></div>
+       <div class="field"><label for="exitReason">旅行說明</label><input id="exitReason" maxlength="200" placeholder="例如：沿山路前往北方森林"></div>
+       <div class="field"><label for="exitWorldX">大世界 X（選填）</label><input id="exitWorldX" type="number" min="0" step="1" placeholder="留空則不變"></div>
+       <div class="field"><label for="exitWorldY">大世界 Y（選填）</label><input id="exitWorldY" type="number" min="0" step="1" placeholder="留空則不變"></div>
+      </div>
+      <div class="actions"><button type="button" id="saveRegionExit">新增／更新出口</button><span id="exitEditorStatus" class="muted" role="status" aria-live="polite"></span></div>
+     </div>
      <label for="mapStateEditor">地圖狀態 JSON</label><textarea id="mapStateEditor" class="map-editor" spellcheck="false" placeholder='{"current_region_key":"starter-town","current_position":{"x":2,"y":3},"region_map":{"title":"起始地區","width":10,"height":8,"tiles":[],"locations":[]},"world_map":{"title":"世界地圖","width":20,"height":14,"tiles":[],"locations":[]},"explored":{"world":["0,0"],"regions":{"starter-town":["2,3"]}}}'></textarea>
      <div class="actions"><button type="button" id="importScenarioMap" class="secondary">匯入劇本地圖</button><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div><p id="scenarioMapNote" class="muted">正在讀取劇本地圖設定…</p>
      <div id="timeAdvanceControls">
@@ -205,6 +233,7 @@ function importScenarioMap(){
  if(!scenarioMapData)throw new Error('此劇本沒有可匯入的地圖資料。');
  const issues=validateMapState(scenarioMapData);if(issues.length)throw new Error('劇本地圖未通過檢查：'+issues.slice(0,8).join('；'));
  $('mapStateEditor').value=JSON.stringify(scenarioMapData,null,2);
+ renderRegionEditor();
  $('mapSaveStatus').textContent='已載入劇本地圖草稿；按「儲存地圖與探索紀錄」後才會套用至本副本。';$('mapSaveStatus').className='success';
 }
 async function movePartyTo(x,y){
@@ -242,6 +271,7 @@ async function loadWorldState(){
  if(error)throw error;
  worldState=data?.status==='world_state_loaded'?data:null;
  if(worldState&&isGm&&$('mapStateEditor'))$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);
+ if(worldState&&isGm&&$('mapStateEditor'))renderRegionEditor();
  renderClock(worldState);
  renderMap();
 }
@@ -399,6 +429,94 @@ function validateMapState(state){
  if(JSON.stringify(state).length>250000)issues.push('地圖 JSON 超過建議大小 250 KB。');
  return [...new Set(issues)];
 }
+let regionEditorKey=null;
+function readMapEditorState(){
+ try{return JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('請先修正地圖 JSON：'+e.message);}
+}
+function editorMapFor(state,key){
+ const currentKey=state.current_region_key||'default';
+ if(key===currentKey)return {...(state.region_map||{})};
+ const regions=state.region_map?.regions||{};
+ return regions[key]?{...regions[key]}:null;
+}
+function writeEditorMap(state,key,map){
+ const currentKey=state.current_region_key||'default';
+ const bundle={...(state.region_map||{})},regions={...(bundle.regions||{})};
+ if(key===currentKey)state.region_map={...map,regions};
+ else{regions[key]=map;state.region_map={...bundle,regions};}
+}
+function renderRegionEditor(){
+ if(!$('regionEditorSelect'))return;
+ let state;try{state=readMapEditorState();}catch(e){$('regionEditorStatus').textContent=e.message;return;}
+ const currentKey=state.current_region_key||'default',regions=state.region_map?.regions||{};
+ const keys=[...new Set([currentKey,...Object.keys(regions)])];
+ if(!regionEditorKey||!keys.includes(regionEditorKey))regionEditorKey=currentKey;
+ $('regionEditorSelect').innerHTML=keys.map(k=>'<option value="'+esc(k)+'">'+esc(k)+(k===currentKey?'（目前地區）':'')+'</option>').join('');
+ $('regionEditorSelect').value=regionEditorKey;
+ const map=editorMapFor(state,regionEditorKey)||{title:'',width:10,height:8,tiles:[],locations:[]};
+ $('regionEditorTitle').value=map.title||'';
+ $('regionEditorWidth').value=map.width||10;
+ $('regionEditorHeight').value=map.height||8;
+ $('exitTargetRegion').innerHTML=keys.filter(k=>k!==regionEditorKey).map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');
+ if(!keys.some(k=>k!==regionEditorKey))$('exitTargetRegion').innerHTML='<option value="">請先新增其他地區</option>';
+}
+function updateMapEditor(state){
+ $('mapStateEditor').value=JSON.stringify(state,null,2);
+ renderRegionEditor();
+}
+function applyRegionDetails(){
+ const state=readMapEditorState(),map=editorMapFor(state,regionEditorKey);
+ if(!map)throw new Error('找不到要編輯的地區。');
+ const width=Number($('regionEditorWidth').value),height=Number($('regionEditorHeight').value),title=$('regionEditorTitle').value.trim();
+ if(!Number.isInteger(width)||width<1||width>40||!Number.isInteger(height)||height<1||height>40)throw new Error('地圖寬高必須是 1–40 的整數。');
+ if(!title)throw new Error('請輸入地區名稱。');
+ map.title=title;map.width=width;map.height=height;map.tiles=Array.isArray(map.tiles)?map.tiles:[];map.locations=Array.isArray(map.locations)?map.locations:[];
+ if(regionEditorKey===(state.current_region_key||'default')){
+  const p=state.current_position||{x:0,y:0};
+  if(Number(p.x)>=width||Number(p.y)>=height)state.current_position={x:0,y:0};
+ }
+ writeEditorMap(state,regionEditorKey,map);updateMapEditor(state);
+ $('regionEditorStatus').textContent='已套用地區資料；記得按下「儲存地圖與探索紀錄」寫入資料庫。';
+}
+function createRegion(){
+ const state=readMapEditorState(),key=$('regionEditorKey').value.trim(),title=$('regionEditorTitle').value.trim();
+ const width=Number($('regionEditorWidth').value),height=Number($('regionEditorHeight').value);
+ if(!/^[a-zA-Z0-9_-]{1,80}$/.test(key))throw new Error('地區代碼需為 1–80 個英數、底線或連字號。');
+ if(key===(state.current_region_key||'default')||state.region_map?.regions?.[key])throw new Error('這個地區代碼已存在。');
+ if(!title)throw new Error('請輸入地區名稱。');
+ if(!Number.isInteger(width)||width<1||width>40||!Number.isInteger(height)||height<1||height>40)throw new Error('地圖寬高必須是 1–40 的整數。');
+ const map={title,width,height,tiles:[],locations:[]};
+ writeEditorMap(state,key,map);regionEditorKey=key;updateMapEditor(state);
+ $('regionEditorStatus').textContent='已建立地區「'+key+'」。目前隊伍位置未變動；記得儲存地圖。';
+}
+function saveRegionExit(){
+ const state=readMapEditorState(),map=editorMapFor(state,regionEditorKey);
+ if(!map)throw new Error('找不到目前編輯的地區。');
+ const name=$('exitName').value.trim(),x=Number($('exitX').value),y=Number($('exitY').value);
+ const target=$('exitTargetRegion').value,tx=Number($('exitTargetX').value),ty=Number($('exitTargetY').value),seconds=Number($('exitTravelSeconds').value);
+ const integer=(v)=>Number.isInteger(v)&&v>=0;
+ if(!name)throw new Error('請輸入出口名稱。');
+ if(!integer(x)||!integer(y)||x>=Number(map.width)||y>=Number(map.height))throw new Error('出口座標超出目前地區範圍。');
+ if(!target||target===regionEditorKey||!state.region_map?.regions?.[target])throw new Error('請選擇已建立的其他目的地區。');
+ const destination=state.region_map.regions[target];
+ if(!integer(tx)||!integer(ty)||tx>=Number(destination.width)||ty>=Number(destination.height))throw new Error('抵達座標超出目的地區範圍。');
+ if(!integer(seconds)||seconds>31536000)throw new Error('旅行時間需為 0 至 31,536,000 秒。');
+ const reason=$('exitReason').value.trim(),wx=$('exitWorldX').value.trim(),wy=$('exitWorldY').value.trim();
+ if((wx==='')!==(wy===''))throw new Error('大世界座標需同時填寫 X 與 Y，或同時留空。');
+ const transition={to_region_key:target,x:tx,y:ty,travel_seconds:seconds,reason};
+ if(wx!==''&&wy!==''){
+  const worldX=Number(wx),worldY=Number(wy);
+  if(!integer(worldX)||!integer(worldY)||!state.world_map||worldX>=Number(state.world_map.width)||worldY>=Number(state.world_map.height))throw new Error('大世界座標超出 world_map 範圍，或尚未建立大世界地圖。');
+  transition.world_x=worldX;transition.world_y=worldY;
+ }
+ const locations=Array.isArray(map.locations)?[...map.locations]:[];
+ const index=locations.findIndex(l=>Number(l.x)===x&&Number(l.y)===y);
+ const existing=index>=0?locations[index]:{};
+ const location={...existing,x,y,name,transition};
+ if(index>=0)locations[index]=location;else locations.push(location);
+ map.locations=locations;writeEditorMap(state,regionEditorKey,map);updateMapEditor(state);
+ $('exitEditorStatus').textContent='出口已寫入 JSON；請按下「儲存地圖與探索紀錄」正式保存。';
+}
 async function saveMapState(){
  let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
  const issues=validateMapState(state);
@@ -523,6 +641,10 @@ $('submitAction').addEventListener('click',async()=>{
 });
 
 document.querySelectorAll('[data-map-mode]').forEach(b=>b.addEventListener('click',()=>{mapMode=b.dataset.mapMode;renderMap();}));
+$('regionEditorSelect').addEventListener('change',e=>{regionEditorKey=e.target.value;renderRegionEditor();});
+$('applyRegionDetails').addEventListener('click',()=>{try{applyRegionDetails();}catch(e){$('regionEditorStatus').textContent=e.message||String(e);$('regionEditorStatus').className='error';}});
+$('createRegion').addEventListener('click',()=>{try{createRegion();}catch(e){$('regionEditorStatus').textContent=e.message||String(e);$('regionEditorStatus').className='error';}});
+$('saveRegionExit').addEventListener('click',()=>{try{saveRegionExit();}catch(e){$('exitEditorStatus').textContent=e.message||String(e);$('exitEditorStatus').className='error';}});
 $('importScenarioMap').addEventListener('click',()=>{try{importScenarioMap();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}});
 $('explorationMap').addEventListener('click',e=>{
  const cell=e.target.closest('[data-map-move]');if(!cell||movementBusy)return;
