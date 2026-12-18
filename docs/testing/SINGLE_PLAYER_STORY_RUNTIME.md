@@ -134,3 +134,13 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 - 已允許 super_admin 審核其所管理副本的玩家申請，且不允許 super_admin 以玩家身分加入。
 - 前端會顯示待審核／已核准狀態；GM 核准後才能開始副本。
 - 已以 rollback-only SQL 呼叫測試建立流程；資料庫沒有留下角色、membership 或 runtime row。
+
+## 開發者測試玩家 Allowlist（2026-12-18）
+
+- 新增 `developer_test_instance_access`，保存單人測試副本的授權玩家清單。RLS enabled；anon/authenticated 均無直接 SELECT／寫入權限，僅 service_role 可存取。
+- `set_developer_test_instance_access(instance_id,user_id,enabled)` 只允許該副本 GM 或 admin/super_admin 授權／撤銷一般 player 帳號；目標帳號必須尚未建立角色。
+- 範本讀取 RPC 先檢查授權；未授權帳號只收到 `available=false`，不會取得劇本或角色資料。
+- 建立角色 RPC 再次檢查 allowlist，避免繞過前端直接呼叫。
+- 前端 GM 管理區新增玩家 UUID 授權／撤銷欄位；一般玩家只有在獲得授權後才會看見角色選擇器。
+- 目前 allowlist 為空；尚未授權實際測試玩家。
+- 已用 rollback-only SQL 模擬授權→讀取四角色→建立 pending 角色／席位→super_admin 核准→玩家查詢 approved 狀態，整個流程通過，交易回滾後沒有留下任何角色、席位或授權資料。
