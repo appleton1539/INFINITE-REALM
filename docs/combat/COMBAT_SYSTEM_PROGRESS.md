@@ -764,3 +764,16 @@
 - [x] rollback 後驗證 access rows=0、test characters=0、memberships=0、runtime=0；未留下測試資料。
 - [x] Security Advisor 未新增 authenticated SECURITY DEFINER 警告；allowlist 表為 RLS enabled/no policy，屬刻意 service_role-only 設計。
 - [ ] 尚未由真實瀏覽器登入測試帳號進行授權與選角；尚未部署後驗收。
+
+### 第十七輪最終狀態
+- [x] 五筆角色範本／授權流程 migration 已確認存在於遠端 migration history。
+- [x] 測試副本目前為 `recruiting`、`private`、`test_mode=true`、`max_players=1`。
+- [x] 四個角色範本存在且通過 27 點購點、HP／MP 公式驗證。
+- [x] allowlist 表 RLS enabled，匿名與 authenticated 均無直接 SELECT；未授權玩家呼叫清單 RPC 只收到 `available=false`。
+- [x] 完整資料庫 rollback-only 流程：super_admin 授權 → player 取得四個範本 → 建立角色與 pending membership → super_admin 核准 → player 讀取 approved 狀態，全部通過；回滾後 access／character／membership／runtime 均為 0 rows。
+- [x] 前端四個 inline script blocks 靜態語法檢查通過，DOM ID 重複數 0；已包含玩家授權、角色選擇、待審核狀態顯示。
+- [x] 最新 Security Advisor：allowlist 表為 RLS enabled/no policy INFO（刻意 service_role-only）；未新增 authenticated SECURITY DEFINER WARN。既存三個戰鬥 SECURITY DEFINER WARN 與 Auth leaked-password protection WARN 仍存在。
+- [ ] allowlist 目前為空，尚未指定實際測試玩家；尚未進行真實瀏覽器選角／GM 核准流程。
+- [ ] 尚未確認 GitHub Pages 最新部署完成；GitHub Actions 未回傳本次 commit workflow run。
+- [ ] Relay 尚未部署／設定 `IR_SUPABASE_SERVICE_ROLE_KEY`；尚未初始化劇情 Runtime、測試對話保存或結束副本。
+- 戰鬥端到端完成度仍為 **0 / 13（0%）**。
