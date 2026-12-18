@@ -157,6 +157,88 @@ async function loadMembers(){
  if(error){$('memberList').innerHTML='<p class="muted">成員清單依資料庫權限不可讀取。</p>';return;}
  const rows=data||[];$('memberList').innerHTML=rows.length?rows.map(m=>'<div class="event"><b>'+esc(m.member_role==='player'?'玩家':'GM')+'</b><span class="tag">'+esc(m.status)+'</span>'+(m.user_id===user.id?' <span class="success">（你）</span>':'')+'</div>').join(''):'<p class="muted">尚無副本成員。</p>';
 }
+
+function formatGameTime(seconds){
+ const total=Math.max(0,Number(seconds)||0),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),secs=Math.floor(total%60);
+ return '第 '+(days+1)+' 天 '+[hours,minutes,secs].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function renderClock(data){
+ const seconds=Number(data?.clock?.elapsed_game_seconds)||0;
+ $('gameClock').textContent=formatGameTime(seconds);
+ $('clockLastUpdated').textContent=data?.clock?.updated_at?'更新於 '+new Date(data.clock.updated_at).toLocaleString():'尚無紀錄';
+ const logs=data?.time_logs||[];
+ $('timeLogs').innerHTML=logs.length?logs.map(log=>'<div class="time-log"><div class="row"><b>+'+esc(formatGameTime(log.seconds_delta).replace(/^第 1 天 /,''))+'</b><small class="muted">'+(log.source==='combat'?'戰鬥自動紀錄':'GM 紀錄')+'</small></div><div>'+esc(log.reason)+'</div><small class="muted">累計至 '+esc(formatGameTime(log.total_after_seconds))+'｜'+new Date(log.created_at).toLocaleString()+'</small></div>').join(''):'<p class="muted">尚無時間經過紀錄。戰鬥時間會依戰鬥遭遇的 elapsed_game_seconds 自動累計；旅行、休息與探索時間由 GM 記錄。</p>';
+}
+async function loadWorldState(){
+ const {data,error}=await db.rpc('get_instance_world_state',{p_instance_id:instance.id});
+ if(error)throw error;
+ worldState=data?.status==='world_state_loaded'?data:null;
+ if(worldState&&isGm&&$('mapStateEditor'))$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);
+ renderClock(worldState);
+ renderMap();
+}
+function mapCoordKey(x,y){return Number(x)+','+Number(y);}
+function terrainGlyph(terrain){
+ return ({forest:'🌲',wood:'🌲',mountain:'⛰️',hill:'▲',water:'🌊',river:'≈',lake:'🌊',road:'·',city:'🏙️',town:'🏘️',village:'⌂',desert:'♨',swamp:'♧',plain:'·',dungeon:'▣',ruins:'⌑'})[String(terrain||'').toLowerCase()]||'·';
+}
+function renderMap(){
+ const state=worldState?.map_state||{},root=$('explorationMap'),combat=activeEncounterData;
+ if(combat){
+  $('mapModeTag').textContent='戰鬥中';$('mapTitle').textContent=combat.encounter.title||'戰鬥地圖';$('mapDescription').textContent='戰鬥期間自動切換為戰術地圖。每格代表 '+(combat.encounter.grid_cell_meters||1)+' 公尺；戰鬥遊戲時間會自動計入副本總時間。';
+  $('mapModeButtons').classList.add('hidden');
+  const encounter=combat.encounter,participants=combat.participants,positions=combat.positions;
+  const maxX=Math.max(9,...positions.map(p=>Number(p.x)||0)),maxY=Math.max(7,...positions.map(p=>Number(p.y)||0)),cols=Math.min(24,maxX+1),rows=Math.min(18,maxY+1);
+  let html='';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const p=positions.find(q=>Number(q.x)===x&&Number(q.y)===y),unit=p&&participants.find(q=>q.character_id===p.character_id),d=unit?.characters?.character_data||{},label=d.cname||d.name||'單位';
+   html+='<div class="cell '+(unit?.side==='ally'?'ally':unit?.side==='enemy'?'enemy':'neutral')+'" title="'+esc(label)+'">'+(unit?esc(label.slice(0,2)):'')+'</div>';
+  }
+  root.style.setProperty('--cols',cols);root.innerHTML=html;$('mapLocations').innerHTML='<span class="location-chip">第 '+esc(encounter.round_number||0)+' 回合</span><span class="location-chip">戰鬥經過 '+esc(encounter.elapsed_game_seconds||0)+' 秒</span>';
+  return;
+ }
+ $('mapModeButtons').classList.remove('hidden');
+ document.querySelectorAll('[data-map-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mapMode===mapMode));
+ const isWorld=mapMode==='world',map=isWorld?state.world_map:state.region_map;
+ $('mapModeTag').textContent=isWorld?'大世界':'目前地區';
+ if(!map||!Number(map.width)||!Number(map.height)){
+  $('mapTitle').textContent=isWorld?'尚未建立大世界地圖':'尚未建立地區地圖';
+  $('mapDescription').textContent='目前副本尚未設定這張地圖。GM 可以在下方「地圖狀態 JSON」建立格線、地形、地點與探索紀錄。';
+  root.innerHTML='<p class="muted">等待 GM 設定地圖資料。</p>';$('mapLocations').replaceChildren();return;
+ }
+ const cols=Math.max(1,Math.min(40,Number(map.width)||1)),rows=Math.max(1,Math.min(40,Number(map.height)||1));
+ $('mapTitle').textContent=map.title||(isWorld?'大世界地圖':'目前地區地圖');
+ $('mapDescription').textContent=isWorld?'黑色迷霧代表尚未探索的區域。已探索區域與已發現的重要地點會保留紀錄。':'目前地區的地形與重要地點；金色外框標示角色目前位置。';
+ const explored=state.explored||{},regionKey=state.current_region_key||map.key||'default';
+ const seen=new Set(isWorld?(explored.world||[]):((explored.regions||{})[regionKey]||[]));
+ const tiles=new Map((Array.isArray(map.tiles)?map.tiles:[]).map(t=>[mapCoordKey(t.x,t.y),t]));
+ const locations=Array.isArray(map.locations)?map.locations:[];
+ const pos=state.current_position||{};
+ let html='';
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,known=!isWorld||seen.has(key)||isCurrent;
+  const loc=known?locations.find(l=>Number(l.x)===x&&Number(l.y)===y&&(l.discovered!==false||isCurrent)):null;
+  const glyph=!known?'':(isCurrent?'♟':loc?(loc.symbol||'◆'):tile?terrainGlyph(tile.terrain):'·');
+  const label=!known?'尚未探索':[tile?.label,tile?.terrain,loc?.name,isCurrent?'目前位置':''].filter(Boolean).join('｜');
+  html+='<div class="world-cell '+(!known?'fog ':'')+(isCurrent?'current ':'')+(loc?'location':'')+'" title="'+esc(label)+'">'+glyph+'</div>';
+ }
+ root.style.setProperty('--cols',cols);root.innerHTML=html;
+ const visibleLocations=locations.filter(l=>!isWorld||l.discovered===true||seen.has(mapCoordKey(l.x,l.y)));
+ $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map(l=>'<span class="location-chip">'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</span>').join(''):'<span class="muted">尚無已發現的重要地點。</span>';
+}
+async function saveMapState(){
+ let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
+ const {data,error}=await db.rpc('gm_save_instance_world_state',{p_instance_id:instance.id,p_map_state:state});
+ if(error)throw error;
+ $('mapSaveStatus').textContent='地圖與探索紀錄已儲存。';$('mapSaveStatus').className='success';await loadWorldState();
+}
+async function advanceGameTime(){
+ const seconds=Number($('timeAdvanceSeconds').value),reason=$('timeAdvanceReason').value.trim();
+ const {data,error}=await db.rpc('gm_advance_instance_time',{p_instance_id:instance.id,p_seconds:seconds,p_reason:reason});
+ if(error)throw error;
+ $('timeAdvanceStatus').textContent='已記錄 '+seconds+' 秒；目前 '+formatGameTime(data.elapsed_game_seconds);$('timeAdvanceStatus').className='success';
+ $('timeAdvanceReason').value='';await loadWorldState();
+}
+
 async function loadCombat(){
  const target=$('combatList');
  const {data:encs,error}=await db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,elapsed_game_seconds,grid_cell_meters').eq('instance_id',instance.id).order('created_at',{ascending:false});
