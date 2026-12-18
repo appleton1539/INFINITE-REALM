@@ -589,3 +589,23 @@
 - 端到端完成度維持 **0 / 13（0%）**。
 
 測試副本設計文件 commit：`1d89d1f335a3d72aee6e215d383624ae980cc693`。
+
+
+## 2026-12-18 — 開發者測試副本零獎勵規格與平台開跑門檻盤點
+
+- [x] 將「灰燼下的第七號觀測站」擴充為 v0.2 開發者測試劇本，明確限定 2 名測試角色、GM／觀察員及 S0–S5 六個節點。
+- [x] 明確規定所有結局固定零獎勵：不發世界迴響、世界之心、裝備、道具、技能、經驗或角色成長資源。
+- [x] 增補真相／線索解鎖條件、林澈 NPC 狀態、玩家推理與已證實資訊區分、任務目標狀態及多種結局。
+- [x] 唯讀盤點資料庫，確認 entries／entry_versions／knowledge_chunks 可作為劇本內容基礎；characters 以 character_data JSONB 保存主要資料，裝備／技能／法術另有關聯表。
+- [x] 確認 combat_encounters／participants／action logs、combat_map_obstacles、combat_unit_positions 及移動／攻擊相關 RPC 已存在；存在不等於前端與 E2E 已驗收。
+- [x] 確認一般結算 public.settle_instance 會計算世界迴響、世界之心並寫入貨幣帳戶／交易；測試副本不得呼叫一般結算。
+- [x] 列出 P0 劇情檢索／對話與場景狀態持久化／零獎勵結束流程／角色建立與雙帳號劇情 E2E；P1 戰鬥完整流程；P2 裁定與特殊效果完善順序。
+- [ ] 尚未建立測試副本、兩名正式角色、NPC、地圖或 encounter。
+- [ ] 尚未建立資料庫端強制零獎勵的 developer-test settlement；在此完成前不能把副本標記為已完成結算。
+- [ ] 尚未完成 Relay 通用劇本檢索、探索對話持久化、NPC／線索狀態持久化及雙帳號 E2E。
+- 戰鬥端到端完成度維持 **0 / 13（0%）**；本輪為劇本規格與唯讀盤點，沒有通過任何新的玩家／GM 端到端里程碑。
+
+### 本輪修改
+- `docs/testing/FIRST_STORY_AND_COMBAT_TEST_SCENARIO.md`：新增 v0.2 零獎勵正式規格、節點流程、隱藏真相、NPC 狀態、戰鬥條件、結算風險與開跑門檻。
+- `docs/combat/COMBAT_SYSTEM_PROGRESS.md`：追加本輪盤點與待辦。
+- 本輪未修改資料庫 schema、RPC、角色或正式玩家資料。
