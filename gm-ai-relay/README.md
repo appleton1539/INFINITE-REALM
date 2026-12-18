@@ -123,7 +123,7 @@ The relay can now load a pinned published script version, GM-only story context,
 - `IR_SUPABASE_SERVICE_ROLE_KEY`: Supabase secret/service-role key stored only in the GM relay host environment. Never place it in GitHub Pages, browser JavaScript, public issue comments, or a committed `.env` file. The relay uses it only for narrow story RPCs; player identity is still verified using the caller's access JWT and per-user Relay token. Opaque `sb_secret_...` keys are sent only in the `apikey` header (they are not JWTs); legacy `service_role` JWT keys are sent in both `apikey` and `Authorization`.
 - `IR_RELAY_REQUIRE_STORY_CONTEXT=true`: fail closed if a test instance's story runtime is not loaded. Do not set this to false for an actual developer test run.
 
-The database migrations add `instances.test_mode`. Set it to true while the instance is still a draft and set `max_players=1`; the database prevents changing test mode after leaving draft. Calling `/v1/story/initialize` repeatedly is non-destructive: it returns the already pinned version and current scene instead of resetting story progress. The instance must reference a published `scripts` entry and have exactly one approved player before story runtime initialization.
+The database migrations add `instances.test_mode`. Set it to true while the instance is still a draft and set `max_players=1`; the database prevents changing test mode after leaving draft. Calling `/v1/story/initialize` repeatedly is non-destructive: it returns the already pinned version and current scene instead of resetting story progress. Ordinary production instances must use a published `scripts` version. A private `test_mode=true` developer instance may pin a draft, review, or published version without publishing it. In either case, story runtime initialization requires exactly one approved player.
 
 GM-only Relay endpoints (all require the GM's Supabase JWT and individual Relay session token):
 - `POST /v1/story/secrets` with `version_id` and `gm_context`: the script author or admin stores GM-only material while the entry version is still draft/review. Published versions are immutable.
@@ -141,3 +141,8 @@ The story JSON contract is:
 - `instance_story_runtime.story_state`: current scene, discovered clue flags, objective flags, NPC state and branch state.
 
 The AI model receives both public and GM-only material as trusted GM context, but the system prompt explicitly prohibits revealing hidden data until the saved story state or current player action authorizes disclosure. This is an AI-level secrecy guard, not a cryptographic guarantee against a compromised relay/model; do not store unrelated personal secrets in scenario context.
+
+Developer test access note (2026-12-18):
+- The solo scenario's player picker is hidden unless the player's normal account is explicitly allowlisted in `developer_test_instance_access`.
+- The instance GM or an administrator grants/revokes access from the website's instance management panel.
+- After character selection the membership is pending and must be approved before the instance is started.
