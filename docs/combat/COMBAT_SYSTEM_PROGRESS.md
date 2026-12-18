@@ -945,7 +945,7 @@ GitHub repository 為 public。所有公開文件只記錄玩家可見資料與�
 ## 2026-12-18 — 第二十二輪：開局前 AI 金鑰與劇本預檢 v0.9
 
 ### 已完成
-- [x] 新增資料庫 migration `20261218160000_prestart_ai_story_preview_and_relay_access.sql`。
+- [x] 新增資料庫 migration `20261218215000_prestart_ai_story_preview_and_relay_access.sql`。
 - [x] 新增 service-role-only RPC `get_ai_story_preview_context`：允許副本 GM 在 `test_mode=true` 且狀態為 recruiting 時讀取目前可用劇本版本、公開劇本內容與獨立 GM 私有資料；不建立 Runtime、不改變副本狀態。
 - [x] Relay session 權限調整：recruiting 階段只允許測試副本 GM 為自己核發／使用／撤銷 Relay 憑證；玩家憑證仍只能在副本 active 且玩家已核准後使用。
 - [x] 新增 `POST /v1/story/preview`：Relay 伺服器以 service-role 取得完整劇本上下文，將內容交給選定模型預檢；模型必須精確回傳劇本標題、版本標籤與場景 key，才算預檢成功。
