@@ -31,6 +31,9 @@ begin
   if v_actor is null then
     raise exception 'Authentication required';
   end if;
+  if p_enabled is null then
+    raise exception 'Access state is required';
+  end if;
 
   select p.role::text into v_actor_role
   from public.profiles p where p.id = v_actor;
@@ -49,7 +52,7 @@ begin
   end if;
 
   if v_instance.gm_id <> v_actor
-     and v_actor_role not in ('admin','super_admin') then
+     and coalesce(v_actor_role,'') not in ('admin','super_admin') then
     raise exception 'Only the instance GM or an administrator can manage test access';
   end if;
 
@@ -124,7 +127,7 @@ begin
     raise exception 'Getter access insertion anchor missing';
   end if;
   v_def := replace(v_def,v_anchor,v_insert||v_anchor);
-  v_def := replace(v_def,'''instance_id'', v_instance.id,','''available'', true,\n    ''instance_id'', v_instance.id,');
+  v_def := replace(v_def,'''instance_id'', v_instance.id,',E'''available'', true,\n    ''instance_id'', v_instance.id,');
   execute v_def;
 end;
 $migration$;
