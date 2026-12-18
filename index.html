@@ -1683,15 +1683,36 @@ async function irLoadStoryProposals(instanceId,root){
  target.replaceChildren();
  const proposals=result.proposals||[];
  if(!proposals.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='目前沒有待審核的 AI 劇情提案。';target.appendChild(empty);return;}
+ const npcNames={lin_che:'林澈',qiongdeng:'穹燈',luo_wenyue:'羅文嶽',zhou_yining:'周以寧',chen_yuchuan:'陳雨川'};
+ const npcFieldNames={status:'目前狀態',relationship:'對玩家關係',location:'所在位置',memory_note:'新增互動記憶'};
+ const npcValueNames={
+  unknown:'未知',present:'在場',trapped:'受困',rescued:'已救援',missing:'失聯',deceased:'已確認死亡',inactive:'暫不活動',
+  wary:'戒備',neutral:'普通',cooperative:'合作',hostile:'敵對',unavailable:'無法互動',
+  offscreen:'未在目前場景',S0:'S0｜外部接駁區',S1:'S1｜接待／醫療區',S2:'S2｜維修走廊',
+  S3:'S3｜控制室',S4:'S4｜中央觀測室',S5:'S5｜撤離接駁區'
+ };
  for(const proposal of proposals){
   const card=document.createElement('div');card.className='card';card.style.marginTop='8px';
-  const heading=document.createElement('strong');heading.textContent='待審核提案｜Revision '+proposal.base_revision;
+  const heading=document.createElement('strong');heading.textContent='待審核提案｜Revision '+proposal.base_revision;card.appendChild(heading);
+  const npcUpdates=proposal.proposal?.npc_updates||{};
+  if(Object.keys(npcUpdates).length){
+   const npcHeading=document.createElement('h5');npcHeading.textContent='NPC 狀態變更';card.appendChild(npcHeading);
+   for(const [npcKey,update] of Object.entries(npcUpdates)){
+    const npcCard=document.createElement('div');npcCard.className='admin-character-inspect';npcCard.style.marginTop='8px';
+    const npcTitle=document.createElement('strong');npcTitle.textContent=npcNames[npcKey]||npcKey;npcCard.appendChild(npcTitle);
+    const list=document.createElement('ul');
+    for(const [field,value] of Object.entries(update||{})){
+     const item=document.createElement('li');item.textContent=(npcFieldNames[field]||field)+'：'+(npcValueNames[value]||String(value));list.appendChild(item);
+    }
+    npcCard.appendChild(list);card.appendChild(npcCard);
+   }
+  }
   const summary=document.createElement('pre');summary.style.whiteSpace='pre-wrap';summary.style.overflowWrap='anywhere';summary.textContent=JSON.stringify(proposal.proposal,null,2);
   const note=document.createElement('input');note.type='text';note.maxLength=1000;note.placeholder='審核備註（選填）';
   const actions=document.createElement('div');actions.className='actions';
   const approve=document.createElement('button');approve.type='button';approve.textContent='核准並套用';approve.dataset.aiStoryProposalApprove=proposal.id;
   const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='拒絕';reject.dataset.aiStoryProposalReject=proposal.id;
-  actions.append(approve,reject);card.append(heading,summary,note,actions);target.appendChild(card);
+  actions.append(approve,reject);card.append(summary,note,actions);target.appendChild(card);
  }
 }
 el('instanceLobbyList')?.addEventListener('input',event=>{
