@@ -709,6 +709,22 @@ $('aiPendingActions').addEventListener('click',async e=>{
  if(e.target.id==='confirmAiActions'){const b=e.target;b.disabled=true;$('aiStatus').textContent='正在由伺服器重新驗證並執行…';try{await executeAiActions();}catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';b.disabled=false;}}
 });
 
+$('refreshGmProposals').addEventListener('click',async()=>{const b=$('refreshGmProposals');b.disabled=true;try{await loadGmProposals();}finally{b.disabled=false;}});
+$('gmProposalReview').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-proposal-decision]');if(!button)return;
+ const card=button.closest('[data-proposal-id]');const proposal=gmProposalRows.find(p=>p.id===card?.dataset.proposalId);if(!proposal)return;
+ const decision=button.dataset.proposalDecision;button.disabled=true;
+ try{
+  const {data,error}=await db.rpc('review_gm_ai_story_proposal',{
+   p_instance_id:instance.id,p_proposal_id:proposal.id,p_decision:decision,
+   p_expected_revision:Number(proposal.base_revision),p_review_note:''
+  });
+  if(error)throw error;
+  $('aiStatus').textContent=data?.status==='stale'?'提案版本已過期，未套用任何狀態。':decision==='approve'?'已核准提案並套用允許的劇情狀態。':'已拒絕提案，遊戲狀態未變更。';
+  $('aiStatus').className=data?.status==='stale'?'error':'success';
+  await Promise.all([loadGmProposals(),loadStory()]);
+ }catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';button.disabled=false;}
+});
 $('submitAction').addEventListener('click',async()=>{
  const message=$('playerAction').value.trim();if(!message)return;
  const button=$('submitAction');button.disabled=true;$('actionStatus').textContent='正在提交…';
