@@ -161,11 +161,12 @@ For a private single-player test instance:
 
 The browser state editor is a GM-controlled testing tool. The AI now also supports a separate **proposal → GM review → database apply** path:
 
-- The model may return `story_update` with an existing `scene_key`, known clue keys (only value `true`), and existing objective keys with `active` / `completed` / `failed` status.
-- The Relay validates all keys against the pinned player-visible scenario structure and server-side GM clue registry. It writes a pending proposal to `instance_story_proposals`; it does not change `instance_story_runtime`.
-- The player-facing chat exchange and returned action plan deliberately strip `story_update`. The proposal payload is available only through the GM review endpoint/UI.
+- The model may return `story_update` with an existing `scene_key`, known clue keys (only value `true`), existing objective keys with `active` / `completed` / `failed` status, and `npc_updates`.
+- Each NPC update must reference a key in the private scenario GM NPC registry and may propose only: `status` (unknown/present/trapped/rescued/missing/deceased/inactive), `relationship` (unknown/wary/neutral/cooperative/hostile/unavailable), `location` (an existing scene key/offscreen/unknown), and an optional `memory_note` (up to 300 characters). A proposal may update at most five NPCs; each NPC memory keeps the latest 20 approved notes.
+- The Relay validates every NPC key and value against the loaded scenario context. Postgres independently revalidates the NPC key against `scenario_gm_secrets.gm_context.npc`, validates enum values and scene locations, then stores a pending proposal. Missing NPC state means unknown; it must not be interpreted as proof of presence, absence, rescue, death, or relationship.
+- The Relay writes a pending proposal to `instance_story_proposals`; it does not change `instance_story_runtime`. The player-facing chat exchange and returned action plan deliberately strip `story_update`.
 - GM-only `POST /v1/story/proposals` supports `{ "action": "list" }`, or `approve` / `reject` with `proposal_id`, `expected_revision`, and optional `note`.
-- Approval revalidates the scenario keys in Postgres and atomically applies the allowed scene/clue/objective changes with a revision increment. A stale proposal is marked stale and does not change state. Rejection does not change state.
+- Approval revalidates the proposal in Postgres and atomically applies the allowed scene/clue/objective/NPC changes with a revision increment. NPC memory is appended only on approval and capped at the latest 20 entries. A stale proposal is marked stale and does not change state. Rejection does not change state.
 - The GM must still verify that clue prerequisites were actually met before approving. The proposal workflow is not a substitute for checking the scene evidence or the scenario's hidden prerequisite rules.
 
 Chat is blocked by the Relay when `IR_RELAY_REQUIRE_STORY_CONTEXT=true` and story runtime is unavailable.
