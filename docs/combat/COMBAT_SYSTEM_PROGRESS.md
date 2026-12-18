@@ -826,3 +826,10 @@
 - DB 權限與 RLS 查詢結果符合 server-only 存取設計。
 - 靜態語法驗證通過，但不能代替 Node test 執行或瀏覽器 E2E。
 - 本輪沒有建立、核准或拒絕任何真實劇情提案，也沒有啟動測試副本或發放獎勵。
+
+
+### 第十九輪補充驗收（2026-12-18）
+- Node 測試檔已擴充為 5 個測試案例：包含 AI 提案不進入玩家 chat history、GM 可列出並核准提案、玩家不能列出／審核 GM 提案。
+- 前端在玩家收到 AI 回覆時，若有劇情更新提案，會提示「已送交 GM 審核」；不顯示提案內容。
+- 再次執行靜態 parser：Relay server、Node test file、網站 4 個 inline script blocks 均無語法錯誤；321 個固定 DOM IDs 無重複。
+- 最新 Pages build 對應 commit `3823f5f`，查詢時仍在執行中；此 workflow 是 Pages 部署，不代表 `node --test` 已執行。Node tests 結果仍待取得。
