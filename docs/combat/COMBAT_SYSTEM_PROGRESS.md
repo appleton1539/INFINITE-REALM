@@ -728,3 +728,18 @@
 - [x] 驗證測試劇本 version 仍為 draft、GM secrets row=1。
 - [x] 驗證測試 instance 仍為 draft、test_mode=true、max_players=1、approved player=0、story runtime rows=0。
 - [ ] 因尚未有唯一玩家成員，沒有啟動副本；這是刻意保留的安全狀態，不是測試通過。
+
+## 2026-12-18 — 第十七輪：四名單人測試角色與前端選擇器
+
+- [x] 新增 migration `20261218200000_add_developer_test_character_templates.sql`：建立劇本專屬角色範本表，RLS enabled，匿名不可讀。
+- [x] 建立四名測試角色：沈曜（前線守衛）、許知夏（技術偵察員）、顧明澤（工程支援員）、葉青禾（醫療支援員）。
+- [x] 四名角色屬性均通過目前網站 27 點購點成本驗證；HP／MP 依 20+CON×5、10+INT×5 驗證正確。
+- [x] 新增 `get_developer_test_character_templates` 與 `create_developer_test_character` RPC。僅一般 player 帳號可使用；帳號已有角色時拒絕；鎖定 instance row，避免單人席位競態。
+- [x] 選擇角色會建立玩家自己的 character row，並在同一交易中核准唯一 player membership；角色範本不會被多名玩家共用。
+- [x] 私人測試副本狀態改為 recruiting，但仍維持 `visibility=private`、`test_mode=true`、`max_players=1`，不會出現在一般公開招募清單。
+- [x] 副本大廳新增開發者測試角色選擇卡片；不向瀏覽器提供 GM 隱藏劇情資料。
+- [x] 驗證四筆範本存在、27 點成本、HP／MP 公式正確；anon 無法讀取範本表或呼叫 RPC，authenticated 可呼叫受限 RPC。
+- [ ] 尚未以真實普通玩家測試帳號完成選擇、建立角色、加入副本的瀏覽器 E2E。
+- [ ] 測試角色目前沒有立繪、正式背包物品、核准戰技或法術；實際戰鬥仍需先完成物品與敵方規格。
+- [ ] Relay 未部署、劇情 runtime 未初始化、未開始遊玩。
+- 戰鬥端到端完成度仍為 **0 / 13（0%）**。
