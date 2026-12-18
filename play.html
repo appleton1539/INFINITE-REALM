@@ -232,8 +232,72 @@ function renderMap(){
  const visibleLocations=locations.filter(l=>!isWorld||l.discovered===true||seen.has(mapCoordKey(l.x,l.y)));
  $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map(l=>'<span class="location-chip">'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</span>').join(''):'<span class="muted">尚無已發現的重要地點。</span>';
 }
+function validateMapState(state){
+ const issues=[];
+ if(!state||typeof state!=='object'||Array.isArray(state))return ['最外層必須是 JSON 物件。'];
+ const object=(v)=>v&&typeof v==='object'&&!Array.isArray(v);
+ const checkMap=(map,label)=>{
+  if(!object(map)){issues.push(label+' 必須是物件。');return;}
+  const width=Number(map.width),height=Number(map.height);
+  if(!Number.isInteger(width)||width<1||width>40)issues.push(label+'.width 必須是 1–40 的整數。');
+  if(!Number.isInteger(height)||height<1||height>40)issues.push(label+'.height 必須是 1–40 的整數。');
+  const validSize=Number.isInteger(width)&&width>=1&&width<=40&&Number.isInteger(height)&&height>=1&&height<=40;
+  for(const field of ['tiles','locations']){
+   if(map[field]!==undefined&&!Array.isArray(map[field]))issues.push(label+'.'+field+' 必須是陣列。');
+   if(Array.isArray(map[field])&&validSize){
+    const seen=new Set();
+    map[field].forEach((item,index)=>{
+     if(!object(item)){issues.push(label+'.'+field+'['+index+'] 必須是物件。');return;}
+     const x=Number(item.x),y=Number(item.y);
+     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=width||y>=height){
+      issues.push(label+'.'+field+'['+index+'] 座標必須位於地圖範圍內。');return;
+     }
+     if(field==='tiles'){
+      const key=x+','+y;
+      if(seen.has(key))issues.push(label+' 出現重複地形座標 '+key+'。');
+      seen.add(key);
+      if(item.terrain!==undefined&&typeof item.terrain!=='string')issues.push(label+'.tiles['+index+'].terrain 必須是文字。');
+     }else if(item.name!==undefined&&typeof item.name!=='string')issues.push(label+'.locations['+index+'].name 必須是文字。');
+    });
+   }
+  }
+ };
+ if(state.current_region_key!==undefined&&state.current_region_key!==null&&typeof state.current_region_key!=='string')issues.push('current_region_key 必須是文字。');
+ if(state.current_position!==undefined){
+  if(!object(state.current_position)||!Number.isInteger(Number(state.current_position.x))||!Number.isInteger(Number(state.current_position.y))||Number(state.current_position.x)<0||Number(state.current_position.y)<0)issues.push('current_position 必須包含非負整數 x、y。');
+ }
+ if(state.region_map!==undefined)checkMap(state.region_map,'region_map');
+ if(state.world_map!==undefined)checkMap(state.world_map,'world_map');
+ if(state.current_position&&object(state.region_map)&&Number.isInteger(Number(state.region_map.width))&&Number.isInteger(Number(state.region_map.height))){
+  if(Number(state.current_position.x)>=Number(state.region_map.width)||Number(state.current_position.y)>=Number(state.region_map.height))issues.push('current_position 超出 region_map 範圍。');
+ }
+ if(state.explored!==undefined){
+  if(!object(state.explored))issues.push('explored 必須是物件。');
+  else{
+   const checkCoords=(list,label,map)=>{
+    if(!Array.isArray(list)){issues.push(label+' 必須是陣列。');return;}
+    list.forEach((key,index)=>{
+     if(typeof key!=='string'||!/^\\d+,\\d+$/.test(key)){issues.push(label+'['+index+'] 必須使用「x,y」格式。');return;}
+     if(map&&object(map)){
+      const [x,y]=key.split(',').map(Number);
+      if(x>=Number(map.width)||y>=Number(map.height))issues.push(label+'['+index+'] 超出地圖範圍。');
+     }
+    });
+   };
+   if(state.explored.world!==undefined)checkCoords(state.explored.world,'explored.world',state.world_map);
+   if(state.explored.regions!==undefined){
+    if(!object(state.explored.regions))issues.push('explored.regions 必須是物件。');
+    else Object.entries(state.explored.regions).forEach(([key,list])=>checkCoords(list,'explored.regions.'+key,null));
+   }
+  }
+ }
+ if(JSON.stringify(state).length>250000)issues.push('地圖 JSON 超過建議大小 250 KB。');
+ return [...new Set(issues)];
+}
 async function saveMapState(){
  let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
+ const issues=validateMapState(state);
+ if(issues.length)throw new Error('地圖資料未通過檢查：\\n• '+issues.slice(0,12).join('\\n• ')+(issues.length>12?'\\n…另有 '+(issues.length-12)+' 項問題。':''));
  const {data,error}=await db.rpc('gm_save_instance_world_state',{p_instance_id:instance.id,p_map_state:state});
  if(error)throw error;
  $('mapSaveStatus').textContent='地圖與探索紀錄已儲存。';$('mapSaveStatus').className='success';await loadWorldState();
