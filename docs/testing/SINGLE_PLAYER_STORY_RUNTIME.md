@@ -87,16 +87,16 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 
 1. 尚未將劇本正式投稿／發布為 `scripts` entry，且需將 `content_md`／`structured_data` 僅整理為玩家可見資料，GM 隱藏內容另存 `scenario_gm_secrets`。
 2. 尚未在網站建立測試副本 UI：draft 時需設定 `test_mode=true`、`max_players=1`、`scenario_entry_id`。
-3. 尚未將 GM initialize/state/finish API 接入網站管理介面。
+3. GM initialize/status/state/finish API 已接入副本大廳的 GM 專用管理介面；仍待實際部署 Relay 後進行瀏覽器驗收。
 4. Relay server 已修改但尚未在實際 GM 主機部署；需安全設定 service-role secret，不能只用 publishable key。
-5. 尚未進行 Node syntax/runtime test、真實模型測試、玩家／GM Relay E2E 或重啟恢復測試。
+5. 已新增 Node test 覆蓋 GM 狀態讀取不洩漏隱藏資料，以及保存玩家狀態時保留伺服器端 GM context；尚未取得 GitHub Actions 執行結果，也未進行真實模型／玩家 GM E2E 或 Relay 重啟恢復測試。
 6. 尚未驗證測試結束 trigger 對真實副本的整合效果；目前僅完成結構、權限及函式定義檢查。
 7. 場景狀態目前由 GM endpoint 保存；AI 產生的線索／場景變更尚未實作提案→GM核准→保存流程。
 8. Relay 的共享對話目前以最近 20 筆事件回填；超出範圍的長期摘要／記憶尚未實作。
 
 ## 不可宣稱已完成
 
-目前只是 P0 的資料庫與 Relay 基礎建設。未建立正式測試 instance、未建立四名測試角色、未跑完單人劇情、未完成零獎勵結算 E2E。戰鬥端到端仍為 0/13。
+目前已建立私有單人測試 instance、四名角色範本、玩家 allowlist、GM 初始化／狀態／結束介面與 Relay API；但尚未完成真實玩家加入、Relay 部署、劇情遊玩或零獎勵結算 E2E。戰鬥端到端仍為 0/13。
 
 ## 首輪劇本草稿資料（2026-12-18）
 
@@ -144,3 +144,29 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 - 前端 GM 管理區新增玩家 UUID 授權／撤銷欄位；一般玩家只有在獲得授權後才會看見角色選擇器。
 - 目前 allowlist 為空；尚未授權實際測試玩家。
 - 已用 rollback-only SQL 模擬授權→讀取四角色→建立 pending 角色／席位→super_admin 核准→玩家查詢 approved 狀態，整個流程通過，交易回滾後沒有留下任何角色、席位或授權資料。
+
+## 2026-12-18 — 第十八輪：GM 劇情 Runtime 管理介面
+
+- [x] 開始副本前檢查 `test_mode`、`max_players=1`，且必須恰有一名已核准 player；一般副本流程不變。
+- [x] 修正 super_admin 在 GM 管理清單中看不到自己管理副本的篩選問題。
+- [x] 單人測試副本啟動後，GM 可在副本大廳填入 Relay HTTPS URL 與自己的 Relay Session token，呼叫 `/v1/story/initialize` 初始化 S0。
+- [x] 新增 GM-only `/v1/story/status`，回傳目前場景、story_state、revision 與劇本標題／版本；不回傳 `gm_context`。
+- [x] 新增前端讀取／保存劇情狀態介面，使用 optimistic revision，避免覆蓋其他 GM 最新修改。
+- [x] `/v1/story/state` 改為由 Relay 讀取現存 GM context 並保留；前端不需要也不會接觸隱藏真相資料。
+- [x] 新增 GM-only 零獎勵結束介面，可選成功、部分成功、失敗、中止並記錄摘要。
+- [x] Relay 支援新環境變數 `IR_SUPABASE_SECRET_KEY`；舊 `IR_SUPABASE_SERVICE_ROLE_KEY` 仍作為相容 fallback。新 opaque secret key 僅送 `apikey` header。
+- [x] 新增 Node test：驗證 GM status 不會將私有 GM context 傳回瀏覽器，以及保存 story state 會保留伺服器端 GM context。
+- [x] 前端四個 inline script blocks 靜態語法檢查通過，DOM ID 重複數 0；Relay server 靜態語法 parser 通過。
+- [ ] Node test 尚未取得 GitHub Actions 執行結果；目前 Actions 只確認 Pages 最新 build 排隊中。
+- [ ] 尚未完成真實瀏覽器操作；Relay 未部署，伺服器端 secret 尚未配置。
+- [ ] 尚未測試 AI 生成線索／場景更新的提案→GM 核准→保存流程；目前狀態保存仍是 GM 手動編輯。
+- [ ] 尚未完成劇情 E2E 與戰鬥 E2E；戰鬥端到端仍為 0/13。
+
+### 第十八輪使用流程
+1. 核准一名一般玩家的 pending membership。
+2. GM 在管理清單開始副本（狀態切換為 active）。
+3. 進入副本大廳的 GM Relay 區，設定 Relay HTTPS URL。
+4. 核發 Relay 憑證時選「GM 自己」，把 64 位 token 填入個人 Relay 憑證欄。
+5. 按「初始化／檢查劇情 Runtime」建立 S0。
+6. 按「讀取目前狀態」後，GM 可編輯場景與 JSON flags 並保存；Revision 不符時必須重新讀取。
+7. 結束時選擇測試結果與摘要，按「結束副本（零獎勵）」。
