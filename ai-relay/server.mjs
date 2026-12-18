@@ -6,10 +6,16 @@ import { randomUUID, timingSafeEqual } from 'node:crypto';
 // environment variables always take precedence.
 try {
   const envText = readFileSync(new URL('./.env', import.meta.url), 'utf8');
-  for (const line of envText.split(/\\r?\\n/)) {
-    const match = line.match(/^\\s*([A-Z0-9_]+)\\s*=\\s*(.*?)\\s*$/);
-    if (!match || match[1] in process.env) continue;
-    process.env[match[1]] = match[2].replace(/^(['\"])(.*)\\1$/, '$2');
+  for (const rawLine of envText.split('\n')) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const separator = line.indexOf('=');
+    if (separator < 1) continue;
+    const key = line.slice(0, separator).trim();
+    if (!/^[A-Z0-9_]+$/.test(key) || key in process.env) continue;
+    let value = line.slice(separator + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    process.env[key] = value;
   }
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
