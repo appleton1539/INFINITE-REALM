@@ -10,6 +10,11 @@ const privateGmContext = {
   truth: "private scenario truth",
   clues: { medical_log: { requires: ["medical_terminal"] } },
   npc: { lin_che: { display_name: "林澈" } },
+  npc_runtime_defaults: {
+    lin_che: { status: "trapped", relationship: "wary", location: "S2", memory: [], last_action: null },
+  },
+  npc_action_rules: { actions_by_npc: { lin_che: ["wait", "move", "investigate", "assist", "speak", "interact", "withdraw"] } },
+  npc_movement_rules: { scene_adjacency: { S0: ["S1"], S1: ["S0", "S2"], S2: ["S1", "S3"], S3: ["S2", "S4"], S4: ["S3", "S5"], S5: ["S4"] } },
 };
 
 function response(payload, status = 200) {
@@ -79,7 +84,9 @@ function mockSupabaseFetch(calls, memberRole = "gm") {
         },
         runtime: {
           current_scene_key: "S0",
-          story_state: { scene_flags: {}, clues: {}, objectives: {}, npcs: {} },
+          story_state: { scene_flags: {}, clues: {}, objectives: {}, npcs: {
+            lin_che: { status: "trapped", relationship: "wary", location: "S2", memory: [], last_action: null },
+          } },
           gm_context: privateGmContext,
           revision: 4,
         },
@@ -180,6 +187,8 @@ test("AI story update is stored as a private proposal and excluded from player c
           npc_updates: { lin_che: {
             status: "rescued", relationship: "wary", location: "S2",
             memory_note: "玩家解除門框阻擋並救出林澈。",
+            action: "wait",
+            action_note: "林澈仍在維修通道，先留在原地等待玩家確認後續安排。",
           } },
           rationale: "玩家已完成終端讀取並確認內容。",
         },
@@ -226,6 +235,8 @@ test("AI story update is stored as a private proposal and excluded from player c
     assert.deepEqual(proposalCall.body.p_proposal.npc_updates.lin_che, {
       status: "rescued", relationship: "wary", location: "S2",
       memory_note: "玩家解除門框阻擋並救出林澈。",
+      action: "wait",
+      action_note: "林澈仍在維修通道，先留在原地等待玩家確認後續安排。",
     });
     assert.equal(proposalCall.body.p_base_revision, 4);
     const exchangeCall = calls.find((call) => call.url.endsWith("/rpc/append_ai_story_exchange"));
