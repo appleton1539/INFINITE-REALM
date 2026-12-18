@@ -115,3 +115,13 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 - 綁定劇本 Entry：`35ada177-b456-424d-91db-6e5ed2ecbe3a`。
 - 目前沒有玩家成員、尚未啟動，故沒有 story runtime row。
 - 開發者測試模式現在允許 Relay 固定 draft/review/published 版本；這些資料不會因測試用途而被公開發布。
+
+## 單人測試角色範本與選擇流程（2026-12-18）
+
+- `public.instance_test_character_templates` 保存劇本專屬測試角色範本；目前為四名角色，僅 authenticated 可讀，匿名不可讀。
+- `get_developer_test_character_templates(instance_id)` 只允許一般 player 帳號讀取符合條件的私人、單人、test_mode、recruiting 副本範本；既有角色帳號不可讀取選擇清單。
+- `create_developer_test_character(instance_id, template_key)` 會在同一交易中建立玩家自己的 active character row，並直接核准唯一 player membership。函式鎖定 instance row，避免兩個帳號同時搶占單人席位。
+- 只有 role=player 可使用；GM／管理員／最高管理員不可透過此流程成為玩家。
+- 玩家必須是尚未建立任何角色的帳號，以維持平台既有的一帳號一角色限制。
+- 前端在副本大廳顯示「開發者測試角色選擇」卡片，呼叫上述 RPC，不將 GM secrets 傳到瀏覽器。
+- 目前角色無立繪、正式 inventory item、已核准技術執行規格或法術；不要把角色配置文字視為可執行能力。
