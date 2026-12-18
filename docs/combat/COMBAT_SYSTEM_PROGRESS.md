@@ -548,3 +548,29 @@
 - Relay README：`5a9d9d6dadcc72ad26d585740e4006a531364ea7`.
 - 本次 AI GM 政策文件：`46cc3db11378550b331f34f72261a4ad223acba2`.
 - 戰鬥端到端完成度維持 **0 / 13（0%）**；本次屬 AI GM 規則層接線，尚未通過端到端驗收。
+
+
+## 2026-12-18 — AI GM 場景裁定持久化基礎與副本記憶讀取
+
+### 已完成
+- [x] 部署 `public.ai_gm_adjudications`，關聯副本與可選戰鬥 encounter。
+- [x] 建立裁定識別鍵、缺漏規則、已知事實、最終決定、適用範圍、有效期間、來源上下文快照、規則版本快照及狀態欄位。
+- [x] 建立副本／戰鬥時間索引與副本裁定鍵索引。
+- [x] 啟用 RLS：有效副本成員與 GM 可讀；只有該副本 GM 可新增／更新；anon 無權限。
+- [x] Relay 載入有效戰鬥上下文後，以當前登入者 JWT 讀取同一副本最近 20 筆 final 裁定。
+- [x] Relay 將歷史裁定放入 `context.ai_gm_prior_rulings`，system prompt 要求相同適用範圍維持一致、不跨副本套用、不得覆蓋資料庫明文規則。
+- [x] 驗證資料表存在、RLS=true、3 條 policy、anon SELECT=false、authenticated SELECT/INSERT/UPDATE grants=true、目前資料列 0。
+- [x] 驗證 Relay 已加入同副本裁定查詢及 context 注入，原有 action-plan JSON schema 未更動。
+
+### 尚未完成
+- [ ] Relay 尚未將模型產生的場景裁定解析成獨立結構化欄位並寫入資料表。
+- [ ] 目前只有副本 GM 可新增／更新裁定；玩家發起的裁定需 GM 核准／記錄，或下一階段建立嚴格驗證副本成員與上下文的 Relay 專用寫入 RPC。
+- [ ] 尚未完成一般探索（非戰鬥）情境的規則檢索與裁定記憶讀取。
+- [ ] 尚未完成 signed-in 玩家／GM 真實 Relay 整合測試與跨副本隔離測試。
+
+### Commits
+- 裁定紀錄 migration：`f6f45f47bdfa020203bd1505f329ac86f1df553b`.
+- Relay 載入同副本既有裁定：`12d35b80821b18a85494f4c89a3acaddd679405c`.
+- 儲存結構與權限文件：`e7d390bcf26c2f804c7aa6e5a51d1582b8848410`.
+- 本輪追蹤文件更新：本次提交。
+- 戰鬥端到端完成度維持 **0 / 13（0%）**。
