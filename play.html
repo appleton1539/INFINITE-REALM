@@ -184,8 +184,15 @@ function renderClock(data){
 }
 async function loadScenarioMap(){
  if(!instance?.scenario_entry_id){$('scenarioMapNote').textContent='此副本未連結劇本資料，無法匯入劇本地圖。';return;}
- const {data,error}=await db.from('published_knowledge').select('title,structured_data').eq('entry_id',instance.scenario_entry_id).eq('category','scripts').maybeSingle();
+ let data=null,error=null;
+ const published=await db.from('published_knowledge').select('title,structured_data').eq('entry_id',instance.scenario_entry_id).eq('category','scripts').maybeSingle();
+ data=published.data;error=published.error;
  if(error){$('scenarioMapNote').textContent='無法讀取已發布劇本地圖：'+error.message;return;}
+ if(!data&&isGm&&instance.test_mode){
+  const draft=await db.from('entry_versions').select('structured_data,entries(title)').eq('entry_id',instance.scenario_entry_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(draft.error){$('scenarioMapNote').textContent='無法讀取測試劇本草稿地圖：'+draft.error.message;return;}
+  if(draft.data)data={title:draft.data.entries?.title||'測試劇本草稿',structured_data:draft.data.structured_data};
+ }
  const map=data?.structured_data?.map;
  if(map&&typeof map==='object'&&!Array.isArray(map)){
   scenarioMapData=map;
