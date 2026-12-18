@@ -115,6 +115,20 @@ After a confirmed action batch is committed, the Relay asks the local model for 
 The current database has 95 spell effect specs and zero that satisfy the automatic-execution approval gate. Spell casts therefore still record the cast and deduct AP/MP without automatically applying effects. This is intentional fail-closed behavior until each spell has a complete, reviewed runtime specification.
 
 
+## Pre-start AI key and script preflight (2026-12-18)
+
+A GM can now verify the actual cloud model API key and the complete selected script before starting a private single-player developer-test instance.
+
+- The GM may issue a Relay session to themselves while a `test_mode=true` instance is still `recruiting`. This pre-start exception does not permit player Relay sessions before the instance becomes active.
+- `POST /v1/story/preview` loads the latest eligible script version and its separate `scenario_gm_secrets.gm_context` through the service-role-only `get_ai_story_preview_context` RPC. It does not create a story Runtime or change instance status.
+- The Relay sends the complete script context to the selected model as a preflight task. The model must return the exact script title, version label and public scene keys. The browser receives only those metadata fields and a pass/fail result; GM-only context is never returned to the browser.
+- For a cloud model, the browser sends the API key in the `X-IR-Model-API-Key` HTTPS request header. The Relay uses it for that model request only; it is not written to the database, Relay history or response. The key remains in browser memory and is cleared when the page is refreshed or the room AI setting is disabled.
+- Cloud model routing is limited to HTTPS OpenAI-compatible endpoints on an explicit host/path allowlist: OpenAI, OpenRouter, DeepSeek, Groq, Together, Fireworks, Mistral, Perplexity and xAI. Arbitrary custom URLs are rejected to prevent the Relay becoming an SSRF proxy. Anthropic-native, Gemini-native and custom protocols are not supported by the shared Relay yet.
+- Ollama and LM Studio selections use the model configured on the GM Relay host; the browser's local model URL is not forwarded to the server.
+- The same selected provider and API key are attached to subsequent story chat requests. Action execution remains server-authoritative and requires explicit player/GM confirmation.
+
+The preflight is a model-connectivity and context-delivery check, not a guarantee that a model will never hallucinate or reveal secrets. The Relay prompt and response schema intentionally prevent the preflight response from containing hidden story material.
+
 ## Single-player developer story runtime (2026-12-18)
 
 The relay can now load a pinned published script version, GM-only story context, current scene state, and recent story events for a single-player developer-test instance. It persists each user/AI exchange in Postgres rather than relying only on the relay process memory.
@@ -151,10 +165,10 @@ Developer test access note (2026-12-18):
 
 For a private single-player test instance:
 
-1. Approve exactly one normal player membership.
-2. Start the instance from GM management. The instance becomes active; the database initializer deliberately requires active status and exactly one approved player.
-3. In the active instance's GM Relay panel, set the HTTPS Relay URL.
-4. Issue a Relay session credential to **GM self** from the session manager, then enter that 64-character token in the GM Relay credential field.
+1. While the instance is still recruiting, enter the model Provider, Base URL, model ID and API Key in the room's AI settings.
+2. Set the GM Relay HTTPS URL. Issue a Relay session credential to **GM self** from the session manager; recruiting-stage test instances now permit this GM-only pre-start session.
+3. Click **Preflight: test AI key and read script**. The Relay reads the current eligible script version and GM-only context server-side, then checks whether the selected model can return the exact script title, version label and scene keys. A successful preflight does not start the instance or create Runtime state.
+4. Approve exactly one normal player membership and start the instance from GM management. The database initializer still requires active status and exactly one approved player.
 5. Click **Initialize / inspect story runtime**. The Relay pins the current eligible script version and creates scene S0. Repeating this call is non-destructive.
 6. Use **Load current state** before editing. The GM-only state editor can save the current scene and JSON story flags with optimistic revision checking. The browser never receives the private GM context; the Relay reads it server-side and preserves it when saving player-facing state.
 7. Use **Finish test instance** to record success, partial success, failure, or abandonment. The database records zero rewards and completes the instance.
