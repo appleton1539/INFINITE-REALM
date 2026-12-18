@@ -120,8 +120,17 @@ GM 端點（需 GM JWT 與該副本 Relay session token）：
 
 - `public.instance_test_character_templates` 保存劇本專屬測試角色範本；目前為四名角色，僅 authenticated 可讀，匿名不可讀。
 - `get_developer_test_character_templates(instance_id)` 只允許一般 player 帳號讀取符合條件的私人、單人、test_mode、recruiting 副本範本；既有角色帳號不可讀取選擇清單。
-- `create_developer_test_character(instance_id, template_key)` 會在同一交易中建立玩家自己的 active character row，並直接核准唯一 player membership。函式鎖定 instance row，避免兩個帳號同時搶占單人席位。
+- `create_developer_test_character(instance_id, template_key)` 會在同一交易中建立玩家自己的 active character row 與 pending player membership；GM／管理員審核核准後才能開始副本。函式鎖定 instance row，避免兩個帳號同時搶占單人席位。
 - 只有 role=player 可使用；GM／管理員／最高管理員不可透過此流程成為玩家。
 - 玩家必須是尚未建立任何角色的帳號，以維持平台既有的一帳號一角色限制。
 - 前端在副本大廳顯示「開發者測試角色選擇」卡片，呼叫上述 RPC，不將 GM secrets 傳到瀏覽器。
 - 目前角色無立繪、正式 inventory item、已核准技術執行規格或法術；不要把角色配置文字視為可執行能力。
+
+## 審核流程修正（2026-12-18）
+
+- 初次實測發現既有 `ir_validate_instance_member_insert` trigger 禁止玩家建立 approved membership，且原本也禁止 private instance 的玩家申請。
+- 已修正測試角色 RPC：建立角色後只建立 `pending` membership，不會繞過 GM 審核。
+- 已修正 membership trigger：允許符合 `test_mode=true`、`visibility=private`、`max_players=1` 的單人測試副本透過受控 RPC 建立待審核席位；一般私人副本仍不可公開申請。
+- 已允許 super_admin 審核其所管理副本的玩家申請，且不允許 super_admin 以玩家身分加入。
+- 前端會顯示待審核／已核准狀態；GM 核准後才能開始副本。
+- 已以 rollback-only SQL 呼叫測試建立流程；資料庫沒有留下角色、membership 或 runtime row。
