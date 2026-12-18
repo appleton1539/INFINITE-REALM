@@ -722,3 +722,9 @@
 - [ ] 尚未接入網站 UI 建立／邀請／單人角色選擇流程。
 - [ ] 尚未設定 Relay server secret 或執行 Node Relay 的真實 RPC 呼叫。
 - 戰鬥端到端完成度仍為 **0 / 13（0%）**。
+
+### 第十六輪驗收補充
+- [x] 遠端 migration history 確認上述劇情基礎 migration 共 6 筆已套用。
+- [x] 驗證測試劇本 version 仍為 draft、GM secrets row=1。
+- [x] 驗證測試 instance 仍為 draft、test_mode=true、max_players=1、approved player=0、story runtime rows=0。
+- [ ] 因尚未有唯一玩家成員，沒有啟動副本；這是刻意保留的安全狀態，不是測試通過。
