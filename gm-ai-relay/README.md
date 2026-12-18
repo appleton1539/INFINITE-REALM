@@ -12,6 +12,18 @@ This is a small Node.js relay for a **single GM-hosted local model and one insta
 - The GM issues a separate session token to each approved player in the room UI. The raw token is displayed only once; deliver it privately. Use HTTPS through a controlled tunnel for remote players. Do not expose the relay with a raw port-forward.
 - The next major implementation step is automatic spell-effect target selection and dispatch after confirmed casts, plus GM session lifecycle controls.
 
+## Database-first rules and AI scene adjudication
+
+The relay's system prompt now enforces the project policy:
+
+1. Explicit database/authoritative context rules and committed execution results take priority.
+2. Only details absent from the supplied authoritative context may be adjudicated from established scene facts, scenario setting, character capabilities, and existing rule intent.
+3. A scene ruling is limited to its stated event/scope and does not silently become a permanent global rule.
+4. Conflicting or version-ambiguous database rules must be flagged for clarification, not arbitrarily selected.
+5. The model cannot claim that an unsupported server-side effect was automatically applied or write game values itself.
+
+**Current integration boundary:** the relay injects the caller-authorized combat context returned by `get_ai_combat_context` (encounter, actor, participants, known skills and related combat data). This is not yet a general-purpose retrieval interface for every global rule/scenario document in the database. The prompt therefore treats only supplied authoritative context as verified database facts; it must not claim it searched tables or documents it was not given. Durable scene-ruling records and a broader scoped rule-retrieval RPC remain future work. The strict action-plan JSON schema is unchanged.
+
 ## Requirements
 
 - Node.js 20 or newer.
