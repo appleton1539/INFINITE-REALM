@@ -710,3 +710,15 @@
 - Entry ID：`35ada177-b456-424d-91db-6e5ed2ecbe3a`。
 - Version ID：`c93364df-118b-438d-95f5-4d3040114306`。
 - Scenario draft commit：`9ec2e05b4151a5c3506ccdfc1d2d6a53ca83eed9`。
+
+## 2026-12-18 — 第十六輪：建立私有測試副本草稿與保留未發布劇本
+
+- [x] 新增 migration `20261218193000_allow_private_draft_scripts_in_developer_test_runtime.sql`：developer test runtime 可使用 draft／review／published 版本；仍須有獨立 GM secrets row。
+- [x] 驗證 initialize 與 story context RPC 均已允許 draft/review/published，且仍只對 service_role 開放。
+- [x] 建立私有單人測試副本草稿：`13b2168c-fd3f-45d8-9508-c75255b14a24`。
+- [x] 副本設定：`status=draft`、`visibility=private`、`test_mode=true`、`max_players=1`、`duration_hours=6`；綁定首輪劇本草稿。
+- [x] 不公開發布測試劇本，避免開發者測試內容進入一般玩家公開劇本列表。
+- [ ] 尚未加入唯一玩家成員，副本仍是 draft，未初始化 story runtime。
+- [ ] 尚未接入網站 UI 建立／邀請／單人角色選擇流程。
+- [ ] 尚未設定 Relay server secret 或執行 Node Relay 的真實 RPC 呼叫。
+- 戰鬥端到端完成度仍為 **0 / 13（0%）**。
