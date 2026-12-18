@@ -241,3 +241,20 @@ test("only GM can list and approve proposals; review uses optimistic revision", 
     globalThis.fetch = originalFetch;
   }
 });
+
+test("a player cannot list or review GM-only story proposals", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = mockSupabaseFetch(calls, "player");
+  const server = createRelayServer(config);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const result = await postJson(server.address().port, "/v1/story/proposals", { action: "list" });
+    assert.equal(result.status, 403);
+    assert.equal(calls.some((call) => call.url.includes("instance_story_proposals")), false);
+    assert.equal(calls.some((call) => call.url.endsWith("/rpc/review_ai_story_proposal")), false);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    globalThis.fetch = originalFetch;
+  }
+});
