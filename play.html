@@ -65,7 +65,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 const db=createClient('https://rblbxkupztphkehhzojr.supabase.co','sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO');
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,storyContext=null,worldState=null,mapMode='region',activeEncounterData=null;
+let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,storyContext=null,worldState=null,mapMode='region',activeEncounterData=null,liveChannel=null;
 const params=new URLSearchParams(location.search),requestedId=params.get('instance');
 function statusText(s){return ({recruiting:'招募中',active:'進行中',ended:'已結束',draft:'草稿'})[s]||s||'未知';}
 function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'系統'})[k]||k||'系統';}
@@ -96,11 +96,18 @@ async function loadPicker(){
  target.querySelectorAll('[data-enter]').forEach(b=>b.addEventListener('click',()=>openInstance(b.dataset.enter)));
  show('picker');
 }
+async function subscribeLiveUpdates(){
+ if(liveChannel){await db.removeChannel(liveChannel);liveChannel=null;}
+ liveChannel=db.channel('instance-play-'+instance.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'combat_encounters',filter:'instance_id=eq.'+instance.id},()=>{loadCombat().then(loadWorldState).catch(e=>fail(e.message||String(e)));})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'instance_story_events',filter:'instance_id=eq.'+instance.id},()=>{loadStory().catch(e=>fail(e.message||String(e)));})
+  .subscribe();
+}
 async function openInstance(id){
  $('pageStatus').textContent='正在載入副本工作區…';hide('picker');
  const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at,scenario_entry_id').eq('id',id).single();
  if(error)throw error;if(!i||i.status!=='active')throw new Error('此副本目前不是進行中狀態。');
- instance=i;isGm=i.gm_id===user.id||['admin','super_admin'].includes(role);
+ instance=i;isGm=i.gm_id===user.id||['admin','super_admin'].includes(role);await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
  if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
