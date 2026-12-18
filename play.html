@@ -174,7 +174,7 @@ $('submitAction').addEventListener('click',async()=>{
  finally{button.disabled=false;}
 });
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err)});});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err))});});
 async function boot(){
  try{
   await init();
