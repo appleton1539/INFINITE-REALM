@@ -2212,8 +2212,9 @@ async function loadDeveloperTestPlayerOptions(){
   select.innerHTML='<option value="">請選擇玩家帳號</option>'+players.map(player=>{
    const name=player.display_name||'未設定暱稱';
    const email=player.email||'未提供電子郵件';
-   const state=player.has_character?'已有角色（不可授權）':'可進行測試';
-   return '<option value="'+safe(player.user_id)+'" '+(player.has_character?'disabled':'')+'>'+safe(name)+'｜'+safe(email)+'｜'+state+'</option>';
+   const state=player.has_character?(player.is_authorized?'已有角色（已授權，可撤銷）':'已有角色（不可授權）'):(player.is_authorized?'已授權':'可進行測試');
+   const disabled=player.has_character&&!player.is_authorized;
+   return '<option value="'+safe(player.user_id)+'" '+(disabled?'disabled':'')+'>'+safe(name)+'｜'+safe(email)+'｜'+state+'</option>';
   }).join('');
   if(status)status.textContent='已載入 '+players.length+' 個普通玩家帳號；已有角色的帳號會停用，無法選取。';
  }catch(error){
@@ -2233,6 +2234,9 @@ async function setDeveloperTestAccess(enabled){
    p_instance_id:IR_DEVELOPER_TEST_INSTANCE_ID,p_user_id:userId,p_enabled:enabled
   });
   if(error)throw error;
+  await loadDeveloperTestPlayerOptions();
+  const refreshed=el('developerTestAccessPlayerSelect');
+  if(refreshed)refreshed.value=userId;
   if(status)status.textContent=enabled?'已授權此普通玩家帳號。對方重新整理副本大廳後即可選擇角色。':'已撤銷此玩家的測試副本存取權。';
  }catch(error){
   if(status)status.textContent='更新授權失敗：'+(error?.message||String(error));
