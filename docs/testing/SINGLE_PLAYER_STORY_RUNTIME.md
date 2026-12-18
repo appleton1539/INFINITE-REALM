@@ -13,6 +13,8 @@
 Migration：
 - `20261218170000_add_single_player_story_runtime_and_zero_reward_test_mode.sql`
 - `20261218173000_add_ai_story_exchange_persistence.sql`
+- `20261218180000_strengthen_zero_reward_currency_guard.sql`
+- `20261218183000_make_story_initialization_non_destructive.sql`
 
 新增：
 - `instances.test_mode`：開發者測試標記；測試副本必須 `max_players=1`，且只能在仍為 draft 時變更。
@@ -25,7 +27,7 @@ Migration：
 - 相關 public RPC 只授予 service_role 執行權；前端不得直接持有 service-role key。
 - Relay 先使用玩家自己的 Supabase JWT 驗證登入、Relay token 與副本成員資格，再以 server-only service-role credential 呼叫窄範圍 RPC。
 - Relay 不得把 service-role key 傳回瀏覽器或寫入 Git。
-- 一般 `settle_instance` 會先插入 `instance_settlements`；測試副本會由資料庫 trigger 阻擋。貨幣交易另有 trigger 阻擋測試副本交易，作為第二道保護。
+- 一般 `settle_instance` 會先插入 `instance_settlements`；測試副本會由資料庫 trigger 阻擋。任何帶有測試副本 instance_id 的貨幣交易亦會由第二道 trigger 阻擋。
 - 測試結束只允許 `finish_developer_test_instance`，該流程只寫入測試結果並標記副本完成，不寫貨幣帳戶／交易、不發物品與成長。
 
 ## 劇本資料契約
