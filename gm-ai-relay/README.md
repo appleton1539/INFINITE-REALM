@@ -159,4 +159,13 @@ For a private single-player test instance:
 6. Use **Load current state** before editing. The GM-only state editor can save the current scene and JSON story flags with optimistic revision checking. The browser never receives the private GM context; the Relay reads it server-side and preserves it when saving player-facing state.
 7. Use **Finish test instance** to record success, partial success, failure, or abandonment. The database records zero rewards and completes the instance.
 
-The browser state editor is a GM-controlled testing tool, not an automatic AI state-change approval system. AI-generated scene/clue changes still require a deliberate GM decision and save. Chat is blocked by the Relay when `IR_RELAY_REQUIRE_STORY_CONTEXT=true` and story runtime is unavailable.
+The browser state editor is a GM-controlled testing tool. The AI now also supports a separate **proposal → GM review → database apply** path:
+
+- The model may return `story_update` with an existing `scene_key`, known clue keys (only value `true`), and existing objective keys with `active` / `completed` / `failed` status.
+- The Relay validates all keys against the pinned player-visible scenario structure and server-side GM clue registry. It writes a pending proposal to `instance_story_proposals`; it does not change `instance_story_runtime`.
+- The player-facing chat exchange and returned action plan deliberately strip `story_update`. The proposal payload is available only through the GM review endpoint/UI.
+- GM-only `POST /v1/story/proposals` supports `{ "action": "list" }`, or `approve` / `reject` with `proposal_id`, `expected_revision`, and optional `note`.
+- Approval revalidates the scenario keys in Postgres and atomically applies the allowed scene/clue/objective changes with a revision increment. A stale proposal is marked stale and does not change state. Rejection does not change state.
+- The GM must still verify that clue prerequisites were actually met before approving. The proposal workflow is not a substitute for checking the scene evidence or the scenario's hidden prerequisite rules.
+
+Chat is blocked by the Relay when `IR_RELAY_REQUIRE_STORY_CONTEXT=true` and story runtime is unavailable.
