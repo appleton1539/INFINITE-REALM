@@ -346,7 +346,7 @@ function renderMap(){
  $('mapProgress').textContent='探索進度：'+exploredCount+' / '+(cols*rows)+' 格｜已發現地點：'+discoveredCount+(isGm?' / '+locations.length:'');
  $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map((l,index)=>{
   const atParty=Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y);
-  const canInvestigate=!isGm&&!isWorld&&!combat&&instance?.status==='active'&&membership?.member_role==='player'&&['approved','active','joined'].includes(membership?.status)&&l.discovered===true&&atParty;
+  const canInvestigate=!isGm&&!isWorld&&!combat&&instance?.status==='active'&&membership?.member_role==='player'&&membership?.status==='approved'&&l.discovered===true&&atParty;
   return '<article class="poi-card"><div class="poi-card-title"><b>'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</b><span class="muted">'+esc(l.x)+', '+esc(l.y)+'</span></div>'+(l.description?'<p>'+esc(l.description)+'</p>':'<p class="muted">尚無公開地點描述。</p>')+(canInvestigate?'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>':(!isGm&&!isWorld&&!atParty?'<span class="muted">隊伍抵達此處後可調查</span>':''))+(isGm&&l.discovered!==true?'<span class="muted">玩家尚未發現</span>':'')+'</article>';
  }).join(''):'<span class="muted">尚無已發現的重要地點。</span>';
  const exitLocation=!isWorld&&!combat?locations.find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.transition&&typeof l.transition==='object'):null;
