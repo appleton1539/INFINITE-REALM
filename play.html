@@ -317,7 +317,7 @@ function renderMap(){
  }
  const cols=Math.max(1,Math.min(40,Number(map.width)||1)),rows=Math.max(1,Math.min(40,Number(map.height)||1));
  $('mapTitle').textContent=map.title||(isWorld?'大世界地圖':'目前地區地圖');
- $('mapDescription').textContent=isWorld?'黑色迷霧代表尚未探索的區域。已探索格、目前位置與已發現的重要地點會顯示；各地區探索紀錄彼此獨立。':'黑色迷霧代表尚未探索的格子。移動只會揭露隊伍實際抵達的格子；不預設視野半徑。金色外框標示隊伍目前位置。';
+ $('mapDescription').textContent=isGm?'GM 觀察視角顯示完整地圖與全部地點；玩家只會取得已探索格與已發現地點。':(isWorld?'黑色迷霧代表尚未探索的區域。已探索格、目前位置與已發現的重要地點會顯示；各地區探索紀錄彼此獨立。':'黑色迷霧代表尚未探索的格子。移動只會揭露隊伍實際抵達的格子；不預設視野半徑。金色外框標示隊伍目前位置。');
  const explored=state.explored||{},regionKey=state.current_region_key||map.key||'default';
  const seen=new Set(isWorld?(explored.world||[]):((explored.regions||{})[regionKey]||[]));
  const tiles=new Map((Array.isArray(map.tiles)?map.tiles:[]).map(t=>[mapCoordKey(t.x,t.y),t]));
@@ -327,8 +327,8 @@ function renderMap(){
  const canMove=!isWorld&&!combat&&instance?.status==='active'&&Number(persistedRegion.width)>0&&(isGm||(membership?.member_role==='player'&&['approved','active','joined'].includes(membership?.status)));
  let html='';
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,point=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),known=seen.has(key)||isCurrent||point?.discovered===true;
-  const loc=known&&point&&(point.discovered!==false||isCurrent)?point:null;
+  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,point=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),known=isGm||seen.has(key)||isCurrent||point?.discovered===true;
+  const loc=known&&point&&(isGm||point.discovered!==false||isCurrent)?point:null;
   const glyph=!known?'':(isCurrent?'♟':loc?(loc.symbol||'◆'):tile?terrainGlyph(tile.terrain):'·');
   const label=!known?'尚未探索':[tile?.label,tile?.terrain,loc?.name,isCurrent?'隊伍目前位置':''].filter(Boolean).join('｜');
   const blocked=tile?.passable===false||tile?.blocked===true||loc?.blocked===true;
@@ -341,7 +341,7 @@ function renderMap(){
  }
  root.style.setProperty('--cols',cols);root.innerHTML=html;
  $('movementStatus').textContent=canMove?'點擊綠框相鄰格即可移動隊伍；移動後會同步更新所有玩家的地圖。':(isWorld?'切換回「目前地區」才能移動。':instance?.status!=='active'?'副本尚未正式開始，不能移動。':!Number(persistedRegion.width)?'請先由 GM 匯入並儲存地區地圖，才能開始探索。':'目前沒有可移動的隊伍席位。');
- const visibleLocations=locations.filter(l=>isWorld?(l.discovered===true||seen.has(mapCoordKey(l.x,l.y))):(l.discovered===true||(Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y))));
+ const visibleLocations=locations.filter(l=>isGm||l.discovered===true||(Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)));
  $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map(l=>'<span class="location-chip">'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</span>').join(''):'<span class="muted">尚無已發現的重要地點。</span>';
  const exitLocation=!isWorld&&!combat?locations.find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.transition&&typeof l.transition==='object'):null;
  const transitionPanel=$('regionTransitionPanel');
