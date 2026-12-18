@@ -19,7 +19,7 @@ function response(payload, status = 200) {
   });
 }
 
-function postJson(port, path, body = {}) {
+function postJson(port, path, body = {}, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
     const request = http.request({
       hostname: "127.0.0.1",
@@ -31,6 +31,7 @@ function postJson(port, path, body = {}) {
         "content-length": Buffer.byteLength(JSON.stringify(body)),
         authorization: "Bearer test-user-jwt",
         "x-ir-relay-token": relayToken,
+        ...extraHeaders,
       },
     }, (res) => {
       const chunks = [];
@@ -52,6 +53,18 @@ function mockSupabaseFetch(calls, memberRole = "gm") {
     if (url.endsWith("/auth/v1/user")) return response({ id: userId });
     if (url.endsWith("/rpc/validate_ai_relay_session")) {
       return response({ ok: true, user_id: userId, member_role: memberRole });
+    }
+    if (url.endsWith("/rpc/get_ai_story_preview_context")) {
+      return response({
+        status: "story_preview_context_loaded",
+        scenario: {
+          title: "Ash Observatory",
+          version_label: "v0.3-dev",
+          content_md: "Opening scene data",
+          structured_data: { player_visible: { scenes: [{ key: "S0" }, { key: "S1" }, { key: "S2" }] } },
+        },
+        gm_context: privateGmContext,
+      });
     }
     if (url.endsWith("/rpc/get_ai_story_context")) {
       return response({
@@ -271,6 +284,74 @@ test("a player cannot list or review GM-only story proposals", async () => {
     assert.equal(result.status, 403);
     assert.equal(calls.some((call) => call.url.includes("instance_story_proposals")), false);
     assert.equal(calls.some((call) => call.url.endsWith("/rpc/review_ai_story_proposal")), false);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("pre-start script preflight sends private context to the selected model but returns no secrets", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  const supabaseFetch = mockSupabaseFetch(calls);
+  globalThis.fetch = async (input, options = {}) => {
+    const url = String(input);
+    if (url === "https://api.openai.com/v1/chat/completions") {
+      const body = JSON.parse(options.body);
+      calls.push({ url, headers: options.headers, body });
+      const supplied = body.messages.find((message) => message.role === "user")?.content || "";
+      assert.match(supplied, /private scenario truth/);
+      return response({ choices: [{ message: { content: JSON.stringify({
+        ready: true,
+        title: "Ash Observatory",
+        version_label: "v0.3-dev",
+        scene_keys: ["S0", "S1", "S2"],
+      }) } }] });
+    }
+    return supabaseFetch(input, options);
+  };
+  const server = createRelayServer(config);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const result = await postJson(server.address().port, "/v1/story/preview", {
+      provider: {
+        protocol: "openai-compatible",
+        baseUrl: "https://api.openai.com/v1",
+        model: "gpt-test",
+      },
+    }, { "x-ir-model-api-key": "sk-test-preflight" });
+    assert.equal(result.status, 200);
+    assert.equal(result.body.script_context_loaded, true);
+    assert.equal(result.body.model_preflight, "passed");
+    assert.deepEqual(result.body.scenario.scene_keys, ["S0", "S1", "S2"]);
+    assert.equal(JSON.stringify(result.body).includes("private scenario truth"), false);
+    const modelCall = calls.find((call) => call.url === "https://api.openai.com/v1/chat/completions");
+    assert.equal(modelCall.headers.authorization, "Bearer sk-test-preflight");
+    const rpcCall = calls.find((call) => call.url.endsWith("/rpc/get_ai_story_preview_context"));
+    assert.equal(rpcCall.headers.apikey, "sb_secret_test");
+    assert.equal(rpcCall.headers.authorization, undefined);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("pre-start script preflight rejects unapproved provider hosts", async () => {
+  const originalFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = mockSupabaseFetch(calls);
+  const server = createRelayServer(config);
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const result = await postJson(server.address().port, "/v1/story/preview", {
+      provider: {
+        protocol: "openai-compatible",
+        baseUrl: "https://attacker.example/v1",
+        model: "model",
+      },
+    }, { "x-ir-model-api-key": "sk-test" });
+    assert.equal(result.status, 400);
+    assert.match(result.body.error, /allowlist/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     globalThis.fetch = originalFetch;
