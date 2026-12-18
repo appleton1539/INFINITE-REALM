@@ -973,3 +973,8 @@ GitHub repository 為 public。所有公開文件只記錄玩家可見資料與�
 ### 驗收界線
 - 資料庫預覽 RPC 回傳正確，只能證明 Relay 具備取得劇本的安全資料來源；未部署 Relay、未實際使用 API Key 與模型之前，不宣稱「使用者的金鑰已在瀏覽器成功讀取劇本」。
 - 真正驗收需：recruiting GM 核發自己 Relay session → 輸入雲端 API Key → 點選「開局前預檢」→ 模型回傳完全相符的 title/version/scene keys → 確認瀏覽器回應無 GM 私有資料 → 再開始副本及初始化 S0。
+
+
+### 第二十二輪補充：GM 憑證介面說明
+- [x] 網站 GM Relay 憑證管理文字已區分開局前 GM 自己的預檢憑證，以及開局後核發給已核准玩家的個別憑證，避免使用者誤以為 recruiting 階段也能核發玩家憑證。
+- [x] API Key 設定區已移除「尚未接入共用 GM」的過時說明，改為說明雲端 Key 經 HTTPS header 單次送 Relay；本地模型由 Relay 主機設定。
