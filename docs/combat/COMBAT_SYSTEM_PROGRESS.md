@@ -923,3 +923,13 @@ GitHub repository 為 public。所有公開文件只記錄玩家可見資料與�
 ### 本輪驗收界線
 - Migration 套用成功代表函式定義已被資料庫接受，不等於完整 RPC 行為已端到端測試。
 - Relay 與測試檔尚待 GitHub Actions 執行；不得把靜態 parser 通過當成 Node tests 通過。
+
+
+### 第二十一輪補充驗證
+- [x] 兩份 Supabase migration SQL 已同步保存至 repository：`20261218210000_add_gm_reviewed_npc_state_proposals.sql`、`20261218211000_harden_npc_state_proposal_enum_validation.sql`。
+- [x] 第二份 migration 額外修正 JSON null 防護：NPC 的 status／relationship 若明確提供，必須為合法字串 enum，不能用 JSON null 繞過檢查。
+- [x] DB 函式檢查確認 create/review RPC 均包含 `npc_updates` 驗證，並拒絕 null status／relationship；EXECUTE ACL 僅 postgres 與 service_role。
+- [x] Runtime 與 proposal RLS 均維持啟用；authenticated SELECT=false、service_role SELECT=true。
+- [x] Relay server 與 Node 測試檔再做靜態 parser 檢查，兩者均無語法解析錯誤。
+- [ ] GitHub Actions 目前只看到 Pages build/deployment，最新 build #1024 仍在執行；尚未取得 `Validate static site` workflow 的 Node test 結果。靜態 parser 不等同 `node --test`。
+- [x] 再次確認私人測試副本 Runtime row=0、proposal row=0；沒有開始測試或改動副本狀態。
