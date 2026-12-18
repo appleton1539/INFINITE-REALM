@@ -240,6 +240,52 @@ async function loadGmProposals(){
  if(error){root.textContent='提案讀取失敗：'+(error.message||String(error));return;}
  renderGmProposals(data?.proposals||[]);
 }
+let gmCheckOverview=null;
+async function loadGmCheckOverview(){
+ const root=$('gmCheckList'),select=$('gmCheckCharacter');
+ if(instance.gm_id!==user.id){root.textContent='管理員觀察視角不會代替本場 GM 發出檢定。';return;}
+ const {data,error}=await db.rpc('get_gm_instance_check_overview',{p_instance_id:instance.id});
+ if(error){root.textContent='檢定清單讀取失敗：'+(error.message||String(error));return;}
+ gmCheckOverview=data||{targets:[],requests:[]};
+ const prior=select.value;select.replaceChildren();
+ (gmCheckOverview.targets||[]).forEach(t=>{const o=document.createElement('option');o.value=t.character_id;o.textContent=t.name;select.append(o);});
+ if(prior&&[...select.options].some(o=>o.value===prior))select.value=prior;
+ if(!select.options.length){const o=document.createElement('option');o.value='';o.textContent='目前沒有核准玩家角色';select.append(o);}
+ root.replaceChildren();
+ const requests=gmCheckOverview.requests||[];
+ if(!requests.length){root.textContent='尚無檢定紀錄。';return;}
+ requests.forEach(r=>{const card=document.createElement('article');card.className='event';
+  const who=(gmCheckOverview.targets||[]).find(t=>t.character_id===r.character_id)?.name||'角色';
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent=who+'｜'+r.attribute+'｜DC '+r.dc;
+  const status=document.createElement('span');status.className='tag';status.textContent=r.status==='pending'?'等待玩家擲骰':r.status==='rolled'?'已完成':'已取消';
+  head.append(title,status);const reason=document.createElement('p');reason.textContent=r.reason;
+  card.append(head,reason);
+  if(r.status==='rolled'){const result=document.createElement('p');result.textContent='擲骰 '+r.die_result+'｜總值 '+r.total+'｜'+(r.outcome==='success'?'成功':'失敗');card.append(result);}
+  root.append(card);
+ });
+}
+async function loadPlayerCheckRequests(){
+ const root=$('playerCheckList');
+ if(!membership||membership.member_role!=='player'||membership.status!=='approved'){hide('playerCheckPanel');return;}
+ show('playerCheckPanel');
+ const {data,error}=await db.rpc('get_my_instance_check_requests',{p_instance_id:instance.id});
+ if(error){root.textContent='檢定要求讀取失敗：'+(error.message||String(error));return;}
+ root.replaceChildren();const rows=data?.requests||[];
+ if(!rows.length){root.textContent='目前沒有待處理的檢定。';return;}
+ rows.forEach(r=>{const card=document.createElement('article');card.className='event';
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent=r.attribute+' 屬性檢定';
+  const status=document.createElement('span');status.className='tag';status.textContent=r.status==='pending'?'等待擲骰':r.status==='rolled'?'已完成':'已取消';
+  head.append(title,status);const reason=document.createElement('p');reason.textContent=r.reason;card.append(head,reason);
+  if(r.status==='pending'){const b=document.createElement('button');b.type='button';b.textContent='擲骰並提交結果';b.dataset.rollCheckRequest=r.id;card.append(b);}
+  else if(r.status==='rolled'){const result=document.createElement('p');result.textContent='擲骰 '+r.die_result+'｜總值 '+r.total+'｜DC '+r.dc+'｜'+(r.outcome==='success'?'成功':'失敗');card.append(result);}
+  root.append(card);
+ });
+}
+async function refreshCheckPanels(){
+ await Promise.all([loadPlayerCheckRequests(),instance.status==='active'?loadGmCheckOverview():Promise.resolve()]);
+}
 async function loadMembers(){
  const {data,error}=await db.from('instance_members').select('user_id,member_role,status,character_id').eq('instance_id',instance.id);
  if(error){$('memberList').innerHTML='<p class="muted">成員清單依資料庫權限不可讀取。</p>';return;}
@@ -643,7 +689,7 @@ async function refreshAll(){
  try{
   if(instance.status==='active')await loadStory();
   else{$('sceneRevision').textContent='測試預覽｜Runtime 尚未啟動';$('currentScene').innerHTML='<p class="muted">此測試副本尚在招募階段。正式開始並初始化劇情 Runtime 後，這裡才會顯示場景內容。</p>';renderEvents([]);}
-  await Promise.all([loadMembers(),loadWorldState(),loadCombat()]);renderCharacter();
+  await Promise.all([loadMembers(),loadWorldState(),loadCombat(),refreshCheckPanels()]);renderCharacter();
  }finally{refreshBusy=false;}
 }
 
