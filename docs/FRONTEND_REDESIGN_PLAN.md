@@ -214,3 +214,13 @@
 `home`、`hub`、`world`、`instances`、`scripts`、`random`、`training`、`economy`、`character`、`myCharacter`、`characters`、`characterRules`、`spells`、`techniques`、`statusCatalog`、`submit`、`account`。
 
 以上仍屬第一輪 CSS／版面整理，不代表所有動態狀態、資料載入與操作流程均已通過實測。
+
+
+## 14. 回歸檢查自動化（2026-12-18）
+
+- [x] 新增 `scripts/validate_redesign.py`，以目前 PR base（目前為 `main`）作為基準，比對原有 HTML ID、頁面 section、JavaScript 函式與表單控制項。
+- [x] 自動檢查原有 ID 是否遺失、是否出現重複 ID、原有 section／函式是否移除，以及 input／select／textarea 數量是否減少。
+- [x] 自動確認改版 CSS 已載入、條款頁連結保留、CSS 大括號平衡。
+- [x] GitHub Actions checkout 改為完整歷史，新增「Validate redesign integrity against main」步驟；原有 inline JavaScript、AI GM Relay 語法與 Story Runtime 測試均保留。
+- [ ] 等待最新分支 push 觸發 GitHub Actions，確認所有 job 實際執行結果。
+- [ ] 此檢查仍屬靜態回歸保護，不能取代瀏覽器操作、Supabase 登入與資料流程驗收。
