@@ -493,6 +493,13 @@ footer .wrap{line-height:1.9}
   <div class="actions"><button type="button" id="createInstanceBtn">建立並開放招募</button></div><div id="createInstanceStatus" class="muted" aria-live="polite"></div>
  </div>
  <div class="card" style="margin-top:16px"><h3>我的副本／報名審核</h3><div id="gmInstanceManagement">正在載入管理清單…</div></div>
+ <div class="card" style="margin-top:16px" id="developerTestAccessAdmin">
+  <h3>開發者測試｜玩家授權</h3>
+  <p class="muted">此副本不公開招募。只有經最高管理者／副本 GM 授權的普通玩家帳號，才能看見並選擇四名測試角色。請從管理員玩家清單複製目標帳號 UUID；該帳號必須尚未建立角色。</p>
+  <div class="field"><label for="developerTestAccessPlayerId">測試玩家帳號 UUID</label><input id="developerTestAccessPlayerId" autocomplete="off" spellcheck="false" placeholder="貼上 profiles.id／Auth user UUID"></div>
+  <div class="actions"><button type="button" id="grantDeveloperTestAccessBtn">授權此玩家</button><button type="button" class="secondary" id="revokeDeveloperTestAccessBtn">撤銷授權</button></div>
+  <p id="developerTestAccessStatus" class="muted" aria-live="polite"></p>
+ </div>
 </div>
 </section>
 <section id="economy" class="section">
@@ -2000,6 +2007,27 @@ async function createInstance(){
  finally{if(button){button.disabled=false;button.textContent='建立並開放招募';}}
 }
 const IR_DEVELOPER_TEST_INSTANCE_ID='13b2168c-fd3f-45d8-9508-c75255b14a24';
+async function setDeveloperTestAccess(enabled){
+ const userId=(el('developerTestAccessPlayerId')?.value||'').trim();
+ const status=el('developerTestAccessStatus');
+ const button=el(enabled?'grantDeveloperTestAccessBtn':'revokeDeveloperTestAccessBtn');
+ if(!currentUser||!['gm','admin','super_admin'].includes(currentRole)){if(status)status.textContent='沒有管理測試玩家授權的權限。';return;}
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){if(status)status.textContent='請輸入有效的玩家帳號 UUID。';return;}
+ if(button){button.disabled=true;button.textContent=enabled?'授權中…':'撤銷中…';}
+ try{
+  const {data,error}=await db.rpc('set_developer_test_instance_access',{
+   p_instance_id:IR_DEVELOPER_TEST_INSTANCE_ID,p_user_id:userId,p_enabled:enabled
+  });
+  if(error)throw error;
+  if(status)status.textContent=enabled?'已授權此普通玩家帳號。對方重新整理副本大廳後即可選擇角色。':'已撤銷此玩家的測試副本存取權。';
+ }catch(error){
+  if(status)status.textContent='更新授權失敗：'+(error?.message||String(error));
+ }finally{
+  if(button){button.disabled=false;button.textContent=enabled?'授權此玩家':'撤銷授權';}
+ }
+}
+el('grantDeveloperTestAccessBtn')?.addEventListener('click',()=>setDeveloperTestAccess(true));
+el('revokeDeveloperTestAccessBtn')?.addEventListener('click',()=>setDeveloperTestAccess(false));
 async function loadDeveloperTestCharacterPicker(){
  const panel=el('developerTestCharacterPanel'),choices=el('developerTestCharacterChoices'),status=el('developerTestCharacterStatus');
  if(!panel||!choices)return;
