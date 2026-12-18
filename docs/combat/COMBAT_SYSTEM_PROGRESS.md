@@ -933,3 +933,10 @@ GitHub repository 為 public。所有公開文件只記錄玩家可見資料與�
 - [x] Relay server 與 Node 測試檔再做靜態 parser 檢查，兩者均無語法解析錯誤。
 - [ ] GitHub Actions 目前只看到 Pages build/deployment，最新 build #1024 仍在執行；尚未取得 `Validate static site` workflow 的 Node test 結果。靜態 parser 不等同 `node --test`。
 - [x] 再次確認私人測試副本 Runtime row=0、proposal row=0；沒有開始測試或改動副本狀態。
+
+
+### 第二十一輪補充：GM 提案審核介面
+- [x] 網站 GM 單人測試面板的待審核提案卡片，新增 NPC 狀態變更的中文摘要顯示：NPC 名稱、狀態、對玩家關係、位置、互動記憶。
+- [x] 原始 JSON 仍保留在卡片內，方便 GM 核對完整提案；所有資料以 `textContent` 寫入 DOM，避免把 AI 產生內容當作 HTML 執行。
+- [x] 網站 4 個 script blocks 以 module-aware 靜態 parser 檢查，無語法錯誤；327 個固定 DOM IDs 無重複。
+- [ ] 最新 Pages build #1025（commit `52942d2`）仍在執行；尚未確認部署完成。
