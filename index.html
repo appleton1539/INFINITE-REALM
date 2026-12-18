@@ -313,20 +313,27 @@ footer .wrap{line-height:1.9}
 .ir-combat-picker-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}.ir-combat-picker-menu[hidden]{display:none!important}.ir-combat-picker-menu button{width:100%;text-align:left;white-space:normal}
 \n/* Training AI prompt: full-width, clearly focusable input */\n#trainingAiPrompt{display:block;width:100%;min-height:112px;resize:vertical;background:#091426;color:var(--ink);border:1px solid #3a5275;border-radius:10px;padding:12px;font:inherit;line-height:1.65;outline:none;pointer-events:auto;user-select:text;cursor:text}\n#trainingAiPrompt:focus{border-color:#a7c7f2;box-shadow:0 0 0 3px #8ebcff20}\n.training-ai-prompt-field{width:100%;min-width:0}\n</style></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
-<header class="site-header"><div class="wrap header-inner">
- <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
- <nav class="nav" aria-label="主要導覽">
-  <div class="nav-group" aria-label="探索"><span class="nav-label">探索</span><button data-page="hub">主神空間</button><button data-page="home">首頁</button><button data-page="world">世界背景</button><button data-page="scripts">劇本資料庫</button><button data-page="techniques">戰技資料庫</button><button data-page="spells">法術資料庫</button><button data-page="statusCatalog">異常狀態圖鑑</button><button data-page="random">隨機抽取</button></div>
-  <div class="nav-group" aria-label="角色"><span class="nav-label">角色</span><button data-page="character">角色創建</button><button data-page="myCharacter">我的角色</button><button data-page="characterRules">角色規則</button><button data-page="characters">角色圖鑑</button></div>
-  <div class="nav-group" aria-label="社群與管理"><span class="nav-label">管理</span><button data-page="submit">劇本投稿</button><button data-page="account">帳號／審核</button></div>
-  <div class="nav-group" aria-label="訓練"><span class="nav-label">訓練</span><button data-page="training">訓練中心</button></div>
- <div class="nav-group" aria-label="副本"><span class="nav-label">副本</span><button data-page="instances">副本大廳</button></div>
-  <div class="nav-group" aria-label="經濟系統"><span class="nav-label">經濟</span><button data-page="economy">貨幣與結算</button></div>
-  <a class="btn spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">法術書 ↗</a>
-  <a class="btn techniques-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQA3MWvp895MTpXr1SzOXIUlAaVZvNSNvcqNuR0ecNLtL5c" target="_blank" rel="noopener">戰技表 ↗</a>
- </nav>
-</div></header>
-<main class="wrap" id="mainContent">
+<header class="site-header">
+ <div class="wrap header-inner">
+  <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="siteSidebar" aria-expanded="false" aria-label="開啟導覽選單">☰</button>
+  <a class="brand" href="#home" data-page="home" aria-label="INFINITE REALM 首頁"><span class="brand-mark">IR</span><span class="brand-copy"><strong>INFINITE REALM</strong><small>無限輪迴 · MULTIVERSE ROLEPLAY</small></span></a>
+  <div class="header-actions"><span class="header-world-label">MULTIVERSE SYSTEM</span><button type="button" class="account-shortcut" data-page="account">帳號中心</button></div>
+ </div>
+</header>
+<div class="app-layout">
+ <aside class="site-sidebar" id="siteSidebar" aria-label="網站導覽">
+  <div class="sidebar-intro"><span class="sidebar-kicker">INFINITE ADMINISTRATION</span><strong>管理局導覽</strong><small>選擇你要前往的設施</small></div>
+  <nav class="nav" aria-label="主要導覽">
+   <div class="nav-group" aria-label="總覽"><span class="nav-label">總覽</span><button data-page="home"><span class="nav-icon">⌂</span>首頁</button><button data-page="hub"><span class="nav-icon">✧</span>主神空間</button></div>
+   <div class="nav-group" aria-label="世界與冒險"><span class="nav-label">世界與冒險</span><button data-page="world"><span class="nav-icon">◎</span>世界背景</button><button data-page="instances"><span class="nav-icon">⚑</span>副本大廳</button><button data-page="scripts"><span class="nav-icon">▤</span>劇本資料庫</button><button data-page="random"><span class="nav-icon">✦</span>隨機抽取</button><button data-page="training"><span class="nav-icon">⚔</span>訓練中心</button><button data-page="economy"><span class="nav-icon">◇</span>貨幣與結算</button></div>
+   <div class="nav-group" aria-label="角色管理"><span class="nav-label">角色管理</span><button data-page="character"><span class="nav-icon">＋</span>角色創建</button><button data-page="myCharacter"><span class="nav-icon">♙</span>我的角色</button><button data-page="characters"><span class="nav-icon">▣</span>角色圖鑑</button><button data-page="characterRules"><span class="nav-icon">☷</span>角色規則</button></div>
+   <div class="nav-group" aria-label="資料典藏"><span class="nav-label">資料典藏</span><button data-page="spells"><span class="nav-icon">✧</span>法術資料庫</button><button data-page="techniques"><span class="nav-icon">⚔</span>戰技資料庫</button><button data-page="statusCatalog"><span class="nav-icon">◈</span>異常狀態圖鑑</button><a class="sidebar-external spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">外部法術書 ↗</a><a class="sidebar-external techniques-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQA3MWvp895MTpXr1SzOXIUlAaVZvNSNvcqNuR0ecNLtL5c" target="_blank" rel="noopener">外部戰技表 ↗</a></div>
+   <div class="nav-group" aria-label="社群與系統"><span class="nav-label">社群與系統</span><button data-page="submit"><span class="nav-icon">✎</span>劇本投稿</button><button data-page="account"><span class="nav-icon">⚙</span>帳號／審核</button></div>
+  </nav>
+  <div class="sidebar-bottom"><a href="./terms.html">使用與內容授權條款 ↗</a><small>INFINITE REALM · WEB CLIENT</small></div>
+ </aside>
+ <button type="button" class="sidebar-overlay" id="sidebarOverlay" aria-label="關閉導覽選單" tabindex="-1"></button>
+ <main class="wrap app-main" id="mainContent">
 <section id="home" class="section active"><div class="hero"><div class="gold">MULTIVERSE · INFINITE JOURNEY</div><h1>INFINITE<br><span class="gold">REALM</span></h1><h2>無限輪迴</h2><p class="muted">世界之外，仍有世界。每一次選擇都可能改變命運，每一次輪迴都將你帶往未知的界域。加入無限管理局，探索無盡的可能。</p><div class="actions"><button data-page="character">建立角色</button><button data-page="random">抽取劇本</button><button data-page="world">認識世界</button></div></div><div class="grid"><div class="card"><h3>多元界域</h3><p>探索彼此獨立、規則各異的世界，從奇幻大陸到異常收容設施。</p></div><div class="card"><h3>輪迴者</h3><p>以自己的選擇與能力面對任務。死亡並非必然終點，但復活總有代價。</p></div><div class="card"><h3>劇本探索</h3><p>從資料庫選擇劇本，或投稿你的原創世界與冒險。</p></div></div><div class="notice">網站已連接 Supabase：登入後提交角色與劇本會儲存至雲端；一般玩家的提交須經管理員審核才會公開。</div></section>
 <section id="hub" class="section">
 <h2>主神空間</h2><p class="muted">輪迴者的中樞據點。查看個人狀態，並前往管理局各項設施。</p>
@@ -724,7 +731,7 @@ footer .wrap{line-height:1.9}
 <div id="adminAuditLogs" aria-live="polite">登入管理員帳號後載入。</div>
 </div>
 </section>
-</main><footer><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>雲端整合版本 0.2 · Supabase Auth、角色／劇本投稿與管理員審核。<br><a href="./terms.html">網站使用與內容授權條款</a></div></footer>
+</main></div><footer class="app-footer"><div class="wrap">INFINITE REALM／無限輪迴 · TRPG Project<br>雲端整合版本 0.2 · Supabase Auth、角色／劇本投稿與管理員審核。<br><a href="./terms.html">網站使用與內容授權條款</a></div></footer>
 <script>
 var $=function(id){return document.getElementById(id)}, names=['STR','DEX','CON','INT','WIS','CHA','LUK','WIL'], costs={8:0,9:1,10:2,11:3,12:4,13:5,14:7,15:9}, order=['E','D','C','B','A','EX'];
 var presets=[];
@@ -4150,5 +4157,18 @@ try{
  console.error('INFINITE REALM 初始化失敗：',error);
  authMessage('網站初始化時發生錯誤：'+(error?.message||String(error))+'。請重新整理；若仍無法登入，請提供此訊息。',true);
 }
+</script>
+<script>
+(function(){
+ const toggle=document.getElementById('sidebarToggle');
+ const overlay=document.getElementById('sidebarOverlay');
+ const sidebar=document.getElementById('siteSidebar');
+ if(!toggle||!overlay||!sidebar)return;
+ const close=()=>{document.body.classList.remove('sidebar-open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','開啟導覽選單');};
+ toggle.addEventListener('click',()=>{const open=!document.body.classList.contains('sidebar-open');document.body.classList.toggle('sidebar-open',open);toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'關閉導覽選單':'開啟導覽選單');});
+ overlay.addEventListener('click',close);
+ sidebar.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',close));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+})();
 </script>
 </body></html>
