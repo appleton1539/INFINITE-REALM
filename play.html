@@ -284,7 +284,8 @@ async function loadPlayerCheckRequests(){
  });
 }
 async function refreshCheckPanels(){
- await Promise.all([loadPlayerCheckRequests(),instance.status==='active'?loadGmCheckOverview():Promise.resolve()]);
+ if(instance.status!=='active'){hide('playerCheckPanel');$('gmCheckList').textContent='副本正式開始後才能發出或執行檢定。';return;}
+ await Promise.all([loadPlayerCheckRequests(),loadGmCheckOverview()]);
 }
 async function loadMembers(){
  const {data,error}=await db.from('instance_members').select('user_id,member_role,status,character_id').eq('instance_id',instance.id);
