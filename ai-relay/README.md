@@ -21,6 +21,7 @@ $rng.GetBytes($bytes)
 $rng.Dispose()
 $token = -join ($bytes | ForEach-Object { $_.ToString('x2') })
 $path = 'ai-relay/.env'
+Write-Host "Local Relay token (copy this for the second PowerShell window): $token"
 $content = Get-Content $path -Raw
 $content = $content.Replace('replace_with_64_hex_characters', $token)
 [System.IO.File]::WriteAllText((Resolve-Path $path), $content, [System.Text.UTF8Encoding]::new($false))
