@@ -25,10 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check Worker scripts
+      - name: Check Worker scripts and play page
         run: |
           node --check ai-worker/pair.mjs
           node --check ai-worker/worker.mjs
+          node --check scripts/check-play-page.mjs
+          node scripts/check-play-page.mjs
           node -e "JSON.parse(require('fs').readFileSync('ai-worker/package.json','utf8'))"
 
   edge-function-check:
