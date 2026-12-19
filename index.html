@@ -1852,7 +1852,7 @@ initStory.disabled=true;if(status)status.textContent='正在驗證 GM 身分並�
  if(ask){
   const id=ask.dataset.aiRoomAsk,root=ask.closest('article'),prompt=root?.querySelector('[data-ai-room-prompt="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-room-status-line="'+CSS.escape(id)+'"]');
   ask.disabled=true;if(status)status.textContent='正在由此瀏覽器直接呼叫 AI…';
-  try{const plan=await window.irAIKeys.askRoom(id,prompt?.value||'');if(prompt)prompt.value='';irRenderRoomAiChat(id);if(status){const contextStatus=window.irAIKeys.getRoomContextStatus(id),contextLabel=contextStatus==='combat_context_loaded'?'已載入本輪最新戰鬥資料。':contextStatus==='no_active_encounter'?'目前沒有進行中的戰鬥，AI 以一般敘事模式回應。':contextStatus==='multiple_active_encounters'?'偵測到多場進行中的戰鬥，未載入戰鬥資料。':'目前沒有可用角色戰鬥上下文。';status.textContent=(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 個動作，等待確認。':'已收到共用 AI GM 回應。')+(plan.storyProposalPending?'另有劇情更新提案已送交 GM 審核。':'')+contextLabel;}}
+  try{const plan=await window.irAIKeys.askRoom(id,prompt?.value||'');if(prompt)prompt.value='';irRenderRoomAiChat(id);if(status){const contextStatus=window.irAIKeys.getRoomContextStatus(id),contextLabel=contextStatus==='combat_context_loaded'?'已載入本輪最新戰鬥資料。':contextStatus==='no_active_encounter'?'目前沒有進行中的戰鬥，AI 以一般敘事模式回應。':contextStatus==='multiple_active_encounters'?'偵測到多場進行中的戰鬥，未載入戰鬥資料。':'目前沒有可用角色戰鬥上下文。';status.textContent=(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 個動作，等待確認。':'已收到AI GM 回應。')+(plan.storyProposalPending?'另有劇情更新提案已送交 GM 審核。':'')+contextLabel;}}
   catch(error){if(status)status.textContent=error?.message||'AI 連線失敗。';}
   finally{ask.disabled=false;}
  }
@@ -1869,8 +1869,8 @@ initStory.disabled=true;if(status)status.textContent='正在驗證 GM 身分並�
  }
  if(reset){
   const id=reset.dataset.aiRoomReset,status=reset.closest('article')?.querySelector('[data-ai-room-status-line="'+CSS.escape(id)+'"]');
-  reset.disabled=true;if(status)status.textContent='正在請求重置共用對話…';
-  try{await window.irAIKeys.resetRoomConversation(id);irRenderRoomAiChat(id);if(status)status.textContent='共用 AI 對話記憶已重置。';}
+  reset.disabled=true;if(status)status.textContent='正在清除此瀏覽器對話…';
+  try{await window.irAIKeys.resetRoomConversation(id);irRenderRoomAiChat(id);if(status)status.textContent='已清除此瀏覽器的 AI 對話記憶。';}
   catch(error){if(status)status.textContent=error?.message||'重置失敗；只有副本 GM 可以執行。';}
   finally{reset.disabled=false;}
  }
