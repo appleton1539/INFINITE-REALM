@@ -802,9 +802,30 @@ async function loadCombat(){
 async function refreshAll(){
  if(refreshBusy)return;refreshBusy=true;
  try{
-  if(instance.status==='active')await loadStory();
-  else{setText('sceneRevision','測試預覽｜Runtime 尚未啟動');$('currentScene').innerHTML='<p class="muted">此測試副本尚在招募階段。正式開始並初始化劇情 Runtime 後，這裡才會顯示場景內容。</p>';renderEvents([]);}
-  await Promise.all([loadMembers(),loadWorldState(),loadCombat(),refreshCheckPanels()]);
+  const tasks=[];
+  if(instance.status==='active'){
+   tasks.push(loadStory().catch(error=>{
+    const message=error?.message||String(error);
+    setText('eventHubStatus','讀取失敗');
+    const scene=$('currentScene');
+    if(scene)scene.innerHTML='<p class="error">劇情資料讀取失敗：'+esc(message)+'</p>';
+    const active=$('activeEventSummary');
+    if(active)active.innerHTML='<p class="error">目前事件讀取失敗：'+esc(message)+'</p>';
+   }));
+  }else{
+   setText('sceneRevision','測試預覽｜Runtime 尚未啟動');
+   const scene=$('currentScene');
+   if(scene)scene.innerHTML='<p class="muted">此測試副本尚在招募階段。正式開始並初始化劇情 Runtime 後，這裡才會顯示場景內容。</p>';
+   renderEvents([]);
+  }
+  // 各區塊獨立載入，劇情 RPC 延遲時仍可載入地圖、戰鬥與成員資料。
+  tasks.push(loadMembers(),loadWorldState(),loadCombat(),refreshCheckPanels());
+  const results=await Promise.allSettled(tasks);
+  const failed=results.filter(result=>result.status==='rejected');
+  if(failed.length){
+   const message=failed.map(result=>result.reason?.message||String(result.reason)).join('；');
+   setText('pageStatus','部分副本資料載入失敗：'+message);
+  }else setText('pageStatus','副本資料同步完成。');
   renderCharacter();
  }finally{refreshBusy=false;}
 }
