@@ -799,7 +799,7 @@ function parseAiPlan(raw){
  }
  if(!parsed||typeof parsed!=='object'||typeof parsed.narration!=='string'||!Array.isArray(parsed.actions))throw new Error('AI 回應格式錯誤：需要 narration 與 actions。');
  if(parsed.actions.length>5)throw new Error('AI 提出的動作超過每次 5 項上限。');
- return {narration:parsed.narration,actions:parsed.actions,needs_clarification:parsed.needs_clarification===true,clarification_question:typeof parsed.clarification_question==='string'?parsed.clarification_question:null};
+ return {narration:parsed.narration,actions:parsed.actions,needs_clarification:parsed.needs_clarification===true,clarification_question:typeof parsed.clarification_question==='string'?parsed.clarification_question:null,story_proposal:parsed.story_proposal&&typeof parsed.story_proposal==='object'&&!Array.isArray(parsed.story_proposal)?parsed.story_proposal:null};
 }
 function renderPendingAi(){
  const root=$('aiPendingActions');root.replaceChildren();if(!aiPending?.actions?.length)return;
@@ -830,20 +830,34 @@ async function askAi(){
   if(error)throw new Error('GM 私密劇情上下文讀取失敗：'+error.message);
   if(data?.status==='story_context_loaded')gmPrivateContext=data;
  }
+ const runtime=storyContext.runtime||{},scenario=storyContext.scenario||{},visible=scenario.player_visible||{};
+ const currentSceneKey=runtime.current_scene_key||null;
+ const compactPlayerContext={
+  status:storyContext.status,
+  instance:storyContext.instance?{title:storyContext.instance.title,description:storyContext.instance.description,test_mode:storyContext.instance.test_mode}:null,
+  scenario:{title:scenario.title,summary:scenario.summary,version_label:scenario.version_label,
+   player_visible:{objectives:visible.objectives||[],scenes:(visible.scenes||[]).filter(x=>x.key===currentSceneKey)}},
+  runtime:{current_scene_key:currentSceneKey,revision:runtime.revision,scene:runtime.scene},
+  recent_events:(storyContext.recent_events||[]).slice(-8)
+ };
+ const privateKeys=['clues','npc','npc_runtime_defaults','npc_action_rules','npc_movement_rules','objectives','events','scene_triggers','checks'];
+ const compactPrivate=gmPrivateContext?Object.fromEntries(privateKeys.filter(k=>gmPrivateContext[k]!==undefined).map(k=>[k,gmPrivateContext[k]])):null;
+ const mapState=worldState?.map_state||{};
  const context={
   instance:{id:instance.id,title:instance.title,status:instance.status},
-  player_story_context:storyContext,
-  gm_private_context:gmPrivateContext,
+  player_story_context:compactPlayerContext,
+  gm_private_context:compactPrivate,
   current_character:character?{id:character.id,character_data:character.character_data}:null,
-  combat:activeEncounterData,
-  current_map:worldState
+  combat:activeEncounterData?{encounter:activeEncounterData.encounter,turn:activeEncounterData.turn}:null,
+  current_map:{current_region_key:mapState.current_region_key,current_position:mapState.current_position,
+   discovered_locations:(mapState.region_map?.locations||[]).filter(x=>x.discovered===true).map(x=>({key:x.key,name:x.name,x:x.x,y:x.y,scene_key:x.scene_key}))}
  };
- const systemPrompt=`你是 INFINITE REALM《無限輪迴》的 AI GM，必須使用繁體中文。以下 JSON 是本輪由 Supabase 讀取的上下文，資料庫才是遊戲狀態最終依據。\n\n嚴格規則：不得捏造角色屬性、技能、物品、DC、骰值、傷害、NPC 狀態、地圖地形、探索結果、時間或副本規則；不得宣稱尚未執行的動作已成功。玩家看不到 GM 私密上下文；絕不可在 narration、clarification_question 或 actions 洩漏該內容。只有已在玩家上下文標記為可見／已發現的內容才可向玩家揭露。若缺少資料或規則，請提出澄清，不要自行補完。actions 只能提出當前有效戰鬥上下文允許的行動，最多 5 項；不在戰鬥時 actions 必須是空陣列。不要自行擲骰或結算。story_update 一律不輸出或設為 null。只輸出單一 JSON 物件，格式：{"narration":"...","actions":[],"needs_clarification":false,"clarification_question":null,"story_update":null}。\n\n本輪權威上下文：\n${JSON.stringify(context)}`;
+ const systemPrompt=`你是 INFINITE REALM《無限輪迴》的 AI GM，必須使用繁體中文。以下 JSON 是本輪由 Supabase 讀取的上下文，資料庫才是遊戲狀態最終依據。\n\n嚴格規則：不得捏造角色屬性、技能、物品、DC、骰值、傷害、NPC 狀態、地圖地形、探索結果、時間或副本規則；不得宣稱尚未執行的動作已成功。玩家看不到 GM 私密上下文；絕不可在 narration、clarification_question 或 actions 洩漏該內容。只有已在玩家上下文標記為可見／已發現的內容才可向玩家揭露。若缺少資料或規則，請提出澄清，不要自行補完。actions 只能提出當前有效戰鬥上下文允許的行動，最多 5 項；不在戰鬥時 actions 必須是空陣列。不要自行擲骰或結算。若且唯若你有足夠劇本依據提出場景／線索／目標／NPC 狀態變更，將建議放入 story_proposal；格式為 {"scene_key":null 或已存在場景代碼,"clues":{},"objectives":{},"npc_updates":{},"rationale":"依據"}。只提出已在劇本或 GM 上下文存在的鍵與合法狀態，不得捏造；沒有可驗證變更時 story_proposal 設為 null。此提案只會送交 GM 審核，不會直接套用。只輸出單一 JSON 物件，格式：{"narration":"...","actions":[],"needs_clarification":false,"clarification_question":null,"story_proposal":null}。\n\n本輪權威上下文：\n${JSON.stringify(context)}`;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
   const headers={'Content-Type':'application/json'};
   if(provider==='openai')headers.Authorization='Bearer '+apiKey;
-  const response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},...aiEntries.slice(-8).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1800,...(provider==='ollama'?{options:{num_ctx:8192}}:{})}),signal:controller.signal});
+  const response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},...aiEntries.slice(-4).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1200,...(provider==='ollama'?{options:{num_ctx:4096}}:{})}),signal:controller.signal});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload?.error?.message||payload?.error||('AI API 回應 HTTP '+response.status));
   const raw=payload?.choices?.[0]?.message?.content;
@@ -853,10 +867,19 @@ async function askAi(){
   if(saveError)throw new Error('AI 已回覆，但公開劇情紀錄保存失敗：'+saveError.message);
   aiRequestId=null;aiRequestPrompt=null;
   aiEntries.push({role:'user',content:prompt},{role:'assistant',content:narration});
-  if(aiEntries.length>20)aiEntries.splice(0,aiEntries.length-20);
+  if(aiEntries.length>12)aiEntries.splice(0,aiEntries.length-12);
+  let proposalStatus='';
+  if(plan.story_proposal&&instance.test_mode&&instance.gm_id===user.id){
+   try{
+    const {data:proposalResult,error:proposalError}=await db.rpc('submit_browser_ai_story_proposal',{p_instance_id:instance.id,p_base_revision:Number(storyContext.runtime.revision),p_proposal:plan.story_proposal});
+    if(proposalError)throw proposalError;
+    proposalStatus='；已建立待審核劇情提案 '+String(proposalResult?.proposal_id||'').slice(0,8);
+    await loadGmProposals();
+   }catch(proposalError){proposalStatus='；劇情提案未建立：'+(proposalError.message||String(proposalError));}
+  }
   aiPending=plan.actions.length?{actions:plan.actions,encounterId:activeEncounterData?.encounter?.id||null,actorCharacterId:character?.id||null,requestId}:null;
   $('aiPrompt').value='';renderAiLog();renderPendingAi();
-  $('aiStatus').textContent=plan.actions.length?'已收到 AI 回應；戰鬥動作等待你確認。':'已收到 AI 回應並保存至共用劇情紀錄。';
+  $('aiStatus').textContent=(plan.actions.length?'已收到 AI 回應；戰鬥動作等待你確認。':'已收到 AI 回應並保存至共用劇情紀錄。')+proposalStatus;
   $('aiStatus').className='success';
   await loadStory();
  }catch(e){
