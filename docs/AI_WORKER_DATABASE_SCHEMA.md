@@ -73,3 +73,29 @@ All functions use an empty search path and schema-qualified object names. Public
 - Function privilege inspection confirmed no `anon` EXECUTE; authenticated-only operations are not executable by `anon`; pairing exchange is not executable by `authenticated` and is executable by `service_role`.
 - RLS remains enabled with zero direct policies on all six Worker tables.
 - This does not yet provide a public Worker HTTP endpoint. The Edge Function coordinator and browser UI are still pending.
+
+
+## Worker credential gateway and job leases (2026-12-19)
+
+Implemented service-role-only RPCs for the trusted Edge Function gateway:
+
+- `ai_worker_heartbeat(worker_id, worker_token)`: validates the Worker credential hash and updates last-seen time.
+- `ai_worker_claim_job(worker_id, worker_token)`: leases one queued job to an eligible Worker using `FOR UPDATE SKIP LOCKED`; role and instance permissions come from the stored GM grant, not from client-supplied role claims.
+- `ai_worker_renew_job_lease(...)`: renews a 60-second lease only for the assigned Worker with the matching lease token.
+- `ai_worker_complete_job(...)`: validates Worker credential, lease, idempotency key and JSON object size; stores output as a pending review draft and marks the job completed. Duplicate completion returns the existing result.
+- `ai_worker_fail_job(...)`: verifies lease ownership and either requeues within the retry limit or marks the job failed.
+
+Expired leases are recovered during the next claim request. Expired tasks are requeued within the attempt limit; exhausted tasks are marked failed. A Worker without explicit GM-private-context permission cannot claim a `gm_private` job.
+
+All five gateway RPCs are executable only by `service_role`; they are not exposed to `anon` or `authenticated`. The Worker credential validator is private and not directly executable by API roles.
+
+### Verification
+
+Rollback-only transactions exercised:
+- pairing, grant, heartbeat, job claim, lease renewal, completion and duplicate completion;
+- private-context isolation for a Worker without the GM-private grant;
+- owner revocation followed by rejection of the revoked Worker credential.
+
+The tests completed without SQL errors and rolled back. All Worker tables remain empty. These are SQL-side claim/role simulations, not live Edge Function or network E2E tests.
+
+The gateway SQL is applied, but the Edge Function source and Worker client integration are still pending. Do not point the local Worker at the game yet.
