@@ -63,6 +63,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .tag{background:#1b2c45;border-color:#526987;color:#dce8f8}
 .hub-layout{gap:18px}
 .instance-lobby-list{grid-template-columns:minmax(0,1fr)!important}
+.instance-owner-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.instance-owner-actions button{margin:0}
 .instance-gm-note{margin-top:14px;padding:14px;border:1px solid var(--ir-line-soft);border-radius:12px;background:#0d182a}
 .instance-gm-note p{white-space:pre-wrap;overflow-wrap:anywhere}
 .instance-gm-note-editor[hidden]{display:none}

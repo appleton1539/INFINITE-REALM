@@ -250,8 +250,11 @@ async function createInstance(event) {
 
     createStatus.dataset.state = "success";
     createStatus.textContent =
-      "副本建立成功，已開放公開招募。可返回副本大廳查看。";
+      "副本建立成功，已開放公開招募。正在返回副本大廳…";
     createButton.disabled = true;
+    window.setTimeout(() => {
+      window.location.assign("./index.html#instances");
+    }, 700);
   } catch (error) {
     createStatus.dataset.state = "error";
     createStatus.textContent = `建立失敗：${error.message || String(error)}`;
