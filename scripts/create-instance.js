@@ -193,7 +193,7 @@ async function createInstance(event) {
         /row-level security policy/i.test(error.message || "")
       ) {
         throw new Error(
-          "資料庫拒絕建立副本。請先在 Supabase 套用 migration 20261219173500_add_private_instance_gm_notes.sql，再重試。",
+          `Supabase 拒絕新增副本（RLS）。請確認已套用 allow_authenticated_users_create_instances migration，並確認登入 session 有效。資料庫訊息：${error.message || error.code || "permission denied"}`,
         );
       }
       throw error;
