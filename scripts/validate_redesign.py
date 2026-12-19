@@ -72,7 +72,10 @@ def main() -> int:
         }.items()
         if marker in current
     }
-    missing_ids = sorted((set(base_ids) - set(current_ids)) - dynamic_id_prefixes)
+    intentionally_replaced_ids = {"instancePlayerViewBtn", "instanceGmViewBtn"}
+    missing_ids = sorted(
+        (set(base_ids) - set(current_ids)) - dynamic_id_prefixes - intentionally_replaced_ids
+    )
     if missing_ids:
         fail("existing HTML IDs were removed: " + ", ".join(missing_ids[:20]))
     if duplicates:

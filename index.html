@@ -493,8 +493,7 @@ footer .wrap{line-height:1.9}
   <div class="actions">
    <button type="button" id="reloadInstanceLobby">重新整理副本列表</button>
    <button type="button" id="openCreateInstance" class="secondary">建立副本</button>
-   <button type="button" id="instancePlayerViewBtn" class="secondary" aria-pressed="true">一般玩家視角</button>
-   <button type="button" id="instanceGmViewBtn" class="secondary" aria-pressed="false" disabled title="請登入後查看自己建立的副本">副本管理視角</button>
+   <button type="button" id="instanceViewToggle" class="secondary" aria-pressed="false" disabled title="請登入後切換副本管理視角">一般玩家（Player）⇄ 副本管理（GM）</button>
   </div>
   <p id="instanceLobbyViewStatus" class="muted" aria-live="polite">登入後即可建立副本並管理自己建立的副本。</p>
   <div id="instanceLobbyList" class="grid instance-lobby-list" style="grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0">登入後載入副本列表。</div>
@@ -827,8 +826,7 @@ document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener(
 window.addEventListener('DOMContentLoaded',function(){var pageId=window.location.hash.slice(1);if(document.getElementById(pageId)?.classList.contains('section'))showPage(pageId)});
 el('settlementInstanceSelect')?.addEventListener('change',e=>window.loadContributionRoster?.(e.target.value));
 el('reloadInstanceLobby')?.addEventListener('click',()=>window.loadInstanceLobby?.());
-document.getElementById('instancePlayerViewBtn')?.addEventListener('click',()=>window.setInstanceLobbyView?.('player'));
-document.getElementById('instanceGmViewBtn')?.addEventListener('click',()=>window.setInstanceLobbyView?.('gm'));
+document.getElementById('instanceViewToggle')?.addEventListener('click',()=>window.setInstanceLobbyView?.());
 document.getElementById('openCreateInstance')?.addEventListener('click',()=>{window.location.href='./create-instance.html';});
 document.addEventListener('click',async e=>{
  const t=e.target;
@@ -842,6 +840,30 @@ document.addEventListener('click',async e=>{
  if(saveGmNoteButton)await window.saveInstanceGmNote?.(saveGmNoteButton.dataset.instanceId);
  const cancelGmNoteButton=t?.closest?.('.cancel-instance-gm-note-btn');
  if(cancelGmNoteButton)window.cancelInstanceGmNoteEdit?.(cancelGmNoteButton.dataset.instanceId);
+ const createFlowTestPlayerButton=t?.closest?.('.create-flow-test-player-btn');
+ if(createFlowTestPlayerButton){
+  e.preventDefault();
+  if(createFlowTestPlayerButton.disabled)return;
+  const instanceId=createFlowTestPlayerButton.dataset.instanceId;
+  if(!confirm('將你的帳號加入此測試副本作為已核准玩家。若有正式角色會使用該角色；若沒有，系統會自動建立僅供此副本使用的臨時測試角色。確定繼續？'))return;
+  createFlowTestPlayerButton.disabled=true;
+  const status=document.querySelector('[data-flow-test-player-status="'+CSS.escape(instanceId)+'"]');
+  if(status)status.textContent='正在建立測試玩家…';
+  try{
+   const result=await addFlowTestPlayer(instanceId);
+   await window.loadInstanceLobby?.();
+   const refreshedStatus=document.querySelector('[data-flow-test-player-status="'+CSS.escape(instanceId)+'"]');
+   if(refreshedStatus)refreshedStatus.textContent=result.character_source==='account'
+    ?'已使用你的正式角色「'+(result.character_name||'未命名角色')+'」加入為已核准玩家。'
+    :result.character_source==='existing'
+     ?'你已是此副本的已核准玩家，綁定角色為「'+(result.character_name||'測試角色')+'」。'
+     :'沒有可用的正式角色，已自動建立臨時測試角色「'+(result.character_name||'測試角色')+'」並加入。';
+  }catch(error){
+   if(status)status.textContent='建立測試玩家失敗：'+(error?.message||String(error));
+  }finally{
+   if(createFlowTestPlayerButton.isConnected)createFlowTestPlayerButton.disabled=false;
+  }
+ }
  const startButton=t?.closest?.('.start-instance-btn');
  if(startButton){
   e.preventDefault();
@@ -1619,21 +1641,20 @@ function renderInstanceCharacterPreview(character,error){
 }
 function setInstanceLobbyView(view){
  if(!currentUser){instanceLobbyView='player';updateInstanceLobbyView();return;}
- instanceLobbyView=view==='gm'?'gm':'player';
+ instanceLobbyView=view==='gm'||view==='player'?view:(instanceLobbyView==='player'?'gm':'player');
  updateInstanceLobbyView();
- if(instanceLobbyView==='gm')loadGmInstanceManagement();
+ void window.loadInstanceLobby?.();
 }
 function updateInstanceLobbyView(){
- const signedIn=Boolean(currentUser),playerButton=el('instancePlayerViewBtn'),managerButton=el('instanceGmViewBtn'),tools=el('instanceGmTools'),status=el('instanceLobbyViewStatus');
+ const signedIn=Boolean(currentUser),toggle=el('instanceViewToggle'),tools=el('instanceGmTools'),status=el('instanceLobbyViewStatus');
  if(!signedIn&&instanceLobbyView==='gm')instanceLobbyView='player';
- if(playerButton)playerButton.setAttribute('aria-pressed',String(instanceLobbyView==='player'));
- if(managerButton){managerButton.disabled=!signedIn;managerButton.setAttribute('aria-pressed',String(instanceLobbyView==='gm'));managerButton.title=signedIn?'查看自己建立的副本及其報名管理':'請登入後查看副本管理工具';}
+ if(toggle){toggle.disabled=!signedIn;toggle.setAttribute('aria-pressed',String(instanceLobbyView==='gm'));toggle.title=signedIn?'切換一般玩家與自己建立的副本視角':'請登入後切換副本管理視角';}
  if(tools)tools.style.display=signedIn&&instanceLobbyView==='gm'?'block':'none';
  const testAccess=el('developerTestAccessAdmin');
  if(testAccess)testAccess.style.display=['gm','admin','super_admin'].includes(currentRole)?'block':'none';
  if(status){
-  if(!signedIn)status.textContent='請先登入。所有登入帳號都能建立副本，並管理自己建立的副本。';
-  else status.textContent=instanceLobbyView==='gm'?'副本管理視角：顯示你建立的副本；管理員可依全站權限管理副本。建立副本不會改變全站帳號角色。':'一般玩家視角：可瀏覽副本並報名；建立副本後可切換至管理視角管理自己的副本。';
+  if(!signedIn)status.textContent='請先登入。登入後可瀏覽副本並管理自己建立的副本。';
+  else status.textContent=instanceLobbyView==='gm'?'副本管理（GM）視角：只顯示你建立的副本與其管理工具。':'一般玩家（Player）視角：顯示你可查看的所有副本，包含自己建立的副本。';
  }
 }
 window.setInstanceLobbyView=setInstanceLobbyView;
@@ -1740,7 +1761,7 @@ async function loadInstanceLobby(){
  if(!currentUser){if(list)list.innerHTML='<div class="card muted">請先登入以查看與報名副本。</div>';if(tools)tools.style.display='none';renderInstanceCharacterPreview(null,null);return;}
  if(list)list.innerHTML='<div class="card muted">正在載入副本列表…</div>';
  const [instances,members,characters,profileCharacter]=await Promise.all([
-  db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,duration_hours,created_at,started_at,test_mode').in('status',['recruiting','active']).order('created_at',{ascending:false}).limit(100),
+  db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,duration_hours,created_at,started_at,test_mode,is_flow_test').in('status',['recruiting','active']).order('created_at',{ascending:false}).limit(100),
   db.from('instance_members').select('instance_id,status,character_id').eq('user_id',currentUser.id),
   db.from('characters').select('id,character_data').eq('owner_id',currentUser.id).eq('status','active'),
   db.from('characters').select('id,status,character_data,luck_reserve').eq('owner_id',currentUser.id).maybeSingle()
@@ -1750,24 +1771,32 @@ async function loadInstanceLobby(){
  if(members.error){if(list)list.innerHTML='<div class="card">報名狀態載入失敗：'+safe(members.error.message)+'</div>';return;}
  irLobbyInstances=instances.data||[];irMyMemberships=members.data||[];irMyCharacters=characters.data||[];
  const instanceIds=irLobbyInstances.map(i=>i.id),creatorIds=Array.from(new Set(irLobbyInstances.map(i=>i.gm_id).filter(Boolean)));
- let creatorNames=new Map(),creatorNamesError='',gmNotesError='';
+ let creatorNames=new Map(),creatorNamesError='',gmNotesError='',rosterError='';
  irLobbyGmNotes=new Map();
+ const instanceRosters=new Map();
  if(instanceIds.length){
-  const [creators,notes]=await Promise.all([
+  const [creators,notes,rosters]=await Promise.all([
    db.from('profiles').select('id,display_name').in('id',creatorIds),
-   db.from('instance_gm_notes').select('instance_id,notes').in('instance_id',instanceIds)
+   db.from('instance_gm_notes').select('instance_id,notes').in('instance_id',instanceIds),
+   db.rpc('get_instance_rosters',{p_instance_ids:instanceIds})
   ]);
   if(creators.error)creatorNamesError=creators.error.message;
   else creatorNames=new Map((creators.data||[]).map(p=>[p.id,p.display_name||'']));
   if(notes.error)gmNotesError=notes.error.message;
   else irLobbyGmNotes=new Map((notes.data||[]).map(n=>[n.instance_id,n.notes||'']));
+  if(rosters.error)rosterError=rosters.error.message;
+  else for(const player of rosters.data||[]){
+   if(!instanceRosters.has(player.instance_id))instanceRosters.set(player.instance_id,[]);
+   instanceRosters.get(player.instance_id).push(player);
+  }
  }
  const membershipMap=new Map(irMyMemberships.map(m=>[m.instance_id,m]));
  renderInstanceDicePanel();
  const canApply=currentRole!=='super_admin';
  if(notice){notice.style.display=canApply?'none':'block';notice.textContent='最高管理員僅能以觀察員身分查看副本，不可申請玩家席位。';}
- if(!irLobbyInstances.length){if(list)list.innerHTML='<div class="card muted">目前沒有公開招募或進行中的副本。</div>';}
- else if(list)list.innerHTML=irLobbyInstances.map(i=>{
+ const visibleInstances=instanceLobbyView==='gm'?irLobbyInstances.filter(i=>i.gm_id===currentUser.id):irLobbyInstances;
+ if(!visibleInstances.length){if(list)list.innerHTML='<div class="card muted">'+(instanceLobbyView==='gm'?'你目前沒有自己建立的招募中或進行中副本。':'目前沒有公開招募或進行中的副本。')+'</div>';}
+ else if(list)list.innerHTML=visibleInstances.map(i=>{
   const membership=membershipMap.get(i.id),isOwner=i.gm_id===currentUser.id,isManager=isOwner||['admin','super_admin'].includes(currentRole);
   const status=i.status==='recruiting'?'招募中（'+(i.visibility==='public'?'公開':'私人')+'副本）':'進行中（'+(i.visibility==='public'?'公開':'私人')+'副本）';
   const apply=canApply&&!isManager&&i.visibility==='public'&&i.status==='recruiting'&&!membership&&irMyCharacters.length;
@@ -1782,6 +1811,10 @@ async function loadInstanceLobby(){
   const providerSettings=irAiRoomProviders.get(i.id)||irNormalizeProviderSettings();
   const creatorName=creatorNames.get(i.gm_id)||(creatorNamesError?'名稱載入失敗':'帳號 '+String(i.gm_id||'').slice(0,8));
   const noteText=gmNotesError?'GM 備註載入失敗：'+gmNotesError:(irLobbyGmNotes.get(i.id)||'GM 尚未新增備註。');
+  const players=instanceRosters.get(i.id)||[];
+  const rosterMarkup=rosterError
+   ?'<section class="instance-roster"><h4>已加入玩家</h4><p class="muted">玩家名單載入失敗：'+safe(rosterError)+'</p></section>'
+   :'<section class="instance-roster"><h4>已加入玩家（'+players.length+'／'+Number(i.max_players)+'）</h4>'+(players.length?'<ul>'+players.map(player=>'<li>'+safe(player.player_name||'未設定暱稱')+'</li>').join('')+'</ul>':'<p class="muted">目前沒有已核准的玩家。</p>')+'</section>';
   const aiAccessNote=canUseRoomAi?'':membership?.status==='pending'
    ?'<p class="muted">你的席位仍待審核；副本開始且席位獲核准後即可使用 AI GM。</p>'
    :i.status==='active'&&!isOwner&&membership?.status!=='approved'
@@ -1792,10 +1825,12 @@ async function loadInstanceLobby(){
   const enterMarkup=i.status==='active'&&(isOwner||membership?.status==='approved'||['admin','super_admin'].includes(currentRole))?'<div class="actions"><a href="./play.html?instance='+encodeURIComponent(i.id)+'" class="button">進入副本遊戲 ↗</a></div>':'';
   const gmNoteEditor=isOwner?'<button type="button" class="secondary edit-instance-gm-note-btn" data-instance-id="'+safe(i.id)+'">修改 GM 備註</button><div class="instance-gm-note-editor" data-instance-gm-note-editor="'+safe(i.id)+'" hidden><label for="instanceGmNote-'+safe(i.id)+'">編輯 GM 備註</label><textarea id="instanceGmNote-'+safe(i.id)+'" maxlength="20000">'+safe(irLobbyGmNotes.get(i.id)||'')+'</textarea><div class="actions"><button type="button" class="save-instance-gm-note-btn" data-instance-id="'+safe(i.id)+'">儲存備註</button><button type="button" class="secondary cancel-instance-gm-note-btn" data-instance-id="'+safe(i.id)+'">取消</button></div></div>':'';
   const startMarkup=isOwner&&i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'">'+(i.test_mode?'預檢 AI 並啟動測試副本':'開始副本')+'</button>':'';
+  const createTestPlayerMarkup=isOwner&&i.is_flow_test&&i.status==='recruiting'?'<button type="button" class="secondary create-flow-test-player-btn" data-instance-id="'+safe(i.id)+'">建立玩家</button>':'';
   const deleteMarkup=isOwner&&i.status==='recruiting'?'<button type="button" class="secondary delete-instance-btn" data-instance-id="'+safe(i.id)+'">刪除副本</button>':'';
   const activeDeleteNote=isOwner&&i.status==='active'?'<p class="muted">進行中的副本無法刪除。</p>':'';
-  const ownerActions=startMarkup||deleteMarkup?'<div class="instance-owner-actions">'+startMarkup+deleteMarkup+'</div>':'';
-  return '<article class="card instance-lobby-card" data-instance-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted"'+(creatorNamesError?' title="'+safe(creatorNamesError)+'"':'')+'>建立者：'+safe(creatorName)+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+applyMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+gmNoteEditor+'<p class="muted" data-instance-gm-note-status="'+safe(i.id)+'" aria-live="polite"></p></section>'+aiMarkup+aiAccessNote+ownerActions+activeDeleteNote+'</article>';
+  const ownerActions=startMarkup||createTestPlayerMarkup||deleteMarkup?'<div class="instance-owner-actions">'+startMarkup+createTestPlayerMarkup+deleteMarkup+'</div>':'';
+  const testPlayerStatus=isOwner&&i.is_flow_test?'<p class="muted" data-flow-test-player-status="'+safe(i.id)+'" aria-live="polite"></p>':'';
+  return '<article class="card instance-lobby-card" data-instance-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted"'+(creatorNamesError?' title="'+safe(creatorNamesError)+'"':'')+'>建立者：'+safe(creatorName)+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+applyMarkup+rosterMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+gmNoteEditor+'<p class="muted" data-instance-gm-note-status="'+safe(i.id)+'" aria-live="polite"></p></section>'+aiMarkup+aiAccessNote+ownerActions+testPlayerStatus+activeDeleteNote+'</article>';
  }).join('');
  updateInstanceLobbyView();
  if(tools&&currentUser)await loadGmInstanceManagement();
@@ -2406,11 +2441,10 @@ async function loadGmInstanceManagement(){
  const target=el('gmInstanceManagement'),card=el('gmInstanceManagementCard');if(!target||!currentUser)return;
  if(card)card.hidden=false;
  target.innerHTML='<p class="muted">正在載入副本與報名…</p>';
- let q=db.from('instances').select('id,title,gm_id,status,max_players,test_mode').in('status',['draft','recruiting','active']).order('created_at',{ascending:false});
- if(currentRole==='gm')q=q.eq('gm_id',currentUser.id);
+ const q=db.from('instances').select('id,title,gm_id,status,max_players,test_mode,is_flow_test').eq('gm_id',currentUser.id).in('status',['draft','recruiting','active']).order('created_at',{ascending:false});
  const {data:instances,error}=await q;
  if(error){target.textContent='管理清單載入失敗：'+error.message;return;}
- const managed=(instances||[]).filter(i=>i.gm_id===currentUser.id||['admin','super_admin'].includes(currentRole));
+ const managed=instances||[];
  if(!managed.length){target.replaceChildren();if(card)card.hidden=true;return;}
  const ids=managed.map(i=>i.id);
  const [members,profiles]=await Promise.all([
@@ -2570,6 +2604,15 @@ async function loadEconomyPage(){
  await loadCurrencyHistory();
  const panel=el('gmSettlementPanel'),allowed=currentRole==='gm'||currentRole==='admin';
  panel.style.display=allowed?'block':'none';if(allowed)await loadSettlementInstances();
+}
+async function addFlowTestPlayer(instanceId){
+ const instance=irLobbyInstances.find(item=>item.id===instanceId);
+ if(!currentUser||instance?.gm_id!==currentUser.id||instance?.is_flow_test!==true||instance.status!=='recruiting'){
+  throw new Error('只有此招募中測試副本的建立者可以建立測試玩家。');
+ }
+ const {data,error}=await db.rpc('add_flow_test_instance_player',{p_instance_id:instanceId});
+ if(error)throw error;
+ return data;
 }
 function editInstanceGmNote(instanceId){
  const instance=irLobbyInstances.find(item=>item.id===instanceId);

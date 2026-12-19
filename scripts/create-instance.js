@@ -199,6 +199,7 @@ async function createInstance(event) {
       visibility: "public",
       max_players: maxPlayers,
       duration_hours: duration,
+      is_flow_test: selection === "__testing__",
     };
     if (selection && selection !== "__testing__") {
       instance.scenario_entry_id = selection;
