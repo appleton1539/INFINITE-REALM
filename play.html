@@ -913,11 +913,15 @@ async function askAi(){
   aiPending=plan.actions.length?{actions:plan.actions,encounterId:payload.ir_encounter_id,actorCharacterId:payload.ir_actor_character_id}:null;
   $('aiPrompt').value='';renderAiLog();renderPendingAi();
   await refreshCheckPanels();
-  const review=payload?.ir_worker_review;
+  const review=payload?.ir_worker_review,analysis=payload?.ir_worker_analysis;
   const reviewNote=review&&review.approved===false
    ?' 審核 Worker 提出疑慮：'+(Array.isArray(review.concerns)?review.concerns.slice(0,3).join('；'):'請 GM 查看審核結果。')
    :review?.approved===true?' 審核 Worker 未發現明確違規（仍由 GM 保留最終決策權）。':'';
-  $('aiStatus').textContent=(workerMode?'已由本副本授權的 AI Worker 完成回應。 ':'')+(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 項動作，等待確認。':'已收到 AI GM 回應。')+(payload?.ir_story_proposal?.status==='pending'?' 劇情更新提案已送交審核。':'')+(payload?.ir_check_suggestion?.status==='pending'?' AI 已提出屬性檢定建議，等待 GM 設定 DC。':'')+reviewNote;
+  const analysisNote=analysis&&Array.isArray(analysis.unresolved_questions)&&analysis.unresolved_questions.length
+   ?' 劇情分析 Worker 提醒待釐清：'+analysis.unresolved_questions.slice(0,2).join('；')
+   :analysis&&Array.isArray(analysis.observations)&&analysis.observations.length
+    ?' 劇情分析 Worker 已提供 '+analysis.observations.length+' 項連續性觀察。':'';
+  $('aiStatus').textContent=(workerMode?'已由本副本授權的 AI Worker 完成回應。 ':'')+(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 項動作，等待確認。':'已收到 AI GM 回應。')+(payload?.ir_story_proposal?.status==='pending'?' 劇情更新提案已送交審核。':'')+(payload?.ir_check_suggestion?.status==='pending'?' AI 已提出屬性檢定建議，等待 GM 設定 DC。':'')+reviewNote+analysisNote;
   $('aiStatus').className='success';
  }catch(e){if(e.name==='AbortError')throw new Error('AI GM 連線逾時（90 秒）。');if(e instanceof TypeError)throw new Error('無法連線 GM Relay，請檢查 HTTPS Tunnel 與 CORS 設定。');throw e;}
  finally{clearTimeout(timeout);}
