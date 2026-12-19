@@ -33,7 +33,7 @@ Required variables:
 - `IR_MODEL_ID=hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M`
 - `IR_ALLOWED_ORIGINS`: exact browser origin(s) that will open the site
 
-The local model identifier must exactly match the name returned by `ollama list`. If Ollama reports a different tag, use that exact tag for `IR_MODEL_ID`.
+The local model identifier must exactly match the name returned by `ollama list`. If Ollama reports a different tag, use that exact tag for `IR_MODEL_ID`. The Relay intentionally does not load a `.env` file automatically; these variables must already exist in the PowerShell process environment (or be set in the shell before starting Node).
 
 For local browser testing, add the actual local origin, for example `http://localhost:5500` or `http://127.0.0.1:5500`. For the GitHub Pages site, keep `https://appleton1539.github.io` and expose only the Relay's `127.0.0.1:8787` endpoint through a controlled HTTPS tunnel. Never expose Ollama port 11434.
 
