@@ -65,8 +65,14 @@ def main() -> int:
         for value in set(ID_RE.findall(source))
         if ID_RE.findall(source).count(value) > 1
     })
-    intentional_moved_ids = {"newInstanceDuration"}
-    missing_ids = sorted((set(base_ids) - set(current_ids)) - intentional_moved_ids)
+    dynamic_id_prefixes = {
+        prefix
+        for prefix, marker in {
+            "aiRoomKey-": 'id="aiRoomKey-${safe(instance.id)}"',
+        }.items()
+        if marker in current
+    }
+    missing_ids = sorted((set(base_ids) - set(current_ids)) - dynamic_id_prefixes)
     if missing_ids:
         fail("existing HTML IDs were removed: " + ", ".join(missing_ids[:20]))
     if duplicates:
@@ -107,7 +113,7 @@ def main() -> int:
     print(
         "PASS: redesign integrity guard — "
         f"{len(base_sections)} existing sections, "
-        f"{len(base_ids) - len(intentional_moved_ids)} existing IDs retained, "
+        f"{len(set(base_ids) - set(missing_ids))} existing IDs retained, "
         f"{len(base_functions) - len(intentional_replacements)} existing functions retained; "
         f"{count_tag(current_ui, 'input')} inputs, "
         f"{count_tag(current_ui, 'select')} selects, "

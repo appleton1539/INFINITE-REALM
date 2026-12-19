@@ -62,6 +62,14 @@ button,.btn{border-radius:10px}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ir-gold-bright);outline-offset:3px}
 .tag{background:#1b2c45;border-color:#526987;color:#dce8f8}
 .hub-layout{gap:18px}
+.instance-lobby-list{grid-template-columns:minmax(0,1fr)!important}
+.instance-gm-note{margin-top:14px;padding:14px;border:1px solid var(--ir-line-soft);border-radius:12px;background:#0d182a}
+.instance-gm-note p{white-space:pre-wrap;overflow-wrap:anywhere}
+.instance-gm-note-editor[hidden]{display:none}
+.instance-ai-settings{margin-top:14px;padding:14px;border:1px solid var(--ir-line-soft);border-radius:12px;background:#0d182a}
+.instance-ai-settings>summary{cursor:pointer;color:var(--ir-gold-bright);font-weight:700}
+.instance-ai-settings[open]>summary{margin-bottom:14px}
+.instance-ai-settings-body>.card{margin:0;box-shadow:none}
 .hub-core{border-color:#8b754f;background:radial-gradient(circle at 50% 18%,#344c70,#182943 48%,#101a2d 100%)}
 .hub-facility{background:linear-gradient(145deg,#192b45,#101a2c);border-color:#344b6c}
 .hub-facility:hover{border-color:var(--ir-gold);background:linear-gradient(145deg,#243b5b,#14233a)}

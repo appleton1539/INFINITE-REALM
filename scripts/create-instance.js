@@ -14,6 +14,8 @@ const createStatus = document.getElementById("createInstanceStatus");
 const form = document.getElementById("createInstanceForm");
 let currentUser = null;
 const publishedScripts = new Map();
+let publishedScriptsLoaded = false;
+let publishedScriptsLoadPromise = null;
 let lastAutoDescription = "";
 
 async function setAuthState(user) {
@@ -23,6 +25,7 @@ async function setAuthState(user) {
   loginLinkRow.hidden = Boolean(currentUser);
   if (!currentUser) {
     authStatus.textContent = "尚未登入；請先登入後再建立副本。";
+    scenarioLoadStatus.textContent = "登入後載入已發布劇本。";
     return;
   }
 
@@ -45,6 +48,7 @@ async function setAuthState(user) {
   authStatus.textContent =
     `已登入：${displayName || "帳號已確認"}。可以建立副本。` +
     (profileReadError ? `（暱稱讀取失敗：${profileReadError}）` : "");
+  await loadPublishedScripts();
 }
 
 async function loadAuthState() {
@@ -62,38 +66,49 @@ async function loadAuthState() {
 }
 
 async function loadPublishedScripts() {
-  try {
-    const { data, error } = await db
-      .from("published_knowledge")
-      .select("entry_id,title,summary,structured_data")
-      .eq("category", "scripts")
-      .order("published_at", { ascending: false })
-      .limit(200);
+  if (!currentUser || publishedScriptsLoaded) return;
+  if (!publishedScriptsLoadPromise) {
+    publishedScriptsLoadPromise = (async () => {
+      try {
+        const { data, error } = await db
+          .from("published_knowledge")
+          .select("entry_id,title,summary,structured_data")
+          .eq("category", "scripts")
+          .order("published_at", { ascending: false })
+          .limit(200);
 
-    if (error) throw error;
+        if (error) throw error;
 
-    for (const script of data || []) {
-      publishedScripts.set(script.entry_id, script);
-      const option = document.createElement("option");
-      option.value = script.entry_id;
-      option.textContent = script.title;
-      scenarioSelect.append(option);
-    }
-    scenarioLoadStatus.textContent = publishedScripts.size
-      ? `已載入 ${publishedScripts.size} 個已發布劇本。`
-      : "目前沒有已發布劇本，可選擇測試流程範本。";
-  } catch (error) {
-    scenarioLoadStatus.textContent = `劇本載入失敗：${
-      error.message || String(error)
-    }`;
+        for (const script of data || []) {
+          publishedScripts.set(script.entry_id, script);
+          const option = document.createElement("option");
+          option.value = script.entry_id;
+          option.textContent = script.title;
+          scenarioSelect.append(option);
+        }
+        publishedScriptsLoaded = true;
+        scenarioLoadStatus.textContent = publishedScripts.size
+          ? `已載入 ${publishedScripts.size} 個已發布劇本。`
+          : "目前沒有已發布劇本，可選擇測試流程範本。";
+      } catch (error) {
+        scenarioLoadStatus.textContent = `劇本載入失敗：${
+          error.message || String(error)
+        }`;
+      } finally {
+        publishedScriptsLoadPromise = null;
+      }
+    })();
   }
+  await publishedScriptsLoadPromise;
 }
 
 function updateScenarioPreview() {
   const selection = scenarioSelect.value;
   const script = publishedScripts.get(selection);
   if (script) {
-    const summary = script.structured_data?.intro || script.summary || "";
+    const summary = String(
+      script.structured_data?.intro || script.summary || "",
+    );
     scenarioPreview.textContent = `${script.title}｜${
       summary || "此劇本尚未提供簡介。"
     }`;
@@ -109,10 +124,8 @@ function updateScenarioPreview() {
   }
   if (selection === "__testing__") {
     const descriptionInput = document.getElementById("newInstanceDescription");
-    if (descriptionInput.value === lastAutoDescription) {
-      descriptionInput.value = "";
-    }
-    lastAutoDescription = "";
+    lastAutoDescription = "測試流程範本，未綁定正式劇本。";
+    descriptionInput.value = lastAutoDescription;
     scenarioPreview.textContent =
       "流程測試範本：可用來驗證建立副本與公開招募流程；不會連結資料庫劇本，不代表可直接開始劇情。";
     return;
@@ -138,6 +151,9 @@ async function createInstance(event) {
   const maxPlayers = Number(
     document.getElementById("newInstanceMaxPlayers").value,
   );
+  const duration = Number(
+    document.getElementById("newInstanceDuration").value,
+  );
   const selection = scenarioSelect.value;
 
   if (title.length < 2 || title.length > 80) {
@@ -148,6 +164,11 @@ async function createInstance(event) {
   if (!Number.isInteger(maxPlayers) || maxPlayers < 1 || maxPlayers > 10) {
     createStatus.dataset.state = "error";
     createStatus.textContent = "玩家名額必須是 1 至 10 的整數。";
+    return;
+  }
+  if (!Number.isInteger(duration) || duration < 1 || duration > 336) {
+    createStatus.dataset.state = "error";
+    createStatus.textContent = "副本時長必須是 1 至 336 小時的整數。";
     return;
   }
   if (!selection) {
@@ -177,6 +198,7 @@ async function createInstance(event) {
       status: "draft",
       visibility: "public",
       max_players: maxPlayers,
+      duration_hours: duration,
     };
     if (selection && selection !== "__testing__") {
       instance.scenario_entry_id = selection;
@@ -208,7 +230,7 @@ async function createInstance(event) {
       });
       if (notesError) {
         throw new Error(
-          `副本已建立為草稿，但 GM 私人備註儲存失敗。請確認已套用 migration 20261219173500_add_private_instance_gm_notes.sql。資料庫訊息：${notesError.message}`,
+          `副本已建立為草稿，但 GM 備註儲存失敗。請確認已套用副本 GM 備註權限 migration。資料庫訊息：${notesError.message}`,
         );
       }
     }
@@ -249,4 +271,4 @@ db.auth.onAuthStateChange((_event, session) => {
   });
 });
 
-await Promise.all([loadAuthState(), loadPublishedScripts()]);
+await loadAuthState();

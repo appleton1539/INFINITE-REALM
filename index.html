@@ -497,7 +497,7 @@ footer .wrap{line-height:1.9}
    <button type="button" id="instanceGmViewBtn" class="secondary" aria-pressed="false" disabled title="請登入後查看自己建立的副本">副本管理視角</button>
   </div>
   <p id="instanceLobbyViewStatus" class="muted" aria-live="polite">登入後即可建立副本並管理自己建立的副本。</p>
-  <div id="instanceLobbyList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:16px 0">登入後載入副本列表。</div>
+  <div id="instanceLobbyList" class="grid instance-lobby-list" style="grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0">登入後載入副本列表。</div>
 <div class="card" id="developerTestCharacterPanel" style="display:none;margin:16px 0;border-color:#8b7046">
  <span class="tag">DEVELOPER TEST｜單人副本</span>
  <h3 id="developerTestCharacterTitle">開發者測試角色選擇</h3>
@@ -834,6 +834,14 @@ document.addEventListener('click',async e=>{
  const t=e.target;
  if(t?.classList?.contains('apply-instance-btn'))window.applyToInstance?.(t.dataset.instanceId);
  if(t?.classList?.contains('review-instance-btn'))window.reviewInstanceMember?.(t.dataset.memberId,t.dataset.decision);
+ const deleteInstanceButton=t?.closest?.('.delete-instance-btn');
+ if(deleteInstanceButton)await window.deleteInstance?.(deleteInstanceButton.dataset.instanceId);
+ const editGmNoteButton=t?.closest?.('.edit-instance-gm-note-btn');
+ if(editGmNoteButton)window.editInstanceGmNote?.(editGmNoteButton.dataset.instanceId);
+ const saveGmNoteButton=t?.closest?.('.save-instance-gm-note-btn');
+ if(saveGmNoteButton)await window.saveInstanceGmNote?.(saveGmNoteButton.dataset.instanceId);
+ const cancelGmNoteButton=t?.closest?.('.cancel-instance-gm-note-btn');
+ if(cancelGmNoteButton)window.cancelInstanceGmNoteEdit?.(cancelGmNoteButton.dataset.instanceId);
  const startButton=t?.closest?.('.start-instance-btn');
  if(startButton){
   e.preventDefault();
@@ -1569,7 +1577,7 @@ async function loadMyWallet(){
  if(echoEl)echoEl.textContent=Number(data?.world_echoes||0).toLocaleString('zh-TW');
  if(heartEl)heartEl.textContent=Number(data?.world_hearts||0).toLocaleString('zh-TW');
 }
-let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[],instanceLobbyView='player';
+let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[],irLobbyGmNotes=new Map(),instanceLobbyView='player';
 function renderInstanceCharacterPreview(character,error){
  const target=el('instanceCharacterPreview'),status=el('instanceCharacterStatus');
  if(!target)return;
@@ -1633,6 +1641,10 @@ window.setInstanceLobbyView=setInstanceLobbyView;
 const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map(),irRoomAiChatLogs=new Map(),irRoomAiContextStatuses=new Map(),irRoomPendingActions=new Map();
 let irTrainingAiKey='',irTrainingAiMode=false;
 let irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};
+function renderInstanceRoomAiControls(instance,providerSettings,isOwner){
+ const testRuntime=instance.test_mode&&isOwner?`<div class="card"><h5>單人測試 Runtime</h5><button type="button" data-ai-room-story-preview="${safe(instance.id)}">開局前 AI 劇本預檢</button><button type="button" data-ai-room-story-init="${safe(instance.id)}">初始化／檢查 Runtime</button><p data-ai-room-story-status="${safe(instance.id)}" class="muted"></p><div class="actions"><button type="button" data-ai-room-story-proposals-load="${safe(instance.id)}">載入劇情提案</button></div><div data-ai-room-story-proposals="${safe(instance.id)}"></div><div class="fields"><div class="field"><label>場景</label><select data-ai-room-story-scene="${safe(instance.id)}"><option>S0</option><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option></select></div><div class="field"><label>Revision</label><input type="number" readonly data-ai-room-story-revision="${safe(instance.id)}" value="0"></div></div><textarea data-ai-room-story-state="${safe(instance.id)}" rows="5"></textarea><div class="actions"><button type="button" data-ai-room-story-load="${safe(instance.id)}">讀取狀態</button><button type="button" data-ai-room-story-save="${safe(instance.id)}">保存狀態</button></div><div class="field"><label>結束摘要</label><textarea data-ai-room-story-summary="${safe(instance.id)}" rows="2"></textarea></div><button type="button" data-ai-room-story-finish="${safe(instance.id)}">結束副本（零獎勵）</button></div>`:'';
+ return `<details class="instance-ai-settings"><summary>AI GM｜設定與對話（展開／收合）</summary><div class="instance-ai-settings-body"><div class="card"><p class="muted">每位玩家由自己的瀏覽器連接自己的 AI；API Key 僅留在本頁記憶體。Supabase 保存共用遊戲狀態。</p><div class="fields"><div class="field"><label>Provider</label><select data-ai-room-protocol="${safe(instance.id)}"><option value="ollama-local"${providerSettings.protocol==='ollama-local'?' selected':''}>Ollama</option><option value="lmstudio-local"${providerSettings.protocol==='lmstudio-local'?' selected':''}>LM Studio</option><option value="openai-compatible"${providerSettings.protocol==='openai-compatible'?' selected':''}>OpenAI 相容 API</option></select></div><div class="field"><label>Base URL</label><input data-ai-room-base-url="${safe(instance.id)}" value="${safe(providerSettings.baseUrl)}"></div><div class="field"><label>模型 ID</label><input data-ai-room-model="${safe(instance.id)}" value="${safe(providerSettings.model)}"></div><div class="field"><label>自己的 API Key（本機留空）</label><input id="aiRoomKey-${safe(instance.id)}" type="password" autocomplete="off" data-ai-room-key="${safe(instance.id)}"></div></div><div class="actions"><button type="button" data-ai-room-enable="${safe(instance.id)}">暫存並啟用</button><button type="button" class="secondary" data-ai-room-disable="${safe(instance.id)}">清除本頁設定</button></div><p data-ai-room-status="${safe(instance.id)}" class="muted">${irAiRoomModes.has(instance.id)?'已啟用':'尚未啟用'}</p>${testRuntime}<div class="field"><label>AI GM 訊息</label><textarea data-ai-room-prompt="${safe(instance.id)}" rows="3"></textarea></div><button type="button" data-ai-room-ask="${safe(instance.id)}">傳送訊息</button><button type="button" class="secondary" data-ai-room-reset="${safe(instance.id)}">清除此瀏覽器對話</button><p data-ai-room-status-line="${safe(instance.id)}" class="muted">尚未呼叫 AI。</p><div data-ai-room-chatlog="${safe(instance.id)}"></div><div data-ai-room-action-proposals="${safe(instance.id)}"></div></div></div></details>`;
+}
 function irNormalizeProviderSettings(value={}){
  const protocols=['openai-compatible','ollama-local','lmstudio-local'];
  const protocol=protocols.includes(value.protocol)?value.protocol:'ollama-local';
@@ -1737,6 +1749,19 @@ async function loadInstanceLobby(){
  if(instances.error){if(list)list.innerHTML='<div class="card">副本列表載入失敗：'+safe(instances.error.message)+'</div>';return;}
  if(members.error){if(list)list.innerHTML='<div class="card">報名狀態載入失敗：'+safe(members.error.message)+'</div>';return;}
  irLobbyInstances=instances.data||[];irMyMemberships=members.data||[];irMyCharacters=characters.data||[];
+ const instanceIds=irLobbyInstances.map(i=>i.id),creatorIds=Array.from(new Set(irLobbyInstances.map(i=>i.gm_id).filter(Boolean)));
+ let creatorNames=new Map(),creatorNamesError='',gmNotesError='';
+ irLobbyGmNotes=new Map();
+ if(instanceIds.length){
+  const [creators,notes]=await Promise.all([
+   db.from('profiles').select('id,display_name').in('id',creatorIds),
+   db.from('instance_gm_notes').select('instance_id,notes').in('instance_id',instanceIds)
+  ]);
+  if(creators.error)creatorNamesError=creators.error.message;
+  else creatorNames=new Map((creators.data||[]).map(p=>[p.id,p.display_name||'']));
+  if(notes.error)gmNotesError=notes.error.message;
+  else irLobbyGmNotes=new Map((notes.data||[]).map(n=>[n.instance_id,n.notes||'']));
+ }
  const membershipMap=new Map(irMyMemberships.map(m=>[m.instance_id,m]));
  renderInstanceDicePanel();
  const canApply=currentRole!=='super_admin';
@@ -1744,26 +1769,31 @@ async function loadInstanceLobby(){
  if(!irLobbyInstances.length){if(list)list.innerHTML='<div class="card muted">目前沒有公開招募或進行中的副本。</div>';}
  else if(list)list.innerHTML=irLobbyInstances.map(i=>{
   const membership=membershipMap.get(i.id),isOwner=i.gm_id===currentUser.id,isManager=isOwner||['admin','super_admin'].includes(currentRole);
-  const status=i.status==='recruiting'?'招募中':'進行中';
-  const apply=canApply&&!isManager&&i.status==='recruiting'&&!membership&&irMyCharacters.length;
+  const status=i.status==='recruiting'?'招募中（'+(i.visibility==='public'?'公開':'私人')+'副本）':'進行中（'+(i.visibility==='public'?'公開':'私人')+'副本）';
+  const apply=canApply&&!isManager&&i.visibility==='public'&&i.status==='recruiting'&&!membership&&irMyCharacters.length;
   const applyMarkup=apply?'<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">使用此角色報名</button></div>':
    membership?'<p class="muted">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>':
    isManager?'<p class="muted">你負責管理此副本。</p>':
    i.status==='active'?'<p class="muted">副本已開始，不再接受報名。</p>':
    !canApply?'<p class="muted">觀察員不可申請玩家席位。</p>':
+   i.visibility==='private'?'<p class="muted">此為私人副本，請由 GM 授權你進入。</p>':
    !irMyCharacters.length?'<p class="muted">你尚無已核准角色，請先建立正式角色。</p>':'';
   const canUseRoomAi=(i.status==='active'||(i.status==='recruiting'&&isOwner))&&(membership?.status==='approved'||isOwner||['admin','super_admin'].includes(currentRole));
   const providerSettings=irAiRoomProviders.get(i.id)||irNormalizeProviderSettings();
+  const creatorName=creatorNames.get(i.gm_id)||(creatorNamesError?'名稱載入失敗':'帳號 '+String(i.gm_id||'').slice(0,8));
+  const noteText=gmNotesError?'GM 備註載入失敗：'+gmNotesError:(irLobbyGmNotes.get(i.id)||'GM 尚未新增備註。');
   const aiAccessNote=canUseRoomAi?'':membership?.status==='pending'
    ?'<p class="muted">你的席位仍待審核；副本開始且席位獲核准後即可使用 AI GM。</p>'
    :i.status==='active'&&!isOwner&&membership?.status!=='approved'
     ?'<p class="muted">AI GM 僅供此副本建立者、已核准成員及全站管理員使用。全站 GM 身分不會自動授予副本席位。</p>'
     :i.status==='recruiting'&&!isOwner
      ?'<p class="muted">副本開始且你的玩家席位獲核准後即可使用本副本 AI GM。</p>':'';
-  const aiMarkup=canUseRoomAi?'<div class="card"><h4>AI GM｜瀏覽器直連</h4><p class="muted">每位玩家由自己的瀏覽器連接自己的 AI；API Key 僅留在本頁記憶體。Supabase 保存共用遊戲狀態。</p><div class="fields"><div class="field"><label>Provider</label><select data-ai-room-protocol="'+safe(i.id)+'"><option value="ollama-local"'+(providerSettings.protocol==='ollama-local'?' selected':'')+'>Ollama</option><option value="lmstudio-local"'+(providerSettings.protocol==='lmstudio-local'?' selected':'')+'>LM Studio</option><option value="openai-compatible"'+(providerSettings.protocol==='openai-compatible'?' selected':'')+'>OpenAI 相容 API</option></select></div><div class="field"><label>Base URL</label><input data-ai-room-base-url="'+safe(i.id)+'" value="'+safe(providerSettings.baseUrl)+'"></div><div class="field"><label>模型 ID</label><input data-ai-room-model="'+safe(i.id)+'" value="'+safe(providerSettings.model)+'"></div><div class="field"><label>自己的 API Key（本機留空）</label><input id="aiRoomKey-'+safe(i.id)+'" type="password" autocomplete="off" data-ai-room-key="'+safe(i.id)+'"></div></div><div class="actions"><button type="button" data-ai-room-enable="'+safe(i.id)+'">暫存並啟用</button><button type="button" class="secondary" data-ai-room-disable="'+safe(i.id)+'">清除本頁設定</button></div><p data-ai-room-status="'+safe(i.id)+'" class="muted">'+(irAiRoomModes.has(i.id)?'已啟用':'尚未啟用')+'</p>'+(i.test_mode&&isOwner?'<div class="card"><h5>單人測試 Runtime</h5><button type="button" data-ai-room-story-preview="'+safe(i.id)+'">開局前 AI 劇本預檢</button><button type="button" data-ai-room-story-init="'+safe(i.id)+'">初始化／檢查 Runtime</button><p data-ai-room-story-status="'+safe(i.id)+'" class="muted"></p><div class="actions"><button type="button" data-ai-room-story-proposals-load="'+safe(i.id)+'">載入劇情提案</button></div><div data-ai-room-story-proposals="'+safe(i.id)+'"></div><div class="fields"><div class="field"><label>場景</label><select data-ai-room-story-scene="'+safe(i.id)+'"><option>S0</option><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option></select></div><div class="field"><label>Revision</label><input type="number" readonly data-ai-room-story-revision="'+safe(i.id)+'" value="0"></div></div><textarea data-ai-room-story-state="'+safe(i.id)+'" rows="5"></textarea><div class="actions"><button type="button" data-ai-room-story-load="'+safe(i.id)+'">讀取狀態</button><button type="button" data-ai-room-story-save="'+safe(i.id)+'">保存狀態</button></div><div class="field"><label>結束摘要</label><textarea data-ai-room-story-summary="'+safe(i.id)+'" rows="2"></textarea></div><button type="button" data-ai-room-story-finish="'+safe(i.id)+'">結束副本（零獎勵）</button></div>':'')+'<div class="field"><label>AI GM 訊息</label><textarea data-ai-room-prompt="'+safe(i.id)+'" rows="3"></textarea></div><button type="button" data-ai-room-ask="'+safe(i.id)+'">傳送訊息</button><button type="button" class="secondary" data-ai-room-reset="'+safe(i.id)+'">清除此瀏覽器對話</button><p data-ai-room-status-line="'+safe(i.id)+'" class="muted">尚未呼叫 AI。</p><div data-ai-room-chatlog="'+safe(i.id)+'"></div><div data-ai-room-action-proposals="'+safe(i.id)+'"></div></div>':'';
-
+  const aiMarkup=canUseRoomAi?renderInstanceRoomAiControls(i,providerSettings,isOwner):'';
   const enterMarkup=i.status==='active'&&(isOwner||membership?.status==='approved'||['admin','super_admin'].includes(currentRole))?'<div class="actions"><a href="./play.html?instance='+encodeURIComponent(i.id)+'" class="button">進入副本遊戲 ↗</a></div>':'';
-  return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted">'+(i.visibility==='public'?'公開副本':'私人副本')+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+applyMarkup+aiMarkup+aiAccessNote+'</article>';
+  const gmNoteEditor=isOwner?'<button type="button" class="secondary edit-instance-gm-note-btn" data-instance-id="'+safe(i.id)+'">修改 GM 備註</button><div class="instance-gm-note-editor" data-instance-gm-note-editor="'+safe(i.id)+'" hidden><label for="instanceGmNote-'+safe(i.id)+'">編輯 GM 備註</label><textarea id="instanceGmNote-'+safe(i.id)+'" maxlength="20000">'+safe(irLobbyGmNotes.get(i.id)||'')+'</textarea><div class="actions"><button type="button" class="save-instance-gm-note-btn" data-instance-id="'+safe(i.id)+'">儲存備註</button><button type="button" class="secondary cancel-instance-gm-note-btn" data-instance-id="'+safe(i.id)+'">取消</button></div></div>':'';
+  const deleteMarkup=isOwner&&i.status==='recruiting'?'<button type="button" class="secondary delete-instance-btn" data-instance-id="'+safe(i.id)+'">刪除副本</button>':'';
+  const activeDeleteNote=isOwner&&i.status==='active'?'<p class="muted">進行中的副本無法刪除。</p>':'';
+  return '<article class="card instance-lobby-card" data-instance-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted"'+(creatorNamesError?' title="'+safe(creatorNamesError)+'"':'')+'>建立者：'+safe(creatorName)+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+applyMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+gmNoteEditor+'<p class="muted" data-instance-gm-note-status="'+safe(i.id)+'" aria-live="polite"></p></section>'+aiMarkup+aiAccessNote+deleteMarkup+activeDeleteNote+'</article>';
  }).join('');
  updateInstanceLobbyView();
  if(tools&&currentUser)await loadGmInstanceManagement();
@@ -2538,6 +2568,57 @@ async function loadEconomyPage(){
  await loadCurrencyHistory();
  const panel=el('gmSettlementPanel'),allowed=currentRole==='gm'||currentRole==='admin';
  panel.style.display=allowed?'block':'none';if(allowed)await loadSettlementInstances();
+}
+function editInstanceGmNote(instanceId){
+ const instance=irLobbyInstances.find(item=>item.id===instanceId);
+ if(!currentUser||instance?.gm_id!==currentUser.id)return;
+ const editor=document.querySelector('[data-instance-gm-note-editor="'+CSS.escape(instanceId)+'"]');
+ const input=editor?.querySelector('textarea');
+ if(editor){editor.hidden=false;input?.focus();}
+}
+function cancelInstanceGmNoteEdit(instanceId){
+ const editor=document.querySelector('[data-instance-gm-note-editor="'+CSS.escape(instanceId)+'"]');
+ const input=editor?.querySelector('textarea');
+ if(input)input.value=irLobbyGmNotes.get(instanceId)||'';
+ if(editor)editor.hidden=true;
+ const status=document.querySelector('[data-instance-gm-note-status="'+CSS.escape(instanceId)+'"]');
+ if(status)status.textContent='';
+}
+async function saveInstanceGmNote(instanceId){
+ const instance=irLobbyInstances.find(item=>item.id===instanceId);
+ if(!currentUser||instance?.gm_id!==currentUser.id)return;
+ const editor=document.querySelector('[data-instance-gm-note-editor="'+CSS.escape(instanceId)+'"]');
+ const input=editor?.querySelector('textarea');
+ const status=document.querySelector('[data-instance-gm-note-status="'+CSS.escape(instanceId)+'"]');
+ const button=editor?.querySelector('.save-instance-gm-note-btn');
+ if(!input||!status)return;
+ const notes=input.value.trim();
+ if(notes.length>20000){status.textContent='GM 備註不能超過 20,000 個字元。';return;}
+ if(button)button.disabled=true;
+ status.textContent='正在儲存 GM 備註…';
+ try{
+  const {error}=await db.from('instance_gm_notes').upsert({
+   instance_id:instanceId,gm_id:currentUser.id,notes,updated_at:new Date().toISOString()
+  },{onConflict:'instance_id'});
+  if(error)throw error;
+  irLobbyGmNotes.set(instanceId,notes);
+  const content=document.querySelector('[data-instance-gm-note-content="'+CSS.escape(instanceId)+'"]');
+  if(content)content.textContent=notes||'GM 尚未新增備註。';
+  status.textContent='GM 備註已儲存，所有可查看副本的玩家都能看到。';
+  if(editor)editor.hidden=true;
+ }catch(error){status.textContent='儲存 GM 備註失敗：'+(error?.message||String(error));}
+ finally{if(button)button.disabled=false;}
+}
+async function deleteInstance(instanceId){
+ const instance=irLobbyInstances.find(item=>item.id===instanceId);
+ if(!currentUser||instance?.gm_id!==currentUser.id||instance.status!=='recruiting')return;
+ if(!confirm('確定刪除「'+instance.title+'」？此副本的報名和相關資料可能一併刪除，且無法復原。進行中的副本不能從此處刪除。'))return;
+ try{
+  const {data,error}=await db.from('instances').delete().eq('id',instanceId).eq('gm_id',currentUser.id).eq('status','recruiting').select('id').maybeSingle();
+  if(error)throw error;
+  if(!data)throw new Error('副本不存在、已開始，或目前帳號沒有刪除權限。');
+  await loadInstanceLobby();
+ }catch(error){alert('刪除副本失敗：'+(error?.message||String(error)));}
 }
 async function refreshAccount(){
  let session=null;
@@ -4287,9 +4368,9 @@ window.irAICombat={
  createRequestId(){return crypto.randomUUID();}
 };
 Object.assign(window,{
- applyToInstance,executeInstanceSettlement,loadContributionRoster,loadEconomyPage,
+ applyToInstance,cancelInstanceGmNoteEdit,deleteInstance,editInstanceGmNote,executeInstanceSettlement,loadContributionRoster,loadEconomyPage,
  loadInstanceCheckCharacters,loadInstanceDiceHistory,loadSettlementInstances,resolveInstanceAttributeCheck,
- reviewInstanceMember,rollInstanceDice,saveContributionScores,startInstance,
+ reviewInstanceMember,rollInstanceDice,saveContributionScores,saveInstanceGmNote,startInstance,
  updateInstanceCheckOptions,updateInstanceDiceModeAvailability
 });
 try{

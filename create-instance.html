@@ -258,28 +258,32 @@
                 aria-live="polite">請選擇已發布劇本或測試流程範本。</div>
             </div>
             <div class="field full">
-              <label for="newInstanceDescription">副本簡介</label>
+              <label for="newInstanceDescription">劇本簡介</label>
               <textarea id="newInstanceDescription" name="description"
-                maxlength="5000"
-                placeholder="介紹世界背景、目標與注意事項（可留空）"></textarea>
+                maxlength="5000" readonly></textarea>
               <small
-                class="help">選擇已發布劇本時，會先帶入劇本資料庫的簡介；你可以再編輯成這場副本對玩家公開的介紹。</small>
+                class="help">此內容來自所選劇本資料庫，建立副本時不會修改劇本簡介。</small>
             </div>
             <div class="field full">
-              <label for="newInstanceGmNotes">GM 私人備註</label>
+              <label for="newInstanceGmNotes">GM 備註</label>
               <textarea id="newInstanceGmNotes" name="gmNotes" maxlength="20000"
-                placeholder="只供你管理副本時查看，例如準備事項、劇情筆記或主持提醒"></textarea>
+                placeholder="輸入這場副本的 GM 備註，所有可查看副本的玩家都能看到"></textarea>
               <small
-                class="help">私人備註會另外保存，只有此副本 GM 可讀取，不會顯示給玩家。</small>
+                class="help">GM 備註會公開顯示在副本卡片上；只有副本建立者可以修改。</small>
             </div>
             <div class="field">
               <label for="newInstanceMaxPlayers">玩家名額（1–10）</label>
               <input id="newInstanceMaxPlayers" name="maxPlayers" type="number"
                 min="1" max="10" step="1" value="10" required>
             </div>
+            <div class="field">
+              <label for="newInstanceDuration">副本時長（小時，1–336）</label>
+              <input id="newInstanceDuration" name="durationHours" type="number"
+                min="1" max="336" step="1" value="72" required>
+            </div>
           </div>
           <p
-            class="notice">副本時長不需要設定，系統會使用預設值。測試劇本選項只供測試建立流程，不會新增正式劇本，也不會啟用受限的開發者測試模式。</p>
+            class="notice">測試劇本選項只供測試建立流程，不會新增正式劇本，也不會啟用受限的開發者測試模式。</p>
           <div class="actions">
             <button class="button primary" id="createInstanceBtn" type="submit"
               disabled>建立並開放招募</button>
