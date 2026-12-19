@@ -314,6 +314,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* Adventure hall: preserve dense GM tools while making the lobby scannable. */
+#instanceRoomNav[hidden]{display:none!important}
 #instances>#instanceLobbyList{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))!important;align-items:start}
 #instances>#instanceLobbyList>.card{min-width:0;padding:19px;background:linear-gradient(150deg,#1a2d49,#101a2c);border-color:#3a5273}
 #instances>#instanceLobbyList>.card>h3{margin:12px 0 8px;color:#f0d9ad;font-size:1.2rem;line-height:1.4}
@@ -345,6 +346,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #instances [data-ai-room-chatlog]{max-height:300px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
 #instances [data-ai-room-action-proposals],#instances [data-ai-room-story-proposals]{display:grid;gap:10px;margin-top:12px}
 #instances .card hr{border-color:#354b68!important}
+#instanceRoom .instance-room-content{display:grid;gap:16px;margin-top:18px}
+#instanceRoom .instance-room-card{min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c);border-color:#3a5273}
+#instanceRoom .instance-room-card h3{margin:12px 0 8px;color:#f0d9ad;font-size:1.25rem}
+#instanceRoom .instance-room-card>p{color:#b6c5d9;line-height:1.75;overflow-wrap:anywhere}
+#instanceRoom .instance-room-card .instance-gm-note,#instanceRoom .instance-room-card .instance-roster{margin-top:14px}
+#instanceRoom .instance-room-exit{display:flex;justify-content:flex-end;margin-top:14px}
 #scripts #scriptlist{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:stretch;margin-top:20px}
 #scripts #scriptlist>.card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:21px;background:linear-gradient(150deg,#192c47,#101a2c);border-color:#3a5273}
 #scripts #scriptlist>.card h3{margin:5px 0;color:#f0d9ad;font-size:1.2rem;line-height:1.45;overflow-wrap:anywhere}

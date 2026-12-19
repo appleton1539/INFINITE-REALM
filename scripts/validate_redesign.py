@@ -72,7 +72,11 @@ def main() -> int:
         }.items()
         if marker in current
     }
-    intentionally_replaced_ids = {"instancePlayerViewBtn", "instanceGmViewBtn"}
+    intentionally_replaced_ids = {
+        "instanceGmNote-",
+        "instancePlayerViewBtn",
+        "instanceGmViewBtn",
+    }
     missing_ids = sorted(
         (set(base_ids) - set(current_ids)) - dynamic_id_prefixes - intentionally_replaced_ids
     )
