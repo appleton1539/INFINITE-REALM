@@ -1,97 +1,295 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="theme-color" content="#080e1b">
- <title>建立副本｜INFINITE REALM</title>
- <style>
-  :root{color-scheme:dark;--bg:#080e1b;--panel:#111c30;--panel-soft:#182943;--line:#304766;--gold:#f0d49a;--ink:#edf3ff;--muted:#a6b6ce;--blue:#9bc5fa;--red:#ef9b9b;--green:#91d5ae}
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 18% 0%,#243c654d,transparent 36%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-  a{color:var(--gold)}
-  .site-header{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line);background:#080e1bf2;backdrop-filter:blur(16px)}
-  .header-inner{max-width:1120px;min-height:72px;margin:auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .brand{font-weight:750;letter-spacing:.1em;color:var(--gold);text-decoration:none}
-  .back-link,.button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border:1px solid #786746;border-radius:10px;background:#1b2d47;color:var(--gold);font:inherit;font-weight:650;text-decoration:none;cursor:pointer}
-  .back-link:hover,.button:hover{background:#263b5a}
-  main{width:min(920px,calc(100% - 32px));margin:36px auto 72px}
-  .intro{margin-bottom:20px}
-  h1{margin:0 0 8px;color:var(--gold);font-size:clamp(1.8rem,4vw,2.5rem)}
-  h2{margin:0 0 10px;font-size:1.2rem}
-  p{margin:8px 0}
-  .muted{color:var(--muted)}
-  .card{padding:clamp(18px,4vw,30px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#172741f5,#101a2cf7);box-shadow:0 16px 38px #02061140}
-  .auth-state{margin:0 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0b1526}
-  .auth-state[data-state="error"]{border-color:#9c5353;color:var(--red)}
-  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  .field{display:grid;gap:6px;min-width:0}
-  .field.full{grid-column:1/-1}
-  label{font-weight:650}
-  input,select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #3a5275;border-radius:10px;background:#091426;color:var(--ink);font:inherit}
-  textarea{min-height:120px;resize:vertical}
-  input:focus,select:focus,textarea:focus,a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-  .help{font-size:.88rem;color:var(--muted)}
-  .notice{margin:18px 0 0;padding:12px 14px;border-left:4px solid var(--gold);border-radius:8px;background:#302a21;color:#e9dfcc}
-  .scenario-preview{min-height:52px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1526;color:var(--muted)}
-  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:22px}
-  .button.primary{border-color:#f0d9a4;background:linear-gradient(135deg,#b48e53,#e7c986);color:#172033}
-  .button:disabled{opacity:.55;cursor:not-allowed}
-  .result{min-height:28px;margin-top:16px}
-  .result[data-state="error"]{color:var(--red)}
-  .result[data-state="success"]{color:var(--green)}
-  @media(max-width:620px){.header-inner{padding:10px 14px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}main{margin-top:22px}}
- </style>
-</head>
-<body>
- <header class="site-header">
-  <div class="header-inner">
-   <a class="brand" href="./index.html">INFINITE REALM</a>
-   <a class="back-link" href="./index.html#instances">返回副本大廳</a>
-  </div>
- </header>
- <main>
-  <div class="intro">
-   <h1>建立新副本</h1>
-   <p class="muted">登入帳號即可建立公開招募副本；建立者會成為該副本 GM，不會改變全站帳號角色。</p>
-  </div>
-  <section class="card" aria-labelledby="createHeading">
-   <h2 id="createHeading">副本資料</h2>
-   <p class="auth-state" id="authStatus" role="status" aria-live="polite">正在確認登入狀態…</p>
-   <p id="loginLinkRow" hidden><a href="./index.html#account">前往帳號中心登入</a></p>
-   <form id="createInstanceForm">
-    <div class="fields">
-     <div class="field full">
-      <label for="newInstanceTitle">副本名稱</label>
-      <input id="newInstanceTitle" name="title" minlength="2" maxlength="80" required placeholder="輸入副本名稱">
-     </div>
-     <div class="field full">
-      <label for="scenarioSelect">選擇劇本</label>
-      <select id="scenarioSelect" name="scenario" required>
-       <option value="" selected disabled>請選擇劇本</option>
-       <option value="__testing__">測試劇本（僅測試建立流程，不綁定正式劇本）</option>
-      </select>
-      <small id="scenarioLoadStatus" class="help" aria-live="polite">正在載入已發布劇本…</small>
-      <div id="scenarioPreview" class="scenario-preview" aria-live="polite">請選擇已發布劇本或測試流程範本。</div>
-     </div>
-     <div class="field full">
-      <label for="newInstanceDescription">副本簡介</label>
-      <textarea id="newInstanceDescription" name="description" maxlength="5000" placeholder="介紹世界背景、目標與注意事項（可留空）"></textarea>
-     </div>
-     <div class="field">
-      <label for="newInstanceMaxPlayers">玩家名額（1–10）</label>
-      <input id="newInstanceMaxPlayers" name="maxPlayers" type="number" min="1" max="10" step="1" value="10" required>
-     </div>
-    </div>
-    <p class="notice">副本時長不需要設定，系統會使用預設值。測試劇本選項只供測試建立流程，不會新增正式劇本，也不會啟用受限的開發者測試模式。</p>
-    <div class="actions">
-     <button class="button primary" id="createInstanceBtn" type="submit" disabled>建立並開放招募</button>
-     <a class="button" href="./index.html#instances">取消並返回</a>
-    </div>
-    <p class="result" id="createInstanceStatus" role="status" aria-live="polite"></p>
-   </form>
-  </section>
- </main>
- <script type="module" src="./scripts/create-instance.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080e1b">
+    <title>建立副本｜INFINITE REALM</title>
+    <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080e1b;
+      --panel: #111c30;
+      --panel-soft: #182943;
+      --line: #304766;
+      --gold: #f0d49a;
+      --ink: #edf3ff;
+      --muted: #a6b6ce;
+      --blue: #9bc5fa;
+      --red: #ef9b9b;
+      --green: #91d5ae;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 18% 0%,#243c654d,transparent
+        36%),var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
+    }
+    a {
+      color: var(--gold);
+    }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid var(--line);
+      background: #080e1bf2;
+      backdrop-filter: blur(16px);
+    }
+    .header-inner {
+      max-width: 1120px;
+      min-height: 72px;
+      margin: auto;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-weight: 750;
+      letter-spacing: .1em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    .back-link,
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 8px 14px;
+      border: 1px solid #786746;
+      border-radius: 10px;
+      background: #1b2d47;
+      color: var(--gold);
+      font: inherit;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .back-link:hover,
+    .button:hover {
+      background: #263b5a;
+    }
+    main {
+      width: min(920px,calc(100% - 32px));
+      margin: 36px auto 72px;
+    }
+    .intro {
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: clamp(1.8rem,4vw,2.5rem);
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+    }
+    p {
+      margin: 8px 0;
+    }
+    .muted {
+      color: var(--muted);
+    }
+    .card {
+      padding: clamp(18px,4vw,30px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(145deg,#172741f5,#101a2cf7);
+      box-shadow: 0 16px 38px #02061140;
+    }
+    .auth-state {
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0b1526;
+    }
+    .auth-state[data-state="error"] {
+      border-color: #9c5353;
+      color: var(--red);
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 16px;
+    }
+    .field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .field.full {
+      grid-column: 1/-1;
+    }
+    label {
+      font-weight: 650;
+    }
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #3a5275;
+      border-radius: 10px;
+      background: #091426;
+      color: var(--ink);
+      font: inherit;
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus,
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+    .help {
+      font-size: .88rem;
+      color: var(--muted);
+    }
+    .notice {
+      margin: 18px 0 0;
+      padding: 12px 14px;
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      background: #302a21;
+      color: #e9dfcc;
+    }
+    .scenario-preview {
+      min-height: 52px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0b1526;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    .button.primary {
+      border-color: #f0d9a4;
+      background: linear-gradient(135deg,#b48e53,#e7c986);
+      color: #172033;
+    }
+    .button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+    .result {
+      min-height: 28px;
+      margin-top: 16px;
+    }
+    .result[data-state="error"] {
+      color: var(--red);
+    }
+    .result[data-state="success"] {
+      color: var(--green);
+    }
+    @media (max-width:620px) {
+      .header-inner {
+        padding: 10px 14px;
+      }
+      .fields {
+        grid-template-columns: 1fr;
+      }
+      .field.full {
+        grid-column: auto;
+      }
+      main {
+        margin-top: 22px;
+      }
+    }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="./index.html">INFINITE REALM</a>
+        <a class="back-link" href="./index.html#instances">返回副本大廳</a>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>建立新副本</h1>
+        <p
+          class="muted">登入帳號即可建立公開招募副本；建立者會成為該副本 GM，不會改變全站帳號角色。</p>
+      </div>
+      <section class="card" aria-labelledby="createHeading">
+        <h2 id="createHeading">副本資料</h2>
+        <p class="auth-state" id="authStatus" role="status"
+          aria-live="polite">正在確認登入狀態…</p>
+        <p id="loginLinkRow"
+          hidden><a href="./index.html#account">前往帳號中心登入</a></p>
+        <form id="createInstanceForm">
+          <div class="fields">
+            <div class="field full">
+              <label for="newInstanceTitle">副本名稱</label>
+              <input id="newInstanceTitle" name="title" minlength="2"
+                maxlength="80" required placeholder="輸入副本名稱">
+            </div>
+            <div class="field full">
+              <label for="scenarioSelect">選擇劇本</label>
+              <select id="scenarioSelect" name="scenario" required>
+                <option value="" selected disabled>請選擇劇本</option>
+                <option
+                  value="__testing__">測試劇本（僅測試建立流程，不綁定正式劇本）</option>
+              </select>
+              <small id="scenarioLoadStatus" class="help"
+                aria-live="polite">正在載入已發布劇本…</small>
+              <div id="scenarioPreview" class="scenario-preview"
+                aria-live="polite">請選擇已發布劇本或測試流程範本。</div>
+            </div>
+            <div class="field full">
+              <label for="newInstanceDescription">副本簡介</label>
+              <textarea id="newInstanceDescription" name="description"
+                maxlength="5000"
+                placeholder="介紹世界背景、目標與注意事項（可留空）"></textarea>
+              <small
+                class="help">選擇已發布劇本時，會先帶入劇本資料庫的簡介；你可以再編輯成這場副本對玩家公開的介紹。</small>
+            </div>
+            <div class="field full">
+              <label for="newInstanceGmNotes">GM 私人備註</label>
+              <textarea id="newInstanceGmNotes" name="gmNotes" maxlength="20000"
+                placeholder="只供你管理副本時查看，例如準備事項、劇情筆記或主持提醒"></textarea>
+              <small
+                class="help">私人備註會另外保存，只有此副本 GM 可讀取，不會顯示給玩家。</small>
+            </div>
+            <div class="field">
+              <label for="newInstanceMaxPlayers">玩家名額（1–10）</label>
+              <input id="newInstanceMaxPlayers" name="maxPlayers" type="number"
+                min="1" max="10" step="1" value="10" required>
+            </div>
+          </div>
+          <p
+            class="notice">副本時長不需要設定，系統會使用預設值。測試劇本選項只供測試建立流程，不會新增正式劇本，也不會啟用受限的開發者測試模式。</p>
+          <div class="actions">
+            <button class="button primary" id="createInstanceBtn" type="submit"
+              disabled>建立並開放招募</button>
+            <a class="button" href="./index.html#instances">取消並返回</a>
+          </div>
+          <p class="result" id="createInstanceStatus" role="status"
+            aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+    <script type="module" src="./scripts/create-instance.js"></script>
+  </body>
 </html>
