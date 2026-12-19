@@ -92,24 +92,20 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
    </section>
    <section class="panel"><div class="row"><h2>當前場景</h2><span id="sceneRevision" class="tag">Runtime 尚未初始化</span></div><div id="currentScene" class="scene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></section>
    <section class="panel"><div class="row"><h2>劇情紀錄</h2><span class="muted">僅顯示公開事件</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
-   <section class="panel" id="aiPanel"><div class="row"><h2>AI GM 對話</h2><span class="tag">Relay</span></div><p class="muted">使用 GM 核發給你的個人 Relay 憑證。玩家視角憑證與 GM 管理憑證分開；AI 提出的遊戲動作會先列出，必須由你明確確認才會送交伺服器驗證執行。</p><div class="fields"><div class="field"><label for="relayUrl">GM Relay HTTPS 網址</label><input id="relayUrl" type="url" placeholder="https://your-secure-relay.example"></div><div class="field"><label for="relayToken">個人 Relay 憑證（64 位十六進位）</label><input id="relayToken" type="password" autocomplete="off" spellcheck="false" placeholder="貼上 GM 核發的個人憑證"></div><div class="field"><label for="relayProtocol">AI Provider</label><select id="relayProtocol"><option value="openai-compatible">OpenAI 相容 API</option><option value="ollama-local">Ollama 本地模型</option><option value="lmstudio-local">LM Studio 本地模型</option></select></div><div class="field"><label for="relayBaseUrl">模型 API Base URL</label><input id="relayBaseUrl" type="url" placeholder="例如 https://api.example.com/v1 或 http://localhost:11434/v1"></div><div class="field"><label for="relayModel">模型 ID</label><input id="relayModel" placeholder="輸入模型名稱"></div><div class="field"><label for="relayApiKey">模型 API Key（本地模型可留空）</label><input id="relayApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="雲端 API Key"></div></div><p class="muted">連線設定只保存在目前頁面的記憶體，不會寫入資料庫。直連模式的雲端 API Key 會透過 HTTPS 請求標頭送往 GM Relay；若 Relay 啟用分散式 Worker 模式，這裡的模型與 API Key 不會傳送，改由各 Worker 使用自己電腦 ai-worker/.env 的設定。</p><div id="aiChatLog" class="scene" aria-live="polite"><p class="muted">尚無 AI GM 對話。</p></div><div class="field"><label for="aiPrompt">傳送給 AI GM</label><textarea id="aiPrompt" maxlength="4000" placeholder="描述你的角色行動、詢問場景資訊，或回應 GM 的提問。"></textarea></div><div class="actions"><button id="askAi">傳送訊息</button><span id="aiStatus" class="muted" aria-live="polite"></span></div><div id="aiPendingActions"></div></section>
-   <section class="panel hidden" id="workerPanel">
-    <div class="row"><h2>我的 AI Worker</h2><span class="tag">分散式 AI</span></div>
-    <p class="muted">你可以將自己的 Ollama、LM Studio 或雲端模型 Worker 配對到本副本。配對碼只使用一次，GM 仍須另外核准它能執行的工作。</p>
-    <div class="actions"><button type="button" id="issueWorkerPairing">建立一次性配對碼</button><span id="workerPairingStatus" class="muted" aria-live="polite"></span></div>
-    <div id="workerPairingOutput" class="scene hidden"></div>
-    <section>
-     <div class="row"><h3>我註冊的 Worker</h3><button type="button" id="refreshMyWorkers">重新整理</button></div>
-     <div id="myWorkerList"><p class="muted">正在讀取 Worker…</p></div>
-     <p id="myWorkerStatus" class="muted" aria-live="polite"></p>
-    </section>
-    <section id="gmWorkerControls" class="hidden">
-     <div class="row"><h3>本副本 Worker 授權</h3><button type="button" id="refreshGmWorkers">重新整理</button></div>
-     <p class="muted">只有本場 GM 能授權角色職責。GM 私密劇情資料需另外勾選，不會因 Worker 已配對而自動開放。</p>
-     <div id="gmWorkerAlerts" aria-live="polite"></div>
-     <div id="gmWorkerList"><p class="muted">尚無已配對 Worker。</p></div>
-     <p id="gmWorkerStatus" class="muted" aria-live="polite"></p>
-    </section>
+   <section class="panel" id="aiPanel">
+    <div class="row"><h2>AI GM 對話</h2><span class="tag">瀏覽器直連</span></div>
+    <p class="muted">由目前瀏覽器直接連接你自己的 AI。Ollama／LM Studio 不需要 Relay；雲端 API Key 只保留在本頁記憶體，不會上傳至 Supabase 或提供給其他玩家。AI 回應會先保存為公開劇情紀錄；遊戲數值仍由資料庫規則管理。</p>
+    <div class="fields">
+     <div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama">Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div>
+     <div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off"></div>
+     <div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off"></div>
+     <div class="field"><label for="aiApiKey">自己的 API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div>
+    </div>
+    <p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。雲端服務需支援瀏覽器跨來源請求；若供應商不支援，該服務不能用於直連模式。不要公開 Ollama 的 11434 埠，也不要在此輸入 Supabase Secret Key。</p>
+    <div id="aiChatLog" class="scene" aria-live="polite"><p class="muted">尚無 AI GM 對話。</p></div>
+    <div class="field"><label for="aiPrompt">傳送給 AI GM</label><textarea id="aiPrompt" maxlength="4000" placeholder="描述你的角色行動、詢問場景資訊，或回應 GM 的提問。"></textarea></div>
+    <div class="actions"><button id="askAi">測試連線並傳送</button><span id="aiStatus" class="muted" aria-live="polite"></span></div>
+    <div id="aiPendingActions"></div>
    </section>
    <section class="panel hidden" id="playerCheckPanel"><h2>待處理屬性檢定</h2><p class="muted">GM 指定的檢定會出現在這裡。DC 由伺服器保存，玩家不能自行修改。</p><div id="playerCheckList"><p class="muted">目前沒有檢定要求。</p></div></section>
    <section class="panel" id="actionPanel"><h2>玩家行動</h2><p class="muted">描述角色想採取的行動。系統會將內容記錄為公開行動事件，交由 GM／AI GM 流程處理；此階段不會自行判定成功、擲骰或改寫角色數值。</p><div class="field"><label for="playerAction">行動描述</label><textarea id="playerAction" maxlength="4000" placeholder="例如：我先觀察走廊兩側，確認是否有新鮮的腳印或異常痕跡。"></textarea></div><div class="actions"><button id="submitAction">提交行動</button><span id="actionStatus" class="muted" aria-live="polite"></span></div></section>
@@ -167,115 +163,6 @@ async function subscribeLiveUpdates(){
   .on('broadcast',{event:'map_moved'},()=>{if(!movementBusy)loadWorldState().catch(e=>fail(e.message||String(e)));})
   .subscribe();
 }
-const workerRoleLabels={
- primary_narrator:'主要敘事',npc_dialogue:'NPC 對話',story_analyst:'劇情分析',
- check_advisor:'檢定建議',reviewer:'內容審查'
-};
-async function issueWorkerPairing(){
- const button=$('issueWorkerPairing');button.disabled=true;
- $('workerPairingStatus').textContent='正在建立配對碼…';$('workerPairingStatus').className='muted';
- hide('workerPairingOutput');
- try{
-  const {data,error}=await db.rpc('create_ai_worker_pairing_code',{p_instance_id:instance.id,p_expires_minutes:10});
-  if(error)throw error;
-  if(!data?.ok||typeof data.pairing_code!=='string')throw new Error('伺服器未回傳有效配對碼。');
-  const output=$('workerPairingOutput');output.replaceChildren();
-  const title=document.createElement('b');title.textContent='一次性配對碼（只顯示本次）';
-  const code=document.createElement('pre');code.textContent=data.pairing_code;code.style.whiteSpace='pre-wrap';code.style.userSelect='all';
-  const expiry=document.createElement('p');expiry.className='muted';expiry.textContent='有效期限：'+new Date(data.expires_at).toLocaleString();
-  const copy=document.createElement('button');copy.type='button';copy.textContent='複製配對碼';
-  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.pairing_code);copy.textContent='已複製';}catch{code.focus?.();}});
-  const instructions=document.createElement('p');instructions.className='muted';instructions.textContent='將配對碼貼入本機 ai-worker/.env 的 IR_PAIRING_CODE，設定模型後執行 node ai-worker/pair.mjs。配對碼成功使用後即失效。';
-  output.append(title,code,expiry,copy,instructions);show('workerPairingOutput');
-  $('workerPairingStatus').textContent='配對碼已建立；請勿公開分享。';$('workerPairingStatus').className='success';
- }catch(error){$('workerPairingStatus').textContent=error.message||String(error);$('workerPairingStatus').className='error';}
- finally{button.disabled=false;}
-}
-function renderGmWorkerRoster(rows,alerts=[]){
- const alertRoot=$('gmWorkerAlerts');alertRoot.replaceChildren();
- if(alerts.length){
-  const heading=document.createElement('h4');heading.textContent='AI Worker 暫停通知';
-  alertRoot.append(heading);
-  alerts.forEach(alert=>{
-   const item=document.createElement('article');item.className='event';
-   const title=document.createElement('b');title.textContent='AI GM 工作等待逾時';
-   const detail=document.createElement('p');detail.className='muted';
-   detail.textContent='工作狀態：'+(alert.job_status||'未知')+'｜提出者：'+String(alert.actor_user_id||'').slice(0,8)+'…｜時間：'+(alert.created_at?new Date(alert.created_at).toLocaleString():'未知');
-   const job=document.createElement('p');job.className='muted';job.textContent='工作編號：'+(alert.job_id||'未知');
-   item.append(title,detail,job);alertRoot.append(item);
-  });
- }else{
-  const emptyAlert=document.createElement('p');emptyAlert.className='muted';emptyAlert.textContent='目前沒有 AI Worker 暫停通知。';alertRoot.append(emptyAlert);
- }
- const root=$('gmWorkerList');root.replaceChildren();
- if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='目前沒有玩家配對到本副本的 Worker。';root.append(empty);return;}
- rows.forEach(worker=>{
-  const card=document.createElement('article');card.className='event';card.dataset.workerId=worker.worker_id;
-  const heading=document.createElement('div');heading.className='event-head';
-  const name=document.createElement('b');name.textContent=worker.display_name||'未命名 Worker';
-  const provider=document.createElement('span');provider.className='tag';provider.textContent=(worker.provider_kind||'AI')+' · '+(worker.provider_model||'未知模型');
-  heading.append(name,provider);
-  const owner=document.createElement('p');owner.className='muted';owner.textContent='持有人：'+String(worker.owner_user_id||'').slice(0,8)+'…｜憑證：'+(worker.credential_hint||'—');
-  const lastSeen=document.createElement('p');lastSeen.className='muted';lastSeen.textContent='最後連線：'+(worker.last_seen_at?new Date(worker.last_seen_at).toLocaleString():'尚未連線');
-  const roleWrap=document.createElement('div');roleWrap.className='fields';
-  const currentRoles=Array.isArray(worker.granted_roles)?worker.granted_roles:[];
-  (Array.isArray(worker.capabilities)?worker.capabilities:[]).forEach(roleKey=>{
-   if(!workerRoleLabels[roleKey])return;
-   const label=document.createElement('label');label.className='field';
-   const input=document.createElement('input');input.type='checkbox';input.dataset.workerRole=roleKey;input.checked=currentRoles.includes(roleKey);
-   label.append(input,document.createTextNode(' '+workerRoleLabels[roleKey]));roleWrap.append(label);
-  });
-  const privateLabel=document.createElement('label');privateLabel.className='field';
-  const privateCheck=document.createElement('input');privateCheck.type='checkbox';privateCheck.dataset.workerPrivate='true';privateCheck.checked=worker.can_access_gm_context===true;
-  privateLabel.append(privateCheck,document.createTextNode(' 允許取得 GM 私密劇情上下文'));
-  const actions=document.createElement('div');actions.className='actions';
-  const grant=document.createElement('button');grant.type='button';grant.textContent='儲存授權';grant.dataset.workerGrant='true';
-  const revoke=document.createElement('button');revoke.type='button';revoke.className='secondary';revoke.textContent='撤銷本副本授權';revoke.dataset.workerRevoke='true';
-  actions.append(grant,revoke);card.append(heading,owner,lastSeen,roleWrap,privateLabel,actions);root.append(card);
- });
-}
-async function loadMyWorkers(){
- $('myWorkerStatus').textContent='讀取我的 Worker…';$('myWorkerStatus').className='muted';
- const {data,error}=await db.rpc('list_my_ai_workers');
- if(error){$('myWorkerStatus').textContent=error.message||String(error);$('myWorkerStatus').className='error';return;}
- const root=$('myWorkerList');root.replaceChildren();
- const rows=Array.isArray(data?.workers)?data.workers:[];
- if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='你目前尚未註冊 Worker。';root.append(empty);}
- rows.forEach(worker=>{
-  const card=document.createElement('article');card.className='event';card.dataset.myWorkerId=worker.worker_id;
-  const head=document.createElement('div');head.className='event-head';
-  const name=document.createElement('b');name.textContent=worker.display_name||'未命名 Worker';
-  const provider=document.createElement('span');provider.className='tag';provider.textContent=(worker.provider_kind||'AI')+' · '+(worker.provider_model||'未知模型');
-  head.append(name,provider);
-  const details=document.createElement('p');details.className='muted';
-  details.textContent='憑證提示：'+(worker.credential_hint||'—')+'｜最後連線：'+(worker.last_seen_at?new Date(worker.last_seen_at).toLocaleString():'尚未連線');
-  const grants=document.createElement('p');grants.className='muted';
-  const activeGrants=(Array.isArray(worker.grants)?worker.grants:[]).filter(g=>!g.revoked_at);
-  grants.textContent=activeGrants.length?'已授權副本數：'+activeGrants.length:'尚未取得任何副本授權';
-  const revoke=document.createElement('button');revoke.type='button';revoke.className='secondary';revoke.textContent='撤銷我的 Worker';revoke.dataset.myWorkerRevoke='true';
-  card.append(head,details,grants,revoke);root.append(card);
- });
- $('myWorkerStatus').textContent='Worker 清單已更新。';$('myWorkerStatus').className='muted';
-}
-async function loadGmWorkerRoster(){
- if(instance?.gm_id!==user?.id)return;
- $('gmWorkerStatus').textContent='讀取 Worker 清單…';$('gmWorkerStatus').className='muted';
- const {data,error}=await db.rpc('gm_list_instance_ai_workers',{p_instance_id:instance.id});
- if(error){$('gmWorkerStatus').textContent=error.message||String(error);$('gmWorkerStatus').className='error';return;}
- renderGmWorkerRoster(Array.isArray(data?.workers)?data.workers:[],Array.isArray(data?.alerts)?data.alerts:[]);
- $('gmWorkerStatus').textContent='Worker 清單已更新。';$('gmWorkerStatus').className='muted';
-}
-async function saveGmWorkerGrant(card){
- const workerId=card.dataset.workerId;
- const roles=[...card.querySelectorAll('[data-worker-role]:checked')].map(input=>input.dataset.workerRole).sort();
- if(!roles.length)throw new Error('至少選擇一項 Worker 職責。');
- const canAccess=card.querySelector('[data-worker-private]')?.checked===true;
- const {data,error}=await db.rpc('gm_grant_ai_worker',{
-  p_instance_id:instance.id,p_worker_id:workerId,p_allowed_roles:roles,p_can_access_gm_context:canAccess
- });
- if(error)throw error;
- if(!data?.ok)throw new Error('Worker 授權未成功。');
-}
 async function openInstance(id){
  $('pageStatus').textContent='正在載入副本工作區…';hide('picker');
  const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at,scenario_entry_id').eq('id',id).single();
@@ -296,11 +183,6 @@ async function openInstance(id){
  }else character=null;
  show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('timeAdvanceControls').classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote').classList.toggle('hidden',!testPreview);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
  $('gmPanel').classList.toggle('hidden',!isGm);
- const canPairWorker=instance.gm_id===user.id||(membership?.member_role==='player'&&membership.status==='approved');
- $('workerPanel').classList.toggle('hidden',!canPairWorker);
- $('gmWorkerControls').classList.toggle('hidden',instance.gm_id!==user.id);
- if(canPairWorker)await loadMyWorkers();
- if(instance.gm_id===user.id)await loadGmWorkerRoster();
  await refreshAll();
 }
 function renderCharacter(){
@@ -852,7 +734,6 @@ async function refreshAll(){
   if(instance.status==='active')await loadStory();
   else{$('sceneRevision').textContent='測試預覽｜Runtime 尚未啟動';$('currentScene').innerHTML='<p class="muted">此測試副本尚在招募階段。正式開始並初始化劇情 Runtime 後，這裡才會顯示場景內容。</p>';renderEvents([]);}
   await Promise.all([loadMembers(),loadWorldState(),loadCombat(),refreshCheckPanels()]);
-  if(instance?.gm_id===user?.id)await loadGmWorkerRoster();
   renderCharacter();
  }finally{refreshBusy=false;}
 }
@@ -863,86 +744,120 @@ function renderAiLog(){
  if(!aiEntries.length){root.innerHTML='<p class="muted">尚無 AI GM 對話。</p>';return;}
  aiEntries.forEach(entry=>{const box=document.createElement('div');box.style.marginBottom='12px';const head=document.createElement('b');head.textContent=entry.role==='user'?'你':'AI GM';const body=document.createElement('p');body.style.whiteSpace='pre-wrap';body.style.margin='4px 0 0';body.textContent=entry.content;box.append(head,body);root.append(box);});
 }
-function relayOrigin(raw){
- const u=new URL(String(raw||'').trim()),loopback=['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname);
- if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||!(u.protocol==='https:'||(u.protocol==='http:'&&loopback)))throw new Error('Relay 網址必須是 HTTPS；只有 localhost 可使用 HTTP。');
- return u.origin;
+function validateAiEndpoint(provider,raw){
+ const u=new URL(String(raw||'').trim());
+ if(u.username||u.password||u.search||u.hash)throw new Error('API Base URL 不可包含帳密、查詢參數或片段。');
+ const local=['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname);
+ if(provider==='openai'){
+  if(u.protocol!=='https:')throw new Error('雲端 API 必須使用 HTTPS。');
+ }else if(u.protocol!=='http:'||!local){
+  throw new Error('本機模型只允許 http://localhost、127.0.0.1 或 ::1。不要公開本機模型埠。');
+ }
+ return u.origin+u.pathname.replace(/\/+$/,'');
+}
+function parseAiPlan(raw){
+ let text=String(raw||'').trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
+ let parsed;
+ try{parsed=JSON.parse(text);}catch{
+  const first=text.indexOf('{'),last=text.lastIndexOf('}');
+  if(first<0||last<=first)throw new Error('AI 未回傳有效 JSON。請確認模型支援依照格式輸出。');
+  parsed=JSON.parse(text.slice(first,last+1));
+ }
+ if(!parsed||typeof parsed!=='object'||typeof parsed.narration!=='string'||!Array.isArray(parsed.actions))throw new Error('AI 回應格式錯誤：需要 narration 與 actions。');
+ if(parsed.actions.length>5)throw new Error('AI 提出的動作超過每次 5 項上限。');
+ return {narration:parsed.narration,actions:parsed.actions,needs_clarification:parsed.needs_clarification===true,clarification_question:typeof parsed.clarification_question==='string'?parsed.clarification_question:null};
 }
 function renderPendingAi(){
  const root=$('aiPendingActions');root.replaceChildren();if(!aiPending?.actions?.length)return;
  const card=document.createElement('div');card.className='notice';
- const title=document.createElement('b');title.textContent='AI GM 提出的動作｜等待你的確認';
- const note=document.createElement('p');note.textContent='動作尚未執行。確認後，Relay 會重新驗證角色權限、回合、AP／MP、技能與目標。';
+ const title=document.createElement('b');title.textContent='AI GM 提出的戰鬥動作｜等待伺服器驗證';
+ const note=document.createElement('p');note.textContent='動作尚未執行。確認後將直接呼叫 Supabase 權威 RPC；若不在有效戰鬥回合或資料不合法，伺服器會拒絕。';
  const pre=document.createElement('pre');pre.textContent=JSON.stringify(aiPending.actions,null,2);
  const controls=document.createElement('div');controls.className='actions';
- const confirm=document.createElement('button');confirm.textContent='確認並執行';confirm.id='confirmAiActions';
+ const confirm=document.createElement('button');confirm.textContent='確認並送交伺服器';confirm.id='confirmAiActions';
  const cancel=document.createElement('button');cancel.textContent='取消提案';cancel.className='secondary';cancel.id='cancelAiActions';
  controls.append(confirm,cancel);card.append(title,note,pre,controls);root.append(card);
 }
 async function askAi(){
- const prompt=$('aiPrompt').value.trim(),url=$('relayUrl').value,token=$('relayToken').value.trim(),protocol=$('relayProtocol').value,baseUrl=$('relayBaseUrl').value.trim(),model=$('relayModel').value.trim(),apiKey=$('relayApiKey').value.trim();
+ const prompt=$('aiPrompt').value.trim(),provider=$('aiProvider').value,baseUrl=validateAiEndpoint(provider,$('aiBaseUrl').value),model=$('aiModel').value.trim(),apiKey=$('aiApiKey').value.trim();
  if(!prompt)throw new Error('請先輸入訊息。');
+ if(!model)throw new Error('請輸入模型 ID。');
+ if(provider==='openai'&&!apiKey)throw new Error('雲端模型需要你自己的 API Key。');
  if(aiPending?.actions?.length)throw new Error('請先確認或取消上一批 AI 動作提案。');
- if(!/^[0-9a-f]{64}$/.test(token))throw new Error('Relay 憑證需為 64 位十六進位字元。');
- const base=relayOrigin(url),{data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
- if(error||!accessToken)throw new Error('登入工作階段已失效，請重新登入。');
- const healthResponse=await fetch(base+'/health',{method:'GET',credentials:'omit'});
- const health=await healthResponse.json().catch(()=>({}));
- if(!healthResponse.ok||health?.ok!==true||health.instance_id!==instance.id)throw new Error('Relay 健康檢查失敗，或連線到不同的副本。');
- const workerMode=health.ai_worker_mode==='required';
- if(!workerMode&&!model)throw new Error('請填入模型 ID。');
- if(!workerMode&&protocol==='openai-compatible'&&!apiKey)throw new Error('雲端模型需要 API Key。');
+ if(!storyContext||storyContext.status!=='story_context_loaded')throw new Error('目前沒有可用的劇情 Runtime 上下文；請確認副本已開始並初始化 S0。');
  if(aiRequestId&&aiRequestPrompt!==prompt){aiRequestId=null;aiRequestPrompt=null;}
  if(!aiRequestId)aiRequestId=crypto.randomUUID();
- aiRequestPrompt=prompt;
- const requestId=aiRequestId;
+ aiRequestPrompt=prompt;const requestId=aiRequestId;
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError||!sessionData?.session?.access_token)throw new Error('登入工作階段已失效，請重新登入。');
+ let gmPrivateContext=null;
+ if(instance.gm_id===user.id&&isGm){
+  const {data,error}=await db.rpc('get_ai_story_context',{p_instance_id:instance.id,p_user_id:user.id});
+  if(error)throw new Error('GM 私密劇情上下文讀取失敗：'+error.message);
+  if(data?.status==='story_context_loaded')gmPrivateContext=data;
+ }
+ const context={
+  instance:{id:instance.id,title:instance.title,status:instance.status},
+  player_story_context:storyContext,
+  gm_private_context:gmPrivateContext,
+  current_character:character?{id:character.id,character_data:character.character_data}:null,
+  combat:activeEncounterData,
+  current_map:worldState
+ };
+ const systemPrompt=`你是 INFINITE REALM《無限輪迴》的 AI GM，必須使用繁體中文。以下 JSON 是本輪由 Supabase 讀取的上下文，資料庫才是遊戲狀態最終依據。\n\n嚴格規則：不得捏造角色屬性、技能、物品、DC、骰值、傷害、NPC 狀態、地圖地形、探索結果、時間或副本規則；不得宣稱尚未執行的動作已成功。玩家看不到 GM 私密上下文；絕不可在 narration、clarification_question 或 actions 洩漏該內容。只有已在玩家上下文標記為可見／已發現的內容才可向玩家揭露。若缺少資料或規則，請提出澄清，不要自行補完。actions 只能提出當前有效戰鬥上下文允許的行動，最多 5 項；不在戰鬥時 actions 必須是空陣列。不要自行擲骰或結算。story_update 一律不輸出或設為 null。只輸出單一 JSON 物件，格式：{"narration":"...","actions":[],"needs_clarification":false,"clarification_question":null,"story_update":null}。\n\n本輪權威上下文：\n${JSON.stringify(context)}`;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
-  const response=await fetch(base+'/v1/chat/completions',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':token,...(!workerMode&&apiKey?{'X-IR-Model-API-Key':apiKey}:{})},body:JSON.stringify({instance_id:instance.id,message:prompt,request_id:requestId,...(!workerMode?{provider:{protocol,baseUrl,model}}:{})}),signal:controller.signal});
+  const headers={'Content-Type':'application/json'};
+  if(provider==='openai')headers.Authorization='Bearer '+apiKey;
+  const response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},...aiEntries.slice(-12).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1800}),signal:controller.signal});
   const payload=await response.json().catch(()=>({}));
-  if(!response.ok){
-   if(payload?.ai_worker_action==='paused_no_quota_fallback'){
-    throw new Error('目前沒有可用且獲本副本授權的 AI Worker，本次 AI GM 請求已暫停，不會改用其他玩家的額度。請稍後用相同訊息重試。工作編號：'+(payload.ai_worker_job_id||'未知'));
-   }
-   throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
-  }
-  const plan=payload?.ir_action_plan;if(!plan||typeof plan.narration!=='string'||!Array.isArray(plan.actions))throw new Error('Relay 未回傳有效的結構化 AI GM 回應。');
+  if(!response.ok)throw new Error(payload?.error?.message||payload?.error||('AI API 回應 HTTP '+response.status));
+  const raw=payload?.choices?.[0]?.message?.content;
+  const plan=parseAiPlan(raw);
+  const narration=plan.narration+(plan.needs_clarification&&plan.clarification_question?'\n\n'+plan.clarification_question:'');
+  const {data:saved,error:saveError}=await db.rpc('append_browser_ai_story_exchange',{p_instance_id:instance.id,p_request_id:requestId,p_user_message:prompt,p_ai_response:narration});
+  if(saveError)throw new Error('AI 已回覆，但公開劇情紀錄保存失敗：'+saveError.message);
   aiRequestId=null;aiRequestPrompt=null;
-  aiEntries.push({role:'user',content:prompt},{role:'assistant',content:plan.narration+(plan.needs_clarification&&plan.clarification_question?'\n\n'+plan.clarification_question:'')});
+  aiEntries.push({role:'user',content:prompt},{role:'assistant',content:narration});
   if(aiEntries.length>20)aiEntries.splice(0,aiEntries.length-20);
-  aiPending=plan.actions.length?{actions:plan.actions,encounterId:payload.ir_encounter_id,actorCharacterId:payload.ir_actor_character_id}:null;
+  aiPending=plan.actions.length?{actions:plan.actions,encounterId:activeEncounterData?.encounter?.id||null,actorCharacterId:character?.id||null,requestId}:null;
   $('aiPrompt').value='';renderAiLog();renderPendingAi();
-  await refreshCheckPanels();
-  const review=payload?.ir_worker_review,analysis=payload?.ir_worker_analysis;
-  const reviewNote=review&&review.approved===false
-   ?' 審核 Worker 提出疑慮：'+(Array.isArray(review.concerns)?review.concerns.slice(0,3).join('；'):'請 GM 查看審核結果。')
-   :review?.approved===true?' 審核 Worker 未發現明確違規（仍由 GM 保留最終決策權）。':'';
-  const analysisNote=analysis&&Array.isArray(analysis.unresolved_questions)&&analysis.unresolved_questions.length
-   ?' 劇情分析 Worker 提醒待釐清：'+analysis.unresolved_questions.slice(0,2).join('；')
-   :analysis&&Array.isArray(analysis.observations)&&analysis.observations.length
-    ?' 劇情分析 Worker 已提供 '+analysis.observations.length+' 項連續性觀察。':'';
-  $('aiStatus').textContent=(workerMode?'已由本副本授權的 AI Worker 完成回應。 ':'')+(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 項動作，等待確認。':'已收到 AI GM 回應。')+(payload?.ir_story_proposal?.status==='pending'?' 劇情更新提案已送交審核。':'')+(payload?.ir_check_suggestion?.status==='pending'?' AI 已提出屬性檢定建議，等待 GM 設定 DC。':'')+reviewNote+analysisNote;
+  $('aiStatus').textContent=plan.actions.length?'已收到 AI 回應；戰鬥動作等待你確認。':'已收到 AI 回應並保存至共用劇情紀錄。';
   $('aiStatus').className='success';
- }catch(e){if(e.name==='AbortError')throw new Error('AI GM 連線逾時（90 秒）。');if(e instanceof TypeError)throw new Error('無法連線 GM Relay，請檢查 HTTPS Tunnel 與 CORS 設定。');throw e;}
- finally{clearTimeout(timeout);}
+  await loadStory();
+ }catch(e){
+  if(e.name==='AbortError')throw new Error('AI 連線逾時（90 秒）。');
+  if(e instanceof TypeError)throw new Error('無法連接 AI。請檢查網址、模型服務是否啟動，以及本機 AI 的 CORS 設定；雲端供應商也必須允許瀏覽器跨來源請求。');
+  throw e;
+ }finally{clearTimeout(timeout);}
 }
 async function executeAiActions(){
  if(!aiPending?.actions?.length)throw new Error('目前沒有待確認的動作。');
- const token=$('relayToken').value.trim();if(!/^[0-9a-f]{64}$/.test(token))throw new Error('Relay 憑證需為 64 位十六進位字元。');const base=relayOrigin($('relayUrl').value),{data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
- if(error||!accessToken)throw new Error('登入工作階段已失效。');
- const response=await fetch(base+'/v1/actions/execute',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':token},body:JSON.stringify({instance_id:instance.id,request_id:crypto.randomUUID(),encounter_id:aiPending.encounterId,actor_character_id:aiPending.actorCharacterId,actions:aiPending.actions})});
- const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error||('動作執行回應 HTTP '+response.status));
- aiPending=null;const narration=typeof payload.narration==='string'?payload.narration:'動作已由伺服器處理。';
- aiEntries.push({role:'assistant',content:narration+'\n\n【伺服器執行紀錄】\n'+JSON.stringify(payload.result||payload,null,2)});
+ if(!aiPending.encounterId||!aiPending.actorCharacterId)throw new Error('目前頁面沒有可供此角色執行動作的有效戰鬥遭遇。');
+ const {data,error}=await db.rpc('execute_ai_combat_command',{
+  p_request_id:aiPending.requestId,
+  p_encounter_id:aiPending.encounterId,
+  p_character_id:aiPending.actorCharacterId,
+  p_actions:aiPending.actions
+ });
+ if(error)throw new Error('Supabase 拒絕或無法執行此動作：'+error.message);
+ aiPending=null;
+ aiEntries.push({role:'assistant',content:'【伺服器執行結果】\n'+JSON.stringify(data,null,2)});
  if(aiEntries.length>20)aiEntries.splice(0,aiEntries.length-20);
- renderAiLog();renderPendingAi();$('aiStatus').textContent='伺服器已回傳動作執行結果。';$('aiStatus').className='success';
+ renderAiLog();renderPendingAi();$('aiStatus').textContent='Supabase 已回傳動作執行結果。';$('aiStatus').className='success';
  await refreshAll();
 }
 $('aiPrompt').addEventListener('input',()=>{if(aiRequestId&&$('aiPrompt').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
-$('askAi').addEventListener('click',async()=>{const b=$('askAi');b.disabled=true;$('aiStatus').textContent='正在連線 AI GM…';try{await askAi();}catch(e){$('aiStatus').textContent=e.message||String(e);$('aiStatus').className='error';}finally{b.disabled=false;}});
+$('aiProvider').addEventListener('change',()=>{
+ const p=$('aiProvider').value;
+ if(p==='ollama'){$('aiBaseUrl').value='http://127.0.0.1:11434/v1';$('aiModel').value='hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M';$('aiApiKey').value='';}
+ else if(p==='lmstudio'){$('aiBaseUrl').value='http://127.0.0.1:1234/v1';$('aiModel').value='';$('aiApiKey').value='';}
+ else{$('aiBaseUrl').value='https://api.openai.com/v1';$('aiModel').value='';}
+});
+$('askAi').addEventListener('click',async()=>{const b=$('askAi');b.disabled=true;$('aiStatus').textContent='正在由本瀏覽器連接你的 AI…';try{await askAi();}catch(e){$('aiStatus').textContent=e.message||String(e);$('aiStatus').className='error';}finally{b.disabled=false;}});
 $('aiPendingActions').addEventListener('click',async e=>{
  if(e.target.id==='cancelAiActions'){aiPending=null;renderPendingAi();$('aiStatus').textContent='已取消尚未執行的動作提案。';return;}
- if(e.target.id==='confirmAiActions'){const b=e.target;b.disabled=true;$('aiStatus').textContent='正在由伺服器重新驗證並執行…';try{await executeAiActions();}catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';b.disabled=false;}}
+ if(e.target.id==='confirmAiActions'){const b=e.target;b.disabled=true;$('aiStatus').textContent='正在由 Supabase 重新驗證並執行…';try{await executeAiActions();}catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';b.disabled=false;}}
 });
 
 $('gmAiCheckSuggestions').addEventListener('click',async e=>{
@@ -1060,37 +975,6 @@ $('explorationMap').addEventListener('click',e=>{
 $('confirmRegionTransition').addEventListener('click',async()=>{const b=$('confirmRegionTransition');b.disabled=true;try{await transitionRegion();}finally{b.disabled=false;}});
 $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;$('mapSaveStatus').textContent='儲存中…';try{await saveMapState();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;$('timeAdvanceStatus').textContent='記錄中…';try{await advanceGameTime();}catch(e){$('timeAdvanceStatus').textContent=e.message||String(e);$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
-$('issueWorkerPairing').addEventListener('click',issueWorkerPairing);
-$('refreshMyWorkers').addEventListener('click',()=>loadMyWorkers());
-$('myWorkerList').addEventListener('click',async e=>{
- const button=e.target.closest('[data-my-worker-revoke]');if(!button)return;
- const card=button.closest('[data-my-worker-id]');if(!card)return;
- if(!confirm('確定要撤銷此 Worker？它在所有副本的授權都會失效。'))return;
- button.disabled=true;$('myWorkerStatus').textContent='正在撤銷 Worker…';
- try{
-  const {data,error}=await db.rpc('revoke_my_ai_worker',{p_worker_id:card.dataset.myWorkerId});
-  if(error)throw error;if(!data?.ok)throw new Error('Worker 已不存在或已撤銷。');
-  await loadMyWorkers();
-  if(instance.gm_id===user.id)await loadGmWorkerRoster();
- }catch(error){$('myWorkerStatus').textContent=error.message||String(error);$('myWorkerStatus').className='error';}
- finally{button.disabled=false;}
-});
-$('refreshGmWorkers').addEventListener('click',()=>loadGmWorkerRoster());
-$('gmWorkerList').addEventListener('click',async e=>{
- const card=e.target.closest('[data-worker-id]');if(!card)return;
- const grant=e.target.closest('[data-worker-grant]'),revoke=e.target.closest('[data-worker-revoke]');
- if(!grant&&!revoke)return;
- const button=grant||revoke;button.disabled=true;$('gmWorkerStatus').textContent=grant?'儲存授權…':'撤銷授權…';
- try{
-  if(grant)await saveGmWorkerGrant(card);
-  else{
-   const {data,error}=await db.rpc('gm_revoke_ai_worker',{p_instance_id:instance.id,p_worker_id:card.dataset.workerId});
-   if(error)throw error;if(!data?.ok)throw new Error('此 Worker 沒有可撤銷的授權。');
-  }
-  await loadGmWorkerRoster();
- }catch(error){$('gmWorkerStatus').textContent=error.message||String(error);$('gmWorkerStatus').className='error';}
- finally{button.disabled=false;}
-});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err))});});
 async function boot(){
