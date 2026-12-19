@@ -28,8 +28,5 @@ jobs:
         run: python scripts/validate_redesign.py --base-ref origin/main
       - name: Validate inline JavaScript
         run: python scripts/validate_html.py index.html
-      - name: Validate browser-direct AI and Supabase story routes
-        run: |
-          node --check <(python -c "import re; s=open('index.html',encoding='utf-8').read(); print('\\n'.join(re.findall(r'<script[^>]*>([\\s\\S]*?)</script>', s, re.I)))")
-          python scripts/validate_html.py index.html
-          python scripts/validate_html.py play.html
+      - name: Validate active-play page JavaScript
+        run: python scripts/validate_html.py play.html
