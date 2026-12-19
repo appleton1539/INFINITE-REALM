@@ -778,10 +778,6 @@ function saveRegionExit(){
  map.locations=locations;writeEditorMap(state,regionEditorKey,map);updateMapEditor(state);
  setText('exitEditorStatus','出口已寫入 JSON；請按下「儲存地圖與探索紀錄」正式保存。');
 }
-function readMapEditorState(){
- let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
- if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('地圖狀態必須是 JSON 物件。');return state;
-}
 function renderEventTriggers(){
  const root=$('eventTriggerList');if(!root)return;let state;try{state=readMapEditorState();}catch(e){root.innerHTML='<p class="error">請先修正地圖 JSON 格式。</p>';return;}
  const rows=Array.isArray(state.region_map?.event_triggers)?state.region_map.event_triggers:[];
