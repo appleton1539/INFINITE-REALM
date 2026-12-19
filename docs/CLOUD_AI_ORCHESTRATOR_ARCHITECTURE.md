@@ -86,7 +86,7 @@ For the first playable test, keep coordination simple: one configured AI resourc
 
 ## 7. Security and acceptance checklist
 
-- [ ] No Relay URL, Relay session token, Node server, or public tunnel is required by the normal play flow.
+- [x] No Relay URL, Relay session token, Node server, or public tunnel is required by the normal play flow.
 - [ ] Local model requests originate from the browser belonging to the resource owner.
 - [ ] Cloud API keys are held only in owner browser memory and never stored in shared database records.
 - [ ] Only providers that support direct browser CORS are offered in direct API mode.
@@ -103,11 +103,11 @@ For the first playable test, keep coordination simple: one configured AI resourc
 
 ## 8. Migration plan
 
-1. Replace Relay URL/token controls in `play.html` with browser-local provider settings and direct provider adapters.
-2. Remove the Worker pairing/heartbeat controls from the ordinary play page; replace them with per-browser resource consent and safe status.
+1. [x] Replace Relay URL/token controls in `play.html` and `index.html` with browser-local provider settings and direct provider adapters.
+2. [x] Remove Worker pairing/heartbeat controls and the obsolete outbound Worker runtime from the normal play path.
 3. Implement a minimal instance-scoped AI task queue using authenticated Supabase operations. Start with one GM-owned AI resource for the first test.
 4. Reuse existing story/action proposal validation and authoritative RPCs; do not rewrite combat, map, time, or story Runtime.
-5. Remove obsolete Relay and outbound Worker runtime code, local setup scripts, secrets examples, and Relay-specific docs/workflows after all references are migrated.
+5. [x] Remove obsolete Relay and outbound Worker runtime code, local setup scripts, secrets examples, Edge Functions, and Relay-specific workflows/docs.
 6. Keep historical Supabase migrations as immutable migration history. Do not delete or rewrite already-applied migrations or drop live tables/functions as part of code cleanup. Add a reviewed deprecation migration only if the live database objects are later proven unused.
 7. Run static, unit, permission, and browser end-to-end checks on this isolated branch. Do not merge, deploy Pages, or change live secrets without explicit approval.
 
@@ -126,9 +126,9 @@ The immediate goal is a playable test instance, not the full multi-AI marketplac
 - [x] Isolated branch `feat/browser-direct-ai` created; production branch and GitHub Pages deployment remain untouched.
 - [x] Replaced the active-play page's Relay URL/token form with browser-direct Ollama / LM Studio / OpenAI-compatible settings.
 - [x] Added migration files for authenticated story exchange persistence and GM-only browser RPCs (preview context, Runtime start, state save, finish, and story proposal creation).
-- [ ] The main lobby (`index.html`) still contains legacy Relay setup, credential management, and start-preflight call sites. These must be migrated before the old Relay runtime can be deleted safely.
-- [ ] Remove obsolete Relay / outbound Worker source folders, Edge Functions, workflow, and setup documentation after all remaining call sites are replaced.
+- [x] The main lobby (`index.html`) now uses browser-direct AI calls and authenticated Supabase RPCs for story preview, Runtime, chat, and proposal review.
+- [x] Removed the obsolete Relay / outbound Worker source folders, Edge Functions, workflow, and setup documentation. Historical database migrations remain for auditability; no live database cleanup has been performed.
 - [ ] Apply the new database migrations only after SQL review and explicit deployment approval; they have not been applied to the live Supabase project.
 - [ ] Run authenticated browser tests for the GM and player views, local Ollama CORS, direct cloud provider CORS, shared story persistence, combat action RPCs, and private-context isolation.
 
-Do not use the old Relay quickstart or attempt to start a test instance from the public production site during this migration. The public site remains unchanged.
+Do not attempt to start a test instance from the public production site. This isolated branch is not merged or deployed; browser CORS and live Supabase end-to-end tests remain outstanding.
