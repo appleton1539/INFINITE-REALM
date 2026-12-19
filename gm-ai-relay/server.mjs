@@ -247,7 +247,7 @@ function resolveRequestModel(config, provider, apiKey) {
   };
 }
 
-async function runAiWorkerJob(config, identity, messages, requestId, contextScope) {
+export async function runAiWorkerJob(config, identity, messages, requestId, contextScope) {
   if (!config.serviceRoleKey) {
     throw Object.assign(new Error("AI Worker mode requires a server-side Supabase secret"), { status: 503 });
   }
