@@ -243,4 +243,7 @@ At the time this contract was added:
 - PR #20 remains open and unmerged.
 - This branch is based on the inspected PR #20 head.
 - No production website, Supabase schema, Edge Function deployment, or provider secret has been changed.
-- The next implementation task is the cloud Edge Function skeleton and isolated tests, followed by context/auth integration.
+- Added `supabase/functions/ai-gm/index.ts` as an authenticated bootstrap: JWT verification via Supabase Auth, strict CORS allowlist, 64 KiB request cap, no-store/security headers, safe provider-configuration status, and explicit 501 responses for routes whose membership/context/authority adapters are not yet implemented. It is intentionally not a usable game endpoint yet.
+- Added `[functions.ai-gm] verify_jwt = true` to `supabase/config.toml`; the existing Worker function keeps its custom bearer verification.
+- Extended the AI Worker CI workflow to type-check the new Edge Function and run on the isolated branch.
+- The next implementation task is exact instance-role authorization and authoritative context assembly, followed by provider adapter and integration tests.
