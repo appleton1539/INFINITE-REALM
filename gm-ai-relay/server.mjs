@@ -349,6 +349,20 @@ function parseWorkerReview(raw) {
   return review;
 }
 
+function parseWorkerAnalysis(raw) {
+  let analysis;
+  try { analysis = JSON.parse(raw); }
+  catch { return null; }
+  if (!analysis || typeof analysis !== "object" || Array.isArray(analysis) ||
+      Object.keys(analysis).sort().join("|") !== "observations|rationale|unresolved_questions" ||
+      !Array.isArray(analysis.observations) || analysis.observations.length > 8 ||
+      !Array.isArray(analysis.unresolved_questions) || analysis.unresolved_questions.length > 8 ||
+      [...analysis.observations, ...analysis.unresolved_questions].some(item =>
+        typeof item !== "string" || !item.trim() || item.length > 500) ||
+      typeof analysis.rationale !== "string" || analysis.rationale.length > 1200) return null;
+  return analysis;
+}
+
 async function getAiStoryPreviewContext(config, identity) {
   if (!config.serviceRoleKey) {
     throw Object.assign(new Error("Story service is not configured on the Relay host"), { status: 503 });
@@ -1133,9 +1147,11 @@ export function createRelayServer(config) {
       }
       const plan = parseAndValidateActionPlan(answer.trim(), contextResult.context, contextResult.status, identity, storyResult.context);
       let workerReview = null;
+      let workerAnalysis = null;
       if (config.aiWorkerMode === "required" && identity.memberRole === "gm") {
         try {
           const availableRoles = await getAvailableWorkerRoles(config, "gm_private");
+          const optionalTasks = [];
           if (availableRoles.has("reviewer")) {
             const reviewMessages = [
               {
@@ -1146,15 +1162,36 @@ export function createRelayServer(config) {
               { role: "assistant", content: answer },
               { role: "user", content: "請審查上述主 AI GM 候選輸出，只檢查規則一致性、權威上下文依據、行動 schema 與是否洩漏 GM 私密資料。不要重寫敘事或執行任何動作。" },
             ];
-            const reviewResult = await runAiWorkerJob(
-              config, identity, reviewMessages, requestId + "-review", "gm_private",
-              { role: "reviewer", jobType: "review", waitMs: Math.min(8000, config.workerWaitMs), recordPause: false }
+            optionalTasks.push(
+              runAiWorkerJob(config, identity, reviewMessages, requestId + "-review", "gm_private",
+                { role: "reviewer", jobType: "review", waitMs: Math.min(8000, config.workerWaitMs), recordPause: false })
+                .then(result => ({ kind: "review", value: parseWorkerReview(result.output.content.trim()) }))
             );
-            workerReview = parseWorkerReview(reviewResult.output.content.trim());
+          }
+          if (availableRoles.has("story_analyst")) {
+            const analysisMessages = [
+              {
+                role: "system",
+                content: "你是 INFINITE REALM 的劇情連續性分析 Worker。只根據本輪權威上下文與主 AI GM 候選回應，指出已知狀態、線索前置條件、NPC 狀態或目標進度是否存在明確矛盾。不可補造劇情、不可推測隱藏真相、不可提出直接修改遊戲狀態的命令。只回傳 JSON：{\"observations\":[string],\"unresolved_questions\":[string],\"rationale\":string}。資訊不足時列為 unresolved_questions，不要猜測。"
+              },
+              ...messages,
+              { role: "assistant", content: answer },
+              { role: "user", content: "請分析主 AI GM 本輪回應與目前劇情狀態的一致性，只提出可供 GM 參考的觀察及待釐清問題，不要改寫敘事或執行任何動作。" },
+            ];
+            optionalTasks.push(
+              runAiWorkerJob(config, identity, analysisMessages, requestId + "-analysis", "gm_private",
+                { role: "story_analyst", jobType: "story_analysis", waitMs: Math.min(8000, config.workerWaitMs), recordPause: false })
+                .then(result => ({ kind: "analysis", value: parseWorkerAnalysis(result.output.content.trim()) }))
+            );
+          }
+          const optionalResults = await Promise.allSettled(optionalTasks);
+          for (const result of optionalResults) {
+            if (result.status !== "fulfilled" || !result.value.value) continue;
+            if (result.value.kind === "review") workerReview = result.value.value;
+            if (result.value.kind === "analysis") workerAnalysis = result.value.value;
           }
         } catch {
-          // Optional reviewer failure never blocks the authoritative GM flow.
-          workerReview = null;
+          // Optional specialist failure never blocks the authoritative GM flow.
         }
       }
       let storyProposal = null;
@@ -1185,6 +1222,7 @@ export function createRelayServer(config) {
         ir_context_status: contextResult.status,
         ir_ai_worker_job_id: workerJobId,
         ...(identity.memberRole === "gm" && workerReview ? { ir_worker_review: workerReview } : {}),
+        ...(identity.memberRole === "gm" && workerAnalysis ? { ir_worker_analysis: workerAnalysis } : {}),
       }, cors);
     } catch (error) {
       const status = error?.status || (error?.name === "AbortError" ? 504 : 502);
