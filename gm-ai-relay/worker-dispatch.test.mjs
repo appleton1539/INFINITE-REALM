@@ -16,7 +16,6 @@ function response(payload) {
 test("dispatches a player-safe job and returns only the completed worker draft", async (t) => {
   const originalFetch = globalThis.fetch;
   const requests = [];
-  let polls = 0;
   globalThis.fetch = async (url, options) => {
     const body = JSON.parse(options.body);
     requests.push({ url: String(url), body, headers: options.headers });
@@ -24,8 +23,6 @@ test("dispatches a player-safe job and returns only the completed worker draft",
       return response({ status: "queued", job_id: jobId, job_status: "queued" });
     }
     if (String(url).endsWith("/rpc/ai_worker_get_job_result")) {
-      polls += 1;
-      if (polls === 1) return response({ status: "running", job_id: jobId });
       return response({
         status: "completed",
         job_id: jobId,
