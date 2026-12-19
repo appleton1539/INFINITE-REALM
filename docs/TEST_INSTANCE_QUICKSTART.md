@@ -43,16 +43,16 @@ Cloud providers may be offered only when they support direct browser CORS. A clo
 ## Intended website sequence
 
 1. Sign in as the GM of the existing developer test instance.
-2. Open the existing recruiting instance preview.
-3. Select the local Ollama provider and verify its connection from the browser.
-4. Run the GM story/script preflight using the GM's authenticated Supabase session and existing GM-only database permissions.
+2. Open the existing recruiting instance in the main lobby.
+3. In the instance's browser-direct AI panel, select Ollama, confirm Base URL and model ID, then click enable.
+4. Run the GM story/script preflight. The GM browser calls Ollama directly; Supabase returns the GM-only script context only to the authenticated GM.
 5. Start the instance only through the explicit GM start action after preflight succeeds.
-6. Confirm S0 Runtime is ready and send a simple observation action.
-7. Verify the response is stored in the shared instance story history and that another participant sees the same result.
+6. Confirm S0 Runtime is ready. During play, each participant configures their own browser AI and calls it directly.
+7. Verify the response is stored in the shared instance story history. Other authorized participants read the same public exchange from Supabase.
 
 ## Current migration status
 
-This document describes the selected target architecture, not a claim that the front-end migration is already complete. The current `play.html` still contains Relay URL/token and Worker UI/code on the source branch until the migration commits replace them. Do not attempt the old Relay setup while the browser-direct implementation is being completed.
+The lobby and active-play pages now use browser-direct provider calls and Supabase RPCs; Relay URL/token controls, session issuance/revocation UI, local Relay servers, and outbound Worker runtime source have been removed from this branch. The Supabase migration files for browser-direct chat persistence and authenticated GM story operations are committed but have not been applied to the live project. Legacy Relay/Worker database migrations remain as historical migration records and have not been dropped from the live database. This branch has not been merged or deployed to GitHub Pages. Browser-to-Ollama CORS and multi-user end-to-end behavior still require live testing.
 
 ## Safety rules
 
