@@ -1524,14 +1524,14 @@ async function loadMyWallet(){
 }
 let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[];
 // User-supplied AI keys are memory-only; never persist them or send them to Supabase.
-const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map(),irRoomRelaySettings=new Map(),irRoomAiChatLogs=new Map(),irRoomAiContextStatuses=new Map(),irRoomPendingActions=new Map();
+const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map(),irRoomAiChatLogs=new Map(),irRoomAiContextStatuses=new Map(),irRoomPendingActions=new Map();
 let irTrainingAiKey='',irTrainingAiMode=false;
 let irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};
 function irNormalizeProviderSettings(value={}){
- const protocols=['openai-compatible','anthropic','gemini','custom','ollama-local','lmstudio-local'];
- const protocol=protocols.includes(value.protocol)?value.protocol:'openai-compatible';
- const defaults={'ollama-local':'http://localhost:11434/v1','lmstudio-local':'http://localhost:1234/v1'};
- return {protocol,baseUrl:String(value.baseUrl||defaults[protocol]||'').trim(),model:String(value.model||'').trim()};
+ const protocols=['openai-compatible','ollama-local','lmstudio-local'];
+ const protocol=protocols.includes(value.protocol)?value.protocol:'ollama-local';
+ const defaults={'ollama-local':'http://127.0.0.1:11434/v1','lmstudio-local':'http://localhost:1234/v1'};
+ return {protocol,baseUrl:String(value.baseUrl||defaults[protocol]||'').trim(),model:String(value.model||(protocol==='ollama-local'?'hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M':'')).trim()};
 }
 function irProviderNeedsKey(settings){return !['ollama-local','lmstudio-local'].includes(settings?.protocol);}
 function irProviderLabel(protocol){return protocol==='ollama-local'?'Ollama 本地模型':protocol==='lmstudio-local'?'LM Studio 本地模型':protocol==='anthropic'?'Anthropic Messages':protocol==='gemini'?'Google Gemini':protocol==='custom'?'自訂協定':'OpenAI 相容 API';}
@@ -1564,112 +1564,17 @@ async function irCallLocalModel(settings,messages){
  }finally{clearTimeout(timeout);}
 }
 window.irAIKeys={
- setRoomRelay(id,settings){if(!id)return false;irRoomRelaySettings.set(id,{baseUrl:String(settings?.baseUrl||'').trim(),token:String(settings?.token||'').trim()});return true;},
- getRoomRelay(id){return {...(irRoomRelaySettings.get(id)||{baseUrl:'',token:''})};},
  getRoomContextStatus(id){return irRoomAiContextStatuses.get(id)||'unknown';},
- async previewRoomStory(id){
-  const settings=irRoomRelaySettings.get(id)||{};
-  if(!settings.baseUrl||!settings.token)throw new Error('請先填入 GM Relay HTTPS 網址與 GM 自己的個人 Relay 憑證。');
-  if(!/^[0-9a-f]{64}$/.test(settings.token))throw new Error('GM Relay 憑證格式不正確（需 64 位十六進位字元）。');
-  const provider=irAiRoomProviders.get(id)||irNormalizeProviderSettings();
-  if(!['openai-compatible','ollama-local','lmstudio-local'].includes(provider.protocol))throw new Error('目前共用 Relay 僅支援 OpenAI-compatible 雲端 API 或 GM 主機本地模型；請調整 Provider 協定。');
-  const apiKey=irAiRoomKeys.get(id)||'';
-  if(provider.protocol==='openai-compatible'&&!apiKey)throw new Error('請先輸入雲端 AI API Key。');
-  const {data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
-  if(error||!accessToken)throw new Error('請先登入帳號。');
-  const response=await fetch(irNormalizeRelayUrl(settings.baseUrl)+'/v1/story/preview',{
-   method:'POST',credentials:'omit',
-   headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token,...(apiKey?{'X-IR-Model-API-Key':apiKey}:{})},
-   body:JSON.stringify({provider:{protocol:provider.protocol,baseUrl:provider.baseUrl,model:provider.model}})
-  });
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
-  if(payload?.script_context_loaded!==true||payload?.model_preflight!=='passed')throw new Error('AI 尚未成功確認劇本內容。');
-  return payload;
- },
- async askRoom(id,prompt){
-  if(irRoomPendingActions.has(id))throw new Error('請先確認或取消上一批 AI 動作提案，再傳送新訊息。');
-  const userText=String(prompt||'').trim();if(!userText)throw new Error('請先輸入要傳給共用 GM 的內容。');
-  const settings=irRoomRelaySettings.get(id)||{};
-  if(!settings.baseUrl||!settings.token)throw new Error('請輸入 GM Relay HTTPS 網址與個人憑證。');
-  if(!/^[0-9a-f]{64}$/.test(settings.token))throw new Error('個人 Relay 憑證格式不正確（需 64 位十六進位字元）。');
-  const base=irNormalizeRelayUrl(settings.baseUrl);
-  const {data,error}=await db.auth.getSession();
-  const accessToken=data?.session?.access_token;
-  if(error||!accessToken)throw new Error('請先登入帳號，再使用共用 AI GM。');
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
-  try{
-   const provider=irAiRoomProviders.get(id)||irNormalizeProviderSettings();
-  if(!['openai-compatible','ollama-local','lmstudio-local'].includes(provider.protocol))throw new Error('共用 Relay 目前僅支援 OpenAI-compatible 雲端 API 或 GM 主機本地模型。');
-  const apiKey=irAiRoomKeys.get(id)||'';
-  if(provider.protocol==='openai-compatible'&&!apiKey)throw new Error('請先輸入雲端 AI API Key。');
-  const response=await fetch(base+'/v1/chat/completions',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token,...(apiKey?{'X-IR-Model-API-Key':apiKey}:{})},body:JSON.stringify({instance_id:id,message:userText,provider:{protocol:provider.protocol,baseUrl:provider.baseUrl,model:provider.model}}),signal:controller.signal});
-   const payload=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
-   irRoomAiContextStatuses.set(id,String(payload?.ir_context_status||'unknown'));
-   const plan=payload?.ir_action_plan;
-   if(!plan||typeof plan.narration!=='string'||!Array.isArray(plan.actions))throw new Error('共用 AI GM 未回傳有效的結構化回應。');
-   plan.storyProposalPending=payload?.ir_story_proposal?.status==='pending';
-   const log=irRoomAiChatLogs.get(id)||[];
-   log.push({role:'user',content:userText},{role:'assistant',content:plan.narration+(plan.needs_clarification&&plan.clarification_question?'\n\n'+plan.clarification_question:'')});
-   if(log.length>20)log.splice(0,log.length-20);
-   irRoomAiChatLogs.set(id,log);
-   if(plan.actions.length){
-    irRoomPendingActions.set(id,{actions:plan.actions,encounterId:payload.ir_encounter_id,actorCharacterId:payload.ir_actor_character_id,requestId:null});
-   }else irRoomPendingActions.delete(id);
-   return plan;
-  }catch(error){
-   if(error?.name==='AbortError')throw new Error('共用 AI GM 連線逾時（90 秒）。');
-   if(error instanceof TypeError)throw new Error('無法連線 Relay。請確認 GM 主機服務與 HTTPS Tunnel 已啟動，並檢查來源設定。');
-   throw error;
-  }finally{clearTimeout(timeout);}
- },
- async executeRoomActions(id){
-  const pending=irRoomPendingActions.get(id);
-  if(!pending||!pending.actions?.length)throw new Error('目前沒有待確認的 AI 動作。');
-  const settings=irRoomRelaySettings.get(id)||{};
-  const base=irNormalizeRelayUrl(settings.baseUrl);
-  const {data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
-  if(error||!accessToken)throw new Error('請先登入帳號。');
-  if(!pending.requestId)pending.requestId=crypto.randomUUID();
-  const response=await fetch(base+'/v1/actions/execute',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token},body:JSON.stringify({instance_id:id,request_id:pending.requestId,encounter_id:pending.encounterId,actor_character_id:pending.actorCharacterId,actions:pending.actions})});
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
-  irRoomPendingActions.delete(id);
-  const log=irRoomAiChatLogs.get(id)||[];
-  const executionNarration=typeof payload.narration==='string'&&payload.narration.trim()?payload.narration.trim():'【AI GM 暫時無法敘述執行結果】';
-  log.push({role:'assistant',content:executionNarration+'\n\n【權威執行紀錄】\n'+JSON.stringify(payload.result||payload,null,2)});
-  if(log.length>20)log.splice(0,log.length-20);
-  irRoomAiChatLogs.set(id,log);
-  return payload.result||payload;
- },
- async issueRoomRelaySession(id,userId,expiresHours=24,sessionRole='gm'){
-  const {data,error}=await db.rpc('issue_ai_relay_session_as',{p_instance_id:id,p_user_id:userId,p_session_role:sessionRole,p_expires_hours:expiresHours});
-  if(error)throw new Error(error.message||'核發個人 Relay 憑證失敗。');
-  if(!data?.ok||!data?.token||!data?.session_id)throw new Error('資料庫未回傳有效的 Relay Session。');
-  return data;
- },
- async revokeRoomRelaySession(id,sessionId){
-  const {data,error}=await db.rpc('revoke_ai_relay_session',{p_instance_id:id,p_session_id:sessionId});
-  if(error)throw new Error(error.message||'撤銷 Relay 憑證失敗。');
-  return data;
- },
- async resetRoomConversation(id){
-  const settings=irRoomRelaySettings.get(id)||{};
-  if(!settings.baseUrl||!settings.token)throw new Error('請先設定 Relay 網址與連線權杖。');
-  const base=irNormalizeRelayUrl(settings.baseUrl);
-  const {data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
-  if(error||!accessToken)throw new Error('請先登入帳號。');
-  const response=await fetch(base+'/v1/session/reset',{method:'POST',credentials:'omit',headers:{'Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':settings.token}});
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
-  irRoomAiChatLogs.delete(id);irRoomPendingActions.delete(id);return true;
- },
- setRoomKey(id,key){if(!id)return false;const value=String(key||'').trim();if(value)irAiRoomKeys.set(id,value);else irAiRoomKeys.delete(id);return Boolean(value);},
- setRoomProvider(id,settings){if(!id)return false;irAiRoomProviders.set(id,irNormalizeProviderSettings(settings));return true;},
- getRoomProvider(id){return {...(irAiRoomProviders.get(id)||irNormalizeProviderSettings())};},
- enableRoom(id){const provider=irAiRoomProviders.get(id)||irNormalizeProviderSettings();if(irProviderNeedsKey(provider)&&!irAiRoomKeys.has(id))return false;irAiRoomModes.add(id);return true;},
- disableRoom(id){irAiRoomModes.delete(id);irAiRoomKeys.delete(id);irAiRoomProviders.delete(id);irRoomRelaySettings.delete(id);irRoomAiChatLogs.delete(id);irRoomAiContextStatuses.delete(id);irRoomPendingActions.delete(id);document.querySelector('[data-ai-room-action-proposals="'+CSS.escape(id)+'"]')?.replaceChildren();document.querySelectorAll('[data-ai-room-relay-url="'+CSS.escape(id)+'"],[data-ai-room-relay-token="'+CSS.escape(id)+'"],[data-ai-room-prompt="'+CSS.escape(id)+'"]').forEach(input=>input.value='');return true;},
+ async callModel(id,messages){const p=irAiRoomProviders.get(id)||irNormalizeProviderSettings(),key=irAiRoomKeys.get(id)||'';if(!irAiRoomModes.has(id))throw new Error('請先啟用此瀏覽器 AI。');if(irProviderNeedsKey(p)&&!key)throw new Error('請輸入自己的 API Key。');if(!p.model)throw new Error('請填入模型 ID。');const base=String(p.baseUrl||'').trim().replace(/\\/+$/,'');let u;try{u=new URL(base)}catch{throw new Error('Base URL 格式錯誤。')}const local=['ollama-local','lmstudio-local'].includes(p.protocol);if(local&&!['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname))throw new Error('本機 AI 只允許 localhost。');if(!local&&u.protocol!=='https:')throw new Error('雲端 API 必須使用 HTTPS。');const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);try{const r=await fetch(base+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({model:p.model,messages,stream:false,temperature:.35,max_tokens:1800}),signal:c.signal});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.error||('HTTP '+r.status));const s=d?.choices?.[0]?.message?.content;if(typeof s!=='string'||!s.trim())throw new Error('AI 沒有回傳文字。');return s.trim()}catch(e){if(e.name==='AbortError')throw new Error('AI 連線逾時。');if(e instanceof TypeError)throw new Error('瀏覽器無法連線 AI；檢查 CORS 與本機網路存取權限。');throw e}finally{clearTimeout(t)}},
+ async previewRoomStory(id){const {data:c,error}=await db.rpc('get_gm_browser_story_preview_context',{p_instance_id:id});if(error)throw error;if(c?.status!=='script_context_loaded'||!c.scenario||!c.gm_context)throw new Error('劇本／GM 私密上下文讀取失敗。');const raw=await this.callModel(id,[{role:'system',content:'只輸出 JSON：{"ready":true,"title":"...","version_label":"...","scene_keys":["S0"]}。不要輸出劇本內容。'},{role:'user',content:JSON.stringify({scenario:c.scenario,gm_context:c.gm_context})}]);let x;try{x=JSON.parse(raw.replace(/^\\x60{3}(?:json)?\\s*/i,'').replace(/\\s*\\x60{3}$/,''))}catch{throw new Error('AI 預檢 JSON 格式錯誤。')}const keys=c.scenario.scene_keys||[];if(x.ready!==true||x.title!==c.scenario.title||x.version_label!==c.scenario.version_label||JSON.stringify(x.scene_keys)!==JSON.stringify(keys))throw new Error('AI 未正確確認劇本版本／場景。');return {script_context_loaded:true,model_preflight:'passed',scenario:{title:c.scenario.title,version_label:c.scenario.version_label,scene_keys:keys}}},
+ async askRoom(id,prompt){const text=String(prompt||'').trim();if(!text)throw new Error('請輸入訊息。');if(irRoomPendingActions.has(id))throw new Error('請先處理上一批動作提案。');const {data:a,error:ae}=await db.auth.getSession();if(ae||!a?.session?.user)throw new Error('請先登入。');const uid=a.session.user.id;const [{data:i,error:ie},{data:pc,error:pe}]=await Promise.all([db.from('instances').select('id,title,gm_id,status').eq('id',id).single(),db.rpc('get_player_instance_story_context',{p_instance_id:id})]);if(ie)throw ie;if(pe)throw pe;if(i.status!=='active'||pc?.status!=='story_context_loaded')throw new Error('副本未開始或 Runtime 未初始化。');let gm=null;if(i.gm_id===uid){const {data,error}=await db.rpc('get_ai_story_context',{p_instance_id:id,p_user_id:uid});if(error)throw error;if(data?.status==='story_context_loaded')gm=data}const {data:m}=await db.from('instance_members').select('character_id').eq('instance_id',id).eq('user_id',uid).eq('member_role','player').in('status',['approved','active','joined']).maybeSingle();const {data:en}=await db.from('combat_encounters').select('id,title,round_number,active_turn_index,grid_cell_meters').eq('instance_id',id).eq('status','active').limit(1);let combat=null,actor=m?.character_id||null;if(en?.length&&actor){const {data,error}=await db.rpc('get_ai_combat_context',{p_encounter_id:en[0].id,p_character_id:actor});if(!error&&data?.encounter&&data?.actor)combat=data}const ctx={instance:{id,title:i.title},player_story_context:pc,gm_private_context:gm,combat};const sys='你是 INFINITE REALM AI GM。只依據 Supabase 上下文回答，不可捏造規則、數值、物品、骰值、NPC 或地圖；不可洩漏 GM 私密資料。無戰鬥上下文時 actions 必須為空。不得自行擲骰或結算。只輸出 JSON：{"narration":"...","actions":[],"needs_clarification":false,"clarification_question":null,"story_update":null}。上下文：'+JSON.stringify(ctx);const log=irRoomAiChatLogs.get(id)||[],raw=await this.callModel(id,[{role:'system',content:sys},...log.slice(-10),{role:'user',content:text}]);let p;try{p=JSON.parse(raw.replace(/^\\x60{3}(?:json)?\\s*/i,'').replace(/\\s*\\x60{3}$/,''))}catch{throw new Error('AI GM 回應不是有效 JSON。')}if(typeof p.narration!=='string'||!Array.isArray(p.actions)||p.actions.length>5)throw new Error('AI GM 回應格式錯誤。');const narration=p.narration+(p.needs_clarification&&p.clarification_question?'\\n'+p.clarification_question:''),requestId=crypto.randomUUID(),{error:se}=await db.rpc('append_browser_ai_story_exchange',{p_instance_id:id,p_request_id:requestId,p_user_message:text,p_ai_response:narration});if(se)throw se;let storyProposalPending=false;if(p.story_update&&gm?.runtime?.revision!==undefined){const {data,error}=await db.rpc('gm_create_ai_story_proposal',{p_instance_id:id,p_base_revision:gm.runtime.revision,p_proposal:p.story_update});storyProposalPending=!error&&data?.status==='pending'}log.push({role:'user',content:text},{role:'assistant',content:narration});irRoomAiChatLogs.set(id,log.slice(-20));irRoomAiContextStatuses.set(id,combat?'combat_context_loaded':'story_context_loaded');if(p.actions.length)irRoomPendingActions.set(id,{actions:p.actions,encounterId:combat?.encounter?.id||null,actorCharacterId:actor,requestId});return {...p,storyProposalPending}},
+ async executeRoomActions(id){const p=irRoomPendingActions.get(id);if(!p?.actions?.length||!p.encounterId||!p.actorCharacterId)throw new Error('沒有有效戰鬥動作提案。');const {data,error}=await db.rpc('execute_ai_combat_command',{p_request_id:p.requestId,p_encounter_id:p.encounterId,p_character_id:p.actorCharacterId,p_actions:p.actions});if(error)throw error;irRoomPendingActions.delete(id);return data},
+ async resetRoomConversation(id){irRoomAiChatLogs.delete(id);irRoomPendingActions.delete(id);return true},
+ setRoomKey(id,k){const v=String(k||'').trim();if(v)irAiRoomKeys.set(id,v);else irAiRoomKeys.delete(id);return !!v},
+ setRoomProvider(id,p){irAiRoomProviders.set(id,irNormalizeProviderSettings(p));return true},
+ getRoomProvider(id){return {...(irAiRoomProviders.get(id)||irNormalizeProviderSettings())}},
+ enableRoom(id){const p=irAiRoomProviders.get(id)||irNormalizeProviderSettings();if(irProviderNeedsKey(p)&&!irAiRoomKeys.has(id))return false;irAiRoomModes.add(id);return true},
+ disableRoom(id){irAiRoomModes.delete(id);irAiRoomKeys.delete(id);irAiRoomProviders.delete(id);irRoomAiChatLogs.delete(id);irRoomAiContextStatuses.delete(id);irRoomPendingActions.delete(id);document.querySelector('[data-ai-room-action-proposals="'+CSS.escape(id)+'"]')?.replaceChildren();return true},
  setTrainingKey(key){irTrainingAiKey=String(key||'').trim();return Boolean(irTrainingAiKey);},
  setTrainingProvider(settings){irTrainingAiProvider=irNormalizeProviderSettings(settings);return true;},
  getTrainingProvider(){return {...irTrainingAiProvider};},
