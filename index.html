@@ -1671,9 +1671,9 @@ function irRenderRoomAiChat(id){
  const actions=document.createElement('div');actions.className='actions';actions.append(button,cancel);
  card.append(title,note,pre,actions);proposalRoot.appendChild(card);
 }
-async function irStoryRpcRequest(instanceId,path,body={}){let data,error;if(path==='/v1/story/status'){({data,error}=await db.rpc('get_ai_story_context',{p_instance_id:instanceId,p_user_id:currentUser.id}));if(!error&&data?.status==='story_context_loaded')return {scenario:data.scenario,story_runtime:data.runtime};if(!error)throw new Error('Runtime 尚未初始化。')}else if(path==='/v1/story/initialize')({data,error}=await db.rpc('gm_start_ai_story_runtime',{p_instance_id:instanceId}));else if(path==='/v1/story/state')({data,error}=await db.rpc('gm_save_ai_story_state',{p_instance_id:instanceId,p_current_scene_key:body.current_scene_key,p_story_state:body.story_state,p_expected_revision:body.expected_revision}));else if(path==='/v1/story/finish')({data,error}=await db.rpc('gm_finish_developer_test_instance',{p_instance_id:instanceId,p_outcome:body.outcome,p_summary:body.summary||''}));else if(path==='/v1/story/proposals'){if(body.action==='list')({data,error}=await db.rpc('get_gm_ai_story_proposals',{p_instance_id:instanceId}));else ({data,error}=await db.rpc('review_gm_ai_story_proposal',{p_instance_id:instanceId,p_proposal_id:body.proposal_id,p_decision:body.action,p_expected_revision:body.expected_revision,p_review_note:body.note||''}))}else throw new Error('未知劇情操作。');if(error)throw error;if(path==='/v1/story/initialize'||path==='/v1/story/state')return {story_runtime:data};if(path==='/v1/story/finish')return {test_result:data};if(path==='/v1/story/proposals'&&body.action!=='list')return {review:data};return data}
+async function irStoryRpcRequest(instanceId,path,body={}){let data,error;if(path==='status'){({data,error}=await db.rpc('get_ai_story_context',{p_instance_id:instanceId,p_user_id:currentUser.id}));if(!error&&data?.status==='story_context_loaded')return {scenario:data.scenario,story_runtime:data.runtime};if(!error)throw new Error('Runtime 尚未初始化。')}else if(path==='initialize')({data,error}=await db.rpc('gm_start_ai_story_runtime',{p_instance_id:instanceId}));else if(path==='state')({data,error}=await db.rpc('gm_save_ai_story_state',{p_instance_id:instanceId,p_current_scene_key:body.current_scene_key,p_story_state:body.story_state,p_expected_revision:body.expected_revision}));else if(path==='finish')({data,error}=await db.rpc('gm_finish_developer_test_instance',{p_instance_id:instanceId,p_outcome:body.outcome,p_summary:body.summary||''}));else if(path==='proposals'){if(body.action==='list')({data,error}=await db.rpc('get_gm_ai_story_proposals',{p_instance_id:instanceId}));else ({data,error}=await db.rpc('review_gm_ai_story_proposal',{p_instance_id:instanceId,p_proposal_id:body.proposal_id,p_decision:body.action,p_expected_revision:body.expected_revision,p_review_note:body.note||''}))}else throw new Error('未知劇情操作。');if(error)throw error;if(path==='initialize'||path==='state')return {story_runtime:data};if(path==='finish')return {test_result:data};if(path==='proposals'&&body.action!=='list')return {review:data};return data}
 async function irLoadStoryRuntime(instanceId,root){
- const payload=await irStoryRpcRequest(instanceId,'/v1/story/status',{});
+ const payload=await irStoryRpcRequest(instanceId,'status',{});
  const runtime=payload.story_runtime||{};
  const scene=root?.querySelector('[data-ai-room-story-scene="'+CSS.escape(instanceId)+'"]');
  const revision=root?.querySelector('[data-ai-room-story-revision="'+CSS.escape(instanceId)+'"]');
@@ -1686,7 +1686,7 @@ async function irLoadStoryRuntime(instanceId,root){
  return runtime;
 }
 async function irLoadStoryProposals(instanceId,root){
- const result=await irStoryRpcRequest(instanceId,'/v1/story/proposals',{action:'list'});
+ const result=await irStoryRpcRequest(instanceId,'proposals',{action:'list'});
  const target=root?.querySelector('[data-ai-room-story-proposals="'+CSS.escape(instanceId)+'"]');
  if(!target)return;
  target.replaceChildren();
@@ -1779,7 +1779,7 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
   try{
    const action=approveStoryProposal?'approve':'reject';
    const proposalId=button.dataset.aiStoryProposalApprove||button.dataset.aiStoryProposalReject;
-   const result=await irStoryRpcRequest(id,'/v1/story/proposals',{action,proposal_id:proposalId,expected_revision:revision,note});
+   const result=await irStoryRpcRequest(id,'proposals',{action,proposal_id:proposalId,expected_revision:revision,note});
    if(status)status.textContent=action==='approve'?(result.review?.status==='approved'?'提案已核准並套用。':'提案未套用：'+(result.review?.status||'狀態不明')):'提案已拒絕，劇情狀態未變更。';
    if(action==='approve'&&result.review?.status==='approved')await irLoadStoryRuntime(id,root);
    await irLoadStoryProposals(id,root);
@@ -1805,7 +1805,7 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
   if(!Number.isInteger(revision)||revision<0){if(status)status.textContent='Revision 不正確，請先重新讀取狀態。';return;}
   saveStory.disabled=true;if(status)status.textContent='正在以 Revision '+revision+' 保存劇情狀態…';
   try{
-   const payload=await irStoryRpcRequest(id,'/v1/story/state',{current_scene_key:scene,story_state:storyState,expected_revision:revision});
+   const payload=await irStoryRpcRequest(id,'state',{current_scene_key:scene,story_state:storyState,expected_revision:revision});
    const nextRevision=payload?.story_runtime?.revision;
    const revisionInput=root?.querySelector('[data-ai-room-story-revision="'+CSS.escape(id)+'"]');
    if(revisionInput&&Number.isInteger(nextRevision))revisionInput.value=String(nextRevision);
@@ -1820,7 +1820,7 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
   if(!confirm('確定結束此單人測試副本？此操作不可逆，所有獎勵固定為 0。'))return;
   finishStory.disabled=true;if(status)status.textContent='正在結束副本並記錄零獎勵測試結果…';
   try{
-   const payload=await irStoryRpcRequest(id,'/v1/story/finish',{outcome,summary});
+   const payload=await irStoryRpcRequest(id,'finish',{outcome,summary});
    if(status)status.textContent='副本已結束。結果：'+outcome+'｜獎勵：0。結果 ID：'+(payload?.test_result?.result_id||'已記錄');
    alert('單人測試副本已結束，資料庫已記錄結果且未發放任何獎勵。');
    await loadInstanceLobby();
@@ -1841,7 +1841,7 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
   const id=initStory.dataset.aiRoomStoryInit,root=initStory.closest('article'),status=root?.querySelector('[data-ai-room-story-status="'+CSS.escape(id)+'"]');
 initStory.disabled=true;if(status)status.textContent='正在驗證 GM 身分並初始化 S0…';
   try{
-   const payload=await irStoryRpcRequest(id,'/v1/story/initialize',{});
+   const payload=await irStoryRpcRequest(id,'initialize',{});
    const runtime=payload?.story_runtime||{};
    if(status)status.textContent='劇情 Runtime 已就緒：場景 '+(runtime.current_scene_key||'S0')+'｜版本 '+(runtime.version_label||runtime.scenario_version_id||'已鎖定')+'｜Revision '+(runtime.revision??0)+(runtime.already_initialized?'（既有進度，未重置）':'（首次初始化）');
    await irLoadStoryRuntime(id,root);
@@ -2319,7 +2319,7 @@ async function startInstance(instanceId){
   const root=status?.closest('article')||document.querySelector('[data-ai-room-story-init="'+CSS.escape(instanceId)+'"]')?.closest('article');
   if(status)status.textContent='步驟 3/3：副本已啟動，正在初始化 S0 Runtime…';
   try{
-   const initialized=await irStoryRpcRequest(instanceId,'/v1/story/initialize',{});
+   const initialized=await irStoryRpcRequest(instanceId,'initialize',{});
    const runtime=initialized?.story_runtime||{};
    if(initialized?.status&&initialized.status!=='story_runtime_initialized'&&initialized.status!=='already_initialized'&&!runtime.current_scene_key){
     throw new Error('Supabase 未回傳可確認的 Runtime 初始化結果。');
