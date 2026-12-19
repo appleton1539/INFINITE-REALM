@@ -1596,7 +1596,7 @@ window.irAIKeys={
  clearTrainingConversation(){irTrainingAiMessages.length=0;return true;},
  enableTraining(){if(irProviderNeedsKey(irTrainingAiProvider)&&!irTrainingAiKey)return false;irTrainingAiMode=true;return true;},
  disableTraining(){irTrainingAiMode=false;irTrainingAiKey='';irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};irTrainingAiMessages.length=0;return true;},
- clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irRoomAiChatLogs.clear();irRoomAiContextStatuses.clear();irRoomPendingActions.clear();document.querySelectorAll('[data-ai-room-action-proposals]').forEach(target=>target.replaceChildren());irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiMessages.length=0;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key],[data-ai-room-relay-url],[data-ai-room-relay-token],[data-ai-room-prompt]').forEach(input=>input.value='');document.querySelectorAll('[data-ai-room-chatlog]').forEach(target=>{target.replaceChildren();const p=document.createElement('p');p.className='muted';p.textContent='尚無本頁對話紀錄。';target.appendChild(p);});['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 設定；目前為手動訓練模式。';const chat=document.getElementById('trainingAiChatLog');if(chat)chat.textContent='尚無對話。請先啟用 AI，再傳送訊息。';const prompt=document.getElementById('trainingAiPrompt');if(prompt)prompt.value='';const chatStatus=document.getElementById('trainingAiChatStatus');if(chatStatus)chatStatus.textContent='AI 設定已清除。';}
+ clearAll(){irAiRoomKeys.clear();irAiRoomModes.clear();irAiRoomProviders.clear();irRoomAiChatLogs.clear();irRoomAiContextStatuses.clear();irRoomPendingActions.clear();document.querySelectorAll('[data-ai-room-action-proposals]').forEach(target=>target.replaceChildren());irTrainingAiKey='';irTrainingAiMode=false;irTrainingAiMessages.length=0;irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};document.querySelectorAll('[data-ai-room-key],[data-ai-room-prompt]').forEach(input=>input.value='');document.querySelectorAll('[data-ai-room-chatlog]').forEach(target=>{target.replaceChildren();const p=document.createElement('p');p.className='muted';p.textContent='尚無本頁對話紀錄。';target.appendChild(p);});['trainingAiApiKey','trainingAiBaseUrl','trainingAiModel'].forEach(id=>{const input=document.getElementById(id);if(input)input.value='';});const protocol=document.getElementById('trainingAiProtocol');if(protocol)protocol.value='openai-compatible';const status=document.getElementById('trainingAiKeyStatus');if(status)status.textContent='已清除本頁 AI 設定；目前為手動訓練模式。';const chat=document.getElementById('trainingAiChatLog');if(chat)chat.textContent='尚無對話。請先啟用 AI，再傳送訊息。';const prompt=document.getElementById('trainingAiPrompt');if(prompt)prompt.value='';const chatStatus=document.getElementById('trainingAiChatStatus');if(chatStatus)chatStatus.textContent='AI 設定已清除。';}
 };
 async function loadInstanceLobby(){
  const list=el('instanceLobbyList'),tools=el('instanceGmTools'),notice=el('instancePlayerNotice');
@@ -1741,7 +1741,7 @@ el('instanceLobbyList')?.addEventListener('input',event=>{
 el('instanceLobbyList')?.addEventListener('change',event=>{
  const protocol=event.target.closest('[data-ai-room-protocol]');if(!protocol)return;
  const id=protocol.dataset.aiRoomProtocol,root=protocol.closest('article'),base=root?.querySelector('[data-ai-room-base-url="'+CSS.escape(id)+'"]');
- const defaults={'ollama-local':'http://localhost:11434/v1','lmstudio-local':'http://localhost:1234/v1'};
+ const defaults={'ollama-local':'http://127.0.0.1:11434/v1','lmstudio-local':'http://localhost:1234/v1'};
  if(base&&defaults[protocol.value]&&(!base.value.trim()||base.value.includes('api.example.com')))base.value=defaults[protocol.value];
  window.irAIKeys.setRoomProvider(id,{
   protocol:protocol.value,
@@ -2322,7 +2322,7 @@ async function startInstance(instanceId){
    const initialized=await irStoryRpcRequest(instanceId,'/v1/story/initialize',{});
    const runtime=initialized?.story_runtime||{};
    if(initialized?.status&&initialized.status!=='story_runtime_initialized'&&initialized.status!=='already_initialized'&&!runtime.current_scene_key){
-    throw new Error('Relay 未回傳可確認的 Runtime 初始化結果。');
+    throw new Error('Supabase 未回傳可確認的 Runtime 初始化結果。');
    }
    await irLoadStoryRuntime(instanceId,root);
    if(status)status.textContent='測試副本已啟動，S0 Runtime 已就緒｜Revision '+(runtime.revision??0)+'。可以進入副本遊戲頁。';
