@@ -133,3 +133,12 @@ RPC permissions are split between authenticated participant/GM operations and a 
 Verification used a rollback-only SQL transaction to exercise code creation, trusted exchange, GM grant, owner listing, and owner revocation. The transaction completed without SQL errors and rolled back; all six Worker tables remain empty. Function ACL inspection confirmed no anon execution, no authenticated execution of the pairing exchange, and service_role execution for that exchange.
 
 **Still not deployed:** there is currently no Supabase Edge Function in the project. The Worker CLI cannot pair or poll the game yet. The coordinator HTTP endpoints, token-authenticated heartbeat/claim/lease/complete/fail RPCs, result validation, browser UI and live E2E remain future work.
+
+
+## 12. Worker credential gateway and leases (2026-12-19)
+
+Five service-role-only RPCs now back the future HTTP coordinator: Worker heartbeat, job claim, lease renewal, completion and failure. The database validates Worker credential hashes, stored instance grants, role allowlists, explicit GM-private-context permission, lease token ownership, lease expiry and idempotency. A claim leases one task using row locking; expired leases are retried within a bounded attempt count. Completion stores a pending draft only and does not execute game actions.
+
+Rollback-only SQL tests covered the happy path, duplicate completion, private-context isolation and revoked-credential rejection. They did not exercise an HTTP Edge Function or a live Worker process.
+
+The Supabase project still has no Edge Functions. The five RPCs are not directly callable by browser or Worker clients; the planned Edge Function must hold the service-role key and expose only the narrow HTTP contract.
