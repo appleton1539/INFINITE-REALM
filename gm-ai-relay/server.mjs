@@ -719,7 +719,11 @@ export function createRelayServer(config) {
     if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
     const path = new URL(req.url, "http://relay.local").pathname;
     if (req.method === "GET" && path === "/health") {
-      return json(res, 200, { ok: true, instance_id: config.instanceId }, cors);
+      return json(res, 200, {
+        ok: true,
+        instance_id: config.instanceId,
+        ai_worker_mode: config.aiWorkerMode,
+      }, cors);
     }
     if (req.method !== "POST" || ![
       "/v1/chat/completions", "/v1/session/reset", "/v1/actions/execute",
