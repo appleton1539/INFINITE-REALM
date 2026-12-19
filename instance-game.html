@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080e1b">
 <title>副本遊戲｜INFINITE REALM</title>
-<link rel="stylesheet" href="./styles/redesign.css?v=0.0.39">
+<link rel="stylesheet" href="./styles/redesign.css?v=0.0.40">
 <style>
 :root{color-scheme:dark;--game-bg:#080e1b;--game-panel:#111c30;--game-line:#304766;--game-ink:#edf3ff;--game-muted:#a6b6ce;--game-gold:#f0d49a}
 *{box-sizing:border-box}
@@ -48,6 +48,10 @@ button,input{font:inherit}
 .info-block{margin-top:14px;padding:12px;border:1px solid #344b69;border-radius:10px;background:#0d182a}
 .info-block h3{margin:0 0 7px;color:#dce7f6;font-size:.88rem}
 .info-block p{margin:0;color:var(--game-muted);font-size:.82rem}
+.game-member-list{display:grid;gap:6px;margin-top:8px}
+.game-member-button{width:100%;padding:8px 10px;border:1px solid #405979;border-radius:8px;background:#172741;color:var(--game-ink);text-align:left;cursor:pointer}
+.game-member-button:hover{border-color:var(--game-gold);background:#203654}
+.game-member-list .error{color:#ff9b9b}
 @media(max-width:900px){.workspace{--left-width:min(264px,72vw);--right-width:min(528px,82vw)}.map-panel-header{align-items:flex-start;flex-direction:column;gap:8px;width:min(520px,calc(100% - 24px));top:8px;padding:9px 11px}.map-panel-header p{font-size:.75rem}.zoom-controls{align-self:flex-end}.map-footnote{max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:600px){.game-header{gap:7px;height:auto;min-height:68px;padding:8px}.game-header h1{order:3;flex-basis:100%;font-size:1rem}.game-header a,.game-header button{min-height:34px;padding:5px 8px;font-size:.78rem}.game-header .panel-toggles{margin-left:auto;gap:5px}.side-panel{top:8px;bottom:8px;padding:12px}.left-panel{left:8px}.right-panel{right:8px}.map-footnote{bottom:6px;font-size:.68rem}}
 </style>
@@ -95,7 +99,8 @@ button,input{font:inherit}
    <span><span>側欄寬度</span><output id="rightWidthOutput">528 px</output></span>
    <input id="rightWidth" type="range" min="280" max="760" step="8" value="528">
   </label>
-  <div class="info-block"><h3>房間成員</h3><p>遊戲介面測試中，尚未載入成員名單。</p></div>
+  <div class="info-block"><h3>房間成員</h3><div id="gameMemberList" class="game-member-list" aria-live="polite"><p>正在載入房間成員…</p></div></div>
+  <div class="info-block"><h3>GM 備註</h3><p id="gameGmNote">GM 尚未新增備註。</p></div>
   <div class="info-block"><h3>地圖資料</h3><p>目前顯示 5 × 5 測試方格。</p></div>
  </aside>
 </div>
@@ -127,7 +132,7 @@ button,input{font:inherit}
  }
  function setPanel(panel,button,hidden,label){
   panel.classList.toggle('is-collapsed',hidden);
-   panel.setAttribute('aria-hidden',String(hidden));
+  panel.setAttribute('aria-hidden',String(hidden));
   button.setAttribute('aria-expanded',String(!hidden));
   button.textContent=(hidden?'顯示':'隱藏')+label;
  }
@@ -195,6 +200,75 @@ button,input{font:inherit}
  if(window.visualViewport)window.visualViewport.addEventListener('resize',fitMap);
  updateWidths();fitMap();
 })();
+</script>
+<script src="./scripts/instance-character-details.js"></script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+const db=createClient('https://rblbxkupztphkehhzojr.supabase.co','sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO');
+const params=new URLSearchParams(location.search);
+const instanceId=params.get('instance')||'';
+const memberList=document.getElementById('gameMemberList');
+const gmNote=document.getElementById('gameGmNote');
+function showLoadError(message){
+ const error=document.createElement('p');
+ error.className='error';
+ error.textContent=message;
+ memberList.replaceChildren(error);
+}
+async function loadGameRoomData(){
+ if(!instanceId){showLoadError('網址缺少副本識別碼，無法載入房間成員。');return;}
+ const {data:authData,error:authError}=await db.auth.getSession();
+ if(authError)throw authError;
+ const user=authData?.session?.user;
+ if(!user){showLoadError('請先登入，才能載入副本房間成員。');return;}
+ const {data:instance,error:instanceError}=await db.from('instances')
+  .select('id,title,gm_id,status').eq('id',instanceId).single();
+ if(instanceError)throw instanceError;
+ if(instance.title){
+  document.getElementById('gameTitle').textContent=instance.title;
+  document.title=instance.title+'｜副本遊戲';
+ }
+ const rosterRequest=db.rpc('get_instance_room_roster',{p_instance_id:instanceId});
+ const noteRequest=db.from('instance_gm_notes').select('notes').eq('instance_id',instanceId).maybeSingle();
+ const [rosterResult,noteResult]=await Promise.all([rosterRequest,noteRequest]);
+ gmNote.textContent=noteResult.error
+  ?'GM 備註載入失敗：'+noteResult.error.message
+  :(noteResult.data?.notes||'GM 尚未新增備註。');
+ if(rosterResult.error)throw rosterResult.error;
+ window.gameRoomMembers=rosterResult.data||[];
+ const players=window.gameRoomMembers.filter(member=>['approved','active','joined'].includes(member.member_status));
+ if(!players.length){
+  const empty=document.createElement('p');
+  empty.textContent='目前沒有已加入的玩家。';
+  memberList.replaceChildren(empty);
+  return;
+ }
+ memberList.replaceChildren(...players.map(member=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='game-member-button';
+  button.dataset.memberId=member.member_id;
+  button.setAttribute('aria-haspopup','dialog');
+  button.textContent=member.player_name||'未設定暱稱';
+  return button;
+ }));
+}
+memberList.addEventListener('click',event=>{
+ const button=event.target.closest('.game-member-button');
+ if(!button)return;
+ const memberId=button.dataset.memberId;
+ const member=window.gameRoomMembers?.find(row=>row.member_id===memberId);
+ if(!member)return;
+ if(typeof window.openInstanceCharacterDetails!=='function'){
+  showLoadError('角色資料視窗尚未載入，請重新整理頁面後再試。');
+  return;
+ }
+ void window.openInstanceCharacterDetails({db,playerName:member.player_name||'未設定暱稱',characterData:member.character_data||{}});
+});
+loadGameRoomData().catch(error=>{
+ console.error('[INFINITE REALM] game room data load failed',error);
+ showLoadError('房間資料載入失敗：'+(error?.message||String(error)));
+});
 </script>
 </body>
 </html>

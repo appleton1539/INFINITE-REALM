@@ -326,7 +326,7 @@ footer .wrap{line-height:1.9}
 .map-author-grid{display:grid;grid-template-columns:repeat(var(--map-cols,10),minmax(24px,1fr));gap:3px;max-width:100%;overflow:auto;padding:8px;background:#081426;border:1px solid var(--line);border-radius:10px}.map-author-cell{min-width:24px;aspect-ratio:1;padding:0;border:1px solid #405574;border-radius:4px;background:#14243b;color:#dce8fa;font-size:.72rem;display:grid;place-items:center}.map-author-cell.selected{outline:2px solid var(--gold);outline-offset:1px;background:#65512d}.map-author-cell.has-location{border-color:#8ebcff}.map-author-cell.blocked{background:#432b39}.map-author-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}.map-author-tools label{display:flex;flex-direction:column;gap:4px;font-size:.88rem}.map-author-tools input,.map-author-tools select{width:100%;background:#091426;color:var(--ink);border:1px solid #3a5275;border-radius:8px;padding:9px}.map-author-status{font-size:.86rem;color:var(--muted)}@media(max-width:600px){.map-author-grid{gap:2px;padding:5px}.map-author-cell{min-width:20px;font-size:.65rem}}
 
 .map-preview-wrap{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,20,38,.55)}.map-preview-grid{display:grid;grid-template-columns:repeat(var(--map-cols,10),minmax(22px,1fr));gap:2px;max-width:100%;overflow:auto;padding:7px;background:#071323;border-radius:8px}.map-preview-cell{min-width:22px;aspect-ratio:1;display:grid;place-items:center;border:1px solid #344a68;border-radius:3px;background:#14243b;color:#e5efff;font-size:.68rem;overflow:hidden}.map-preview-cell.terrain-forest{background:#174432}.map-preview-cell.terrain-mountain{background:#5b5c65}.map-preview-cell.terrain-water,.map-preview-cell.terrain-river{background:#164e70}.map-preview-cell.terrain-road{background:#665638}.map-preview-cell.terrain-city,.map-preview-cell.terrain-town,.map-preview-cell.terrain-village,.map-preview-cell.terrain-dungeon{background:#58466e}.map-preview-cell.is-blocked{outline:1px solid #ed8292}.map-preview-cell.has-location{border:2px solid #f0cb75}.map-preview-legend{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0;color:var(--muted);font-size:.78rem}.map-preview-list{display:grid;gap:6px;margin-top:8px}.map-preview-location{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(15,31,53,.6);font-size:.86rem}.map-preview-location small{color:var(--muted)}.map-preview-empty{color:var(--muted);font-size:.85rem;padding:8px}.map-preview-title{font-weight:650;margin:4px 0 8px}@media(max-width:600px){.map-preview-grid{gap:1px;padding:4px}.map-preview-cell{min-width:18px;font-size:.58rem}.map-preview-location{flex-direction:column;gap:3px}}
-</style><link rel="stylesheet" href="./styles/redesign.css?v=0.0.39"></head><body>
+</style><link rel="stylesheet" href="./styles/redesign.css?v=0.0.40"></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header">
  <div class="wrap header-inner">
@@ -533,6 +533,7 @@ footer .wrap{line-height:1.9}
   <button type="button" id="reloadInstanceRoom">重新整理房間</button>
  </div>
  <div id="instanceRoomContent" class="instance-room-content" aria-live="polite"><div class="card muted">正在載入我的副本房間…</div></div>
+ <div hidden aria-hidden="true"><span id="instanceRoomCharacterStatus">未選擇</span><span id="instanceRoomSelectedName"></span><div id="instanceRoomCharacterPreview"></div></div>
 </section>
 <section id="economy" class="section">
 <h2>世界貨幣與副本結算</h2><p class="muted">世界迴響用於一般交易；世界之心是稀有貨幣，將用於高階物品、特殊法術與戰技。</p>
@@ -862,6 +863,8 @@ document.addEventListener('click',async e=>{
   }
  }
  if(t?.classList?.contains('review-instance-btn'))window.reviewInstanceMember?.(t.dataset.memberId,t.dataset.decision);
+ const lobbyMemberButton=t?.closest?.('.instance-lobby-member-name');
+ if(lobbyMemberButton)window.selectInstanceRoomCharacter?.(lobbyMemberButton.dataset.instanceId,lobbyMemberButton.dataset.memberId);
  const roomMemberButton=t?.closest?.('.instance-room-member-name');
  if(roomMemberButton)window.selectInstanceRoomCharacter?.(roomMemberButton.dataset.instanceId,roomMemberButton.dataset.memberId);
  const removeRoomMemberButton=t?.closest?.('.remove-instance-member-btn');
@@ -1643,7 +1646,7 @@ async function loadMyWallet(){
  if(echoEl)echoEl.textContent=Number(data?.world_echoes||0).toLocaleString('zh-TW');
  if(heartEl)heartEl.textContent=Number(data?.world_hearts||0).toLocaleString('zh-TW');
 }
-let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[],irMyRoomInstances=[],irMyBlockedInstanceIds=new Set(),irLobbyGmNotes=new Map(),irLobbyRosters=new Map(),irLobbyCreatorNames=new Map(),irRoomMemberRows=new Map(),irRoomRosterUserId='',irRoomRosterError='',irLobbyNotesError='',irLobbyRosterError='',irLobbyCreatorError='',instanceLobbyView='player';
+let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[],irMyRoomInstances=[],irMyBlockedInstanceIds=new Set(),irLobbyGmNotes=new Map(),irLobbyRosters=new Map(),irLobbyCreatorNames=new Map(),irRoomMemberRows=new Map(),irLobbyRoomRosterErrors=new Map(),irRoomRosterUserId='',irRoomRosterError='',irLobbyNotesError='',irLobbyRosterError='',irLobbyCreatorError='',instanceLobbyView='player';
 function isReservedInstanceMembership(membership){
  return ['pending','approved','active','joined'].includes(membership?.status);
 }
@@ -1820,7 +1823,7 @@ async function loadInstanceLobby(){
  if(irRoomRosterUserId!==(currentUser?.id||'')){irRoomMemberRows=new Map();irRoomRosterError='';irRoomRosterUserId=currentUser?.id||'';}
  updateInstanceLobbyView();
  if(!currentUser){
-  irLobbyInstances=[];irMyMemberships=[];irMyRoomInstances=[];irMyBlockedInstanceIds=new Set();irLobbyGmNotes=new Map();irLobbyRosters=new Map();irLobbyCreatorNames=new Map();irRoomMemberRows=new Map();irRoomRosterError='';irLobbyNotesError='';irLobbyRosterError='';irLobbyCreatorError='';
+  irLobbyInstances=[];irMyMemberships=[];irMyRoomInstances=[];irMyBlockedInstanceIds=new Set();irLobbyGmNotes=new Map();irLobbyRosters=new Map();irLobbyCreatorNames=new Map();irRoomMemberRows=new Map();irLobbyRoomRosterErrors=new Map();irRoomRosterError='';irLobbyNotesError='';irLobbyRosterError='';irLobbyCreatorError='';
   updateInstanceRoomAccess();
   if(list)list.innerHTML='<div class="card muted">請先登入以查看與報名副本。</div>';
   if(tools)tools.style.display='none';
@@ -1866,15 +1869,17 @@ async function loadInstanceLobby(){
  let creatorNames=new Map(),creatorNamesError='',gmNotesError='',rosterError='';
  irLobbyGmNotes=new Map();
  const instanceRosters=new Map();
+ irRoomMemberRows=new Map();irLobbyRoomRosterErrors=new Map();irRoomRosterError='';
  if(instanceIds.length){
   const rosterRequests=[];
   for(let offset=0;offset<instanceIds.length;offset+=100){
    rosterRequests.push(db.rpc('get_instance_rosters',{p_instance_ids:instanceIds.slice(offset,offset+100)}));
   }
-  const [creators,notes,rosterBatches]=await Promise.all([
+  const [creators,notes,rosterBatches,roomRosters]=await Promise.all([
    db.from('profiles').select('id,display_name').in('id',creatorIds),
    db.from('instance_gm_notes').select('instance_id,notes').in('instance_id',instanceIds),
-   Promise.all(rosterRequests)
+   Promise.all(rosterRequests),
+   Promise.all(irMyRoomInstances.map(instance=>db.rpc('get_instance_room_roster',{p_instance_id:instance.id})))
   ]);
   if(creators.error)creatorNamesError=creators.error.message;
   else creatorNames=new Map((creators.data||[]).map(p=>[p.id,p.display_name||'']));
@@ -1885,6 +1890,11 @@ async function loadInstanceLobby(){
   else for(const batch of rosterBatches)for(const player of batch.data||[]){
    if(!instanceRosters.has(player.instance_id))instanceRosters.set(player.instance_id,[]);
    instanceRosters.get(player.instance_id).push(player);
+  }
+  for(let index=0;index<roomRosters.length;index++){
+   const result=roomRosters[index],instance=irMyRoomInstances[index];
+   if(result.error)irLobbyRoomRosterErrors.set(instance.id,result.error.message);
+   else irRoomMemberRows.set(instance.id,result.data||[]);
   }
  }
  irLobbyCreatorNames=creatorNames;
@@ -1938,9 +1948,22 @@ async function loadInstanceLobby(){
   const creatorName=creatorNames.get(i.gm_id)||(creatorNamesError?'名稱載入失敗':'帳號 '+String(i.gm_id||'').slice(0,8));
   const noteText=gmNotesError?'GM 備註載入失敗：'+gmNotesError:(irLobbyGmNotes.get(i.id)||'GM 尚未新增備註。');
   const players=instanceRosters.get(i.id)||[];
+  const detailPlayers=(irRoomMemberRows.get(i.id)||[]).filter(player=>player.member_status==='approved');
+  const detailedPlayersByName=new Map();
+  for(const player of detailPlayers){
+   const name=player.player_name||'未設定暱稱';
+   if(!detailedPlayersByName.has(name))detailedPlayersByName.set(name,[]);
+   detailedPlayersByName.get(name).push(player);
+  }
+  const renderLobbyPlayer=player=>{
+   const name=player.player_name||'未設定暱稱',matches=detailedPlayersByName.get(name),detail=matches?.shift();
+   return detail
+    ?'<button type="button" class="instance-lobby-member-name" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(detail.member_id)+'" aria-haspopup="dialog">'+safe(name)+'</button>'
+    :safe(name);
+  };
   const rosterMarkup=rosterError
    ?'<section class="instance-roster"><h4>已加入玩家</h4><p class="muted">玩家名單載入失敗：'+safe(rosterError)+'</p></section>'
-   :'<section class="instance-roster"><h4>已加入玩家（'+players.length+'／'+Number(i.max_players)+'）</h4>'+(players.length?'<ul>'+players.map(player=>'<li>'+safe(player.player_name||'未設定暱稱')+'</li>').join('')+'</ul>':'<p class="muted">目前沒有已核准的玩家。</p>')+'</section>';
+   :'<section class="instance-roster"><h4>已加入玩家（'+players.length+'／'+Number(i.max_players)+'）</h4>'+(players.length?'<ul>'+players.map(player=>'<li>'+renderLobbyPlayer(player)+'</li>').join('')+'</ul>':'<p class="muted">目前沒有已核准的玩家。</p>')+(irLobbyRoomRosterErrors.has(i.id)?'<p class="muted">角色資料載入失敗：'+safe(irLobbyRoomRosterErrors.get(i.id))+'</p>':'')+'</section>';
   const enterMarkup=i.status==='active'&&(isOwner||membership?.status==='approved'||['admin','super_admin'].includes(currentRole))?'<div class="actions"><a href="'+instanceGameHref(i)+'" class="button">進入副本遊戲 ↗</a></div>':'';
   const roomLinkMarkup=(isOwner||hasReservedMembership)?'<div class="actions"><button type="button" class="secondary open-instance-room-btn">前往我的副本房間</button></div>':'';
   const gmNoteEditor=showOwnerTools?renderInstanceGmNoteEditor(i.id):'';
@@ -1975,7 +1998,7 @@ function renderInstanceRoom(){
   const approvedPlayers=players.filter(player=>['approved','active','joined'].includes(player.member_status));
   const pendingPlayers=players.filter(player=>player.member_status==='pending');
   const blockedPlayers=players.filter(player=>player.member_status==='blocked');
-  const renderPlayer=(player,pending)=>'<div class="instance-room-member '+(pending?'pending':'approved')+'"><button type="button" class="instance-room-member-name" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'" aria-pressed="false">'+safe(player.player_name||'未設定暱稱')+(player.is_self?'（你）':'')+'</button>'+(isOwner&&pending?'<span class="instance-room-review-actions"><button type="button" class="review-instance-btn" data-member-id="'+safe(player.member_id)+'" data-decision="approve" aria-label="核准 '+safe(player.player_name)+'">✓</button><button type="button" class="review-instance-btn secondary" data-member-id="'+safe(player.member_id)+'" data-decision="reject" aria-label="拒絕 '+safe(player.player_name)+'">×</button></span>':'')+(isOwner&&!pending?'<button type="button" class="secondary remove-instance-member-btn" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'">移除</button>':'')+(isOwner?'<button type="button" class="instance-room-block-btn block-instance-member-btn" data-member-id="'+safe(player.member_id)+'">封鎖並移出</button>':'')+'</div>';
+  const renderPlayer=(player,pending)=>'<div class="instance-room-member '+(pending?'pending':'approved')+'"><button type="button" class="instance-room-member-name" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'" aria-pressed="false" aria-haspopup="dialog">'+safe(player.player_name||'未設定暱稱')+(player.is_self?'（你）':'')+'</button>'+(isOwner&&pending?'<span class="instance-room-review-actions"><button type="button" class="review-instance-btn" data-member-id="'+safe(player.member_id)+'" data-decision="approve" aria-label="核准 '+safe(player.player_name)+'">✓</button><button type="button" class="review-instance-btn secondary" data-member-id="'+safe(player.member_id)+'" data-decision="reject" aria-label="拒絕 '+safe(player.player_name)+'">×</button></span>':'')+(isOwner&&!pending?'<button type="button" class="secondary remove-instance-member-btn" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'">移除</button>':'')+(isOwner?'<button type="button" class="instance-room-block-btn block-instance-member-btn" data-member-id="'+safe(player.member_id)+'">封鎖並移出</button>':'')+'</div>';
   const renderBlockedPlayer=player=>'<div class="instance-room-member blocked"><span class="instance-room-member-name">'+safe(player.player_name||'未設定暱稱')+'</span><span class="instance-room-member-blocked-label">已封鎖</span><button type="button" class="instance-room-unblock-btn unblock-instance-member-btn" data-block-id="'+safe(player.member_id)+'">解除封鎖</button></div>';
   const rosterMarkup=irRoomRosterError
    ?'<section class="instance-roster"><h3>房間成員</h3><p class="muted">房間成員載入失敗：'+safe(irRoomRosterError)+'</p></section>'
@@ -2008,13 +2031,17 @@ function renderInstanceRoom(){
   const roomHeading='<span class="badge">'+status+'｜建立者：'+safe(creatorName)+'</span>';
   return '<article class="card instance-room-card" data-instance-room-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center;gap:10px">'+roomHeading+'</div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+rosterMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+noteEditor+'</section>'+aiMarkup+aiNotice+ownerActions+startStatusMarkup+testPlayerStatus+activeDeleteNote+'<div class="instance-room-exit">'+leaveMarkup+'</div></article>';
  }).join('');
- target.innerHTML='<div class="instance-room-layout"><div class="instance-room-list">'+roomCards+'</div><aside class="card instance-room-character-panel instance-character-data-panel" aria-live="polite"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">角色資料</h3><span class="tag" id="instanceRoomCharacterStatus">未選擇</span></div><p id="instanceRoomSelectedName" class="muted">點選房間成員姓名以查看角色資料。</p><div id="instanceRoomCharacterPreview" class="muted instance-character-data-preview">目前沒有選取的角色。</div></aside></div>';
+ target.innerHTML='<div class="instance-room-layout"><div class="instance-room-list">'+roomCards+'</div></div>';
 }
 async function loadInstanceRoom(){
  const target=el('instanceRoomContent');
  if(target)target.innerHTML='<div class="card muted">正在載入我的副本房間…</div>';
  if(!currentUser){irMyRoomInstances=[];irMyMemberships=[];irRoomMemberRows=new Map();irRoomRosterUserId='';irRoomRosterError='';renderInstanceRoom();return;}
  await loadInstanceLobby();
+ const roomMemberships=new Map(irMyMemberships.map(member=>[member.instance_id,member]));
+ const activeRoom=irMyRoomInstances.find(instance=>instance.status==='active'
+  &&(instance.gm_id===currentUser.id||['approved','active','joined'].includes(roomMemberships.get(instance.id)?.status)));
+ if(activeRoom){window.location.href=instanceGameHref(activeRoom);return;}
  irRoomMemberRows=new Map();irRoomRosterError='';
  const requests=irMyRoomInstances.map(instance=>db.rpc('get_instance_room_roster',{p_instance_id:instance.id}));
  const rosters=await Promise.all(requests);
@@ -2031,9 +2058,8 @@ function selectInstanceRoomCharacter(instanceId,memberId){
  document.querySelectorAll('.instance-room-member-name[aria-pressed="true"]').forEach(button=>button.setAttribute('aria-pressed','false'));
  const selected=[...document.querySelectorAll('.instance-room-member-name')].find(button=>button.dataset.instanceId===instanceId&&button.dataset.memberId===memberId);
  if(selected)selected.setAttribute('aria-pressed','true');
- const name=el('instanceRoomSelectedName'),status=member.member_status==='pending'?'待審核玩家':'房間成員';
- if(name)name.textContent='玩家：'+(member.player_name||'未設定暱稱');
- renderInstanceCharacterPreview({status:member.member_status,character_data:member.character_data||{}},null,'instanceRoomCharacterPreview','instanceRoomCharacterStatus',status);
+ if(typeof window.openInstanceCharacterDetails!=='function')throw new Error('角色資料視窗尚未載入，請重新整理頁面後再試。');
+ return window.openInstanceCharacterDetails({db,playerName:member.player_name||'未設定暱稱',characterData:member.character_data||{}});
 }
 // Memory-only AI key controls. No network request is made by these handlers.
 function irRenderRoomAiChat(id){
@@ -2869,7 +2895,7 @@ async function saveInstanceGmNote(instanceId,trigger){
   if(error)throw error;
   irLobbyGmNotes.set(instanceId,notes);
   document.querySelectorAll('[data-instance-gm-note-content="'+CSS.escape(instanceId)+'"]').forEach(content=>{content.textContent=notes||'GM 尚未新增備註。';});
-  status.textContent='GM 備註已儲存，所有可查看副本的玩家都能看到。';
+  status.textContent='GM 備註已儲存，所有可查看此副本的玩家都能看到。';
   if(editor)editor.hidden=true;
  }catch(error){status.textContent='儲存 GM 備註失敗：'+(error?.message||String(error));}
  finally{if(button)button.disabled=false;}
@@ -4691,4 +4717,5 @@ try{
  window.addEventListener('resize',()=>{if(!mobile())closeMobile();});
 })();
 </script>
+<script src="./scripts/instance-character-details.js"></script>
 </body></html>

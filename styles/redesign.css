@@ -352,7 +352,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #instances [data-ai-room-action-proposals],#instances [data-ai-room-story-proposals]{display:grid;gap:10px;margin-top:12px}
 #instances .card hr{border-color:#354b68!important}
 #instanceRoom .instance-room-content{display:grid;gap:16px;margin-top:18px}
-#instanceRoom .instance-room-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);align-items:start;gap:16px}
+#instanceRoom .instance-room-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px}
 #instanceRoom .instance-room-list{display:grid;gap:16px;min-width:0}
 #instanceRoom .instance-room-card{min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c);border-color:#3a5273}
 #instanceRoom .instance-room-card h3{margin:12px 0 8px;color:#f0d9ad;font-size:1.25rem}
@@ -374,13 +374,33 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #instanceRoom .instance-room-member.blocked{border-color:#a83d49;background:#3a1c29}
 #instanceRoom .instance-room-member-blocked-label{color:#ffb1b5;font-size:.75rem;font-weight:800;white-space:nowrap}
 #instanceRoom .remove-instance-member-btn{flex:0 0 auto}
-.instance-character-data-panel{position:sticky;top:94px;min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c);border-color:#3a5273}
-.instance-character-data-panel>p{margin:14px 0 4px;overflow-wrap:anywhere}
 .instance-character-data-preview{min-height:130px;margin-top:8px}
 #instanceRoom .instance-room-exit{display:flex;justify-content:flex-end;margin-top:14px}
-@media(max-width:900px){
- #instanceRoom .instance-room-layout{grid-template-columns:minmax(0,1fr)}
- .instance-character-data-panel{position:static}
+.instance-lobby-member-name{padding:3px 7px;border:0;background:transparent;color:var(--ir-blue,#9dc4ff);text-align:left;text-decoration:underline;text-underline-offset:3px}
+.instance-lobby-member-name:hover{background:#ffffff12}
+.character-detail-dialog{width:min(920px,calc(100vw - 28px));max-width:none;max-height:min(90dvh,900px);padding:0;overflow:auto;border:1px solid #536888;border-radius:16px;background:#101a2c;color:var(--ir-ink,#edf3ff);box-shadow:0 24px 80px #000b}
+.character-detail-dialog::backdrop{background:#030712bf;backdrop-filter:blur(4px)}
+.character-detail-header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-bottom:1px solid #344866;background:#101a2cf2;backdrop-filter:blur(12px)}
+.character-detail-header h2{margin:0;color:var(--ir-gold,#edc77f);font-size:1.15rem}
+.character-detail-close{flex:0 0 auto}
+.character-detail-content{padding:18px}
+.character-detail-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.character-detail-portrait{display:grid;place-items:center;width:100%;height:280px;overflow:hidden;border:1px dashed #61799f;border-radius:12px;background:#091426;color:#a6b6d2;text-align:center}
+.character-detail-image{width:100%;height:100%;object-fit:contain}
+.character-detail-information{min-width:0}
+.character-detail-information h2{margin:0 0 5px;color:#f0d9ad;overflow-wrap:anywhere}
+.character-detail-player{margin:0 0 10px;color:#a6b6d2}
+.character-detail-fields{display:grid;grid-template-columns:minmax(110px,.35fr) minmax(0,1fr);gap:7px 12px;margin:12px 0}
+.character-detail-fields dt{color:#a6b6d2}
+.character-detail-fields dd{min-width:0;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.character-detail-text{margin-top:14px;padding:12px;border:1px solid #344866;border-radius:10px;background:#0b1528}
+.character-detail-text h3{margin:0 0 6px;color:#edc77f;font-size:.95rem}
+.character-detail-text p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .character-detail-content{padding:12px}
+ .character-detail-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .character-detail-portrait{height:240px}
+ .character-detail-fields{grid-template-columns:minmax(90px,.35fr) minmax(0,1fr)}
 }
 #scripts #scriptlist{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:stretch;margin-top:20px}
 #scripts #scriptlist>.card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:21px;background:linear-gradient(150deg,#192c47,#101a2c);border-color:#3a5273}
