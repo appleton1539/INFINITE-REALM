@@ -91,8 +91,13 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
      <p id="testPreviewClockNote" class="muted hidden">測試預覽期間只檢視地圖與初始時鐘；副本正式開始後才能推進遊戲時間。</p>
     </div>
    </section>
-   <section class="panel"><div class="row"><h2>當前場景</h2><span id="sceneRevision" class="tag">Runtime 尚未初始化</span></div><div id="currentScene" class="scene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></section>
-   <section class="panel"><div class="row"><h2>劇情紀錄</h2><span class="muted">僅顯示公開事件</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
+   <section class="panel" id="eventHubPanel">
+    <div class="row"><h2>目前事件與互動</h2><span id="eventHubStatus" class="tag live">同步中</span></div>
+    <div class="scene"><h3 style="margin-top:0">目前進行中的事件</h3><div id="activeEventSummary"><p class="muted">正在讀取目前事件…</p></div></div>
+    <div class="scene" style="margin-top:12px"><h3 style="margin-top:0">NPC 對話</h3><p class="muted">選擇已在公開事件中出現的 NPC，輸入角色要說的話。對話會作為正式玩家行動提交，再由 AI GM 回應。</p><div class="field"><label for="npcTarget">對話對象</label><select id="npcTarget"><option value="">選擇 NPC（或輸入其他對象）</option></select></div><div class="field"><label for="npcOtherTarget">其他對象（選填）</label><input id="npcOtherTarget" maxlength="120" placeholder="例如：值班醫師、控制室內的人"></div><div class="field"><label for="npcDialogue">你要說的話</label><textarea id="npcDialogue" maxlength="3000" placeholder="輸入角色對 NPC 說的話…"></textarea></div><div class="actions"><button type="button" id="submitNpcDialogue">送出對話</button><span id="npcDialogueStatus" class="muted" role="status" aria-live="polite"></span></div></div>
+    <div class="scene" style="margin-top:12px"><h3 style="margin-top:0">目前場景與目標</h3><div id="currentScene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></div>
+   </section>
+   <section class="panel"><div class="row"><h2>公開事件紀錄</h2><span class="muted">依時間排序</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
    <section class="panel" id="aiPanel">
     <div class="row"><h2>AI GM 對話</h2><span class="tag">瀏覽器直連</span></div>
     <p class="muted">由目前瀏覽器直接連接你自己的 AI。Ollama／LM Studio 不需要 Relay；雲端 API Key 只保留在本頁記憶體，不會上傳至 Supabase 或提供給其他玩家。AI 回應會先保存為公開劇情紀錄；遊戲數值仍由資料庫規則管理。</p>
@@ -235,6 +240,17 @@ function renderScene(ctx){
  const objectives=Array.isArray(pv.objectives)?pv.objectives:[];
  $('objectiveList').innerHTML=objectives.length?'<h3 style="margin:14px 0 6px">公開目標</h3>'+objectives.map(o=>'<p class="muted">◇ '+esc(o.title||o.name||o.description||o.key||'目標')+'</p>').join(''):'';
 }
+function renderActiveEventHub(events){
+ const summary=$('activeEventSummary'),select=$('npcTarget');
+ const rows=(events||[]).filter(e=>!['player_action','movement','map_moved'].includes(String(e.event_type||''))).slice(-8);
+ const latest=rows[rows.length-1];
+ summary.innerHTML=latest?'<div class="event-head"><b>'+esc(actorLabel(latest.actor_kind))+'</b><span>'+esc(latest.event_type)+'</span><span>'+esc(new Date(latest.created_at).toLocaleString())+'</span></div><p>'+esc(eventText(latest))+'</p>':'<p class="muted">目前沒有已觸發的公開事件。玩家抵達地點並提交行動後，事件會顯示於此。</p>';
+ const names=new Set();
+ for(const e of (events||[])){const p=e.payload||{};for(const n of [p.npc_name,p.npc,p.target_npc,p.character_name])if(typeof n==='string'&&n.trim())names.add(n.trim());}
+ const previous=select.value;
+ select.innerHTML='<option value="">選擇 NPC（或輸入其他對象）</option>'+[...names].map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+ if([...names].includes(previous))select.value=previous;
+}
 function renderEvents(events){
  const target=$('storyEvents');
  if(!events?.length){target.innerHTML='<p class="muted">尚無公開劇情事件。</p>';return;}
@@ -243,7 +259,7 @@ function renderEvents(events){
 async function loadStory(){
  const {data,error}=await db.rpc('get_player_instance_story_context',{p_instance_id:instance.id});
  if(error)throw error;storyContext=data;
- if(data?.status==='story_context_loaded'){renderScene(data);renderEvents(data.recent_events||[]);}
+ if(data?.status==='story_context_loaded'){renderScene(data);renderEvents(data.recent_events||[]);renderActiveEventHub(data.recent_events||[]);$('eventHubStatus').textContent='已同步';}
  else if(data?.status==='story_runtime_not_initialized'){ $('sceneRevision').textContent='Runtime 尚未初始化';$('currentScene').innerHTML='<p class="muted">GM 尚未初始化劇情 Runtime。副本已開始，但尚未建立可供玩家閱讀的場景狀態。</p>';renderEvents([]);}
  else $('currentScene').textContent='目前沒有可讀取的劇情狀態。';
  if(isGm&&instance.test_mode&&instance.gm_id===user.id){
@@ -982,6 +998,13 @@ $('gmProposalReview').addEventListener('click',async e=>{
   $('aiStatus').className=data?.status==='stale'?'error':'success';
   await Promise.all([loadGmProposals(),loadStory()]);
  }catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';button.disabled=false;}
+});
+$('submitNpcDialogue').addEventListener('click',()=>{
+ const target=$('npcTarget').value.trim()||$('npcOtherTarget').value.trim(),speech=$('npcDialogue').value.trim();
+ if(!target||!speech){$('npcDialogueStatus').textContent='請選擇或填寫對話對象，並輸入對話內容。';$('npcDialogueStatus').className='error';return;}
+ $('playerAction').value='【NPC 對話】\n對象：'+target+'\n角色說話內容：'+speech;
+ $('npcDialogueStatus').textContent='已轉為正式玩家行動，正在提交…';$('npcDialogueStatus').className='muted';
+ $('submitAction').click();
 });
 $('submitAction').addEventListener('click',async()=>{
  const message=$('playerAction').value.trim();if(!message)return;
