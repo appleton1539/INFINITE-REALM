@@ -2735,7 +2735,7 @@ async function unblockInstanceMember(blockId){
  await loadInstanceRoom();
 }
 function instanceGameHref(instance){
- return './instance-game.html?instance='+encodeURIComponent(instance.id)+'&title='+encodeURIComponent(instance.title||'副本遊戲測試');
+ return './play.html?instance='+encodeURIComponent(instance.id)+'&title='+encodeURIComponent(instance.title||'副本遊戲測試');
 }
 async function startInstance(instanceId){
  const {data:instance,error:instanceError}=await db.from('instances').select('id,title,test_mode,max_players,status,gm_id').eq('id',instanceId).single();
