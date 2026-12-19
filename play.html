@@ -30,6 +30,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 <section id="picker" class="panel hidden"><div class="eyebrow">ACTIVE OPERATIONS</div><h1>進行中的副本</h1><p class="muted">只列出你已核准加入、由你主持，或你有權觀察的進行中副本。</p><div id="instanceChoices">正在讀取…</div></section>
 <section id="game" class="hidden">
  <div class="panel hero"><div class="row"><div><div class="eyebrow">INFINITE REALM · INSTANCE SESSION</div><h1 id="instanceTitle">載入副本中…</h1><p id="instanceDescription" class="muted"></p></div><div><span id="instanceStatus" class="tag live">進行中</span> <span id="instanceMode" class="tag">一般副本</span></div></div><div class="row"><small id="instanceMeta" class="muted"></small><button id="refreshAll" class="secondary">重新整理</button></div></div>
+ <section class="panel hidden" id="testCharacterPicker" style="margin-top:15px"><div class="row"><h2>開發者測試角色｜四選一</h2><span class="tag test">臨時角色</span></div><p class="muted">選擇本次測試要使用的角色。角色只綁定此測試副本，不會覆蓋你的正式角色；可在測試期間更換。</p><div id="testCharacterChoices" class="fields"><p class="muted">正在載入四位測試角色…</p></div><p id="testCharacterStatus" class="muted" role="status" aria-live="polite"></p></section>
  <div class="layout" style="margin-top:15px">
   <div class="stack">
 
@@ -187,6 +188,34 @@ async function openInstance(id){
  show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('timeAdvanceControls').classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote').classList.toggle('hidden',!testPreview);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
  $('gmPanel').classList.toggle('hidden',!isGm);
  await refreshAll();
+}
+async function renderTestCharacterPicker(){
+ const panel=$('testCharacterPicker'),target=$('testCharacterChoices'),status=$('testCharacterStatus');
+ if(!instance?.test_mode||!isGm||!membership||membership.member_role!=='player'){hide('testCharacterPicker');return;}
+ show('testCharacterPicker');target.innerHTML='<p class="muted">正在讀取測試角色…</p>';
+ const {data,error}=await db.from('instance_test_character_templates').select('template_key,display_name,role_title,description,test_focus,character_data').eq('scenario_entry_id',instance.scenario_entry_id).eq('is_active',true).order('display_name');
+ if(error)throw error;
+ if(!data?.length){target.innerHTML='<p class="error">此劇本尚未設定測試角色範本。</p>';return;}
+ const currentName=character?.character_data?.cname||character?.character_data?.name||'';
+ target.innerHTML=data.map(t=>{
+  const d=t.character_data||{},stats=d.attributes||{},derived=d.derived_stats||{},selected=currentName===t.display_name;
+  const focus=(t.test_focus||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+  return '<article class="combat" style="margin:0"><div class="row"><b>'+esc(t.display_name)+'</b>'+(selected?'<span class="tag live">目前使用</span>':'<span class="tag">可選擇</span>')+'</div><p class="muted">'+esc(t.role_title)+'｜'+esc(t.description)+'</p><p>STR '+esc(stats.STR??'—')+' · DEX '+esc(stats.DEX??'—')+' · CON '+esc(stats.CON??'—')+' · INT '+esc(stats.INT??'—')+' · WIS '+esc(stats.WIS??'—')+' · WIL '+esc(stats.WIL??'—')+'</p><p>HP '+esc(derived.max_hp??'—')+'｜MP '+esc(derived.max_mp??'—')+'</p><ul>'+focus+'</ul><button type="button" data-test-template="'+esc(t.template_key)+'" '+(selected?'disabled':'')+'>'+(selected?'目前使用中':'選擇此角色')+'</button></article>';
+ }).join('');
+ target.querySelectorAll('[data-test-template]').forEach(button=>button.addEventListener('click',async()=>{
+  button.disabled=true;status.textContent='正在切換測試角色…';status.className='muted';
+  target.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+   const {data:result,error:rpcError}=await db.rpc('select_developer_test_character',{p_instance_id:instance.id,p_template_key:button.dataset.testTemplate});
+   if(rpcError)throw rpcError;
+   if(!result?.character_id)throw new Error('資料庫沒有回傳新角色識別碼。');
+   const {data:newCharacter,error:characterError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id').eq('id',result.character_id).single();
+   if(characterError)throw characterError;
+   character=newCharacter;membership={...membership,character_id:newCharacter.id};
+   renderCharacter();status.textContent='已選擇 '+(result.character_name||'測試角色')+'，正式角色資料不受影響。';status.className='success';
+   await renderTestCharacterPicker();
+  }catch(error){status.textContent='選擇失敗：'+(error.message||String(error));status.className='error';target.querySelectorAll('button').forEach(b=>b.disabled=false);}
+ }));
 }
 function renderCharacter(){
  const target=$('characterPanel');
