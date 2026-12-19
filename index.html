@@ -340,7 +340,7 @@ footer .wrap{line-height:1.9}
   <div class="sidebar-intro"><span class="sidebar-kicker">INFINITE ADMINISTRATION</span><strong>管理局導覽</strong><small>選擇你要前往的設施</small></div>
   <nav class="nav" aria-label="主要導覽">
    <div class="nav-group" aria-label="總覽"><span class="nav-label">總覽</span><button data-page="home"><span class="nav-icon">⌂</span>首頁</button><button data-page="hub"><span class="nav-icon">✧</span>主神空間</button></div>
-   <div class="nav-group" aria-label="世界與冒險"><span class="nav-label">世界與冒險</span><button data-page="world"><span class="nav-icon">◎</span>世界背景</button><button data-page="instances"><span class="nav-icon">⚑</span>副本大廳</button><div class="instance-nav-submenu" id="instanceRoomSubnav" hidden><button data-page="instanceRoom" id="instanceRoomNav"><span class="nav-icon">♙</span>我的副本房間</button></div><a class="sidebar-action create-instance-action" href="./create-instance.html"><span class="nav-icon">＋</span>建立副本</a><a class="sidebar-action ongoing-instance-action" href="./play.html"><span class="nav-icon">⚔</span>副本進行中</a><button data-page="scripts"><span class="nav-icon">▤</span>劇本資料庫</button><button data-page="random"><span class="nav-icon">✦</span>隨機抽取</button><button data-page="training"><span class="nav-icon">⚔</span>訓練中心</button><button data-page="economy"><span class="nav-icon">◇</span>貨幣與結算</button></div>
+   <div class="nav-group" aria-label="世界與冒險"><span class="nav-label">世界與冒險</span><button data-page="world"><span class="nav-icon">◎</span>世界背景</button><button data-page="instances"><span class="nav-icon">⚑</span>副本大廳</button><div class="instance-nav-submenu" id="instanceRoomSubnav"><button data-page="instanceRoom" id="instanceRoomNav" hidden><span class="nav-icon">♙</span>我的副本房間</button><a class="sidebar-action create-instance-action" href="./create-instance.html"><span class="nav-icon">＋</span>建立副本</a><a class="sidebar-action ongoing-instance-action" href="./play.html"><span class="nav-icon">⚔</span>副本進行中</a></div><button data-page="scripts"><span class="nav-icon">▤</span>劇本資料庫</button><button data-page="random"><span class="nav-icon">✦</span>隨機抽取</button><button data-page="training"><span class="nav-icon">⚔</span>訓練中心</button><button data-page="economy"><span class="nav-icon">◇</span>貨幣與結算</button></div>
    <div class="nav-group" aria-label="角色管理"><span class="nav-label">角色管理</span><button data-page="character"><span class="nav-icon">＋</span>角色創建</button><button data-page="myCharacter"><span class="nav-icon">♙</span>我的角色</button><button data-page="characters"><span class="nav-icon">▣</span>角色圖鑑</button><button data-page="characterRules"><span class="nav-icon">☷</span>角色規則</button></div>
    <div class="nav-group" aria-label="資料典藏"><span class="nav-label">資料典藏</span><button data-page="spells"><span class="nav-icon">✧</span>法術資料庫</button><button data-page="techniques"><span class="nav-icon">⚔</span>戰技資料庫</button><button data-page="statusCatalog"><span class="nav-icon">◈</span>異常狀態圖鑑</button><a class="sidebar-external spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">外部法術書 ↗</a><a class="sidebar-external techniques-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQA3MWvp895MTpXr1SzOXIUlAaVZvNSNvcqNuR0ecNLtL5c" target="_blank" rel="noopener">外部戰技表 ↗</a></div>
    <div class="nav-group" aria-label="社群與系統"><span class="nav-label">社群與系統</span><button data-page="submit"><span class="nav-icon">✎</span>劇本投稿</button><button data-page="account"><span class="nav-icon">⚙</span>帳號／審核</button></div>
@@ -1645,11 +1645,12 @@ function isReservedInstanceMembership(membership){
 }
 function updateInstanceRoomAccess(){
  const submenu=el('instanceRoomSubnav');
+ const roomLink=el('instanceRoomNav');
  if(submenu){
-  const visible=Boolean(currentUser&&irMyRoomInstances.length);
-  submenu.hidden=!visible;
-  submenu.style.display=visible?'':'none';
+  submenu.hidden=false;
+  submenu.style.display='';
  }
+ if(roomLink)roomLink.hidden=!Boolean(currentUser&&irMyRoomInstances.length);
 }
 function renderInstanceCharacterPreview(character,error,targetId='instanceCharacterPreview',statusId='instanceCharacterStatus',roomStatus=''){
  const target=el(targetId),status=el(statusId);
@@ -1917,8 +1918,9 @@ async function loadInstanceLobby(){
    applyMarkup='<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">報名加入此副本</button></div>';
   }else if(showJoinAction){
    applyMarkup='<div class="field" style="margin-top:10px"><button type="button" disabled>加入此副本</button><p class="muted">'+(blockedByOtherRoom?'你已有房間「'+safe(reservedRoom.title)+'」，退出或結束目前房間後才能加入其他副本。':!canApply?'管理員帳號不可申請玩家席位。':!irMyCharacters.length&&!isFlowTest?'請先建立已核准的正式角色，才能報名加入。':'目前無法報名加入。')+'</p></div>';
-  }else if(membership){
-   applyMarkup='<p class="muted instance-membership-status">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>';
+  }else if(membership&&membership.status!=='removed'){
+   const membershipStatusClass=membership.status==='approved'?' instance-membership-approved':'';
+   applyMarkup='<p class="muted instance-membership-status'+membershipStatusClass+'">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出'})[membership.status]+'</p>';
   }else if(blockedByOtherRoom){
    applyMarkup='<p class="muted">你目前已有副本房間「'+safe(reservedRoom.title)+'」，退出或結束該房間後才能加入其他副本。</p>';
   }else if(isManager){

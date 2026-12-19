@@ -317,9 +317,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 /* Adventure hall: preserve dense GM tools while making the lobby scannable. */
 .instance-nav-submenu{display:flex;flex-direction:column;gap:3px;margin-left:10px;padding-left:4px;border-left:1px solid #354b68}
-.instance-nav-submenu[hidden]{display:none!important}
+.instance-nav-submenu[hidden],.instance-nav-submenu>[hidden]{display:none!important}
 .site-sidebar .nav .sidebar-action .nav-icon{color:inherit}
 #instances .instance-membership-status{padding:9px 11px;border:1px solid #8a4148;border-left:4px solid #e5747d;border-radius:9px;background:#4a1f2b;color:#ffd0d3;font-weight:800}
+#instances .instance-membership-status.instance-membership-approved{border-color:#397653;border-left-color:#53c878;background:#153b2b;color:#b9f4cd}
 #instances .instance-membership-blocked{border-color:#a83d49;background:#531d28;color:#ffd0d3;font-weight:800}
 #instances>#instanceLobbyList{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))!important;align-items:start}
 #instances>#instanceLobbyList>.card{min-width:0;padding:19px;background:linear-gradient(150deg,#1a2d49,#101a2c);border-color:#3a5273}
