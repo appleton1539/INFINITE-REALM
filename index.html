@@ -833,12 +833,6 @@ function all(include){return (window.irCloudScripts||[]).concat(include?drafts()
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function showPage(id){document.querySelectorAll('.section').forEach(function(x){x.classList.toggle('active',x.id===id)});document.querySelectorAll('.nav [data-page]').forEach(function(x){var active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(id==='scripts')renderScripts();if(id==='techniques')window.loadTechniqueCatalog?.();if(id==='spells')window.loadSpellCatalog?.();if(id==='statusCatalog')window.loadStatusCatalog?.();if(id==='myCharacter')loadMyCharacter();if(id==='training')window.loadCombatEncounters?.();if(id==='characterRules')loadCharacterRulebook();if(id==='economy')loadEconomyPage();if(id==='instances')window.loadInstanceLobby?.()}
 document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
-<<<<<<< Updated upstream
-el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
-el('createInstanceBtn')?.addEventListener('click',createInstance);
-el('reloadInstanceLobby')?.addEventListener('click',()=>window.loadInstanceLobby?.());
-document.addEventListener('click',async e=>{
-=======
 document.getElementById('settlementInstanceSelect')?.addEventListener('change',e=>window.loadContributionRoster?.(e.target.value));
 document.getElementById('createInstanceBtn')?.addEventListener('click',()=>window.createInstance?.());
 document.getElementById('reloadInstanceLobby')?.addEventListener('click',()=>window.loadInstanceLobby?.());
@@ -848,8 +842,7 @@ document.getElementById('openCreateInstance')?.addEventListener('click',()=>{
  window.setInstanceLobbyView?.('gm');
  window.setTimeout(()=>document.getElementById('createInstanceForm')?.scrollIntoView({behavior:'smooth',block:'start'}),0);
 });
-document.addEventListener('click',e=>{
->>>>>>> Stashed changes
+document.addEventListener('click',async e=>{
  const t=e.target;
  if(t?.classList?.contains('apply-instance-btn'))applyToInstance(t.dataset.instanceId);
  if(t?.classList?.contains('review-instance-btn'))reviewInstanceMember(t.dataset.memberId,t.dataset.decision);
@@ -1625,11 +1618,6 @@ async function irCallLocalModel(settings,messages){
 }
 window.irAIKeys={
  getRoomContextStatus(id){return irRoomAiContextStatuses.get(id)||'unknown';},
-<<<<<<< Updated upstream
- async callModel(id,messages){const p=irAiRoomProviders.get(id)||irNormalizeProviderSettings(),key=irAiRoomKeys.get(id)||'';if(!irAiRoomModes.has(id))throw new Error('請先啟用此瀏覽器 AI。');if(irProviderNeedsKey(p)&&!key)throw new Error('請輸入自己的 API Key。');if(!p.model)throw new Error('請填入模型 ID。');const base=String(p.baseUrl||'').trim().replace(/\/+$/,'');let u;try{u=new URL(base)}catch{throw new Error('Base URL 格式錯誤。')}const local=['ollama-local','lmstudio-local'].includes(p.protocol);if(local&&!['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname))throw new Error('本機 AI 只允許 localhost。');if(!local&&u.protocol!=='https:')throw new Error('雲端 API 必須使用 HTTPS。');const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);try{const r=await fetch(base+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({model:p.model,messages,stream:false,temperature:.35,max_tokens:1800}),signal:c.signal});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.error||('HTTP '+r.status));const s=d?.choices?.[0]?.message?.content;if(typeof s!=='string'||!s.trim())throw new Error('AI 沒有回傳文字。');return s.trim()}catch(e){if(e.name==='AbortError')throw new Error('AI 連線逾時。');if(e instanceof TypeError){if(p.protocol==='ollama-local')throw new Error('瀏覽器無法連線 Ollama。請依序檢查：1. 在 Chrome 網址列左側的網站資訊／網站設定，將「本機網路存取」設為允許（若曾封鎖，先改允許再重新整理）。2. Windows PowerShell 執行：[Environment]::SetEnvironmentVariable(\'OLLAMA_ORIGINS\',\'https://appleton1539.github.io\',\'User\')。3. 從系統匣完全結束 Ollama，再重新啟動。4. 開啟 http://127.0.0.1:11434/api/version 確認本機服務有回應。不要將 OLLAMA_ORIGINS 設為 *。');if(p.protocol==='lmstudio-local')throw new Error('瀏覽器無法連線 LM Studio。請確認 Local Server 已啟動、伺服器設定已允許 CORS，並在 Chrome 網站設定允許本機網路存取，再重新整理頁面。');throw new Error('瀏覽器無法連線 AI 服務。請確認服務網址、網路連線與 CORS 設定。');}throw e}finally{clearTimeout(t)}},
-=======
- async callModel(id,messages){const p=irAiRoomProviders.get(id)||irNormalizeProviderSettings(),key=irAiRoomKeys.get(id)||'';if(!irAiRoomModes.has(id))throw new Error('請先啟用此瀏覽器 AI。');if(irProviderNeedsKey(p)&&!key)throw new Error('請輸入自己的 API Key。');if(!p.model)throw new Error('請填入模型 ID。');const base=String(p.baseUrl||'').trim().replace(/\/+$/,'');let u;try{u=new URL(base)}catch{throw new Error('Base URL 格式錯誤。')}const local=['ollama-local','lmstudio-local'].includes(p.protocol);if(local&&!['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname))throw new Error('本機 AI 只允許 localhost。');if(!local&&u.protocol!=='https:')throw new Error('雲端 API 必須使用 HTTPS。');const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);try{const r=await fetch(base+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json',...(key?{Authorization:'Bearer '+key}:{})},body:JSON.stringify({model:p.model,messages,stream:false,temperature:.35,max_tokens:1800}),signal:c.signal});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d?.error?.message||d?.error||('HTTP '+r.status));const s=d?.choices?.[0]?.message?.content;if(typeof s!=='string'||!s.trim())throw new Error('AI 沒有回傳文字。');return s.trim()}catch(e){if(e.name==='AbortError')throw new Error('AI 連線逾時。');if(e instanceof TypeError)throw new Error('瀏覽器無法連線 AI；檢查 CORS 與本機網路存取權限。');throw e}finally{clearTimeout(t)}},
->>>>>>> Stashed changes
  async previewRoomStory(id){
   // Database checks the authoritative scenario version, GM secret and S0.
   // Ask the local model only for a minimal readiness acknowledgement; small
@@ -2427,23 +2415,6 @@ async function loadGmInstanceManagement(){
   const review=pending.length?pending.map(m=>'<div class="row" style="justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0"><span>'+safe(pm.get(m.user_id)?.display_name||'未設定暱稱')+'</span><span><button type="button" class="review-instance-btn" data-member-id="'+safe(m.id)+'" data-decision="approve">核准</button> <button type="button" class="review-instance-btn secondary" data-member-id="'+safe(m.id)+'" data-decision="reject">拒絕</button></span></div>').join(''):'<p class="muted">目前沒有待審核報名。</p>';
   return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>'+safe(i.title)+'</b><span class="badge">'+({draft:'草稿',recruiting:'招募中',active:'進行中'})[i.status]+'</span></div><p class="muted">已核准 '+approved.length+'／'+Number(i.max_players)+' 人｜待審核 '+pending.length+' 人</p>'+actions+'<h4>待審核報名</h4>'+review+'</article>';
  }).join('');
-<<<<<<< Updated upstream
-
-=======
- target.querySelectorAll('.start-instance-btn').forEach(button=>{
-  button.addEventListener('click',async event=>{
-   event.preventDefault();
-   if(button.disabled||button.dataset.starting==='true')return;
-   const previousText=button.textContent;
-   button.dataset.starting='true';button.disabled=true;button.textContent='啟動檢查中…';
-   const status=target.querySelector('[data-instance-start-status="'+CSS.escape(button.dataset.instanceId)+'"]');
-   if(status)status.textContent='已收到開始指令，正在檢查副本與 AI 連線…';
-   try{await startInstance(button.dataset.instanceId);}
-   catch(error){console.error('[INFINITE REALM] startInstance failed',error);if(status)status.textContent='啟動失敗：'+(error?.message||String(error));alert('開始副本失敗：'+(error?.message||String(error)));}
-   finally{button.dataset.starting='false';if(button.isConnected){button.disabled=false;button.textContent=previousText;}}
-  });
- });
->>>>>>> Stashed changes
 }
 async function reviewInstanceMember(memberId,decision){
  const {error}=await db.rpc('review_instance_member',{p_member_id:memberId,p_decision:decision});
