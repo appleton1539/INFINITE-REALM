@@ -106,6 +106,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <section id="gmWorkerControls" class="hidden">
      <div class="row"><h3>本副本 Worker 授權</h3><button type="button" id="refreshGmWorkers">重新整理</button></div>
      <p class="muted">只有本場 GM 能授權角色職責。GM 私密劇情資料需另外勾選，不會因 Worker 已配對而自動開放。</p>
+     <div id="gmWorkerAlerts" aria-live="polite"></div>
      <div id="gmWorkerList"><p class="muted">尚無已配對 Worker。</p></div>
      <p id="gmWorkerStatus" class="muted" aria-live="polite"></p>
     </section>
@@ -190,7 +191,22 @@ async function issueWorkerPairing(){
  }catch(error){$('workerPairingStatus').textContent=error.message||String(error);$('workerPairingStatus').className='error';}
  finally{button.disabled=false;}
 }
-function renderGmWorkerRoster(rows){
+function renderGmWorkerRoster(rows,alerts=[]){
+ const alertRoot=$('gmWorkerAlerts');alertRoot.replaceChildren();
+ if(alerts.length){
+  const heading=document.createElement('h4');heading.textContent='AI Worker 暫停通知';
+  alertRoot.append(heading);
+  alerts.forEach(alert=>{
+   const item=document.createElement('article');item.className='event';
+   const title=document.createElement('b');title.textContent='AI GM 工作等待逾時';
+   const detail=document.createElement('p');detail.className='muted';
+   detail.textContent='工作狀態：'+(alert.job_status||'未知')+'｜提出者：'+String(alert.actor_user_id||'').slice(0,8)+'…｜時間：'+(alert.created_at?new Date(alert.created_at).toLocaleString():'未知');
+   const job=document.createElement('p');job.className='muted';job.textContent='工作編號：'+(alert.job_id||'未知');
+   item.append(title,detail,job);alertRoot.append(item);
+  });
+ }else{
+  const emptyAlert=document.createElement('p');emptyAlert.className='muted';emptyAlert.textContent='目前沒有 AI Worker 暫停通知。';alertRoot.append(emptyAlert);
+ }
  const root=$('gmWorkerList');root.replaceChildren();
  if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='目前沒有玩家配對到本副本的 Worker。';root.append(empty);return;}
  rows.forEach(worker=>{
@@ -246,7 +262,7 @@ async function loadGmWorkerRoster(){
  $('gmWorkerStatus').textContent='讀取 Worker 清單…';$('gmWorkerStatus').className='muted';
  const {data,error}=await db.rpc('gm_list_instance_ai_workers',{p_instance_id:instance.id});
  if(error){$('gmWorkerStatus').textContent=error.message||String(error);$('gmWorkerStatus').className='error';return;}
- renderGmWorkerRoster(Array.isArray(data?.workers)?data.workers:[]);
+ renderGmWorkerRoster(Array.isArray(data?.workers)?data.workers:[],Array.isArray(data?.alerts)?data.alerts:[]);
  $('gmWorkerStatus').textContent='Worker 清單已更新。';$('gmWorkerStatus').className='muted';
 }
 async function saveGmWorkerGrant(card){
