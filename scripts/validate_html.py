@@ -18,6 +18,7 @@ SCRIPT_RE = re.compile(
     re.IGNORECASE,
 )
 MODULE_RE = re.compile(r"""\btype\s*=\s*["']module["']""", re.IGNORECASE)
+SRC_RE = re.compile(r"""\bsrc\s*=""", re.IGNORECASE)
 
 
 def main() -> int:
@@ -39,6 +40,8 @@ def main() -> int:
         temp_path = Path(temp_dir)
         for index, match in enumerate(blocks, start=1):
             body = match.group("body")
+            if SRC_RE.search(match.group("attrs")):
+                continue
             if not body.strip():
                 failures.append(f"script #{index}: empty inline script")
                 continue
