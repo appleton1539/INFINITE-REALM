@@ -99,3 +99,16 @@ Rollback-only transactions exercised:
 The tests completed without SQL errors and rolled back. All Worker tables remain empty. These are SQL-side claim/role simulations, not live Edge Function or network E2E tests.
 
 The gateway SQL is applied, but the Edge Function source and Worker client integration are still pending. Do not point the local Worker at the game yet.
+
+
+## Revocation invalidates active leases (2026-12-19)
+
+A follow-up hardening migration now makes revocation immediate:
+
+- A private helper checks the Worker credential, active instance grant, role, instance state, current owner membership, and GM-private-context scope.
+- Lease renewal, completion and failure re-check that grant immediately before changing the job.
+- GM revocation of an instance grant releases that Worker's active leases. Jobs are requeued if attempts remain, otherwise marked failed.
+- Owner-wide Worker revocation invalidates the credential, revokes all grants and releases all active leases.
+- A Worker cannot continue renewing or completing a job after its instance grant is revoked.
+
+Rollback-only test: paired and granted a Worker, leased a task, revoked the instance grant as GM, then attempted lease renewal. The renewal was rejected and the job was returned to the queue. The transaction rolled back; no test Worker or job remains.
