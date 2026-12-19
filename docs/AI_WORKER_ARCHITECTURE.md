@@ -115,3 +115,21 @@ The first private database layer is now applied and included in PR #20:
 All six tables are in the non-exposed `private` schema, have RLS enabled, have no direct policies, and grant no table privileges to `anon`, `authenticated`, or `service_role`. Credential, pairing and lease values are represented as 32-byte hashes. No provider API keys are stored in Supabase.
 
 **This is a schema foundation only.** Pairing RPCs, Worker gateway/Edge Functions, lease operations, GM grant/revoke UI, output validation and live Worker execution remain pending. The local Worker CLI must not be connected to the game coordinator until those endpoints are implemented and tested.
+
+
+## 11. Pairing and per-instance grant RPCs (2026-12-19)
+
+The first database-backed lifecycle operations are now implemented:
+
+- Participants (the instance GM or an approved player) can create an instance-scoped, one-time 256-bit pairing code with a 2–15 minute expiry. At most three unexpired codes may exist per owner/instance.
+- The trusted coordinator exchanges the code through a `service_role`-only RPC. The RPC rechecks instance state and owner membership, atomically consumes the code, creates the Worker identity, and returns its random credential once. Only its SHA-256 hash is stored.
+- Participants can list only their own Worker metadata and revoke their own Worker. Owner revocation also revokes all per-instance grants.
+- The instance GM can grant a Worker only after that Worker has been paired by its owner for the same instance. Requested roles must be within the Worker-declared capability set.
+- GM-private context remains a separate explicit boolean grant; it is not implied by pairing, membership, or provider contribution.
+- The instance GM can revoke a per-instance grant without revoking the participant's Worker globally.
+
+RPC permissions are split between authenticated participant/GM operations and a service-role-only pairing exchange. All functions use an empty search path and fully qualified object names.
+
+Verification used a rollback-only SQL transaction to exercise code creation, trusted exchange, GM grant, owner listing, and owner revocation. The transaction completed without SQL errors and rolled back; all six Worker tables remain empty. Function ACL inspection confirmed no anon execution, no authenticated execution of the pairing exchange, and service_role execution for that exchange.
+
+**Still not deployed:** there is currently no Supabase Edge Function in the project. The Worker CLI cannot pair or poll the game yet. The coordinator HTTP endpoints, token-authenticated heartbeat/claim/lease/complete/fail RPCs, result validation, browser UI and live E2E remain future work.
