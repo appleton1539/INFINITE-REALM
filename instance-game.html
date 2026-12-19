@@ -5,49 +5,51 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080e1b">
 <title>副本遊戲｜INFINITE REALM</title>
-<link rel="stylesheet" href="./styles/redesign.css?v=0.0.38">
+<link rel="stylesheet" href="./styles/redesign.css?v=0.0.39">
 <style>
 :root{color-scheme:dark;--game-bg:#080e1b;--game-panel:#111c30;--game-line:#304766;--game-ink:#edf3ff;--game-muted:#a6b6ce;--game-gold:#f0d49a}
 *{box-sizing:border-box}
-body{min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 18% -10%,#243c654d,transparent 36%),var(--game-bg);color:var(--game-ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+body{min-width:320px;height:100vh;height:100dvh;min-height:480px;margin:0;overflow:hidden;background:radial-gradient(ellipse at 18% -10%,#243c654d,transparent 36%),var(--game-bg);color:var(--game-ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
 button,input{font:inherit}
-.game-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 18px;background:#080e1bf2;border-bottom:1px solid var(--game-line);backdrop-filter:blur(16px)}
+.game-header{position:relative;z-index:5;display:flex;align-items:center;gap:14px;height:68px;padding:10px 18px;background:#080e1bf2;border-bottom:1px solid var(--game-line);backdrop-filter:blur(16px)}
 .game-header h1{flex:1;min-width:0;margin:0;color:var(--game-gold);font-size:1.15rem;overflow-wrap:anywhere}
 .game-header a,.game-header button{min-height:38px;padding:7px 12px;border:1px solid #405a7b;border-radius:9px;background:#172741;color:var(--game-ink);text-decoration:none;cursor:pointer}
 .game-header .panel-toggles{display:flex;flex-wrap:wrap;gap:8px}
-.workspace{--left-width:264px;--right-width:528px;display:grid;grid-template-columns:minmax(0,var(--left-width)) minmax(320px,1fr) minmax(0,var(--right-width));gap:12px;max-width:1920px;min-height:calc(100vh - 68px);margin:auto;padding:14px}
-.workspace.left-collapsed{grid-template-columns:0 minmax(320px,1fr) minmax(0,var(--right-width))}
-.workspace.right-collapsed{grid-template-columns:minmax(0,var(--left-width)) minmax(320px,1fr) 0}
-.workspace.left-collapsed.right-collapsed{grid-template-columns:0 minmax(320px,1fr) 0}
+.workspace{--left-width:264px;--right-width:528px;position:relative;height:calc(100vh - 68px);height:calc(100dvh - 68px);overflow:hidden}
 .side-panel,.map-panel{min-width:0;border:1px solid var(--game-line);border-radius:14px;background:linear-gradient(145deg,#172741,#101a2c);box-shadow:0 12px 30px #02091435}
-.side-panel{align-self:start;padding:16px;overflow:auto}
+.side-panel{position:absolute;z-index:3;top:12px;bottom:12px;width:var(--left-width);padding:16px;overflow:auto;transition:transform .22s ease,visibility .22s}
+.left-panel{left:12px;width:min(var(--left-width),82vw)}
+.right-panel{right:12px;width:min(var(--right-width),82vw)}
+.side-panel.is-collapsed{visibility:hidden;pointer-events:none}
+.left-panel.is-collapsed{transform:translateX(calc(-100% - 16px))}
+.right-panel.is-collapsed{transform:translateX(calc(100% + 16px))}
 .side-panel h2,.map-panel h2{margin:0;color:var(--game-gold);font-size:1rem}
 .side-panel p{color:var(--game-muted)}
-.side-panel[hidden]{display:none}
 .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .panel-tag{display:inline-flex;padding:3px 9px;border:1px solid #806b4b;border-radius:999px;color:#edcf93;font-size:.75rem}
 .width-control{display:grid;gap:5px;margin:17px 0;padding:11px;border:1px solid #344b69;border-radius:10px;background:#0d182a;color:var(--game-muted);font-size:.8rem}
 .width-control span{display:flex;justify-content:space-between;gap:8px}
 .width-control input{width:100%;accent-color:#d7b779}
-.game-main{min-width:0;display:grid;align-content:start;gap:12px}
-.map-panel{padding:clamp(14px,2vw,22px);overflow:hidden}
-.map-panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.game-main{width:100%;height:100%;min-width:0}
+.map-panel{position:relative;width:100%;height:100%;padding:0;overflow:hidden;border:0;border-radius:0;background:transparent;box-shadow:none}
+.map-panel-header{position:absolute;z-index:2;top:12px;left:50%;display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(760px,calc(100% - 32px));padding:10px 14px;transform:translateX(-50%);border:1px solid #304766d9;border-radius:12px;background:#0b1528d9;backdrop-filter:blur(12px)}
 .map-panel-header p{margin:5px 0 0;color:var(--game-muted);font-size:.82rem}
 .zoom-controls{display:flex;align-items:center;gap:7px}
 .zoom-controls button{width:38px;height:36px;border:1px solid #526987;border-radius:8px;background:#1a2d47;color:var(--game-ink);font-size:1rem;cursor:pointer}
 .zoom-controls output{min-width:54px;text-align:center;color:var(--game-muted);font-variant-numeric:tabular-nums}
-.map-viewport{max-width:100%;max-height:calc(100vh - 220px);margin:18px auto 0;overflow:auto;padding:9px;border:1px solid #263a56;border-radius:12px;background:#091426}
-.map-board{--tile-size:76px;display:grid;grid-template-columns:repeat(5,var(--tile-size));grid-auto-rows:var(--tile-size);gap:3px;width:max-content;margin:auto;padding:3px}
+.map-viewport{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;cursor:grab}
+.map-viewport.is-panning{cursor:grabbing}
+.map-board{--tile-size:76px;display:grid;grid-template-columns:repeat(5,var(--tile-size));grid-auto-rows:var(--tile-size);gap:3px;width:max-content;margin:0;padding:3px;transform:translate(var(--pan-x,0px),var(--pan-y,0px)) scale(var(--map-zoom,1));transform-origin:center;will-change:transform}
 .map-tile{display:grid;place-items:center;min-width:0;border:1px solid #101e31;border-radius:4px;background:#304b3b;box-shadow:inset 0 0 0 1px #ffffff12}
 .map-tile.forest{background:#24533b}.map-tile.grass{background:#526c43}.map-tile.water{background:#245274}.map-tile.rock{background:#5b6065}.map-tile.sand{background:#82704b}
 .map-tile.player{outline:3px solid #f0d49a;outline-offset:-4px;background:#715d37}
 .map-tile span{font-size:clamp(11px,1.3vw,16px);font-weight:750;color:#f1f5df;text-shadow:0 1px 3px #000b}
-.map-footnote{margin:12px 0 0;color:var(--game-muted);font-size:.78rem}
+.map-footnote{position:absolute;z-index:2;bottom:9px;left:50%;margin:0;padding:5px 10px;transform:translateX(-50%);border:1px solid #304766a8;border-radius:999px;background:#0b1528c9;color:var(--game-muted);font-size:.76rem;white-space:nowrap}
 .info-block{margin-top:14px;padding:12px;border:1px solid #344b69;border-radius:10px;background:#0d182a}
 .info-block h3{margin:0 0 7px;color:#dce7f6;font-size:.88rem}
 .info-block p{margin:0;color:var(--game-muted);font-size:.82rem}
-@media(max-width:1100px){.workspace,.workspace.left-collapsed,.workspace.right-collapsed,.workspace.left-collapsed.right-collapsed{grid-template-columns:minmax(200px,var(--left-width)) minmax(0,1fr)}.workspace.left-collapsed{grid-template-columns:0 minmax(0,1fr)}.workspace.right-collapsed{grid-template-columns:minmax(0,var(--left-width)) minmax(0,1fr)}.workspace.left-collapsed.right-collapsed{grid-template-columns:0 minmax(0,1fr)}.right-panel{grid-column:1/-1}}
-@media(max-width:760px){.game-header{align-items:flex-start;flex-wrap:wrap}.game-header h1{order:3;flex-basis:100%}.workspace,.workspace.left-collapsed,.workspace.right-collapsed,.workspace.left-collapsed.right-collapsed{grid-template-columns:minmax(0,1fr);padding:10px}.right-panel{grid-column:auto}.side-panel[hidden]{display:none}.map-viewport{max-height:65vh}.map-board{--tile-size:min(15vw,76px)}}
+@media(max-width:900px){.workspace{--left-width:min(264px,72vw);--right-width:min(528px,82vw)}.map-panel-header{align-items:flex-start;flex-direction:column;gap:8px;width:min(520px,calc(100% - 24px));top:8px;padding:9px 11px}.map-panel-header p{font-size:.75rem}.zoom-controls{align-self:flex-end}.map-footnote{max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:600px){.game-header{gap:7px;height:auto;min-height:68px;padding:8px}.game-header h1{order:3;flex-basis:100%;font-size:1rem}.game-header a,.game-header button{min-height:34px;padding:5px 8px;font-size:.78rem}.game-header .panel-toggles{margin-left:auto;gap:5px}.side-panel{top:8px;bottom:8px;padding:12px}.left-panel{left:8px}.right-panel{right:8px}.map-footnote{bottom:6px;font-size:.68rem}}
 </style>
 </head>
 <body>
@@ -73,7 +75,7 @@ button,input{font:inherit}
  <main class="game-main">
   <section class="map-panel" aria-labelledby="mapHeading">
    <div class="map-panel-header">
-    <div><h2 id="mapHeading">測試地圖（5 × 5）</h2><p>方格地圖測試｜目前不讀取地圖資料</p></div>
+    <div><h2 id="mapHeading">測試地圖（5 × 5）</h2><p>中鍵拖曳移動地圖｜滾輪縮放｜目前不讀取地圖資料</p></div>
     <div class="zoom-controls" aria-label="地圖縮放">
      <button type="button" id="zoomOut" aria-label="縮小地圖">−</button>
      <output id="zoomLevel" aria-live="polite">100%</output>
@@ -81,7 +83,7 @@ button,input{font:inherit}
      <button type="button" id="zoomReset" aria-label="重設地圖縮放">重設</button>
     </div>
    </div>
-   <div class="map-viewport" aria-label="可捲動的地圖視窗">
+   <div class="map-viewport" id="mapViewport" aria-label="地圖視窗，可使用滑鼠中鍵拖曳及滾輪縮放">
     <div class="map-board" id="mapBoard" role="grid" aria-label="5 乘 5 測試地圖"></div>
    </div>
    <p class="map-footnote">顏色方格僅供版面與縮放測試，不代表正式地形或探索狀態。</p>
@@ -109,6 +111,7 @@ button,input{font:inherit}
  const rightWidth=document.getElementById('rightWidth');
  const leftToggle=document.getElementById('toggleLeftPanel');
  const rightToggle=document.getElementById('toggleRightPanel');
+ const mapViewport=document.getElementById('mapViewport');
  const mapBoard=document.getElementById('mapBoard');
  const tiles=['grass','forest','forest','grass','water','grass','grass','forest','grass','water','sand','grass','player','rock','water','sand','sand','grass','rock','grass','forest','grass','grass','grass','forest'];
  const labels={grass:'草地',forest:'森林',water:'水域',rock:'岩石',sand:'沙地',player:'隊伍位置'};
@@ -123,21 +126,74 @@ button,input{font:inherit}
   document.getElementById('rightWidthOutput').value=rightWidth.value+' px';
  }
  function setPanel(panel,button,hidden,label){
-  panel.hidden=hidden;
+  panel.classList.toggle('is-collapsed',hidden);
+   panel.setAttribute('aria-hidden',String(hidden));
   button.setAttribute('aria-expanded',String(!hidden));
   button.textContent=(hidden?'顯示':'隱藏')+label;
-  workspace.classList.toggle(label==='左側欄'?'left-collapsed':'right-collapsed',hidden);
  }
  leftWidth.addEventListener('input',updateWidths);
  rightWidth.addEventListener('input',updateWidths);
- leftToggle.addEventListener('click',()=>setPanel(leftPanel,leftToggle,!leftPanel.hidden,'左側欄'));
- rightToggle.addEventListener('click',()=>setPanel(rightPanel,rightToggle,!rightPanel.hidden,'右側欄'));
- let zoom=1;
- function updateZoom(){mapBoard.style.setProperty('--tile-size',(76*zoom)+'px');document.getElementById('zoomLevel').value=Math.round(zoom*100)+'%';}
- document.getElementById('zoomIn').addEventListener('click',()=>{zoom=Math.min(1.8,Math.round((zoom+.1)*10)/10);updateZoom();});
- document.getElementById('zoomOut').addEventListener('click',()=>{zoom=Math.max(.6,Math.round((zoom-.1)*10)/10);updateZoom();});
- document.getElementById('zoomReset').addEventListener('click',()=>{zoom=1;updateZoom();});
- updateWidths();updateZoom();
+ leftToggle.addEventListener('click',()=>setPanel(leftPanel,leftToggle,!leftPanel.classList.contains('is-collapsed'),'左側欄'));
+ rightToggle.addEventListener('click',()=>setPanel(rightPanel,rightToggle,!rightPanel.classList.contains('is-collapsed'),'右側欄'));
+ let zoom=1,panX=0,panY=0,panStart=null,baseTileSize=76;
+ function updateZoom(){
+  mapBoard.style.setProperty('--tile-size',baseTileSize+'px');
+  mapBoard.style.setProperty('--map-zoom',zoom);
+  mapBoard.style.setProperty('--pan-x',panX+'px');
+  mapBoard.style.setProperty('--pan-y',panY+'px');
+  document.getElementById('zoomLevel').value=Math.round(zoom*100)+'%';
+ }
+ function fitMap(){
+  const viewportHeight=window.visualViewport?window.visualViewport.height:window.innerHeight;
+  workspace.style.height=Math.max(0,viewportHeight-document.querySelector('.game-header').getBoundingClientRect().height)+'px';
+  const fitSize=Math.floor(Math.min(mapViewport.clientWidth,mapViewport.clientHeight)*.82/5);
+  baseTileSize=Math.max(36,fitSize);
+  updateZoom();
+ }
+ function zoomAt(nextZoom,clientX,clientY){
+  nextZoom=Math.max(.5,Math.min(3,Math.round(nextZoom*100)/100));
+  if(clientX!==undefined&&clientY!==undefined){
+   const rect=mapViewport.getBoundingClientRect();
+   const pointerX=clientX-rect.left-rect.width/2;
+   const pointerY=clientY-rect.top-rect.height/2;
+   const ratio=nextZoom/zoom;
+   panX=pointerX-(pointerX-panX)*ratio;
+   panY=pointerY-(pointerY-panY)*ratio;
+  }
+  zoom=nextZoom;
+  updateZoom();
+ }
+ document.getElementById('zoomIn').addEventListener('click',()=>zoomAt(zoom+.1));
+ document.getElementById('zoomOut').addEventListener('click',()=>zoomAt(zoom-.1));
+ document.getElementById('zoomReset').addEventListener('click',()=>{zoom=1;panX=0;panY=0;updateZoom();});
+ mapViewport.addEventListener('wheel',event=>{
+  event.preventDefault();
+  zoomAt(zoom*(event.deltaY<0?1.1:.9),event.clientX,event.clientY);
+ },{passive:false});
+ mapViewport.addEventListener('pointerdown',event=>{
+  if(event.button!==1)return;
+  event.preventDefault();
+  panStart={x:event.clientX,y:event.clientY,panX,panY,pointerId:event.pointerId};
+  mapViewport.classList.add('is-panning');
+  mapViewport.setPointerCapture(event.pointerId);
+ });
+ mapViewport.addEventListener('pointermove',event=>{
+  if(!panStart||event.pointerId!==panStart.pointerId)return;
+  panX=panStart.panX+event.clientX-panStart.x;
+  panY=panStart.panY+event.clientY-panStart.y;
+  updateZoom();
+ });
+ function stopPanning(event){
+  if(!panStart||event.pointerId!==panStart.pointerId)return;
+  panStart=null;
+  mapViewport.classList.remove('is-panning');
+ }
+ mapViewport.addEventListener('pointerup',stopPanning);
+ mapViewport.addEventListener('pointercancel',stopPanning);
+ mapViewport.addEventListener('auxclick',event=>{if(event.button===1)event.preventDefault();});
+ window.addEventListener('resize',fitMap);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',fitMap);
+ updateWidths();fitMap();
 })();
 </script>
 </body>
