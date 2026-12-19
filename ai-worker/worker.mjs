@@ -175,7 +175,7 @@ async function claimJob() {
 }
 async function sendJobSignal(job, action, body) {
   return requestJson(`${config.coordinator}/v1/workers/jobs/${encodeURIComponent(job.id)}/${action}`, {
-    body: { lease_token: job.lease_token, idempotency_key: job.idempotency_key, ...body }
+    body: { worker_id: config.workerId, lease_token: job.lease_token, idempotency_key: job.idempotency_key, ...body }
   });
 }
 async function processJob(job) {
