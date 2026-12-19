@@ -63,3 +63,13 @@ The Worker makes outbound HTTPS requests. It does not open inbound ports and doe
 - Worker credentials are revocable; logs omit prompts, model output and credential values.
 - The coordinator validates the Worker credential, stored grants, lease token, expiry and idempotency. Outputs remain untrusted pending drafts and do not directly execute game actions.
 - The Edge Function source and SQL gateway RPCs exist in the development branch / Supabase database, but the Edge Function is not deployed. Do not attempt a live game connection yet.
+
+
+## Serving Relay AI GM requests
+
+The trusted GM Relay can dispatch the main narration task to this Worker when its host is configured with `IR_AI_WORKER_MODE=required`. The Worker does not need a public inbound port; it heartbeats and claims jobs over outbound HTTPS.
+
+- Configure this machine's provider in its local ignored `ai-worker/.env`. For Ollama, set `IR_PROVIDER=ollama`, `IR_PROVIDER_BASE_URL=http://127.0.0.1:11434`, and `IR_PROVIDER_MODEL`. For a cloud OpenAI-compatible provider, set `IR_PROVIDER=openai-compatible`, its approved provider base URL/model, and `IR_PROVIDER_API_KEY` locally.
+- The instance GM must grant this Worker the `primary_narrator` role. GM-private story context additionally requires the separate GM-private permission and is only issued for exact-GM requests.
+- The Worker submits output as a draft. The Relay validates it against the current game context; the Worker cannot execute game actions or approve story changes.
+- A Worker that is offline, has a stale heartbeat, lacks the role grant, or lacks GM-private permission cannot claim the corresponding job.
