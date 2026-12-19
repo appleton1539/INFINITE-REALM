@@ -96,9 +96,9 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <div class="row"><h2>AI GM 對話</h2><span class="tag">瀏覽器直連</span></div>
     <p class="muted">由目前瀏覽器直接連接你自己的 AI。Ollama／LM Studio 不需要 Relay；雲端 API Key 只保留在本頁記憶體，不會上傳至 Supabase 或提供給其他玩家。AI 回應會先保存為公開劇情紀錄；遊戲數值仍由資料庫規則管理。</p>
     <div class="fields">
-     <div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="" selected disabled>請自行選擇 AI 類型</option><option value="ollama">Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div>
-     <div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="" autocomplete="off" placeholder="請輸入自己的 AI 服務網址"></div>
-     <div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="" autocomplete="off" placeholder="請輸入自己使用的模型 ID"></div>
+     <div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div>
+     <div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="請輸入自己的 AI 服務網址"></div>
+     <div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="請輸入自己使用的模型 ID"></div>
      <div class="field"><label for="aiApiKey">自己的 API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div>
     </div>
     <p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。雲端服務需支援瀏覽器跨來源請求；若供應商不支援，該服務不能用於直連模式。不要公開 Ollama 的 11434 埠，也不要在此輸入 Supabase Secret Key。</p>
@@ -814,7 +814,7 @@ async function askAi(){
  try{
   const headers={'Content-Type':'application/json'};
   if(provider==='openai')headers.Authorization='Bearer '+apiKey;
-  const response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},...aiEntries.slice(-12).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1800}),signal:controller.signal});
+  const response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},...aiEntries.slice(-8).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1800,...(provider==='ollama'?{options:{num_ctx:8192}}:{})}),signal:controller.signal});
   const payload=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(payload?.error?.message||payload?.error||('AI API 回應 HTTP '+response.status));
   const raw=payload?.choices?.[0]?.message?.content;
