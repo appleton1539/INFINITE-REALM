@@ -161,7 +161,7 @@ let user=null,role='player',instance=null,membership=null,character=null,isGm=fa
 const params=new URLSearchParams(location.search),requestedId=params.get('instance');
 function statusText(s){return ({recruiting:'招募中',active:'進行中',ended:'已結束',draft:'草稿'})[s]||s||'未知';}
 function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'系統'})[k]||k||'系統';}
-function eventText(e){const p=e.payload||{};return p.message||p.user_message||p.ai_response||p.narration||p.text||p.content||p.summary||JSON.stringify(p);}
+function eventText(e){const p=e.payload||{};if(e.event_type==='script_trigger')return '【劇本事件】'+(p.title||p.trigger_name||'事件觸發')+'：'+(p.description||'');return p.message||p.user_message||p.ai_response||p.narration||p.text||p.content||p.summary||JSON.stringify(p);}
 function show(id){$(id).classList.remove('hidden')}
 function hide(id){$(id).classList.add('hidden')}
 function fail(message){setText('pageStatus',message);$('pageStatus').className='error';}
