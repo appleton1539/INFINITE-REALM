@@ -76,6 +76,8 @@ def main() -> int:
         "instanceGmNote-",
         "instancePlayerViewBtn",
         "instanceGmViewBtn",
+        "gmInstanceManagementCard",
+        "gmInstanceManagement",
     }
     missing_ids = sorted(
         (set(base_ids) - set(current_ids)) - dynamic_id_prefixes - intentionally_replaced_ids
@@ -96,6 +98,7 @@ def main() -> int:
     intentional_replacements = {
         "irNormalizeRelayUrl",  # removed with the central Relay endpoint validator
         "irStoryRelayRequest",  # replaced by authenticated Supabase RPC calls
+        "loadGmInstanceManagement",  # moved into the private instance room roster
     }
     missing_functions = sorted((base_functions - current_functions) - intentional_replacements)
     if missing_functions:

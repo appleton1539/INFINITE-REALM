@@ -328,10 +328,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #instances #instanceGmTools>.card{min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c)}
 #instances #instanceGmTools>.card h3{color:#efd8ac}
 #instances #instanceGmTools .card{min-width:0}
-#instances #instanceGmTools .card[style*="margin:12px 0"]{border-color:#405979;background:#0d192b;padding:15px}
-#instances #gmInstanceManagement .row{flex-wrap:wrap}
-#instances #gmInstanceManagement .row>span:last-child{font-size:.7rem}
-#instances #gmInstanceManagement .review-instance-btn{min-height:34px;padding:6px 10px}
 #instances #instanceDicePanel{padding:clamp(16px,2.5vw,25px);border-color:#756448;background:radial-gradient(ellipse at 90% 0%,#354d7033,transparent 40%),linear-gradient(145deg,#172741,#101a2c)}
 #instances #instanceDicePanel>h3,#instances #instanceDicePanel>h4{color:#eed8b1}
 #instances #instanceDicePanel>.card{padding:16px;border-color:#344b6b}
@@ -348,11 +344,32 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #instances [data-ai-room-action-proposals],#instances [data-ai-room-story-proposals]{display:grid;gap:10px;margin-top:12px}
 #instances .card hr{border-color:#354b68!important}
 #instanceRoom .instance-room-content{display:grid;gap:16px;margin-top:18px}
+#instanceRoom .instance-room-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.7fr);align-items:start;gap:16px}
+#instanceRoom .instance-room-list{display:grid;gap:16px;min-width:0}
 #instanceRoom .instance-room-card{min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c);border-color:#3a5273}
 #instanceRoom .instance-room-card h3{margin:12px 0 8px;color:#f0d9ad;font-size:1.25rem}
 #instanceRoom .instance-room-card>p{color:#b6c5d9;line-height:1.75;overflow-wrap:anywhere}
 #instanceRoom .instance-room-card .instance-gm-note,#instanceRoom .instance-room-card .instance-roster{margin-top:14px}
+#instanceRoom .instance-room-roster{padding:14px;border:1px solid var(--ir-line-soft);border-radius:12px;background:#0d182a}
+#instanceRoom .instance-room-roster-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#instanceRoom .instance-room-roster-heading h3{margin:0}
+#instanceRoom .instance-room-pending-title{margin:16px 0 7px;color:var(--ir-muted);font-size:.82rem}
+#instanceRoom .instance-room-member{display:flex;align-items:center;gap:8px;min-width:0;margin-top:7px;padding:8px 10px;border:1px solid #405979;border-radius:9px}
+#instanceRoom .instance-room-member.approved{background:#172741}
+#instanceRoom .instance-room-member.pending{background:#ffffff12;border-style:dashed}
+#instanceRoom .instance-room-member-name{flex:1;min-width:0;padding:5px 2px;text-align:left;overflow-wrap:anywhere;background:transparent;border:0;color:var(--ir-ink)}
+#instanceRoom .instance-room-member-name:hover{background:transparent;color:var(--ir-gold-bright)}
+#instanceRoom .instance-room-review-actions{display:flex;gap:5px}
+#instanceRoom .instance-room-review-actions button{width:34px;height:34px;min-height:34px;padding:0;font-size:1rem}
+#instanceRoom .remove-instance-member-btn{flex:0 0 auto}
+#instanceRoom .instance-room-character-panel{position:sticky;top:94px;min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c);border-color:#3a5273}
+#instanceRoom .instance-room-character-panel>p{margin:14px 0 4px;overflow-wrap:anywhere}
+#instanceRoom #instanceRoomCharacterPreview{min-height:130px;margin-top:8px}
 #instanceRoom .instance-room-exit{display:flex;justify-content:flex-end;margin-top:14px}
+@media(max-width:900px){
+ #instanceRoom .instance-room-layout{grid-template-columns:minmax(0,1fr)}
+ #instanceRoom .instance-room-character-panel{position:static}
+}
 #scripts #scriptlist{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:stretch;margin-top:20px}
 #scripts #scriptlist>.card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:21px;background:linear-gradient(150deg,#192c47,#101a2c);border-color:#3a5273}
 #scripts #scriptlist>.card h3{margin:5px 0;color:#f0d9ad;font-size:1.2rem;line-height:1.45;overflow-wrap:anywhere}
