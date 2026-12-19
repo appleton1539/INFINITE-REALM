@@ -314,7 +314,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* Adventure hall: preserve dense GM tools while making the lobby scannable. */
-#instanceRoomNav[hidden]{display:none!important}
+.instance-nav-submenu{display:flex;flex-direction:column;gap:3px;margin-left:10px;padding-left:4px;border-left:1px solid #354b68}
+.instance-nav-submenu[hidden]{display:none!important}
 #instances>#instanceLobbyList{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))!important;align-items:start}
 #instances>#instanceLobbyList>.card{min-width:0;padding:19px;background:linear-gradient(150deg,#1a2d49,#101a2c);border-color:#3a5273}
 #instances>#instanceLobbyList>.card>h3{margin:12px 0 8px;color:#f0d9ad;font-size:1.2rem;line-height:1.4}

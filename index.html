@@ -340,7 +340,7 @@ footer .wrap{line-height:1.9}
   <div class="sidebar-intro"><span class="sidebar-kicker">INFINITE ADMINISTRATION</span><strong>管理局導覽</strong><small>選擇你要前往的設施</small></div>
   <nav class="nav" aria-label="主要導覽">
    <div class="nav-group" aria-label="總覽"><span class="nav-label">總覽</span><button data-page="home"><span class="nav-icon">⌂</span>首頁</button><button data-page="hub"><span class="nav-icon">✧</span>主神空間</button></div>
-   <div class="nav-group" aria-label="世界與冒險"><span class="nav-label">世界與冒險</span><button data-page="world"><span class="nav-icon">◎</span>世界背景</button><button data-page="instances"><span class="nav-icon">⚑</span>副本大廳</button><button data-page="instanceRoom" id="instanceRoomNav" hidden><span class="nav-icon">♙</span>我的副本房間</button><a class="sidebar-external" href="./create-instance.html">＋ 建立副本 ↗</a><a class="sidebar-external" href="./play.html">⚔ 副本進行中 ↗</a><button data-page="scripts"><span class="nav-icon">▤</span>劇本資料庫</button><button data-page="random"><span class="nav-icon">✦</span>隨機抽取</button><button data-page="training"><span class="nav-icon">⚔</span>訓練中心</button><button data-page="economy"><span class="nav-icon">◇</span>貨幣與結算</button></div>
+   <div class="nav-group" aria-label="世界與冒險"><span class="nav-label">世界與冒險</span><button data-page="world"><span class="nav-icon">◎</span>世界背景</button><button data-page="instances"><span class="nav-icon">⚑</span>副本大廳</button><div class="instance-nav-submenu" id="instanceRoomSubnav" hidden><button data-page="instanceRoom" id="instanceRoomNav"><span class="nav-icon">♙</span>我的副本房間</button></div><a class="sidebar-external" href="./create-instance.html">＋ 建立副本 ↗</a><a class="sidebar-external" href="./play.html">⚔ 副本進行中 ↗</a><button data-page="scripts"><span class="nav-icon">▤</span>劇本資料庫</button><button data-page="random"><span class="nav-icon">✦</span>隨機抽取</button><button data-page="training"><span class="nav-icon">⚔</span>訓練中心</button><button data-page="economy"><span class="nav-icon">◇</span>貨幣與結算</button></div>
    <div class="nav-group" aria-label="角色管理"><span class="nav-label">角色管理</span><button data-page="character"><span class="nav-icon">＋</span>角色創建</button><button data-page="myCharacter"><span class="nav-icon">♙</span>我的角色</button><button data-page="characters"><span class="nav-icon">▣</span>角色圖鑑</button><button data-page="characterRules"><span class="nav-icon">☷</span>角色規則</button></div>
    <div class="nav-group" aria-label="資料典藏"><span class="nav-label">資料典藏</span><button data-page="spells"><span class="nav-icon">✧</span>法術資料庫</button><button data-page="techniques"><span class="nav-icon">⚔</span>戰技資料庫</button><button data-page="statusCatalog"><span class="nav-icon">◈</span>異常狀態圖鑑</button><a class="sidebar-external spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">外部法術書 ↗</a><a class="sidebar-external techniques-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQA3MWvp895MTpXr1SzOXIUlAaVZvNSNvcqNuR0ecNLtL5c" target="_blank" rel="noopener">外部戰技表 ↗</a></div>
    <div class="nav-group" aria-label="社群與系統"><span class="nav-label">社群與系統</span><button data-page="submit"><span class="nav-icon">✎</span>劇本投稿</button><button data-page="account"><span class="nav-icon">⚙</span>帳號／審核</button></div>
@@ -866,7 +866,8 @@ document.addEventListener('click',async e=>{
   const status=document.querySelector('[data-flow-test-player-status="'+CSS.escape(instanceId)+'"]');
   if(status)status.textContent='正在建立測試玩家…';
   try{
-   const result=await addFlowTestPlayer(instanceId);
+   const result=await window.addFlowTestPlayer?.(instanceId);
+   if(!result)throw new Error('測試玩家功能尚未載入，請重新整理頁面後重試。');
    await window.loadInstanceLobby?.();
    const refreshedStatus=document.querySelector('[data-flow-test-player-status="'+CSS.escape(instanceId)+'"]');
    if(refreshedStatus)refreshedStatus.textContent=result.character_source==='account'
@@ -1620,11 +1621,11 @@ function isReservedInstanceMembership(membership){
  return ['pending','approved','active','joined'].includes(membership?.status);
 }
 function updateInstanceRoomAccess(){
- const nav=el('instanceRoomNav');
- if(nav){
+ const submenu=el('instanceRoomSubnav');
+ if(submenu){
   const visible=Boolean(currentUser&&irMyRoomInstances.length);
-  nav.hidden=!visible;
-  nav.style.display=visible?'':'none';
+  submenu.hidden=!visible;
+  submenu.style.display=visible?'':'none';
  }
 }
 function renderInstanceCharacterPreview(character,error){
@@ -4552,7 +4553,7 @@ window.irAICombat={
  createRequestId(){return crypto.randomUUID();}
 };
 Object.assign(window,{
- applyToInstance,cancelInstanceGmNoteEdit,deleteInstance,editInstanceGmNote,executeInstanceSettlement,leaveInstance,loadContributionRoster,loadEconomyPage,
+ addFlowTestPlayer,applyToInstance,cancelInstanceGmNoteEdit,deleteInstance,editInstanceGmNote,executeInstanceSettlement,leaveInstance,loadContributionRoster,loadEconomyPage,
  loadInstanceCheckCharacters,loadInstanceDiceHistory,loadSettlementInstances,resolveInstanceAttributeCheck,
  reviewInstanceMember,rollInstanceDice,saveContributionScores,saveInstanceGmNote,startInstance,
  updateInstanceCheckOptions,updateInstanceDiceModeAvailability
