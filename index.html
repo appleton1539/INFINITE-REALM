@@ -2282,7 +2282,7 @@ async function applyToInstance(instanceId){
 async function loadGmInstanceManagement(){
  const target=el('gmInstanceManagement');if(!target||!currentUser)return;
  target.innerHTML='<p class="muted">正在載入副本與報名…</p>';
- let q=db.from('instances').select('id,title,gm_id,status,max_players').in('status',['draft','recruiting','active']).order('created_at',{ascending:false});
+ let q=db.from('instances').select('id,title,gm_id,status,max_players,test_mode').in('status',['draft','recruiting','active']).order('created_at',{ascending:false});
  if(currentRole==='gm')q=q.eq('gm_id',currentUser.id);
  const {data:instances,error}=await q;
  if(error){target.textContent='管理清單載入失敗：'+error.message;return;}
@@ -2290,17 +2290,31 @@ async function loadGmInstanceManagement(){
  if(!managed.length){target.innerHTML='<p class="muted">目前沒有由你管理的副本。</p>';return;}
  const ids=managed.map(i=>i.id);
  const [members,profiles]=await Promise.all([
-  db.from('instance_members').select('id,instance_id,user_id,status,joined_at').in('instance_id',ids).order('joined_at',{ascending:true}),
+  db.from('instance_members').select('id,instance_id,user_id,member_role,status,joined_at').in('instance_id',ids).order('joined_at',{ascending:true}),
   db.from('profiles').select('id,display_name')
  ]);
  if(members.error||profiles.error){target.textContent='報名清單載入失敗：'+(members.error||profiles.error).message;return;}
  const pm=new Map((profiles.data||[]).map(p=>[p.id,p]));
  target.innerHTML=managed.map(i=>{
   const rows=(members.data||[]).filter(m=>m.instance_id===i.id),pending=rows.filter(m=>m.status==='pending'),approved=rows.filter(m=>m.status==='approved');
-  const actions=i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'" '+(approved.length?'':'disabled')+'>'+(i.test_mode?'預檢 AI 並啟動測試副本':'開始副本')+'</button>'+(i.test_mode?'<p class="muted" data-instance-start-status="'+safe(i.id)+'" role="status" aria-live="polite">啟動前會先確認 GM Relay 與劇本可讀取；通過後才會開始副本並初始化 S0。</p>':''):'';
+  const canStart=i.test_mode?approved.some(m=>m.user_id===i.gm_id&&m.member_role==='player'):approved.length>0;
+  const actions=i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'" '+(canStart?'':'disabled')+'>'+(i.test_mode?'預檢 AI 並啟動測試副本':'開始副本')+'</button>'+(i.test_mode?'<p class="muted" data-instance-start-status="'+safe(i.id)+'" role="status" aria-live="polite">啟動前會由 GM 瀏覽器直連 AI 預檢劇本；通過後啟動副本並初始化 S0。</p>':''):'';
   const review=pending.length?pending.map(m=>'<div class="row" style="justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0"><span>'+safe(pm.get(m.user_id)?.display_name||'未設定暱稱')+'</span><span><button type="button" class="review-instance-btn" data-member-id="'+safe(m.id)+'" data-decision="approve">核准</button> <button type="button" class="review-instance-btn secondary" data-member-id="'+safe(m.id)+'" data-decision="reject">拒絕</button></span></div>').join(''):'<p class="muted">目前沒有待審核報名。</p>';
   return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>'+safe(i.title)+'</b><span class="badge">'+({draft:'草稿',recruiting:'招募中',active:'進行中'})[i.status]+'</span></div><p class="muted">已核准 '+approved.length+'／'+Number(i.max_players)+' 人｜待審核 '+pending.length+' 人</p>'+actions+'<h4>待審核報名</h4>'+review+'</article>';
  }).join('');
+ target.querySelectorAll('.start-instance-btn').forEach(button=>{
+  button.addEventListener('click',async event=>{
+   event.preventDefault();
+   if(button.disabled||button.dataset.starting==='true')return;
+   const previousText=button.textContent;
+   button.dataset.starting='true';button.disabled=true;button.textContent='啟動檢查中…';
+   const status=target.querySelector('[data-instance-start-status="'+CSS.escape(button.dataset.instanceId)+'"]');
+   if(status)status.textContent='已收到開始指令，正在檢查副本與 AI 連線…';
+   try{await startInstance(button.dataset.instanceId);}
+   catch(error){console.error('[INFINITE REALM] startInstance failed',error);if(status)status.textContent='啟動失敗：'+(error?.message||String(error));alert('開始副本失敗：'+(error?.message||String(error)));}
+   finally{button.dataset.starting='false';if(button.isConnected){button.disabled=false;button.textContent=previousText;}}
+  });
+ });
 }
 async function reviewInstanceMember(memberId,decision){
  const {error}=await db.rpc('review_instance_member',{p_member_id:memberId,p_decision:decision});
