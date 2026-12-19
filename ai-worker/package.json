@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node worker.mjs",
-    "check": "node --check worker.mjs",
+    "check": "node --check pair.mjs && node --check worker.mjs",
     "pair": "node pair.mjs"
   },
   "engines": {
