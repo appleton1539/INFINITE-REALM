@@ -1,16 +1,80 @@
-do $migration$
+create or replace function private.ir_validate_instance_member_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
 declare
-  v_definition text;
-  v_marker text := $marker$    if not exists (
+  v_instance public.instances%rowtype;
+begin
+  if auth.uid() is null or new.user_id <> auth.uid() then
+    raise exception '只能替自己的帳號申請加入副本。' using errcode = '42501';
+  end if;
+
+  select * into v_instance
+  from public.instances
+  where id = new.instance_id
+  for update;
+
+  if not found or v_instance.status <> 'recruiting' then
+    raise exception '此副本目前不開放加入。' using errcode = '22023';
+  end if;
+
+  if new.member_role <> 'player' then
+    raise exception '副本席位必須使用玩家身分。' using errcode = '42501';
+  end if;
+
+  if v_instance.test_mode is true then
+    if v_instance.visibility <> 'private' or v_instance.max_players <> 1
+       or new.status <> 'approved' then
+      raise exception '開發者測試副本只接受已授權的臨時測試角色。' using errcode = '42501';
+    end if;
+    if not exists (
+      select 1 from public.developer_test_instance_access a
+      where a.instance_id = new.instance_id
+        and a.user_id = new.user_id
+        and a.is_active = true
+    ) then
+      raise exception '此帳號尚未獲准參加開發者測試。' using errcode = '42501';
+    end if;
+    if not exists (
       select 1 from public.characters c
       where c.id = new.character_id
-        and c.owner_id = auth.uid()
+        and c.owner_id is null
+        and c.is_test_character = true
         and c.status = 'active'
-        and c.is_test_character = false
+        and c.source_entry_id = v_instance.scenario_entry_id
     ) then
-      raise exception '只能使用自己已核准的正式角色申請。' using errcode = '42501';
-    end if;$marker$;
-  v_replacement text := $replacement$    if not exists (
+      raise exception '只能使用此測試副本提供的臨時測試角色。' using errcode = '42501';
+    end if;
+  elsif v_instance.is_flow_test is true
+        and v_instance.gm_id = auth.uid()
+        and new.status = 'approved' then
+    if v_instance.visibility <> 'public'
+       or not exists (
+         select 1
+         from public.characters c
+         where c.id = new.character_id
+           and c.status = 'active'
+           and (
+             (c.owner_id = auth.uid() and c.is_test_character = false)
+             or (
+               c.owner_id is null
+               and c.is_test_character = true
+               and c.test_instance_id = v_instance.id
+             )
+           )
+       ) then
+      raise exception '測試玩家只能使用自己的正式角色或此副本專用的臨時測試角色。' using errcode = '42501';
+    end if;
+  else
+    if new.status <> 'pending' then
+      raise exception '一般副本申請必須先進入待審核狀態。' using errcode = '42501';
+    end if;
+    if v_instance.visibility <> 'public' and v_instance.gm_id <> auth.uid() then
+      raise exception '此副本不開放公開申請。' using errcode = '42501';
+    end if;
+    if not exists (
       select 1 from public.characters c
       where c.id = new.character_id
         and c.status = 'active'
@@ -26,18 +90,20 @@ declare
         )
     ) then
       raise exception '只能使用自己的正式角色或此流程測試副本專用的臨時角色申請。' using errcode = '42501';
-    end if;$replacement$;
-begin
-  v_definition := pg_catalog.pg_get_functiondef(
-    'private.ir_validate_instance_member_insert()'::regprocedure
-  );
-  if pg_catalog.strpos(v_definition, v_marker) > 0 then
-    execute pg_catalog.replace(v_definition, v_marker, v_replacement);
-  elsif pg_catalog.strpos(v_definition, v_replacement) = 0 then
-    raise exception 'Could not find the formal-character validation in the membership trigger.';
+    end if;
   end if;
+
+  if (
+    select count(*) from public.instance_members m
+    where m.instance_id = new.instance_id
+      and m.status in ('pending','approved','active','joined')
+  ) >= v_instance.max_players then
+    raise exception '副本玩家名額已滿。' using errcode = '22023';
+  end if;
+
+  return new;
 end;
-$migration$;
+$function$;
 
 create or replace function private.ir_apply_to_flow_test_instance(p_instance_id uuid)
 returns jsonb
