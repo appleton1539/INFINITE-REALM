@@ -112,3 +112,20 @@ A follow-up hardening migration now makes revocation immediate:
 - A Worker cannot continue renewing or completing a job after its instance grant is revoked.
 
 Rollback-only test: paired and granted a Worker, leased a task, revoked the instance grant as GM, then attempted lease renewal. The renewal was rejected and the job was returned to the queue. The transaction rolled back; no test Worker or job remains.
+
+
+## Relay dispatch and GM pause alerts (2026-12-19)
+
+The trusted GM Relay can now create and read Worker jobs through two service-role-only RPCs:
+
+- `ai_worker_enqueue_job(...)` validates the instance, creator membership, job/role allowlists, context scope, payload size and idempotency key before queueing a task.
+- `ai_worker_get_job_result(instance_id, job_id, created_by)` returns status or the completed Worker output only to the original job creator.
+
+When a Relay request reaches its wait limit while the job is still queued/running, the Relay calls `ai_worker_record_dispatch_pause(...)`. This function verifies the service role and job creator, then records a private `relay_dispatch_paused` event. The exact instance GM can see the latest 10 alerts through `gm_list_instance_ai_workers`; ordinary players cannot read this private event stream.
+
+The dispatch-pause recorder is service-role-only. The GM roster RPC remains authenticated but checks `auth.uid() = instances.gm_id` inside the function. All direct Worker tables remain RLS-enabled without client policies or direct client grants.
+
+Verification:
+- Enqueue and result-reader function privileges: anon/authenticated denied, service_role allowed.
+- In a rollback-only transaction, queued a test job, recorded a pause alert, and verified the exact instance GM roster returned the matching job alert.
+- The transaction was rolled back; no test job or alert remains.
