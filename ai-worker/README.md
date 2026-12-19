@@ -1,52 +1,65 @@
-# INFINITE REALM AI Worker (scaffold)
+# INFINITE REALM AI Worker
 
-This is a local outbound-polling worker client for the planned distributed AI architecture. It is **not usable with the game yet**: the coordinator pairing, registry, heartbeat, lease, and result endpoints are specified in `docs/AI_WORKER_ARCHITECTURE.md` but are not deployed.
+This is a local outbound-polling Worker client. The matching Edge Function source is in `supabase/functions/ai-worker/index.ts`, but it has **not been deployed** to the Supabase project yet. Until deployment and end-to-end checks, this client cannot connect to live game jobs.
 
 ## Requirements
 
-- Windows 10/11, macOS, or Linux
+- Windows 10/11, macOS or Linux
 - Node.js 20+
-- A local provider (Ollama or LM Studio) or an OpenAI-compatible HTTPS endpoint
-- A worker id and scoped worker token issued by the future coordinator
+- Ollama, LM Studio, or an OpenAI-compatible provider
 
-## Configuration
+## Pairing
 
-Copy `.env.example` to `.env` and fill in the coordinator-issued worker id/token. Do not reuse the local smoke-test Relay token. Do not commit `.env`.
+1. Copy `.env.example` to `.env`.
+2. In the website, an approved player or the instance GM must create a Worker pairing code for the intended instance. The code is single-use and expires in 2–15 minutes.
+3. Paste that code into `IR_PAIRING_CODE` in `ai-worker/.env`.
+4. Set the Worker display name, provider, model, local provider URL, and declared roles.
+5. Run:
+
+```powershell
+node ai-worker/pair.mjs
+```
+
+On success, the script stores the Worker ID and one-time-issued credential in `ai-worker/.env`, clears the pairing code, and does not print the full credential. The Worker credential is never stored in the browser or Supabase in plaintext.
+
+## Provider configuration
 
 For Ollama:
+
 - `IR_PROVIDER=ollama`
+- `IR_PROVIDER_KIND=ollama`
 - `IR_PROVIDER_BASE_URL=http://127.0.0.1:11434`
 - `IR_PROVIDER_MODEL` must match a model from `ollama list`.
 
 For LM Studio:
+
 - `IR_PROVIDER=openai-compatible`
-- `IR_PROVIDER_BASE_URL=http://127.0.0.1:1234` (use the actual local server URL shown by LM Studio)
-- `IR_PROVIDER_MODEL` must match the model identifier served by LM Studio.
+- `IR_PROVIDER_KIND=lmstudio`
+- `IR_PROVIDER_BASE_URL=http://127.0.0.1:1234` (use the local server URL shown by LM Studio)
+- `IR_PROVIDER_MODEL` must match the served model identifier.
 
 For a cloud OpenAI-compatible provider:
-- Use its HTTPS API base URL and model identifier.
-- Put the API key in `IR_PROVIDER_API_KEY` on this machine only.
-- The API key is sent only to the configured provider endpoint; it is never sent to the INFINITE REALM coordinator.
+
+- `IR_PROVIDER=openai-compatible`
+- `IR_PROVIDER_KIND=openai_compatible`
+- Use the provider's HTTPS API base URL and model identifier.
+- Put its API key in `IR_PROVIDER_API_KEY` on this machine only. The key is sent only to that provider, never to the coordinator.
 
 ## Run
 
-From the repository root:
-
 ```powershell
-Copy-Item ai-worker/.env.example ai-worker/.env
-# Edit ai-worker/.env with the issued worker credentials and provider settings.
+node --check ai-worker/pair.mjs
 node --check ai-worker/worker.mjs
 node ai-worker/worker.mjs
 ```
 
-The worker makes outbound requests to the coordinator and provider. It does not open an inbound port and does not make a local Ollama/LM Studio server directly reachable by other players.
+The Worker makes outbound HTTPS requests. It does not open inbound ports and does not expose localhost to other players.
 
-## Security and limitations
+## Security and current limitations
 
-- The worker token must be scoped to this worker, its owner, explicitly approved instances, allowed roles, and an expiry/revocation state enforced by the coordinator.
-- The coordinator must not issue GM-private context unless the GM explicitly authorized this worker for that scope.
-- Provider URL and model are local configuration; job payloads cannot override them.
-- Logs intentionally omit prompts, generated content, API keys, and bearer tokens.
-- The coordinator must enforce lease ownership, heartbeat expiry, idempotent completion, revocation, and output validation.
-- The client currently assumes the proposed HTTP contract in `docs/AI_WORKER_ARCHITECTURE.md`. Until server endpoints exist, heartbeat/claim requests will fail and no game task can run.
-- This scaffold does not call Supabase directly and has no service-role credential.
+- Pairing code is one-use, instance-scoped and short-lived.
+- The instance GM must separately grant this Worker its allowed roles. GM-private context requires a separate explicit GM permission.
+- Provider API keys stay on the local Worker host.
+- Worker credentials are revocable; logs omit prompts, model output and credential values.
+- The coordinator validates the Worker credential, stored grants, lease token, expiry and idempotency. Outputs remain untrusted pending drafts and do not directly execute game actions.
+- The Edge Function source and SQL gateway RPCs exist in the development branch / Supabase database, but the Edge Function is not deployed. Do not attempt a live game connection yet.
