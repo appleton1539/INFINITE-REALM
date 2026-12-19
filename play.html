@@ -93,6 +93,18 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
    <section class="panel"><div class="row"><h2>當前場景</h2><span id="sceneRevision" class="tag">Runtime 尚未初始化</span></div><div id="currentScene" class="scene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></section>
    <section class="panel"><div class="row"><h2>劇情紀錄</h2><span class="muted">僅顯示公開事件</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
    <section class="panel" id="aiPanel"><div class="row"><h2>AI GM 對話</h2><span class="tag">Relay</span></div><p class="muted">使用 GM 核發給你的個人 Relay 憑證。玩家視角憑證與 GM 管理憑證分開；AI 提出的遊戲動作會先列出，必須由你明確確認才會送交伺服器驗證執行。</p><div class="fields"><div class="field"><label for="relayUrl">GM Relay HTTPS 網址</label><input id="relayUrl" type="url" placeholder="https://your-secure-relay.example"></div><div class="field"><label for="relayToken">個人 Relay 憑證（64 位十六進位）</label><input id="relayToken" type="password" autocomplete="off" spellcheck="false" placeholder="貼上 GM 核發的個人憑證"></div><div class="field"><label for="relayProtocol">AI Provider</label><select id="relayProtocol"><option value="openai-compatible">OpenAI 相容 API</option><option value="ollama-local">Ollama 本地模型</option><option value="lmstudio-local">LM Studio 本地模型</option></select></div><div class="field"><label for="relayBaseUrl">模型 API Base URL</label><input id="relayBaseUrl" type="url" placeholder="例如 https://api.example.com/v1 或 http://localhost:11434/v1"></div><div class="field"><label for="relayModel">模型 ID</label><input id="relayModel" placeholder="輸入模型名稱"></div><div class="field"><label for="relayApiKey">模型 API Key（本地模型可留空）</label><input id="relayApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="雲端 API Key"></div></div><p class="muted">連線設定只保存在目前頁面的記憶體，不會寫入資料庫。若使用雲端模型，API Key 會透過 HTTPS 請求標頭送往你設定的 GM Relay。</p><div id="aiChatLog" class="scene" aria-live="polite"><p class="muted">尚無 AI GM 對話。</p></div><div class="field"><label for="aiPrompt">傳送給 AI GM</label><textarea id="aiPrompt" maxlength="4000" placeholder="描述你的角色行動、詢問場景資訊，或回應 GM 的提問。"></textarea></div><div class="actions"><button id="askAi">傳送訊息</button><span id="aiStatus" class="muted" aria-live="polite"></span></div><div id="aiPendingActions"></div></section>
+   <section class="panel hidden" id="workerPanel">
+    <div class="row"><h2>我的 AI Worker</h2><span class="tag">分散式 AI</span></div>
+    <p class="muted">你可以將自己的 Ollama、LM Studio 或雲端模型 Worker 配對到本副本。配對碼只使用一次，GM 仍須另外核准它能執行的工作。</p>
+    <div class="actions"><button type="button" id="issueWorkerPairing">建立一次性配對碼</button><span id="workerPairingStatus" class="muted" aria-live="polite"></span></div>
+    <div id="workerPairingOutput" class="scene hidden"></div>
+    <section id="gmWorkerControls" class="hidden">
+     <div class="row"><h3>本副本 Worker 授權</h3><button type="button" id="refreshGmWorkers">重新整理</button></div>
+     <p class="muted">只有本場 GM 能授權角色職責。GM 私密劇情資料需另外勾選，不會因 Worker 已配對而自動開放。</p>
+     <div id="gmWorkerList"><p class="muted">尚無已配對 Worker。</p></div>
+     <p id="gmWorkerStatus" class="muted" aria-live="polite"></p>
+    </section>
+   </section>
    <section class="panel hidden" id="playerCheckPanel"><h2>待處理屬性檢定</h2><p class="muted">GM 指定的檢定會出現在這裡。DC 由伺服器保存，玩家不能自行修改。</p><div id="playerCheckList"><p class="muted">目前沒有檢定要求。</p></div></section>
    <section class="panel" id="actionPanel"><h2>玩家行動</h2><p class="muted">描述角色想採取的行動。系統會將內容記錄為公開行動事件，交由 GM／AI GM 流程處理；此階段不會自行判定成功、擲骰或改寫角色數值。</p><div class="field"><label for="playerAction">行動描述</label><textarea id="playerAction" maxlength="4000" placeholder="例如：我先觀察走廊兩側，確認是否有新鮮的腳印或異常痕跡。"></textarea></div><div class="actions"><button id="submitAction">提交行動</button><span id="actionStatus" class="muted" aria-live="polite"></span></div></section>
    <section class="panel"><div class="row"><h2>戰鬥與戰術地圖</h2><span class="muted">依資料庫戰鬥狀態顯示</span></div><div id="combatList"><p class="muted">正在讀取戰鬥…</p></div></section>
@@ -149,6 +161,77 @@ async function subscribeLiveUpdates(){
   .on('broadcast',{event:'map_moved'},()=>{if(!movementBusy)loadWorldState().catch(e=>fail(e.message||String(e)));})
   .subscribe();
 }
+const workerRoleLabels={
+ primary_narrator:'主要敘事',npc_dialogue:'NPC 對話',story_analyst:'劇情分析',
+ check_advisor:'檢定建議',reviewer:'內容審查'
+};
+async function issueWorkerPairing(){
+ const button=$('issueWorkerPairing');button.disabled=true;
+ $('workerPairingStatus').textContent='正在建立配對碼…';$('workerPairingStatus').className='muted';
+ hide('workerPairingOutput');
+ try{
+  const {data,error}=await db.rpc('create_ai_worker_pairing_code',{p_instance_id:instance.id,p_expires_minutes:10});
+  if(error)throw error;
+  if(!data?.ok||typeof data.pairing_code!=='string')throw new Error('伺服器未回傳有效配對碼。');
+  const output=$('workerPairingOutput');output.replaceChildren();
+  const title=document.createElement('b');title.textContent='一次性配對碼（只顯示本次）';
+  const code=document.createElement('pre');code.textContent=data.pairing_code;code.style.whiteSpace='pre-wrap';code.style.userSelect='all';
+  const expiry=document.createElement('p');expiry.className='muted';expiry.textContent='有效期限：'+new Date(data.expires_at).toLocaleString();
+  const copy=document.createElement('button');copy.type='button';copy.textContent='複製配對碼';
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(data.pairing_code);copy.textContent='已複製';}catch{code.focus?.();}});
+  const instructions=document.createElement('p');instructions.className='muted';instructions.textContent='將配對碼貼入本機 ai-worker/.env 的 IR_PAIRING_CODE，設定模型後執行 node ai-worker/pair.mjs。配對碼成功使用後即失效。';
+  output.append(title,code,expiry,copy,instructions);show('workerPairingOutput');
+  $('workerPairingStatus').textContent='配對碼已建立；請勿公開分享。';$('workerPairingStatus').className='success';
+ }catch(error){$('workerPairingStatus').textContent=error.message||String(error);$('workerPairingStatus').className='error';}
+ finally{button.disabled=false;}
+}
+function renderGmWorkerRoster(rows){
+ const root=$('gmWorkerList');root.replaceChildren();
+ if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='目前沒有玩家配對到本副本的 Worker。';root.append(empty);return;}
+ rows.forEach(worker=>{
+  const card=document.createElement('article');card.className='event';card.dataset.workerId=worker.worker_id;
+  const heading=document.createElement('div');heading.className='event-head';
+  const name=document.createElement('b');name.textContent=worker.display_name||'未命名 Worker';
+  const provider=document.createElement('span');provider.className='tag';provider.textContent=(worker.provider_kind||'AI')+' · '+(worker.provider_model||'未知模型');
+  heading.append(name,provider);
+  const owner=document.createElement('p');owner.className='muted';owner.textContent='持有人：'+String(worker.owner_user_id||'').slice(0,8)+'…｜憑證：'+(worker.credential_hint||'—');
+  const lastSeen=document.createElement('p');lastSeen.className='muted';lastSeen.textContent='最後連線：'+(worker.last_seen_at?new Date(worker.last_seen_at).toLocaleString():'尚未連線');
+  const roleWrap=document.createElement('div');roleWrap.className='fields';
+  const currentRoles=Array.isArray(worker.granted_roles)?worker.granted_roles:[];
+  (Array.isArray(worker.capabilities)?worker.capabilities:[]).forEach(roleKey=>{
+   if(!workerRoleLabels[roleKey])return;
+   const label=document.createElement('label');label.className='field';
+   const input=document.createElement('input');input.type='checkbox';input.dataset.workerRole=roleKey;input.checked=currentRoles.includes(roleKey);
+   label.append(input,document.createTextNode(' '+workerRoleLabels[roleKey]));roleWrap.append(label);
+  });
+  const privateLabel=document.createElement('label');privateLabel.className='field';
+  const privateCheck=document.createElement('input');privateCheck.type='checkbox';privateCheck.dataset.workerPrivate='true';privateCheck.checked=worker.can_access_gm_context===true;
+  privateLabel.append(privateCheck,document.createTextNode(' 允許取得 GM 私密劇情上下文'));
+  const actions=document.createElement('div');actions.className='actions';
+  const grant=document.createElement('button');grant.type='button';grant.textContent='儲存授權';grant.dataset.workerGrant='true';
+  const revoke=document.createElement('button');revoke.type='button';revoke.className='secondary';revoke.textContent='撤銷本副本授權';revoke.dataset.workerRevoke='true';
+  actions.append(grant,revoke);card.append(heading,owner,lastSeen,roleWrap,privateLabel,actions);root.append(card);
+ });
+}
+async function loadGmWorkerRoster(){
+ if(instance?.gm_id!==user?.id)return;
+ $('gmWorkerStatus').textContent='讀取 Worker 清單…';$('gmWorkerStatus').className='muted';
+ const {data,error}=await db.rpc('gm_list_instance_ai_workers',{p_instance_id:instance.id});
+ if(error){$('gmWorkerStatus').textContent=error.message||String(error);$('gmWorkerStatus').className='error';return;}
+ renderGmWorkerRoster(Array.isArray(data?.workers)?data.workers:[]);
+ $('gmWorkerStatus').textContent='Worker 清單已更新。';$('gmWorkerStatus').className='muted';
+}
+async function saveGmWorkerGrant(card){
+ const workerId=card.dataset.workerId;
+ const roles=[...card.querySelectorAll('[data-worker-role]:checked')].map(input=>input.dataset.workerRole).sort();
+ if(!roles.length)throw new Error('至少選擇一項 Worker 職責。');
+ const canAccess=card.querySelector('[data-worker-private]')?.checked===true;
+ const {data,error}=await db.rpc('gm_grant_ai_worker',{
+  p_instance_id:instance.id,p_worker_id:workerId,p_allowed_roles:roles,p_can_access_gm_context:canAccess
+ });
+ if(error)throw error;
+ if(!data?.ok)throw new Error('Worker 授權未成功。');
+}
 async function openInstance(id){
  $('pageStatus').textContent='正在載入副本工作區…';hide('picker');
  const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at,scenario_entry_id').eq('id',id).single();
@@ -169,6 +252,10 @@ async function openInstance(id){
  }else character=null;
  show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('timeAdvanceControls').classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote').classList.toggle('hidden',!testPreview);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
  $('gmPanel').classList.toggle('hidden',!isGm);
+ const canPairWorker=instance.gm_id===user.id||(membership?.member_role==='player'&&['approved','active','joined'].includes(membership.status));
+ $('workerPanel').classList.toggle('hidden',!canPairWorker);
+ $('gmWorkerControls').classList.toggle('hidden',instance.gm_id!==user.id);
+ if(instance.gm_id===user.id)await loadGmWorkerRoster();
  await refreshAll();
 }
 function renderCharacter(){
@@ -902,6 +989,23 @@ $('explorationMap').addEventListener('click',e=>{
 $('confirmRegionTransition').addEventListener('click',async()=>{const b=$('confirmRegionTransition');b.disabled=true;try{await transitionRegion();}finally{b.disabled=false;}});
 $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;$('mapSaveStatus').textContent='儲存中…';try{await saveMapState();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;$('timeAdvanceStatus').textContent='記錄中…';try{await advanceGameTime();}catch(e){$('timeAdvanceStatus').textContent=e.message||String(e);$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
+$('issueWorkerPairing').addEventListener('click',issueWorkerPairing);
+$('refreshGmWorkers').addEventListener('click',()=>loadGmWorkerRoster());
+$('gmWorkerList').addEventListener('click',async e=>{
+ const card=e.target.closest('[data-worker-id]');if(!card)return;
+ const grant=e.target.closest('[data-worker-grant]'),revoke=e.target.closest('[data-worker-revoke]');
+ if(!grant&&!revoke)return;
+ const button=grant||revoke;button.disabled=true;$('gmWorkerStatus').textContent=grant?'儲存授權…':'撤銷授權…';
+ try{
+  if(grant)await saveGmWorkerGrant(card);
+  else{
+   const {data,error}=await db.rpc('gm_revoke_ai_worker',{p_instance_id:instance.id,p_worker_id:card.dataset.workerId});
+   if(error)throw error;if(!data?.ok)throw new Error('此 Worker 沒有可撤銷的授權。');
+  }
+  await loadGmWorkerRoster();
+ }catch(error){$('gmWorkerStatus').textContent=error.message||String(error);$('gmWorkerStatus').className='error';}
+ finally{button.disabled=false;}
+});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err))});});
 async function boot(){
