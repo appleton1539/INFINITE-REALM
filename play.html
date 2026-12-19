@@ -460,13 +460,27 @@ async function transitionRegion(){
  }finally{button.disabled=false;}
 }
 async function loadWorldState(){
- const {data,error}=await db.rpc('get_instance_world_state',{p_instance_id:instance.id});
- if(error)throw error;
- worldState=data?.status==='world_state_loaded'?data:null;
- if(worldState&&isGm&&$('mapStateEditor'))$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);
- if(worldState&&isGm&&$('mapStateEditor'))renderRegionEditor();
- renderClock(worldState);
- renderMap();
+ const root=$('explorationMap');
+ root.innerHTML='<p class="muted">正在載入地圖資料…</p>';
+ $('mapProgress').textContent='正在向副本資料庫取得地圖狀態…';
+ try{
+  const request=db.rpc('get_instance_world_state',{p_instance_id:instance.id});
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('地圖資料讀取逾時（12 秒）。請確認 Supabase 連線與副本地圖權限，再按重新整理。')),12000));
+  const {data,error}=await Promise.race([request,timeout]);
+  if(error)throw error;
+  worldState=data?.status==='world_state_loaded'?data:null;
+  if(worldState&&isGm&&$('mapStateEditor'))$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);
+  if(worldState&&isGm&&$('mapStateEditor'))renderRegionEditor();
+  renderClock(worldState);
+  renderMap();
+  $('mapProgress').textContent=worldState?'地圖資料已同步。':(scenarioMapData?'目前使用劇本地圖預覽；副本尚未回傳已儲存地圖狀態。':'資料庫尚未提供地圖狀態。');
+ }catch(error){
+  worldState=null;
+  renderClock(null);
+  try{renderMap();}catch(renderError){root.innerHTML='<p class="error">地圖顯示失敗：'+esc(renderError.message||String(renderError))+'</p>';}
+  $('mapProgress').textContent='地圖載入失敗：'+(error.message||String(error));
+  $('mapProgress').className='error';
+ }
 }
 function mapCoordKey(x,y){return Number(x)+','+Number(y);}
 function terrainGlyph(terrain){
