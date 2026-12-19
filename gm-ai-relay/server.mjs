@@ -252,6 +252,11 @@ export async function runAiWorkerJob(config, identity, messages, requestId, cont
     throw Object.assign(new Error("AI Worker mode requires a server-side Supabase secret"), { status: 503 });
   }
   const idempotencyKey = "relay-" + requestId;
+  const taskPayload = { task: { messages } };
+  // Leave headroom below the database's 64 KiB JSON payload ceiling.
+  if (Buffer.byteLength(JSON.stringify(taskPayload), "utf8") > 60000) {
+    throw Object.assign(new Error("AI Worker context exceeds the safe job payload limit"), { status: 413 });
+  }
   const queued = await serviceSupabaseRequest(config, "rpc/ai_worker_enqueue_job", {
     method: "POST",
     body: {
@@ -261,7 +266,7 @@ export async function runAiWorkerJob(config, identity, messages, requestId, cont
       p_job_type: "narration",
       p_role: "primary_narrator",
       p_context_scope: contextScope,
-      p_payload: { task: { messages } },
+      p_payload: taskPayload,
       p_idempotency_key: idempotencyKey,
     },
   });
