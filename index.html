@@ -2202,7 +2202,20 @@ async function loadDeveloperTestCharacterPicker(){
    panel.style.display='block';
    return;
   }
-  if(!templates.length)return;
+  if(payload.seat_occupied){
+   el('developerTestCharacterTitle').textContent=payload.instance_title||'開發者測試角色選擇';
+   choices.innerHTML='<div class="card"><b>目前玩家席位已被占用</b><p class="muted">你的帳號已獲得測試副本存取權，但此副本設定為單人模式，現有玩家尚未退出。你可以查看副本資訊；若要由你進入測試，GM 需先釋出目前玩家席位。</p></div>';
+   if(status)status.textContent='測試授權有效；目前無可用玩家席位。';
+   panel.style.display='block';
+   return;
+  }
+  if(!templates.length){
+   if(payload.available===false)return;
+   el('developerTestCharacterTitle').textContent=payload.instance_title||'開發者測試角色選擇';
+   choices.innerHTML='<div class="card muted">目前沒有可用的臨時測試角色範本。</div>';
+   panel.style.display='block';
+   return;
+  }
   el('developerTestCharacterTitle').textContent=payload.instance_title||'開發者測試角色選擇';
   choices.innerHTML=templates.map(t=>{
    const attrs=t.attributes||{},statKeys=['STR','DEX','CON','INT','WIS','CHA','WIL','LUK'];
@@ -2210,7 +2223,7 @@ async function loadDeveloperTestCharacterPicker(){
    const focus=Array.isArray(t.test_focus)?'<ul>'+t.test_focus.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>':'';
    return '<article class="card"><span class="tag">'+safe(t.role_title)+'</span><h4>'+safe(t.display_name)+'</h4><p>'+safe(t.description)+'</p><div style="display:flex;flex-wrap:wrap;gap:5px">'+statHtml+'</div><p class="muted">HP '+safe(t.max_hp)+'｜MP '+safe(t.max_mp)+'</p><b>測試重點</b>'+focus+'<button type="button" data-dev-test-template="'+safe(t.template_key)+'" style="width:100%;margin-top:10px">選擇此角色並加入</button></article>';
   }).join('');
-  if(status)status.textContent='角色選擇會建立一筆屬於你帳號的正式角色資料。每個帳號仍維持一名角色限制。';
+  if(status)status.textContent='角色選擇會建立僅供此副本使用的臨時角色，不會修改你的正式角色資料。';
   panel.style.display='block';
   choices.querySelectorAll('[data-dev-test-template]').forEach(button=>button.addEventListener('click',async()=>{
    const key=button.getAttribute('data-dev-test-template');
