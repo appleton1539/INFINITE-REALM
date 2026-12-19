@@ -42,7 +42,49 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <div class="map-frame"><div id="explorationMap" class="map" style="--cols:10"><p class="muted">正在載入地圖…</p></div></div>
     <div class="location-list" aria-label="地圖圖例"><span class="location-chip">■ 已探索</span><span class="location-chip" style="background:#050a13">■ 未探索迷霧</span><span class="location-chip" style="border-color:#edc77f">♟ 隊伍位置</span><span class="location-chip" style="border-color:#8ac9b0">綠框：可移動</span></div><div id="mapProgress" class="map-progress muted" aria-live="polite"></div><div id="mapLocations" class="location-list"></div><div id="regionTransitionPanel" class="notice hidden" style="margin-top:10px"><div class="row"><b id="regionTransitionTitle">地區出口</b><button type="button" id="confirmRegionTransition">確認切換地區</button></div><p id="regionTransitionDescription" class="muted"></p><p id="regionTransitionStatus" class="muted" role="status" aria-live="polite"></p></div><p id="movementStatus" class="muted" role="status" aria-live="polite">移動會更新整支隊伍的目前位置；每次只能移動上下左右一格。移動本身暫不自動推進遊戲時間。</p>
     <div class="scene" style="margin-top:14px"><div class="row"><b>副本遊戲時間</b><span id="clockLastUpdated" class="muted">尚無紀錄</span></div><div id="gameClock" class="clock-total">第 1 天 00:00:00</div><div id="timeLogs"><p class="muted">尚無時間經過紀錄。</p></div></div>
-    <div id="mapGmControls" class="hidden">
+    
+   </section>
+   
+   
+   
+   
+   
+   <section class="panel"><div class="row"><h2>戰鬥與戰術地圖</h2><span class="muted">依資料庫戰鬥狀態顯示</span></div><div id="combatList"><p class="muted">正在讀取戰鬥…</p></div></section>
+  </div>
+  <aside class="stack">
+   <section class="panel play-hub" id="playHubPanel">
+    <div class="row"><h2>遊戲互動中心</h2><span class="tag live">行動・對話・事件</span></div>
+    <p class="muted hub-intro">在同一區域查看劇情進展、與 NPC 互動、提交行動並向 AI GM 詢問。所有玩家行動仍會先記錄至副本資料庫。</p>
+    <section class="panel" id="eventHubPanel">
+    <div class="row"><h2>目前事件與互動</h2><span id="eventHubStatus" class="tag live">同步中</span></div>
+    <div class="scene"><h3 style="margin-top:0">目前進行中的事件</h3><div id="activeEventSummary"><p class="muted">正在讀取目前事件…</p></div></div>
+    <div class="scene" style="margin-top:12px"><h3 style="margin-top:0">NPC 對話</h3><p class="muted">選擇已在公開事件中出現的 NPC，輸入角色要說的話。對話會作為正式玩家行動提交，再由 AI GM 回應。</p><div class="field"><label for="npcTarget">對話對象</label><select id="npcTarget"><option value="">選擇 NPC（或輸入其他對象）</option></select></div><div class="field"><label for="npcOtherTarget">其他對象（選填）</label><input id="npcOtherTarget" maxlength="120" placeholder="例如：值班醫師、控制室內的人"></div><div class="field"><label for="npcDialogue">你要說的話</label><textarea id="npcDialogue" maxlength="3000" placeholder="輸入角色對 NPC 說的話…"></textarea></div><div class="actions"><button type="button" id="submitNpcDialogue">送出對話</button><span id="npcDialogueStatus" class="muted" role="status" aria-live="polite"></span></div></div>
+    <div class="scene" style="margin-top:12px"><h3 style="margin-top:0">目前場景與目標</h3><div id="currentScene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></div>
+   </section>
+    <section class="panel" id="actionPanel"><h2>玩家行動</h2><p class="muted">描述角色想採取的行動。系統會將內容記錄為公開行動事件，交由 GM／AI GM 流程處理；此階段不會自行判定成功、擲骰或改寫角色數值。</p><div class="field"><label for="playerAction">行動描述</label><textarea id="playerAction" maxlength="4000" placeholder="例如：我先觀察走廊兩側，確認是否有新鮮的腳印或異常痕跡。"></textarea></div><div class="actions"><button id="submitAction">提交行動</button><span id="actionStatus" class="muted" aria-live="polite"></span></div></section>
+    <section class="panel" id="aiPanel">
+    <div class="row"><h2>AI GM 對話</h2><span class="tag">瀏覽器直連</span></div>
+    <p class="muted">由目前瀏覽器直接連接你自己的 AI。Ollama／LM Studio 不需要 Relay；雲端 API Key 只保留在本頁記憶體，不會上傳至 Supabase 或提供給其他玩家。AI 回應會先保存為公開劇情紀錄；遊戲數值仍由資料庫規則管理。</p>
+    <div class="fields">
+     <div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div>
+     <div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="請輸入自己的 AI 服務網址"></div>
+     <div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="請輸入自己使用的模型 ID"></div>
+     <div class="field"><label for="aiApiKey">自己的 API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div>
+    </div>
+    <p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。雲端服務需支援瀏覽器跨來源請求；若供應商不支援，該服務不能用於直連模式。不要公開 Ollama 的 11434 埠，也不要在此輸入 Supabase Secret Key。</p>
+    <div id="aiChatLog" class="scene" aria-live="polite"><p class="muted">尚無 AI GM 對話。</p></div>
+    <div class="field"><label for="aiPrompt">傳送給 AI GM</label><textarea id="aiPrompt" maxlength="4000" placeholder="描述你的角色行動、詢問場景資訊，或回應 GM 的提問。"></textarea></div>
+    <div class="actions"><button id="askAi">測試連線並傳送</button><span id="aiStatus" class="muted" aria-live="polite"></span></div>
+    <div id="aiPendingActions"></div>
+   </section>
+    <section class="panel hidden" id="playerCheckPanel"><h2>待處理屬性檢定</h2><p class="muted">GM 指定的檢定會出現在這裡。DC 由伺服器保存，玩家不能自行修改。</p><div id="playerCheckList"><p class="muted">目前沒有檢定要求。</p></div></section>
+    <section class="panel"><div class="row"><h2>公開事件紀錄</h2><span class="muted">依時間排序</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
+   </section><section class="panel"><h2>本場角色</h2><div id="characterPanel"><p class="muted">正在載入角色…</p></div></section>
+   <section class="panel"><h2>參與席位</h2><div id="memberList"><p class="muted">正在讀取…</p></div></section>
+   
+  </aside>
+ </div>
+ <section class="panel gm-console-bottom" id="gmPanel"><div class="row"><h2>GM／觀察員控制台</h2><span class="tag">管理功能</span></div><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div><h3>AI GM 檢定建議</h3><p class="muted">AI 只能建議檢定屬性與理由，不能指定 DC 或直接擲骰。由 GM 決定是否採納及難度。</p><div id="gmAiCheckSuggestions"><p class="muted">目前沒有 AI 檢定建議。</p></div><p id="gmAiCheckStatus" class="muted" aria-live="polite"></p></section><div id="mapGmControls" class="hidden">
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
      <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。跨地區設定：在 region_map.regions 中以地區代碼建立其他地區地圖；目前地區的出口地點可加上 transition:{to_region_key,x,y,travel_seconds,reason}。只有隊伍站在該出口時，GM 才能確認切換；旅行秒數必須由劇本明確設定；若出口有設定 world_x、world_y，切換時也會同步大世界位置與探索紀錄。</p>
      <div class="scene" id="regionBuilder" style="margin:12px 0">
@@ -89,49 +131,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
       <div class="actions"><button type="button" id="advanceGameTime">記錄時間經過</button><span id="timeAdvanceStatus" class="muted"></span></div>
      </div>
      <p id="testPreviewClockNote" class="muted hidden">測試預覽期間只檢視地圖與初始時鐘；副本正式開始後才能推進遊戲時間。</p>
-    </div>
-   </section>
-   
-   
-   
-   
-   
-   <section class="panel"><div class="row"><h2>戰鬥與戰術地圖</h2><span class="muted">依資料庫戰鬥狀態顯示</span></div><div id="combatList"><p class="muted">正在讀取戰鬥…</p></div></section>
-  </div>
-  <aside class="stack">
-   <section class="panel play-hub" id="playHubPanel">
-    <div class="row"><h2>遊戲互動中心</h2><span class="tag live">行動・對話・事件</span></div>
-    <p class="muted hub-intro">在同一區域查看劇情進展、與 NPC 互動、提交行動並向 AI GM 詢問。所有玩家行動仍會先記錄至副本資料庫。</p>
-    <section class="panel" id="eventHubPanel">
-    <div class="row"><h2>目前事件與互動</h2><span id="eventHubStatus" class="tag live">同步中</span></div>
-    <div class="scene"><h3 style="margin-top:0">目前進行中的事件</h3><div id="activeEventSummary"><p class="muted">正在讀取目前事件…</p></div></div>
-    <div class="scene" style="margin-top:12px"><h3 style="margin-top:0">NPC 對話</h3><p class="muted">選擇已在公開事件中出現的 NPC，輸入角色要說的話。對話會作為正式玩家行動提交，再由 AI GM 回應。</p><div class="field"><label for="npcTarget">對話對象</label><select id="npcTarget"><option value="">選擇 NPC（或輸入其他對象）</option></select></div><div class="field"><label for="npcOtherTarget">其他對象（選填）</label><input id="npcOtherTarget" maxlength="120" placeholder="例如：值班醫師、控制室內的人"></div><div class="field"><label for="npcDialogue">你要說的話</label><textarea id="npcDialogue" maxlength="3000" placeholder="輸入角色對 NPC 說的話…"></textarea></div><div class="actions"><button type="button" id="submitNpcDialogue">送出對話</button><span id="npcDialogueStatus" class="muted" role="status" aria-live="polite"></span></div></div>
-    <div class="scene" style="margin-top:12px"><h3 style="margin-top:0">目前場景與目標</h3><div id="currentScene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></div>
-   </section>
-    <section class="panel" id="actionPanel"><h2>玩家行動</h2><p class="muted">描述角色想採取的行動。系統會將內容記錄為公開行動事件，交由 GM／AI GM 流程處理；此階段不會自行判定成功、擲骰或改寫角色數值。</p><div class="field"><label for="playerAction">行動描述</label><textarea id="playerAction" maxlength="4000" placeholder="例如：我先觀察走廊兩側，確認是否有新鮮的腳印或異常痕跡。"></textarea></div><div class="actions"><button id="submitAction">提交行動</button><span id="actionStatus" class="muted" aria-live="polite"></span></div></section>
-    <section class="panel" id="aiPanel">
-    <div class="row"><h2>AI GM 對話</h2><span class="tag">瀏覽器直連</span></div>
-    <p class="muted">由目前瀏覽器直接連接你自己的 AI。Ollama／LM Studio 不需要 Relay；雲端 API Key 只保留在本頁記憶體，不會上傳至 Supabase 或提供給其他玩家。AI 回應會先保存為公開劇情紀錄；遊戲數值仍由資料庫規則管理。</p>
-    <div class="fields">
-     <div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div>
-     <div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="請輸入自己的 AI 服務網址"></div>
-     <div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="請輸入自己使用的模型 ID"></div>
-     <div class="field"><label for="aiApiKey">自己的 API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div>
-    </div>
-    <p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。雲端服務需支援瀏覽器跨來源請求；若供應商不支援，該服務不能用於直連模式。不要公開 Ollama 的 11434 埠，也不要在此輸入 Supabase Secret Key。</p>
-    <div id="aiChatLog" class="scene" aria-live="polite"><p class="muted">尚無 AI GM 對話。</p></div>
-    <div class="field"><label for="aiPrompt">傳送給 AI GM</label><textarea id="aiPrompt" maxlength="4000" placeholder="描述你的角色行動、詢問場景資訊，或回應 GM 的提問。"></textarea></div>
-    <div class="actions"><button id="askAi">測試連線並傳送</button><span id="aiStatus" class="muted" aria-live="polite"></span></div>
-    <div id="aiPendingActions"></div>
-   </section>
-    <section class="panel hidden" id="playerCheckPanel"><h2>待處理屬性檢定</h2><p class="muted">GM 指定的檢定會出現在這裡。DC 由伺服器保存，玩家不能自行修改。</p><div id="playerCheckList"><p class="muted">目前沒有檢定要求。</p></div></section>
-    <section class="panel"><div class="row"><h2>公開事件紀錄</h2><span class="muted">依時間排序</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
-   </section><section class="panel"><h2>本場角色</h2><div id="characterPanel"><p class="muted">正在載入角色…</p></div></section>
-   <section class="panel"><h2>參與席位</h2><div id="memberList"><p class="muted">正在讀取…</p></div></section>
-   
-  </aside>
- </div>
- <section class="panel gm-console-bottom" id="gmPanel"><div class="row"><h2>GM／觀察員控制台</h2><span class="tag">管理功能</span></div><h2>GM／觀察員控制台</h2><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div><h3>AI GM 檢定建議</h3><p class="muted">AI 只能建議檢定屬性與理由，不能指定 DC 或直接擲骰。由 GM 決定是否採納及難度。</p><div id="gmAiCheckSuggestions"><p class="muted">目前沒有 AI 檢定建議。</p></div><p id="gmAiCheckStatus" class="muted" aria-live="polite"></p></section></section>
+    </div></section>
 </section>
 <p id="pageStatus" class="muted" role="status" aria-live="polite"></p>
 </main>
