@@ -129,3 +129,48 @@ test("rejects oversized context before writing a Worker job", async (t) => {
   );
   assert.equal(called, false);
 });
+
+
+test("dispatches an optional reviewer role without recording a required-task pause alert", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push({ url: String(url), body });
+    if (String(url).endsWith("/rpc/ai_worker_enqueue_job")) {
+      return response({ status: "queued", job_id: jobId, job_status: "queued" });
+    }
+    if (String(url).endsWith("/rpc/ai_worker_get_job_result")) {
+      return response({
+        status: "completed",
+        job_id: jobId,
+        output: { content: '{"approved":true,"concerns":[],"rationale":"未發現明確違規。"}' },
+      });
+    }
+    throw new Error("Unexpected URL " + url);
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const result = await runAiWorkerJob({
+    instanceId,
+    supabaseUrl: "https://example.supabase.co",
+    serviceRoleKey: "sb_secret_test",
+    authTimeoutMs: 1000,
+    workerWaitMs: 1000,
+    maxResponseBytes: 10000,
+  }, { userId, memberRole: "gm" }, [
+    { role: "system", content: "review context" },
+    { role: "user", content: "review this candidate" },
+  ], "44444444-4444-4444-8444-444444444444", "gm_private", {
+    role: "reviewer",
+    jobType: "review",
+    waitMs: 1000,
+    recordPause: false,
+  });
+
+  assert.equal(result.jobId, jobId);
+  assert.equal(requests[0].body.p_role, "reviewer");
+  assert.equal(requests[0].body.p_job_type, "review");
+  assert.equal(requests[0].body.p_context_scope, "gm_private");
+  assert.equal(requests.some(request => request.url.endsWith("/rpc/ai_worker_record_dispatch_pause")), false);
+});
