@@ -1757,10 +1757,9 @@ el('instanceLobbyList')?.addEventListener('input',event=>{
 });
 el('instanceLobbyList')?.addEventListener('click',async event=>{
  const enable=event.target.closest('[data-ai-room-enable]'),disable=event.target.closest('[data-ai-room-disable]');
- if(enable){const id=enable.dataset.aiRoomEnable,input=document.querySelector('[data-ai-room-key="'+CSS.escape(id)+'"]'),status=document.querySelector('[data-ai-room-status="'+CSS.escape(id)+'"]');
-  if(input?.value.trim())window.irAIKeys.setRoomKey(id,input.value);
-  if(!window.irAIKeys.enableRoom(id)){if(status)status.textContent='目前選擇的是雲端服務，請先輸入 API Key；本地 Ollama／LM Studio 可不填金鑰。';return;}
-  if(input)input.value='';const loadStoryProposals=event.target.closest('[data-ai-room-story-proposals-load]');
+ if(enable){const id=enable.dataset.aiRoomEnable,root=enable.closest('article'),input=root?.querySelector('[data-ai-room-key="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-room-status="'+CSS.escape(id)+'"]'),protocol=root?.querySelector('[data-ai-room-protocol="'+CSS.escape(id)+'"]')?.value||'ollama-local',baseUrl=root?.querySelector('[data-ai-room-base-url="'+CSS.escape(id)+'"]')?.value||'',model=root?.querySelector('[data-ai-room-model="'+CSS.escape(id)+'"]')?.value||'';window.irAIKeys.setRoomProvider(id,{protocol,baseUrl,model});if(input?.value.trim())window.irAIKeys.setRoomKey(id,input.value);if(!window.irAIKeys.enableRoom(id)){if(status)status.textContent='雲端服務需要輸入自己的 API Key。';return;}if(input)input.value='';if(status)status.textContent='已啟用本頁 AI：'+irProviderLabel(protocol)+'。';}
+ if(disable){const id=disable.dataset.aiRoomDisable,root=disable.closest('article'),key=root?.querySelector('[data-ai-room-key="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-room-status="'+CSS.escape(id)+'"]');window.irAIKeys.disableRoom(id);if(key)key.value='';if(status)status.textContent='已清除本頁 AI 設定。';}
+ loadStoryProposals=event.target.closest('[data-ai-room-story-proposals-load]');
  if(loadStoryProposals){
   const id=loadStoryProposals.dataset.aiRoomStoryProposalsLoad,root=loadStoryProposals.closest('article'),status=root?.querySelector('[data-ai-room-story-status="'+CSS.escape(id)+'"]');
   loadStoryProposals.disabled=true;
