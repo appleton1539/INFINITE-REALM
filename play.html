@@ -124,6 +124,24 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
       </div>
       <div class="actions"><button type="button" id="saveRegionExit">新增／更新出口</button><span id="exitEditorStatus" class="muted" role="status" aria-live="polite"></span></div>
      </div>
+     <div class="scene" style="margin:12px 0" id="eventTriggerEditor">
+      <h4 style="margin:0 0 8px">劇本事件觸發器</h4>
+      <p class="muted">建立地點、NPC 對話與遊戲時間觸發條件。定義會隨本副本地圖狀態保存；目前先建立可編輯的劇本資料，伺服器端自動判定與執行尚未啟用。</p>
+      <div class="fields">
+       <div class="field"><label for="triggerName">觸發器名稱</label><input id="triggerName" maxlength="100" placeholder="例如：觀測站警報響起"></div>
+       <div class="field"><label for="triggerType">觸發類型</label><select id="triggerType"><option value="location">抵達地點</option><option value="npc_dialogue">與 NPC 交談</option><option value="elapsed_time">經過遊戲時間</option></select></div>
+       <div class="field"><label for="triggerRegion">地區代碼（地點觸發）</label><input id="triggerRegion" maxlength="80" placeholder="例如：observatory"></div>
+       <div class="field"><label for="triggerX">X 座標</label><input id="triggerX" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="triggerY">Y 座標</label><input id="triggerY" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="triggerNpc">NPC 名稱（交談觸發）</label><input id="triggerNpc" maxlength="100" placeholder="例如：值班醫師"></div>
+       <div class="field"><label for="triggerKeyword">對話必須包含文字（選填）</label><input id="triggerKeyword" maxlength="160" placeholder="例如：第七號實驗"></div>
+       <div class="field"><label for="triggerSeconds">累計遊戲時間門檻（秒）</label><input id="triggerSeconds" type="number" min="1" max="31536000" step="1" value="600"></div>
+       <div class="field"><label for="triggerEventTitle">觸發事件標題</label><input id="triggerEventTitle" maxlength="120" placeholder="例如：觀測站警報"></div>
+      </div>
+      <div class="field"><label for="triggerEventDescription">事件內容／AI GM 敘事依據</label><textarea id="triggerEventDescription" rows="3" maxlength="2000" placeholder="描述觸發後確定發生的事、NPC 反應或世界變化。"></textarea></div>
+      <div class="actions"><button type="button" id="addEventTrigger">新增觸發器</button><span id="triggerEditorStatus" class="muted" role="status" aria-live="polite"></span></div>
+      <div id="eventTriggerList" class="map-preview-list"><p class="muted">尚未建立觸發器。</p></div>
+     </div>
      <label for="mapStateEditor">地圖狀態 JSON</label><textarea id="mapStateEditor" class="map-editor" spellcheck="false" placeholder='{"current_region_key":"starter-town","current_position":{"x":2,"y":3},"region_map":{"title":"起始地區","width":10,"height":8,"tiles":[],"locations":[]},"world_map":{"title":"世界地圖","width":20,"height":14,"tiles":[],"locations":[]},"explored":{"world":["0,0"],"regions":{"starter-town":["2,3"]}}}'></textarea>
      <div class="actions"><button type="button" id="importScenarioMap" class="secondary">匯入劇本地圖</button><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div><p id="scenarioMapNote" class="muted">正在讀取劇本地圖設定…</p>
      <div id="timeAdvanceControls">
@@ -426,7 +444,7 @@ function importScenarioMap(){
  if(!scenarioMapData)throw new Error('此劇本沒有可匯入的地圖資料。');
  const issues=validateMapState(scenarioMapData);if(issues.length)throw new Error('劇本地圖未通過檢查：'+issues.slice(0,8).join('；'));
  $('mapStateEditor').value=JSON.stringify(scenarioMapData,null,2);
- renderRegionEditor();
+ renderRegionEditor();renderEventTriggers();
  setText('mapSaveStatus','已載入劇本地圖草稿；按「儲存地圖與探索紀錄」後才會套用至本副本。');$('mapSaveStatus').className='success';
 }
 async function movePartyTo(x,y){
@@ -469,7 +487,7 @@ async function loadWorldState(){
   const {data,error}=await Promise.race([request,timeout]);
   if(error)throw error;
   worldState=data?.status==='world_state_loaded'?data:null;
-  if(worldState&&isGm&&$('mapStateEditor'))$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);
+  if(worldState&&isGm&&$('mapStateEditor')){$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);renderEventTriggers();}
   if(worldState&&isGm&&$('mapStateEditor'))renderRegionEditor();
   renderClock(worldState);
   renderMap();
@@ -760,6 +778,31 @@ function saveRegionExit(){
  map.locations=locations;writeEditorMap(state,regionEditorKey,map);updateMapEditor(state);
  setText('exitEditorStatus','出口已寫入 JSON；請按下「儲存地圖與探索紀錄」正式保存。');
 }
+function readMapEditorState(){
+ let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
+ if(!state||typeof state!=='object'||Array.isArray(state))throw new Error('地圖狀態必須是 JSON 物件。');return state;
+}
+function renderEventTriggers(){
+ const root=$('eventTriggerList');if(!root)return;let state;try{state=readMapEditorState();}catch(e){root.innerHTML='<p class="error">請先修正地圖 JSON 格式。</p>';return;}
+ const rows=Array.isArray(state.event_triggers)?state.event_triggers:[];
+ if(!rows.length){root.innerHTML='<p class="muted">尚未建立觸發器。</p>';return;}
+ root.innerHTML=rows.map((t,index)=>{const w=t.when||{},type=w.type==='location'?'地點':w.type==='npc_dialogue'?'NPC 對話':'遊戲時間';
+ const condition=w.type==='location'?'地區 '+esc(w.region_key||'')+'｜座標 ('+esc(w.x)+', '+esc(w.y)+')':w.type==='npc_dialogue'?'NPC：'+esc(w.npc_name||'')+(w.contains_text?'｜包含「'+esc(w.contains_text)+'」':''):'累計 '+esc(w.elapsed_seconds)+' 秒';
+ return '<article class="event"><div class="row"><b>'+esc(t.name||'未命名觸發器')+'</b><span class="tag">'+type+'</span></div><p>'+condition+'</p><p><b>'+esc(t.then?.title||'未命名事件')+'</b>｜'+esc(t.then?.description||'')+'</p><button type="button" class="secondary" data-remove-event-trigger="'+index+'">刪除</button></article>';}).join('');
+}
+function addEventTrigger(){
+ const name=$('triggerName').value.trim(),type=$('triggerType').value,title=$('triggerEventTitle').value.trim(),description=$('triggerEventDescription').value.trim();
+ if(!name||!title||!description)throw new Error('請填寫觸發器名稱、事件標題與事件內容。');
+ const state=readMapEditorState();state.event_triggers=Array.isArray(state.event_triggers)?state.event_triggers:[];
+ const when={type};
+ if(type==='location'){const region_key=$('triggerRegion').value.trim(),x=Number($('triggerX').value),y=Number($('triggerY').value);if(!region_key||!Number.isInteger(x)||x<0||!Number.isInteger(y)||y<0)throw new Error('地點觸發需要有效的地區代碼與非負整數座標。');Object.assign(when,{region_key,x,y});}
+ else if(type==='npc_dialogue'){const npc_name=$('triggerNpc').value.trim();if(!npc_name)throw new Error('NPC 對話觸發需要填寫 NPC 名稱。');when.npc_name=npc_name;const contains_text=$('triggerKeyword').value.trim();if(contains_text)when.contains_text=contains_text;}
+ else{const elapsed_seconds=Number($('triggerSeconds').value);if(!Number.isInteger(elapsed_seconds)||elapsed_seconds<1||elapsed_seconds>31536000)throw new Error('時間門檻必須介於 1 至 31536000 秒。');when.elapsed_seconds=elapsed_seconds;}
+ state.event_triggers.push({id:crypto.randomUUID(),name,enabled:true,repeat:'once',when,then:{title,description}});
+ $('mapStateEditor').value=JSON.stringify(state,null,2);renderEventTriggers();$('triggerName').value='';$('triggerEventTitle').value='';$('triggerEventDescription').value='';
+ setText('triggerEditorStatus','已加入草稿；請按「儲存地圖與探索紀錄」保存。');$('triggerEditorStatus').className='success';
+}
+function removeEventTrigger(index){const state=readMapEditorState();if(!Array.isArray(state.event_triggers))return;state.event_triggers.splice(index,1);$('mapStateEditor').value=JSON.stringify(state,null,2);renderEventTriggers();setText('triggerEditorStatus','已從草稿移除；請儲存以套用。');$('triggerEditorStatus').className='success';}
 async function saveMapState(){
  let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
  const issues=validateMapState(state);
@@ -1134,6 +1177,9 @@ $('explorationMap').addEventListener('click',e=>{
  if(Number.isInteger(x)&&Number.isInteger(y))movePartyTo(x,y);
 });
 $('confirmRegionTransition').addEventListener('click',async()=>{const b=$('confirmRegionTransition');b.disabled=true;try{await transitionRegion();}finally{b.disabled=false;}});
+$('addEventTrigger').addEventListener('click',()=>{try{addEventTrigger();}catch(e){setText('triggerEditorStatus',e.message||String(e));$('triggerEditorStatus').className='error';}});
+$('eventTriggerList').addEventListener('click',e=>{const b=e.target.closest('[data-remove-event-trigger]');if(!b)return;try{removeEventTrigger(Number(b.dataset.removeEventTrigger));}catch(err){setText('triggerEditorStatus',err.message||String(err));$('triggerEditorStatus').className='error';}});
+$('mapStateEditor').addEventListener('input',renderEventTriggers);
 $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;setText('mapSaveStatus','儲存中…');try{await saveMapState();}catch(e){setText('mapSaveStatus',e.message||String(e));$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;setText('timeAdvanceStatus','記錄中…');try{await advanceGameTime();}catch(e){setText('timeAdvanceStatus',e.message||String(e));$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
