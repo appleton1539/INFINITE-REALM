@@ -795,12 +795,22 @@ document.querySelectorAll('[data-page]').forEach(function(b){b.addEventListener(
 el('settlementInstanceSelect')?.addEventListener('change',e=>loadContributionRoster(e.target.value));
 el('createInstanceBtn')?.addEventListener('click',createInstance);
 el('reloadInstanceLobby')?.addEventListener('click',()=>window.loadInstanceLobby?.());
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
  const t=e.target;
  if(t?.classList?.contains('apply-instance-btn'))applyToInstance(t.dataset.instanceId);
  if(t?.classList?.contains('review-instance-btn'))reviewInstanceMember(t.dataset.memberId,t.dataset.decision);
  const startButton=t?.closest?.('.start-instance-btn');
- if(startButton){e.preventDefault();const previousText=startButton.textContent;startButton.disabled=true;startButton.textContent='啟動檢查中…';startInstance(startButton.dataset.instanceId).catch(error=>{console.error('[INFINITE REALM] startInstance failed',error);alert('開始副本時發生未處理錯誤：'+(error?.message||String(error)));}).finally(()=>{if(startButton.isConnected){startButton.disabled=false;startButton.textContent=previousText;}});}
+ if(startButton){
+  e.preventDefault();
+  if(startButton.disabled||startButton.dataset.starting==='true')return;
+  const instanceId=startButton.dataset.instanceId,previousText=startButton.textContent;
+  const status=document.querySelector('[data-instance-start-status="'+CSS.escape(instanceId)+'"]');
+  startButton.dataset.starting='true';startButton.disabled=true;startButton.textContent='啟動檢查中…';
+  if(status)status.textContent='已收到開始指令，正在檢查副本與 AI 連線…';
+  try{await startInstance(instanceId);}
+  catch(error){console.error('[INFINITE REALM] startInstance failed',error);if(status)status.textContent='啟動失敗：'+(error?.message||String(error));alert('開始副本失敗：'+(error?.message||String(error)));}
+  finally{startButton.dataset.starting='false';if(startButton.isConnected){startButton.disabled=false;startButton.textContent=previousText;}}
+ }
  if(t?.id==='rollInstanceDiceBtn')rollInstanceDice();
  if(t?.id==='resolveInstanceCheckBtn')resolveInstanceAttributeCheck();
  if(t?.id==='reloadInstanceDiceHistory')loadInstanceDiceHistory(el('instanceDiceInstance')?.value);
@@ -2302,19 +2312,7 @@ async function loadGmInstanceManagement(){
   const review=pending.length?pending.map(m=>'<div class="row" style="justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0"><span>'+safe(pm.get(m.user_id)?.display_name||'未設定暱稱')+'</span><span><button type="button" class="review-instance-btn" data-member-id="'+safe(m.id)+'" data-decision="approve">核准</button> <button type="button" class="review-instance-btn secondary" data-member-id="'+safe(m.id)+'" data-decision="reject">拒絕</button></span></div>').join(''):'<p class="muted">目前沒有待審核報名。</p>';
   return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>'+safe(i.title)+'</b><span class="badge">'+({draft:'草稿',recruiting:'招募中',active:'進行中'})[i.status]+'</span></div><p class="muted">已核准 '+approved.length+'／'+Number(i.max_players)+' 人｜待審核 '+pending.length+' 人</p>'+actions+'<h4>待審核報名</h4>'+review+'</article>';
  }).join('');
- target.querySelectorAll('.start-instance-btn').forEach(button=>{
-  button.addEventListener('click',async event=>{
-   event.preventDefault();
-   if(button.disabled||button.dataset.starting==='true')return;
-   const previousText=button.textContent;
-   button.dataset.starting='true';button.disabled=true;button.textContent='啟動檢查中…';
-   const status=target.querySelector('[data-instance-start-status="'+CSS.escape(button.dataset.instanceId)+'"]');
-   if(status)status.textContent='已收到開始指令，正在檢查副本與 AI 連線…';
-   try{await startInstance(button.dataset.instanceId);}
-   catch(error){console.error('[INFINITE REALM] startInstance failed',error);if(status)status.textContent='啟動失敗：'+(error?.message||String(error));alert('開始副本失敗：'+(error?.message||String(error)));}
-   finally{button.dataset.starting='false';if(button.isConnected){button.disabled=false;button.textContent=previousText;}}
-  });
- });
+
 }
 async function reviewInstanceMember(memberId,decision){
  const {error}=await db.rpc('review_instance_member',{p_member_id:memberId,p_decision:decision});
