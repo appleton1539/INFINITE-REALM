@@ -1880,9 +1880,12 @@ async function loadInstanceLobby(){
   const hasReservedMembership=isReservedInstanceMembership(membership);
   const blockedByOtherRoom=Boolean(reservedRoom&&reservedRoom.id!==i.id);
   const status=i.status==='recruiting'?'招募中（'+(i.visibility==='public'?'公開':'私人')+'副本）':'進行中（'+(i.visibility==='public'?'公開':'私人')+'副本）';
-  const apply=canApply&&!isManager&&!blockedByOtherRoom&&i.visibility==='public'&&i.status==='recruiting'&&!membership&&irMyCharacters.length;
-  const applyMarkup=apply?'<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">使用此角色報名</button></div>':
-   membership?'<p class="muted">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>':
+  const apply=Boolean(canApply&&!isManager&&!blockedByOtherRoom&&i.visibility==='public'&&i.status==='recruiting'&&!membership&&irMyCharacters.length);
+  const showJoinAction=!isManager&&!membership&&i.visibility==='public'&&i.status==='recruiting';
+  const applyMarkup=showJoinAction
+   ?apply?'<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">報名加入此副本</button></div>'
+    :'<div class="field" style="margin-top:10px"><button type="button" disabled>加入此副本</button><p class="muted">'+(blockedByOtherRoom?'你已有房間「'+safe(reservedRoom.title)+'」，退出或結束目前房間後才能加入其他副本。':!canApply?'管理員帳號不可申請玩家席位。':'請先建立已核准的正式角色，才能報名加入。')+'</p></div>'
+   :membership?'<p class="muted">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>':
    blockedByOtherRoom?'<p class="muted">你目前已有副本房間「'+safe(reservedRoom.title)+'」，退出或結束該房間後才能加入其他副本。</p>':
    isManager?'<p class="muted">你負責管理此副本。</p>':
    i.status==='active'?'<p class="muted">副本已開始，不再接受報名。</p>':
@@ -1924,11 +1927,11 @@ function renderInstanceRoom(){
   const membership=membershipMap.get(i.id),isOwner=i.gm_id===currentUser.id,hasMembership=isReservedInstanceMembership(membership);
   const creatorName=irLobbyCreatorNames.get(i.gm_id)||(irLobbyCreatorError?'名稱載入失敗':'帳號 '+String(i.gm_id||'').slice(0,8));
   const status=i.status==='draft'?'準備中':i.status==='recruiting'?'招募中':'進行中';
-  const memberStatus=isOwner?'副本 GM／建立者':membership?.status==='pending'?'報名審核中':membership?.status==='approved'?'已核准玩家':membership?.status==='active'||membership?.status==='joined'?'副本玩家':'副本成員';
+  const memberStatus=isOwner?'副本 GM':membership?.status==='pending'?'報名審核中':membership?.status==='approved'?'已核准玩家':membership?.status==='active'||membership?.status==='joined'?'副本玩家':'副本成員';
   const players=irRoomMemberRows.get(i.id)||[];
   const approvedPlayers=players.filter(player=>['approved','active','joined'].includes(player.member_status));
   const pendingPlayers=players.filter(player=>player.member_status==='pending');
-  const renderPlayer=(player,pending)=>'<div class="instance-room-member '+(pending?'pending':'approved')+'"><button type="button" class="instance-room-member-name" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'" aria-pressed="false">'+safe(player.player_name||'未設定暱稱')+(player.is_self?'（你）':'')+'</button>'+(isOwner&&pending?'<span class="instance-room-review-actions"><button type="button" class="review-instance-btn" data-member-id="'+safe(player.member_id)+'" data-decision="approve" aria-label="核准 '+safe(player.player_name)+'">✓</button><button type="button" class="review-instance-btn secondary" data-member-id="'+safe(player.member_id)+'" data-decision="reject" aria-label="拒絕 '+safe(player.player_name)+'">×</button></span>':'')+(isOwner&&!pending&&!player.is_self?'<button type="button" class="secondary remove-instance-member-btn" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'">移除</button>':'')+'</div>';
+  const renderPlayer=(player,pending)=>'<div class="instance-room-member '+(pending?'pending':'approved')+'"><button type="button" class="instance-room-member-name" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'" aria-pressed="false">'+safe(player.player_name||'未設定暱稱')+(player.is_self?'（你）':'')+'</button>'+(isOwner&&pending?'<span class="instance-room-review-actions"><button type="button" class="review-instance-btn" data-member-id="'+safe(player.member_id)+'" data-decision="approve" aria-label="核准 '+safe(player.player_name)+'">✓</button><button type="button" class="review-instance-btn secondary" data-member-id="'+safe(player.member_id)+'" data-decision="reject" aria-label="拒絕 '+safe(player.player_name)+'">×</button></span>':'')+(isOwner&&!pending?'<button type="button" class="secondary remove-instance-member-btn" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'">移除</button>':'')+'</div>';
   const rosterMarkup=irRoomRosterError
    ?'<section class="instance-roster"><h3>房間成員</h3><p class="muted">房間成員載入失敗：'+safe(irRoomRosterError)+'</p></section>'
    :'<section class="instance-roster instance-room-roster"><div class="instance-room-roster-heading"><h3>房間成員（'+approvedPlayers.length+'／'+Number(i.max_players)+'）</h3><span class="tag">待審核 '+pendingPlayers.length+' 人</span></div>'+
@@ -1956,7 +1959,7 @@ function renderInstanceRoom(){
   const leaveMarkup=!isOwner&&hasMembership
    ?'<button type="button" class="secondary leave-instance-btn" data-instance-id="'+safe(i.id)+'">'+(membership.status==='pending'?'撤回報名':'退出副本')+'</button>':'';
   const testPlayerStatus=isOwner&&i.is_flow_test?'<p class="muted" data-flow-test-player-status="'+safe(i.id)+'" aria-live="polite"></p>':'';
-  return '<article class="card instance-room-card" data-instance-room-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'｜'+safe(memberStatus)+'</span><small class="muted">建立者：'+safe(creatorName)+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+rosterMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+noteEditor+'</section>'+aiMarkup+aiNotice+ownerActions+startStatusMarkup+testPlayerStatus+activeDeleteNote+'<div class="instance-room-exit">'+leaveMarkup+'</div></article>';
+  return '<article class="card instance-room-card" data-instance-room-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><span class="badge">'+status+'｜'+safe(memberStatus)+'</span><small class="muted">建立者：'+safe(creatorName)+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+rosterMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+noteEditor+'</section>'+aiMarkup+aiNotice+ownerActions+startStatusMarkup+testPlayerStatus+activeDeleteNote+'<div class="instance-room-exit">'+leaveMarkup+'</div></article>';
  }).join('');
  target.innerHTML='<div class="instance-room-layout"><div class="instance-room-list">'+roomCards+'</div><aside class="card instance-room-character-panel" aria-live="polite"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">角色資料</h3><span class="tag" id="instanceRoomCharacterStatus">未選擇</span></div><p id="instanceRoomSelectedName" class="muted">點選房間成員姓名以查看角色資料。</p><div id="instanceRoomCharacterPreview" class="muted">目前沒有選取的角色。</div></aside></div>';
 }
@@ -2590,7 +2593,10 @@ async function reviewInstanceMember(memberId,decision){
 }
 async function removeInstanceMember(instanceId,memberId){
  const member=(irRoomMemberRows.get(instanceId)||[]).find(row=>row.member_id===memberId);
- if(!currentUser||!member||!confirm('確定將「'+(member.player_name||'此玩家')+'」移出房間？'))return;
+ const confirmation=member?.is_self
+  ?'確定將你自己從玩家名單移除？你仍會保留 GM／房主身分，副本不會刪除。'
+  :'確定將「'+(member?.player_name||'此玩家')+'」移出房間？';
+ if(!currentUser||!member||!confirm(confirmation))return;
  const {error}=await db.rpc('remove_instance_member',{p_member_id:memberId});
  if(error){alert('移除玩家失敗：'+error.message);return;}
  await loadInstanceRoom();
