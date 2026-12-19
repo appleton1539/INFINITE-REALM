@@ -839,7 +839,7 @@ async function refreshAll(){
  }finally{refreshBusy=false;}
 }
 
-let aiPending=null,aiEntries=[],pendingLocationInteraction=null;
+let aiPending=null,aiEntries=[],pendingLocationInteraction=null,aiRequestId=null,aiRequestPrompt=null;
 function renderAiLog(){
  const root=$('aiChatLog');root.replaceChildren();
  if(!aiEntries.length){root.innerHTML='<p class="muted">尚無 AI GM 對話。</p>';return;}
@@ -866,21 +866,36 @@ async function askAi(){
  if(!prompt)throw new Error('請先輸入訊息。');
  if(aiPending?.actions?.length)throw new Error('請先確認或取消上一批 AI 動作提案。');
  if(!/^[0-9a-f]{64}$/.test(token))throw new Error('Relay 憑證需為 64 位十六進位字元。');
- if(!model)throw new Error('請填入模型 ID。');
- if(protocol==='openai-compatible'&&!apiKey)throw new Error('雲端模型需要 API Key。');
  const base=relayOrigin(url),{data,error}=await db.auth.getSession(),accessToken=data?.session?.access_token;
  if(error||!accessToken)throw new Error('登入工作階段已失效，請重新登入。');
+ const healthResponse=await fetch(base+'/health',{method:'GET',credentials:'omit'});
+ const health=await healthResponse.json().catch(()=>({}));
+ if(!healthResponse.ok||health?.ok!==true||health.instance_id!==instance.id)throw new Error('Relay 健康檢查失敗，或連線到不同的副本。');
+ const workerMode=health.ai_worker_mode==='required';
+ if(!workerMode&&!model)throw new Error('請填入模型 ID。');
+ if(!workerMode&&protocol==='openai-compatible'&&!apiKey)throw new Error('雲端模型需要 API Key。');
+ if(aiRequestId&&aiRequestPrompt!==prompt){aiRequestId=null;aiRequestPrompt=null;}
+ if(!aiRequestId)aiRequestId=crypto.randomUUID();
+ aiRequestPrompt=prompt;
+ const requestId=aiRequestId;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
-  const response=await fetch(base+'/v1/chat/completions',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':token,...(apiKey?{'X-IR-Model-API-Key':apiKey}:{})},body:JSON.stringify({instance_id:instance.id,message:prompt,provider:{protocol,baseUrl,model}}),signal:controller.signal});
-  const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
+  const response=await fetch(base+'/v1/chat/completions',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json','Authorization':'Bearer '+accessToken,'X-IR-Relay-Token':token,...(!workerMode&&apiKey?{'X-IR-Model-API-Key':apiKey}:{})},body:JSON.stringify({instance_id:instance.id,message:prompt,request_id:requestId,...(!workerMode?{provider:{protocol,baseUrl,model}}:{})}),signal:controller.signal});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok){
+   if(payload?.ai_worker_action==='paused_no_quota_fallback'){
+    throw new Error('目前沒有可用且獲本副本授權的 AI Worker，AI GM 已暫停，不會改用其他玩家的額度。請稍後用相同訊息重試。工作編號：'+(payload.ai_worker_job_id||'未知'));
+   }
+   throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
+  }
   const plan=payload?.ir_action_plan;if(!plan||typeof plan.narration!=='string'||!Array.isArray(plan.actions))throw new Error('Relay 未回傳有效的結構化 AI GM 回應。');
+  aiRequestId=null;aiRequestPrompt=null;
   aiEntries.push({role:'user',content:prompt},{role:'assistant',content:plan.narration+(plan.needs_clarification&&plan.clarification_question?'\n\n'+plan.clarification_question:'')});
   if(aiEntries.length>20)aiEntries.splice(0,aiEntries.length-20);
   aiPending=plan.actions.length?{actions:plan.actions,encounterId:payload.ir_encounter_id,actorCharacterId:payload.ir_actor_character_id}:null;
   $('aiPrompt').value='';renderAiLog();renderPendingAi();
   await refreshCheckPanels();
-  $('aiStatus').textContent=(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 項動作，等待確認。':'已收到 AI GM 回應。')+(payload?.ir_story_proposal?.status==='pending'?' 劇情更新提案已送交審核。':'')+(payload?.ir_check_suggestion?.status==='pending'?' AI 已提出屬性檢定建議，等待 GM 設定 DC。':'');
+  $('aiStatus').textContent=(workerMode?'已由本副本授權的 AI Worker 完成回應。 ':'')+(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 項動作，等待確認。':'已收到 AI GM 回應。')+(payload?.ir_story_proposal?.status==='pending'?' 劇情更新提案已送交審核。':'')+(payload?.ir_check_suggestion?.status==='pending'?' AI 已提出屬性檢定建議，等待 GM 設定 DC。':'');
   $('aiStatus').className='success';
  }catch(e){if(e.name==='AbortError')throw new Error('AI GM 連線逾時（90 秒）。');if(e instanceof TypeError)throw new Error('無法連線 GM Relay，請檢查 HTTPS Tunnel 與 CORS 設定。');throw e;}
  finally{clearTimeout(timeout);}
@@ -897,6 +912,7 @@ async function executeAiActions(){
  renderAiLog();renderPendingAi();$('aiStatus').textContent='伺服器已回傳動作執行結果。';$('aiStatus').className='success';
  await refreshAll();
 }
+$('aiPrompt').addEventListener('input',()=>{if(aiRequestId&&$('aiPrompt').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
 $('askAi').addEventListener('click',async()=>{const b=$('askAi');b.disabled=true;$('aiStatus').textContent='正在連線 AI GM…';try{await askAi();}catch(e){$('aiStatus').textContent=e.message||String(e);$('aiStatus').className='error';}finally{b.disabled=false;}});
 $('aiPendingActions').addEventListener('click',async e=>{
  if(e.target.id==='cancelAiActions'){aiPending=null;renderPendingAi();$('aiStatus').textContent='已取消尚未執行的動作提案。';return;}
