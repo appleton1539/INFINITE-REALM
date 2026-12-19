@@ -97,3 +97,28 @@ test("does not fall back when no eligible worker completes the queued job", asyn
   );
   assert.equal(enqueueCount, 1);
 });
+
+test("rejects oversized context before writing a Worker job", async (t) => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => {
+    called = true;
+    throw new Error("Database must not be called for an oversized payload");
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  await assert.rejects(
+    runAiWorkerJob({
+      instanceId,
+      supabaseUrl: "https://example.supabase.co",
+      serviceRoleKey: "sb_secret_test",
+      authTimeoutMs: 1000,
+      workerWaitMs: 1000,
+      maxResponseBytes: 10000,
+    }, { userId, memberRole: "gm" }, [
+      { role: "system", content: "x".repeat(61000) },
+    ], "33333333-3333-4333-8333-333333333333", "gm_private"),
+    (error) => error.status === 413
+  );
+  assert.equal(called, false);
+});
