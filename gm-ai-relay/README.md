@@ -185,3 +185,19 @@ The browser state editor is a GM-controlled testing tool. The AI now also suppor
 - The GM must still verify that clue prerequisites were actually met before approving. The proposal workflow is not a substitute for checking the scene evidence or the scenario's hidden prerequisite rules.
 
 Chat is blocked by the Relay when `IR_RELAY_REQUIRE_STORY_CONTEXT=true` and story runtime is unavailable.
+
+
+## Distributed AI Worker dispatch (PR #20)
+
+The Relay can hand the main AI GM narration request to the per-instance Worker queue:
+
+- Set `IR_AI_WORKER_MODE=required` on the trusted Relay host and provide its server-only `IR_SUPABASE_SECRET_KEY`.
+- Set `IR_AI_WORKER_WAIT_MS` to a value below `IR_RELAY_TIMEOUT_MS` (default 80 seconds vs 90 seconds).
+- The Relay authenticates the caller first, derives `created_by` from that verified identity, and enqueues a `primary_narrator` job. The browser cannot choose the creator, job role, or context scope.
+- Approved players receive only `player_safe` context. The exact instance GM may receive `gm_private` context only when the GM-only story context was successfully loaded; a Worker still needs an explicit per-instance grant with GM-private access.
+- A Worker must be online, have a current heartbeat, and hold the exact role/context grant before it can claim the job. The Relay polls the result reader and validates the returned action plan using the same server-side schema and combat-context checks as the direct-model path.
+- Worker output remains a draft. This dispatch does not execute actions or approve story changes; the existing explicit confirmation and database executor remain authoritative.
+- If no eligible Worker completes the job before the wait limit, the Relay returns HTTP 503 with the job ID/status and a `paused_no_quota_fallback` marker. It does not silently use the Relay host model or another participant's quota. The queued job can be claimed later if an authorized Worker comes online; clients should retry with the same `request_id` to reuse the idempotent job.
+- Worker provider credentials remain in that Worker machine's local ignored `ai-worker/.env`; they are not copied into the queue payload, Supabase, or Relay logs.
+
+This mode is opt-in and defaults to `disabled` to preserve the existing direct Relay provider path. The Edge Function still needs deployment before external Workers can connect. This feature has unit-level dispatch tests; it is not yet a live multi-device Worker E2E test.
