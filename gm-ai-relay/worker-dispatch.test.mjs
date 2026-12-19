@@ -65,13 +65,22 @@ test("dispatches a player-safe job and returns only the completed worker draft",
 test("does not fall back when no eligible worker completes the queued job", async (t) => {
   const originalFetch = globalThis.fetch;
   let enqueueCount = 0;
-  globalThis.fetch = async (url) => {
+  let pauseAlertCount = 0;
+  globalThis.fetch = async (url, options) => {
     if (String(url).endsWith("/rpc/ai_worker_enqueue_job")) {
       enqueueCount += 1;
       return response({ status: "queued", job_id: jobId, job_status: "queued" });
     }
     if (String(url).endsWith("/rpc/ai_worker_get_job_result")) {
       return response({ status: "queued", job_id: jobId });
+    }
+    if (String(url).endsWith("/rpc/ai_worker_record_dispatch_pause")) {
+      pauseAlertCount += 1;
+      const body = JSON.parse(options.body);
+      assert.equal(body.p_job_id, jobId);
+      assert.equal(body.p_created_by, userId);
+      assert.equal(body.p_last_status, "queued");
+      return response({ ok: true, status: "alert_recorded" });
     }
     throw new Error("Unexpected URL " + url);
   };
@@ -93,6 +102,7 @@ test("does not fall back when no eligible worker completes the queued job", asyn
       error.workerStatus === "queued"
   );
   assert.equal(enqueueCount, 1);
+  assert.equal(pauseAlertCount, 1);
 });
 
 test("rejects oversized context before writing a Worker job", async (t) => {
