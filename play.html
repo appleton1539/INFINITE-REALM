@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d1b"><title>副本進行中｜INFINITE REALM</title>
+<link rel="stylesheet" href="./styles/redesign.css">
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111b30;--line:#293d5d;--ink:#edf3ff;--muted:#a6b6d2;--gold:#edc77f;--blue:#8ebcff;--cyan:#83d8e7;--danger:#f08d9a;--green:#8ed6b1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -8%,#243b68 0,transparent 34%),linear-gradient(180deg,#080d1b,#0b1426 60%,#080d1b);color:var(--ink);font:15px/1.65 system-ui,"Noto Sans TC",sans-serif}
+a{color:var(--blue)}button{cursor:pointer;border:1px solid #61799f;background:#29456e;color:#fff;border-radius:9px;padding:9px 13px;font:inherit}button:hover{background:#3b5e8d}button:disabled{opacity:.5;cursor:not-allowed}
+header{position:sticky;top:0;z-index:5;background:#080d1bf0;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}.head{max-width:1440px;margin:auto;padding:12px 22px;display:flex;align-items:center;gap:14px}.brand{font-weight:900;letter-spacing:.12em;color:var(--gold);text-decoration:none;margin-right:auto}.head a:not(.brand){text-decoration:none}
+main{max-width:1440px;margin:auto;padding:24px 22px 70px}.eyebrow{color:var(--gold);font-size:.75rem;letter-spacing:.16em;font-weight:800}.muted{color:var(--muted)}.hidden{display:none!important}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.75fr);gap:16px;align-items:start}.stack{display:grid;gap:14px}.panel{background:linear-gradient(145deg,#14213a,#0d1729);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 16px 40px #02061144}.panel h2,.panel h3{color:var(--gold);margin:0 0 10px}.panel h2{font-size:1.25rem}.panel h3{font-size:1.05rem}.hero{padding:22px;background:linear-gradient(120deg,#172746,#10192c 65%,#1c2940);border-color:#4d6386}.hero h1{font-size:clamp(25px,4vw,40px);margin:4px 0;color:#fff}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tag{display:inline-flex;border:1px solid #526783;border-radius:99px;padding:3px 10px;color:#cbd8eb;font-size:.78rem}.tag.live{border-color:#3e8068;color:var(--green)}.tag.test{border-color:#98794b;color:var(--gold)}
+select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid #405574;border-radius:8px;padding:10px;font:inherit}textarea{min-height:120px;resize:vertical}.field{display:grid;gap:6px;margin:10px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.field label{font-size:.88rem;color:#c5d2e8}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.actions button.secondary{background:transparent}
+.event{padding:12px 0;border-bottom:1px solid #293d5d}.event:last-child{border-bottom:0}.event-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}.event p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}.scene{padding:15px;border-radius:12px;background:#0b1729;border:1px solid #344866}.scene h3{margin:0 0 6px}.scene p{white-space:pre-wrap;margin:6px 0}
+.character{display:flex;gap:13px;align-items:flex-start}.portrait{width:74px;height:92px;flex:0 0 74px;object-fit:cover;border-radius:10px;border:1px solid #526783;background:#091426}.resource{margin:10px 0}.resource-top{display:flex;justify-content:space-between;font-size:.85rem}.track{height:9px;background:#27364b;border-radius:20px;overflow:hidden}.track i{display:block;height:100%;background:linear-gradient(90deg,#a53e52,#ef7881)}.track.mp i{background:linear-gradient(90deg,#315bb1,#73baff)}
+.combat{border:1px solid #344866;border-radius:12px;padding:14px;margin:12px 0;background:#0c1729}.map{display:grid;grid-template-columns:repeat(var(--cols,10),minmax(22px,1fr));gap:3px;margin-top:12px;max-width:100%;overflow:auto}.world-cell{aspect-ratio:1;min-width:24px;width:100%;padding:0;border:1px solid #344866;border-radius:4px;background:#24374b;color:inherit;display:flex;align-items:center;justify-content:center;font-size:.78rem;position:relative}.world-cell.fog{background:#050a13;border-color:#111b2b;color:#273246}.world-cell.current{outline:2px solid var(--gold);outline-offset:1px}.world-cell.location{background:#4b3e29;border-color:#b18a4e}.world-cell.move-target{border-color:#8ac9b0;box-shadow:inset 0 0 0 1px #8ac9b0;cursor:pointer}.world-cell.move-target:hover{background:#28594d}.world-cell:disabled{opacity:1;cursor:default}.map-toolbar{display:flex;gap:8px;flex-wrap:wrap}.map-toolbar button.active{background:#8a6b37;border-color:#e6c27b;color:#fff}.map-frame{overflow:auto;max-width:100%;padding:5px}.location-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.map-progress{font-size:.82rem;margin-top:8px}.poi-card{width:100%;border:1px solid #344965;background:#101d31;border-radius:10px;padding:10px 12px}.poi-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.poi-card p{margin:6px 0;font-size:.88rem;line-height:1.55}.poi-card button{margin-top:4px}.location-chip{border:1px solid #526783;background:#182842;border-radius:8px;padding:4px 9px;font-size:.8rem}.clock-total{font-size:1.35rem;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}.time-log{padding:8px 0;border-bottom:1px solid #293d5d}.time-log:last-child{border-bottom:0}.map-editor{width:100%;min-height:260px;font:12px/1.5 ui-monospace,monospace}.cell{aspect-ratio:1;min-width:22px;border:1px solid #263a56;background:#111e32;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.72rem;position:relative}.cell.ally{background:#17433d;border-color:#4d9a80}.cell.enemy{background:#512b3b;border-color:#a65b70}.cell.neutral{background:#39445b;border-color:#7384a4}.cell small{position:absolute;bottom:-1px;right:2px;font-size:8px;color:#fff}
+.notice{border-left:3px solid var(--gold);background:#252439;padding:12px 14px;border-radius:5px}.error{color:#ff9b9b}.success{color:var(--green)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091426;border:1px solid var(--line);border-radius:10px;padding:12px;max-height:360px;overflow:auto}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}@media(max-width:560px){main{padding:15px 12px 50px}.head{padding:10px 13px}.panel{padding:14px}.character{gap:10px}.portrait{width:60px;height:78px;flex-basis:60px}}
+
+.map-author-grid{display:grid;grid-template-columns:repeat(var(--map-cols,10),minmax(24px,1fr));gap:3px;max-width:100%;overflow:auto;padding:8px;background:#081426;border:1px solid var(--line);border-radius:10px}.map-author-cell{min-width:24px;aspect-ratio:1;padding:0;border:1px solid #405574;border-radius:4px;background:#14243b;color:#dce8fa;font-size:.72rem;display:grid;place-items:center}.map-author-cell.selected{outline:2px solid var(--gold);outline-offset:1px;background:#65512d}.map-author-cell.has-location{border-color:#8ebcff}.map-author-cell.blocked{background:#432b39}.map-author-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}.map-author-tools label{display:flex;flex-direction:column;gap:4px;font-size:.88rem}.map-author-tools input,.map-author-tools select{width:100%;background:#091426;color:var(--ink);border:1px solid #3a5275;border-radius:8px;padding:9px}.map-author-status{font-size:.86rem;color:var(--muted)}@media(max-width:600px){.map-author-grid{gap:2px;padding:5px}.map-author-cell{min-width:20px;font-size:.65rem}}
+
+.map-preview-wrap{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,20,38,.55)}.map-preview-grid{display:grid;grid-template-columns:repeat(var(--map-cols,10),minmax(22px,1fr));gap:2px;max-width:100%;overflow:auto;padding:7px;background:#071323;border-radius:8px}.map-preview-cell{min-width:22px;aspect-ratio:1;display:grid;place-items:center;border:1px solid #344a68;border-radius:3px;background:#14243b;color:#e5efff;font-size:.68rem;overflow:hidden}.map-preview-cell.terrain-forest{background:#174432}.map-preview-cell.terrain-mountain{background:#5b5c65}.map-preview-cell.terrain-water,.map-preview-cell.terrain-river{background:#164e70}.map-preview-cell.terrain-road{background:#665638}.map-preview-cell.terrain-city,.map-preview-cell.terrain-town,.map-preview-cell.terrain-village,.map-preview-cell.terrain-dungeon{background:#58466e}.map-preview-cell.is-blocked{outline:1px solid #ed8292}.map-preview-cell.has-location{border:2px solid #f0cb75}.map-preview-legend{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0;color:var(--muted);font-size:.78rem}.map-preview-list{display:grid;gap:6px;margin-top:8px}.map-preview-location{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(15,31,53,.6);font-size:.86rem}.map-preview-location small{color:var(--muted)}.map-preview-empty{color:var(--muted);font-size:.85rem;padding:8px}.map-preview-title{font-weight:650;margin:4px 0 8px}@media(max-width:600px){.map-preview-grid{gap:1px;padding:4px}.map-preview-cell{min-width:18px;font-size:.58rem}.map-preview-location{flex-direction:column;gap:3px}}
+</style>
+</head>
+<body>
+<header><div class="head"><a class="brand" href="./index.html">INFINITE REALM</a><span class="muted">副本進行中</span><a href="./index.html">返回主網站 ↗</a></div></header>
+<main>
+<section id="loginGate" class="panel hidden"><h2>請先登入</h2><p class="muted">副本遊戲頁會使用主網站目前的登入狀態。請先登入，再返回此頁。</p><a href="./index.html#account">前往帳號中心</a></section>
+<section id="picker" class="panel hidden"><div class="eyebrow">ACTIVE OPERATIONS</div><h1>進行中的副本</h1><p class="muted">只列出你已核准加入、由你主持，或你有權觀察的進行中副本。</p><div id="instanceChoices">正在讀取…</div></section>
+<section id="game" class="hidden">
+ <div class="panel hero"><div class="row"><div><div class="eyebrow">INFINITE REALM · INSTANCE SESSION</div><h1 id="instanceTitle">載入副本中…</h1><p id="instanceDescription" class="muted"></p></div><div><span id="instanceStatus" class="tag live">進行中</span> <span id="instanceMode" class="tag">一般副本</span></div></div><div class="row"><small id="instanceMeta" class="muted"></small><button id="refreshAll" class="secondary">重新整理</button></div></div>
+ <div class="layout" style="margin-top:15px">
+  <div class="stack">
+
+   <section class="panel" id="mapPanel">
+    <div class="row"><h2>世界地圖與時間</h2><span id="mapModeTag" class="tag">目前地區</span></div>
+    <div class="map-toolbar" id="mapModeButtons"><button type="button" data-map-mode="region" class="active">目前地區</button><button type="button" data-map-mode="world">大世界</button></div>
+    <h3 id="mapTitle" style="margin:12px 0 4px">尚未載入地圖</h3>
+    <p id="mapDescription" class="muted">地圖由本副本 GM 根據劇本與探索進度設定。未探索區域不會向玩家顯示。</p>
+    <div class="map-frame"><div id="explorationMap" class="map" style="--cols:10"><p class="muted">正在載入地圖…</p></div></div>
+    <div class="location-list" aria-label="地圖圖例"><span class="location-chip">■ 已探索</span><span class="location-chip" style="background:#050a13">■ 未探索迷霧</span><span class="location-chip" style="border-color:#edc77f">♟ 隊伍位置</span><span class="location-chip" style="border-color:#8ac9b0">綠框：可移動</span></div><div id="mapProgress" class="map-progress muted" aria-live="polite"></div><div id="mapLocations" class="location-list"></div><div id="regionTransitionPanel" class="notice hidden" style="margin-top:10px"><div class="row"><b id="regionTransitionTitle">地區出口</b><button type="button" id="confirmRegionTransition">確認切換地區</button></div><p id="regionTransitionDescription" class="muted"></p><p id="regionTransitionStatus" class="muted" role="status" aria-live="polite"></p></div><p id="movementStatus" class="muted" role="status" aria-live="polite">移動會更新整支隊伍的目前位置；每次只能移動上下左右一格。移動本身暫不自動推進遊戲時間。</p>
+    <div class="scene" style="margin-top:14px"><div class="row"><b>副本遊戲時間</b><span id="clockLastUpdated" class="muted">尚無紀錄</span></div><div id="gameClock" class="clock-total">第 1 天 00:00:00</div><div id="timeLogs"><p class="muted">尚無時間經過紀錄。</p></div></div>
+    <div id="mapGmControls" class="hidden">
+     <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
+     <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。跨地區設定：在 region_map.regions 中以地區代碼建立其他地區地圖；目前地區的出口地點可加上 transition:{to_region_key,x,y,travel_seconds,reason}。只有隊伍站在該出口時，GM 才能確認切換；旅行秒數必須由劇本明確設定；若出口有設定 world_x、world_y，切換時也會同步大世界位置與探索紀錄。</p>
+     <div class="scene" id="regionBuilder" style="margin:12px 0">
+      <h4 style="margin:0 0 8px">地區與出口編輯器</h4>
+      <p class="muted">先選擇要編輯的地區，再設定地圖尺寸或出口。新增地區不會直接移動隊伍；只有隊伍實際抵達出口並由 GM 確認後才會切換。</p>
+      <div class="fields">
+       <div class="field"><label for="regionEditorSelect">編輯地區</label><select id="regionEditorSelect"></select></div>
+       <div class="field"><label for="regionEditorKey">新地區代碼</label><input id="regionEditorKey" maxlength="80" placeholder="例如 north_forest"></div>
+       <div class="field"><label for="regionEditorTitle">地區名稱</label><input id="regionEditorTitle" maxlength="120" placeholder="例如 北方森林"></div>
+       <div class="field"><label for="regionEditorWidth">地圖寬度</label><input id="regionEditorWidth" type="number" min="1" max="40" step="1" value="10"></div>
+       <div class="field"><label for="regionEditorHeight">地圖高度</label><input id="regionEditorHeight" type="number" min="1" max="40" step="1" value="8"></div>
+      </div>
+      <div class="actions"><button type="button" id="applyRegionDetails" class="secondary">套用地區資料</button><button type="button" id="createRegion">新增地區</button><span id="regionEditorStatus" class="muted" role="status" aria-live="polite"></span></div>
+      <div class="divider" style="margin:12px 0"></div>
+      
+      <div class="divider" style="margin:12px 0"></div><h4 style="margin:0 0 8px">地形與重要地點編輯器</h4><p class="muted">點選格子設定地形、通行性與重要地點。空白格代表未設定；不會自動補上未知地形。此處編輯完成後，仍須按下方「儲存地圖與探索紀錄」。</p>
+      <div id="regionAuthorGrid" class="map-author-grid" style="--map-cols:10"></div>
+      <div class="map-preview-wrap"><div class="map-preview-title">GM 地圖預覽｜完整地區</div><p class="muted">這是編輯檢視，不代表玩家已探索範圍；玩家視野仍依探索紀錄與發現狀態顯示。</p><div id="regionEditorPreviewGrid" class="map-preview-grid" style="--map-cols:10"></div><div class="map-preview-legend"><span>金框：重要地點</span><span>紅框：阻擋格／阻擋地點</span><span>空白：未設定地形</span></div><div class="map-preview-title">重要地點清單</div><div id="regionEditorLocationList" class="map-preview-list"></div><div class="map-preview-title">大世界地圖預覽</div><div id="worldMapPreviewGrid" class="map-preview-grid" style="--map-cols:10"></div></div>
+<p id="regionAuthorCellStatus" class="map-author-status">尚未選取格子。</p>
+      <div class="map-author-tools"><label>地形<select id="regionCellTerrain"><option value="">未設定</option><option value="plain">平原</option><option value="forest">森林</option><option value="mountain">山地</option><option value="water">水域</option><option value="river">河流</option><option value="road">道路</option><option value="city">城市</option><option value="town">城鎮</option><option value="village">村落</option><option value="desert">沙漠</option><option value="swamp">沼澤</option><option value="dungeon">地下設施</option><option value="ruins">遺跡</option></select></label><label>格子標籤<input id="regionCellLabel" maxlength="100" placeholder="選填"></label><label>通行設定<select id="regionCellPassable"><option value="default">未指定</option><option value="yes">可通行</option><option value="no">不可通行</option></select></label><label>額外阻擋<select id="regionCellBlocked"><option value="no">不阻擋</option><option value="yes">阻擋</option></select></label></div>
+      <div class="map-author-tools"><label>重要地點名稱<input id="regionLocationName" maxlength="100" placeholder="例如：中央控制室"></label><label>地點符號<input id="regionLocationSymbol" maxlength="8" placeholder="例如 ◆"></label><label>地點說明<input id="regionLocationDescription" maxlength="300" placeholder="選填"></label><label>探索顯示<select id="regionLocationDiscovered"><option value="false">尚未發現</option><option value="true">已發現</option></select></label><label>地點阻擋<select id="regionLocationBlocked"><option value="false">不阻擋</option><option value="true">阻擋隊伍通行</option></select></label></div>
+      <div class="actions"><button type="button" id="applyRegionCell">套用格子設定</button><button type="button" id="removeRegionCellTerrain" class="secondary">清除地形</button><button type="button" id="removeRegionCellLocation" class="secondary">移除地點</button></div>
+      <div class="scene" style="margin-top:10px"><h4 style="margin:0 0 8px">地點互動設定</h4><p class="muted">互動只在玩家發現該地點後顯示。此處只設定公開互動名稱、說明與提交給 GM／AI GM 的行動描述；不設定成功結果、檢定 DC、道具或時間成本。</p><div class="map-author-tools"><label>互動類型<select id="regionInteractionType"><option value="investigate">調查</option><option value="search">搜索</option><option value="open">開啟／操作</option><option value="activate">啟動機關</option><option value="talk">交談</option></select></label><label>互動名稱<input id="regionInteractionLabel" maxlength="80" placeholder="例如：檢查控制台"></label><label>公開說明<input id="regionInteractionDescription" maxlength="240" placeholder="玩家可見的互動提示"></label><label>行動描述<input id="regionInteractionPrompt" maxlength="500" placeholder="描述玩家選擇此互動後要提交的意圖"></label></div><div class="actions"><button type="button" id="addRegionInteraction">新增互動至選取地點</button><span id="regionInteractionStatus" class="map-author-status"></span></div><div id="regionInteractionList" class="map-preview-list"></div></div>
+<h4 style="margin:0 0 8px">在此地區設定出口</h4>
+      <p class="muted">出口位置使用目前編輯地區的格線座標。若世界座標留空，切換地區時不會改變大世界位置。</p>
+      <div class="fields">
+       <div class="field"><label for="exitName">出口／地點名稱</label><input id="exitName" maxlength="100" placeholder="例如 北側山門"></div>
+       <div class="field"><label for="exitX">出口 X</label><input id="exitX" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitY">出口 Y</label><input id="exitY" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitTargetRegion">目的地區</label><select id="exitTargetRegion"></select></div>
+       <div class="field"><label for="exitTargetX">抵達 X</label><input id="exitTargetX" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitTargetY">抵達 Y</label><input id="exitTargetY" type="number" min="0" step="1" value="0"></div>
+       <div class="field"><label for="exitTravelSeconds">旅行時間（秒）</label><input id="exitTravelSeconds" type="number" min="0" max="31536000" step="1" value="0"></div>
+       <div class="field"><label for="exitReason">旅行說明</label><input id="exitReason" maxlength="200" placeholder="例如：沿山路前往北方森林"></div>
+       <div class="field"><label for="exitWorldX">大世界 X（選填）</label><input id="exitWorldX" type="number" min="0" step="1" placeholder="留空則不變"></div>
+       <div class="field"><label for="exitWorldY">大世界 Y（選填）</label><input id="exitWorldY" type="number" min="0" step="1" placeholder="留空則不變"></div>
+      </div>
+      <div class="actions"><button type="button" id="saveRegionExit">新增／更新出口</button><span id="exitEditorStatus" class="muted" role="status" aria-live="polite"></span></div>
+     </div>
+     <label for="mapStateEditor">地圖狀態 JSON</label><textarea id="mapStateEditor" class="map-editor" spellcheck="false" placeholder='{"current_region_key":"starter-town","current_position":{"x":2,"y":3},"region_map":{"title":"起始地區","width":10,"height":8,"tiles":[],"locations":[]},"world_map":{"title":"世界地圖","width":20,"height":14,"tiles":[],"locations":[]},"explored":{"world":["0,0"],"regions":{"starter-town":["2,3"]}}}'></textarea>
+     <div class="actions"><button type="button" id="importScenarioMap" class="secondary">匯入劇本地圖</button><button type="button" id="saveMapState">儲存地圖與探索紀錄</button><span id="mapSaveStatus" class="muted"></span></div><p id="scenarioMapNote" class="muted">正在讀取劇本地圖設定…</p>
+     <div id="timeAdvanceControls">
+      <div class="fields"><div class="field"><label for="timeAdvanceSeconds">經過時間（秒）</label><input id="timeAdvanceSeconds" type="number" min="1" max="31536000" step="1" value="3600"></div><div class="field"><label for="timeAdvanceReason">時間經過原因</label><input id="timeAdvanceReason" maxlength="200" placeholder="例如：隊伍步行前往北方森林"></div></div>
+      <div class="actions"><button type="button" id="advanceGameTime">記錄時間經過</button><span id="timeAdvanceStatus" class="muted"></span></div>
+     </div>
+     <p id="testPreviewClockNote" class="muted hidden">測試預覽期間只檢視地圖與初始時鐘；副本正式開始後才能推進遊戲時間。</p>
+    </div>
+   </section>
+   <section class="panel"><div class="row"><h2>當前場景</h2><span id="sceneRevision" class="tag">Runtime 尚未初始化</span></div><div id="currentScene" class="scene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div></section>
+   <section class="panel"><div class="row"><h2>劇情紀錄</h2><span class="muted">僅顯示公開事件</span></div><div id="storyEvents"><p class="muted">正在讀取…</p></div></section>
+   <section class="panel" id="aiPanel">
+    <div class="row"><h2>AI GM 對話</h2><span class="tag">瀏覽器直連</span></div>
+    <p class="muted">由目前瀏覽器直接連接你自己的 AI。Ollama／LM Studio 不需要 Relay；雲端 API Key 只保留在本頁記憶體，不會上傳至 Supabase 或提供給其他玩家。AI 回應會先保存為公開劇情紀錄；遊戲數值仍由資料庫規則管理。</p>
+    <div class="fields">
+     <div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama">Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div>
+     <div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off"></div>
+     <div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off"></div>
+     <div class="field"><label for="aiApiKey">自己的 API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div>
+    </div>
+    <p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。雲端服務需支援瀏覽器跨來源請求；若供應商不支援，該服務不能用於直連模式。不要公開 Ollama 的 11434 埠，也不要在此輸入 Supabase Secret Key。</p>
+    <div id="aiChatLog" class="scene" aria-live="polite"><p class="muted">尚無 AI GM 對話。</p></div>
+    <div class="field"><label for="aiPrompt">傳送給 AI GM</label><textarea id="aiPrompt" maxlength="4000" placeholder="描述你的角色行動、詢問場景資訊，或回應 GM 的提問。"></textarea></div>
+    <div class="actions"><button id="askAi">測試連線並傳送</button><span id="aiStatus" class="muted" aria-live="polite"></span></div>
+    <div id="aiPendingActions"></div>
+   </section>
+   <section class="panel hidden" id="playerCheckPanel"><h2>待處理屬性檢定</h2><p class="muted">GM 指定的檢定會出現在這裡。DC 由伺服器保存，玩家不能自行修改。</p><div id="playerCheckList"><p class="muted">目前沒有檢定要求。</p></div></section>
+   <section class="panel" id="actionPanel"><h2>玩家行動</h2><p class="muted">描述角色想採取的行動。系統會將內容記錄為公開行動事件，交由 GM／AI GM 流程處理；此階段不會自行判定成功、擲骰或改寫角色數值。</p><div class="field"><label for="playerAction">行動描述</label><textarea id="playerAction" maxlength="4000" placeholder="例如：我先觀察走廊兩側，確認是否有新鮮的腳印或異常痕跡。"></textarea></div><div class="actions"><button id="submitAction">提交行動</button><span id="actionStatus" class="muted" aria-live="polite"></span></div></section>
+   <section class="panel"><div class="row"><h2>戰鬥與戰術地圖</h2><span class="muted">依資料庫戰鬥狀態顯示</span></div><div id="combatList"><p class="muted">正在讀取戰鬥…</p></div></section>
+  </div>
+  <aside class="stack">
+   <section class="panel"><h2>本場角色</h2><div id="characterPanel"><p class="muted">正在載入角色…</p></div></section>
+   <section class="panel"><h2>參與席位</h2><div id="memberList"><p class="muted">正在讀取…</p></div></section>
+   <section class="panel" id="gmPanel"><h2>GM／觀察員控制台</h2><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div><h3>AI GM 檢定建議</h3><p class="muted">AI 只能建議檢定屬性與理由，不能指定 DC 或直接擲骰。由 GM 決定是否採納及難度。</p><div id="gmAiCheckSuggestions"><p class="muted">目前沒有 AI 檢定建議。</p></div><p id="gmAiCheckStatus" class="muted" aria-live="polite"></p></section></section>
+  </aside>
+ </div>
+</section>
+<p id="pageStatus" class="muted" role="status" aria-live="polite"></p>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+const db=createClient('https://rblbxkupztphkehhzojr.supabase.co','sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO');
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,movementBusy=false,storyContext=null,worldState=null,scenarioMapData=null,mapMode='region',activeEncounterData=null,liveChannel=null;
+const params=new URLSearchParams(location.search),requestedId=params.get('instance');
+function statusText(s){return ({recruiting:'招募中',active:'進行中',ended:'已結束',draft:'草稿'})[s]||s||'未知';}
+function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'系統'})[k]||k||'系統';}
+function eventText(e){const p=e.payload||{};return p.message||p.user_message||p.ai_response||p.narration||p.text||p.content||p.summary||JSON.stringify(p);}
+function show(id){$(id).classList.remove('hidden')}
+function hide(id){$(id).classList.add('hidden')}
+function fail(message){$('pageStatus').textContent=message;$('pageStatus').className='error';}
+async function init(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!session?.user){show('loginGate');return;}
+ user=session.user;
+ const {data:profile,error:profileError}=await db.from('profiles').select('role,display_name').eq('id',user.id).single();
+ if(profileError)throw profileError;role=profile.role||'player';
+ await loadPicker();
+}
+async function loadPicker(){
+ const [membersRes,instancesRes]=await Promise.all([
+  db.from('instance_members').select('instance_id,status,member_role,character_id').eq('user_id',user.id),
+  db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at').eq('status','active').order('started_at',{ascending:false})
+ ]);
+ if(membersRes.error)throw membersRes.error;if(instancesRes.error)throw instancesRes.error;
+ const memberRows=membersRes.data||[],memberMap=new Map(memberRows.map(m=>[m.instance_id,m]));
+ const visible=(instancesRes.data||[]).filter(i=>i.gm_id===user.id||['admin','super_admin'].includes(role)||['approved','active','joined'].includes(memberMap.get(i.id)?.status));
+ const target=$('instanceChoices');
+ if(!visible.length){target.innerHTML='<p class="muted">目前沒有你可進入或觀察的進行中副本。</p>';show('picker');return;}
+ target.innerHTML=visible.map(i=>'<article class="combat"><div class="row"><b>'+esc(i.title)+'</b><span class="tag live">'+statusText(i.status)+'</span></div><p class="muted">'+esc(i.description||'尚無副本簡介')+'</p><div class="row"><small class="muted">'+(i.test_mode?'開發者測試副本':'一般副本')+'｜名額 '+esc(i.max_players)+'</small><button type="button" data-enter="'+esc(i.id)+'">進入副本</button></div></article>').join('');
+ target.querySelectorAll('[data-enter]').forEach(b=>b.addEventListener('click',()=>openInstance(b.dataset.enter)));
+ show('picker');
+}
+async function subscribeLiveUpdates(){
+ if(liveChannel){await db.removeChannel(liveChannel);liveChannel=null;}
+ liveChannel=db.channel('instance-play-'+instance.id)
+  .on('postgres_changes',{event:'*',schema:'public',table:'combat_encounters',filter:'instance_id=eq.'+instance.id},()=>{loadCombat().then(loadWorldState).catch(e=>fail(e.message||String(e)));})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'instance_story_events',filter:'instance_id=eq.'+instance.id},()=>{loadStory().catch(e=>fail(e.message||String(e)));})
+  .on('broadcast',{event:'map_moved'},()=>{if(!movementBusy)loadWorldState().catch(e=>fail(e.message||String(e)));})
+  .subscribe();
+}
+async function openInstance(id){
+ $('pageStatus').textContent='正在載入副本工作區…';hide('picker');
+ const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at,scenario_entry_id').eq('id',id).single();
+ if(error)throw error;
+ isGm=!!i&&(i.gm_id===user.id||['admin','super_admin'].includes(role));
+ const testPreview=!!i&&i.test_mode&&i.status==='recruiting'&&isGm;
+ if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本的 GM／管理員可在招募階段預覽地圖。');
+ instance=i;scenarioMapData=null;if(isGm)await loadScenarioMap();else $('scenarioMapNote').textContent='玩家端不載入完整劇本地圖；地形與地點只會由伺服器回傳已探索或已發現的資訊。';await subscribeLiveUpdates();
+ const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
+ if(memberError)throw memberError;membership=m;
+ if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
+ $('instanceTitle').textContent=i.title;$('instanceDescription').textContent=i.description||'此副本尚未提供簡介。';
+ $('instanceMode').textContent=i.test_mode?'開發者測試副本':'一般副本';$('instanceMode').classList.toggle('test',!!i.test_mode);
+ $('instanceStatus').textContent=statusText(i.status)+(testPreview?'｜測試預覽':'');$('instanceMeta').textContent='副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(testPreview?'GM 測試預覽（尚未開始，遊戲時間不會推進）':isGm?'GM／管理觀察視角':'玩家視角');
+ if(membership?.character_id){
+  const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character').eq('id',membership.character_id).maybeSingle();
+  if(charError)throw charError;character=c;
+ }else character=null;
+ show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('timeAdvanceControls').classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote').classList.toggle('hidden',!testPreview);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
+ $('gmPanel').classList.toggle('hidden',!isGm);
+ await refreshAll();
+}
+function renderCharacter(){
+ const target=$('characterPanel');
+ if(!character){target.innerHTML='<p class="muted">'+(isGm?'目前以觀察員身分查看，沒有綁定角色。':'此副本尚未綁定角色。')+'</p>';return;}
+ const d=character.character_data||{},ds=d.derived_stats||{},name=d.cname||d.name||d.character_name||'未命名角色';
+ const read=(k)=>ds[k]??d[k]?.value??d[k]??'—',hp=read('current_hp'),maxHp=read('max_hp'),mp=read('current_mp'),maxMp=read('max_mp');
+ const pct=(v,m)=>Number(m)>0?Math.max(0,Math.min(100,Number(v)/Number(m)*100)):0;
+ const portrait=character.portrait_path?'<img class="portrait" src="'+esc(character.portrait_path)+'" alt="角色立繪">':'<div class="portrait" aria-hidden="true"></div>';
+ target.innerHTML='<div class="character">'+portrait+'<div><b>'+esc(name)+'</b><p class="muted">'+esc([d.race||d.crace,d.class||d.cclass].filter(Boolean).join(' · '))+'</p><span class="tag">'+(character.is_test_character?'臨時測試角色':'正式角色')+'</span></div></div><div class="resource"><div class="resource-top"><b>HP</b><span>'+esc(hp)+' / '+esc(maxHp)+'</span></div><div class="track"><i style="width:'+pct(hp,maxHp)+'%"></i></div></div><div class="resource"><div class="resource-top"><b>MP</b><span>'+esc(mp)+' / '+esc(maxMp)+'</span></div><div class="track mp"><i style="width:'+pct(mp,maxMp)+'%"></i></div></div><p class="muted">角色資料以本場副本綁定的 character_id 為準，不會用正式角色查詢結果覆蓋臨時角色。</p>';
+}
+function renderScene(ctx){
+ const target=$('currentScene'),rt=ctx.runtime||{},scene=rt.scene||{},pv=ctx.scenario?.player_visible||{};
+ $('sceneRevision').textContent=rt.current_scene_key?'場景 '+rt.current_scene_key+'｜版本 '+(rt.revision??'—'):'Runtime 尚未初始化';
+ if(!rt.current_scene_key){target.innerHTML='<p class="muted">GM 尚未初始化劇情 Runtime。請由 GM 在副本大廳完成 S0 初始化。</p>';return;}
+ const title=scene.title||scene.name||rt.current_scene_key,body=scene.description||scene.content||scene.narrative||scene.text||'目前場景尚未提供公開描述。';
+ target.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>';
+ const objectives=Array.isArray(pv.objectives)?pv.objectives:[];
+ $('objectiveList').innerHTML=objectives.length?'<h3 style="margin:14px 0 6px">公開目標</h3>'+objectives.map(o=>'<p class="muted">◇ '+esc(o.title||o.name||o.description||o.key||'目標')+'</p>').join(''):'';
+}
+function renderEvents(events){
+ const target=$('storyEvents');
+ if(!events?.length){target.innerHTML='<p class="muted">尚無公開劇情事件。</p>';return;}
+ target.innerHTML=[...events].reverse().map(e=>{const interaction=e.payload?.interaction,action=interaction?.action;return '<article class="event"><div class="event-head"><b>'+actorLabel(e.actor_kind)+'</b><span>'+esc(e.event_type)+'</span>'+(action?'<span class="tag">地點互動：'+esc(action.label||'未命名')+'</span>':'')+'<span>'+new Date(e.created_at).toLocaleString()+'</span></div><p>'+esc(eventText(e))+'</p></article>';}).join('');
+}
+async function loadStory(){
+ const {data,error}=await db.rpc('get_player_instance_story_context',{p_instance_id:instance.id});
+ if(error)throw error;storyContext=data;
+ if(data?.status==='story_context_loaded'){renderScene(data);renderEvents(data.recent_events||[]);}
+ else if(data?.status==='story_runtime_not_initialized'){ $('sceneRevision').textContent='Runtime 尚未初始化';$('currentScene').innerHTML='<p class="muted">GM 尚未初始化劇情 Runtime。副本已開始，但尚未建立可供玩家閱讀的場景狀態。</p>';renderEvents([]);}
+ else $('currentScene').textContent='目前沒有可讀取的劇情狀態。';
+ if(isGm&&instance.test_mode&&instance.gm_id===user.id){
+  const {data:gmData,error:gmError}=await db.rpc('get_ai_story_context',{p_instance_id:instance.id,p_user_id:user.id});
+  if(gmError){$('gmRuntime').innerHTML='<p class="error">'+esc(gmError.message)+'</p>';}
+  else if(gmData?.status==='story_context_loaded'){
+   $('gmRuntime').innerHTML='<p class="success">GM 私有上下文已載入｜Runtime 版本 '+esc(gmData.runtime?.revision??'—')+'</p><details><summary>檢視 GM 私有上下文（僅管理視角）</summary><pre>'+esc(JSON.stringify(gmData.runtime?.gm_context||{},null,2))+'</pre></details>';
+  }else $('gmRuntime').innerHTML='<p class="muted">GM Runtime 狀態：'+esc(gmData?.status||'未初始化')+'</p>';
+  await loadGmProposals();
+ }
+}
+let gmProposalRows=[];
+function renderGmProposals(rows){
+ gmProposalRows=Array.isArray(rows)?rows:[];
+ const root=$('gmProposalReview');root.replaceChildren();
+ if(!gmProposalRows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='目前沒有劇情提案。';root.append(empty);return;}
+ gmProposalRows.forEach(item=>{
+  const card=document.createElement('article');card.className='event';card.dataset.proposalId=item.id;
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent='提案 '+String(item.id).slice(0,8);
+  const status=document.createElement('span');status.className='tag';status.textContent=item.status==='pending'?'等待審核':item.status==='approved'?'已核准':item.status==='rejected'?'已拒絕':'已過期';
+  const revision=document.createElement('span');revision.textContent='基礎版本 '+item.base_revision;head.append(title,status,revision);
+  const rationale=document.createElement('p');rationale.textContent=item.proposal?.rationale||'未提供判定理由。';
+  const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='檢視提案資料（GM）';
+  const pre=document.createElement('pre');pre.textContent=JSON.stringify(item.proposal||{},null,2);details.append(summary,pre);card.append(head,rationale,details);
+  if(item.status==='pending'){
+   const controls=document.createElement('div');controls.className='actions';
+   const approve=document.createElement('button');approve.type='button';approve.textContent='核准並套用';approve.dataset.proposalDecision='approve';
+   const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='拒絕';reject.dataset.proposalDecision='reject';
+   controls.append(approve,reject);card.append(controls);
+  }
+  if(item.review_note){const note=document.createElement('p');note.className='muted';note.textContent='審核紀錄：'+item.review_note;card.append(note);}
+  root.append(card);
+ });
+}
+async function loadGmProposals(){
+ const root=$('gmProposalReview');
+ if(!isGm||!instance.test_mode||instance.gm_id!==user.id){root.textContent='僅此副本 GM 可讀取提案。';return;}
+ const {data,error}=await db.rpc('get_gm_ai_story_proposals',{p_instance_id:instance.id});
+ if(error){root.textContent='提案讀取失敗：'+(error.message||String(error));return;}
+ renderGmProposals(data?.proposals||[]);
+}
+let gmCheckOverview=null;
+async function loadGmCheckOverview(){
+ const root=$('gmCheckList'),select=$('gmCheckCharacter');
+ if(instance.gm_id!==user.id){root.textContent='管理員觀察視角不會代替本場 GM 發出檢定。';return;}
+ const {data,error}=await db.rpc('get_gm_instance_check_overview',{p_instance_id:instance.id});
+ if(error){root.textContent='檢定清單讀取失敗：'+(error.message||String(error));return;}
+ gmCheckOverview=data||{targets:[],requests:[]};
+ const prior=select.value;select.replaceChildren();
+ (gmCheckOverview.targets||[]).forEach(t=>{const o=document.createElement('option');o.value=t.character_id;o.textContent=t.name;select.append(o);});
+ if(prior&&[...select.options].some(o=>o.value===prior))select.value=prior;
+ if(!select.options.length){const o=document.createElement('option');o.value='';o.textContent='目前沒有核准玩家角色';select.append(o);}
+ root.replaceChildren();
+ const requests=gmCheckOverview.requests||[];
+ if(!requests.length){root.textContent='尚無檢定紀錄。';return;}
+ requests.forEach(r=>{const card=document.createElement('article');card.className='event';
+  const who=(gmCheckOverview.targets||[]).find(t=>t.character_id===r.character_id)?.name||'角色';
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent=who+'｜'+r.attribute+'｜DC '+r.dc;
+  const status=document.createElement('span');status.className='tag';status.textContent=r.status==='pending'?'等待玩家擲骰':r.status==='rolled'?'已完成':'已取消';
+  head.append(title,status);const reason=document.createElement('p');reason.textContent=r.reason;
+  card.append(head,reason);
+  if(r.status==='rolled'){const result=document.createElement('p');result.textContent='擲骰 '+r.die_result+'｜總值 '+r.total+'｜'+(r.outcome==='success'?'成功':'失敗');card.append(result);}
+  root.append(card);
+ });
+}
+async function loadGmAiCheckSuggestions(){
+ const root=$('gmAiCheckSuggestions');
+ if(instance.gm_id!==user.id){root.textContent='只有本場 GM 能審核 AI 檢定建議。';return;}
+ const {data,error}=await db.rpc('get_gm_instance_check_suggestions',{p_instance_id:instance.id});
+ if(error){root.textContent='AI 檢定建議讀取失敗：'+(error.message||String(error));return;}
+ const rows=data?.suggestions||[];root.replaceChildren();
+ if(!rows.length){root.textContent='目前沒有 AI 檢定建議。';return;}
+ rows.forEach(s=>{
+  const card=document.createElement('article');card.className='event';card.dataset.aiCheckSuggestion=s.id;
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent=s.character_name+'｜'+s.attribute+' 屬性檢定';
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=s.status==='pending'?'等待 GM 審核':s.status==='accepted'?'已採納':s.status==='rejected'?'已拒絕':'已過期';
+  head.append(title,tag);
+  const reason=document.createElement('p');reason.textContent='檢定原因：'+s.reason;
+  const rationale=document.createElement('p');rationale.textContent='AI 判斷理由：'+s.rationale;
+  card.append(head,reason,rationale);
+  if(s.status==='pending'){
+   const dcLabel=document.createElement('label');dcLabel.textContent='由 GM 設定 DC（1–300）';
+   const dc=document.createElement('input');dc.type='number';dc.min='1';dc.max='300';dc.step='1';dc.value='12';dc.className='ai-check-dc';dcLabel.append(dc);
+   const actions=document.createElement('div');actions.className='actions';
+   const accept=document.createElement('button');accept.type='button';accept.textContent='採納並發出檢定';accept.dataset.aiCheckDecision='accept';
+   const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='拒絕';reject.dataset.aiCheckDecision='reject';
+   actions.append(accept,reject);card.append(dcLabel,actions);
+  }else if(s.check_request_id){
+   const note=document.createElement('p');note.textContent='已建立正式檢定要求：'+s.check_request_id.slice(0,8);card.append(note);
+  }
+  root.append(card);
+ });
+}
+async function loadPlayerCheckRequests(){
+ const root=$('playerCheckList');
+ if(!membership||membership.member_role!=='player'||membership.status!=='approved'){hide('playerCheckPanel');return;}
+ show('playerCheckPanel');
+ const {data,error}=await db.rpc('get_my_instance_check_requests',{p_instance_id:instance.id});
+ if(error){root.textContent='檢定要求讀取失敗：'+(error.message||String(error));return;}
+ root.replaceChildren();const rows=data?.requests||[];
+ if(!rows.length){root.textContent='目前沒有待處理的檢定。';return;}
+ rows.forEach(r=>{const card=document.createElement('article');card.className='event';
+  const head=document.createElement('div');head.className='event-head';
+  const title=document.createElement('b');title.textContent=r.attribute+' 屬性檢定';
+  const status=document.createElement('span');status.className='tag';status.textContent=r.status==='pending'?'等待擲骰':r.status==='rolled'?'已完成':'已取消';
+  head.append(title,status);const reason=document.createElement('p');reason.textContent=r.reason;card.append(head,reason);
+  if(r.status==='pending'){const b=document.createElement('button');b.type='button';b.textContent='擲骰並提交結果';b.dataset.rollCheckRequest=r.id;card.append(b);}
+  else if(r.status==='rolled'){const result=document.createElement('p');result.textContent='擲骰 '+r.die_result+'｜總值 '+r.total+'｜DC '+r.dc+'｜'+(r.outcome==='success'?'成功':'失敗');card.append(result);}
+  root.append(card);
+ });
+}
+async function refreshCheckPanels(){
+ if(instance.status!=='active'){hide('playerCheckPanel');$('gmCheckList').textContent='副本正式開始後才能發出或執行檢定。';return;}
+ await Promise.all([loadPlayerCheckRequests(),loadGmCheckOverview(),loadGmAiCheckSuggestions()]);
+}
+async function loadMembers(){
+ const {data,error}=await db.from('instance_members').select('user_id,member_role,status,character_id').eq('instance_id',instance.id);
+ if(error){$('memberList').innerHTML='<p class="muted">成員清單依資料庫權限不可讀取。</p>';return;}
+ const rows=data||[];$('memberList').innerHTML=rows.length?rows.map(m=>'<div class="event"><b>'+esc(m.member_role==='player'?'玩家':'GM')+'</b><span class="tag">'+esc(m.status)+'</span>'+(m.user_id===user.id?' <span class="success">（你）</span>':'')+'</div>').join(''):'<p class="muted">尚無副本成員。</p>';
+}
+
+function formatGameTime(seconds){
+ const total=Math.max(0,Number(seconds)||0),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),secs=Math.floor(total%60);
+ return '第 '+(days+1)+' 天 '+[hours,minutes,secs].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function renderClock(data){
+ const seconds=Number(data?.clock?.elapsed_game_seconds)||0;
+ $('gameClock').textContent=formatGameTime(seconds);
+ $('clockLastUpdated').textContent=data?.clock?.updated_at?'更新於 '+new Date(data.clock.updated_at).toLocaleString():'尚無紀錄';
+ const logs=data?.time_logs||[];
+ $('timeLogs').innerHTML=logs.length?logs.map(log=>'<div class="time-log"><div class="row"><b>+'+esc(formatGameTime(log.seconds_delta).replace(/^第 1 天 /,''))+'</b><small class="muted">'+(log.source==='combat'?'戰鬥自動紀錄':'GM 紀錄')+'</small></div><div>'+esc(log.reason)+'</div><small class="muted">累計至 '+esc(formatGameTime(log.total_after_seconds))+'｜'+new Date(log.created_at).toLocaleString()+'</small></div>').join(''):'<p class="muted">尚無時間經過紀錄。戰鬥時間會依戰鬥遭遇的 elapsed_game_seconds 自動累計；旅行、休息與探索時間由 GM 記錄。</p>';
+}
+async function loadScenarioMap(){
+ if(!instance?.scenario_entry_id){$('scenarioMapNote').textContent='此副本未連結劇本資料，無法匯入劇本地圖。';return;}
+ let data=null,error=null;
+ const published=await db.from('published_knowledge').select('title,structured_data').eq('entry_id',instance.scenario_entry_id).eq('category','scripts').maybeSingle();
+ data=published.data;error=published.error;
+ if(error){$('scenarioMapNote').textContent='無法讀取已發布劇本地圖：'+error.message;return;}
+ if(!data&&isGm&&instance.test_mode){
+  const draft=await db.from('entry_versions').select('structured_data,entries(title)').eq('entry_id',instance.scenario_entry_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  if(draft.error){$('scenarioMapNote').textContent='無法讀取測試劇本草稿地圖：'+draft.error.message;return;}
+  if(draft.data)data={title:draft.data.entries?.title||'測試劇本草稿',structured_data:draft.data.structured_data};
+ }
+ const map=data?.structured_data?.map;
+ if(map&&typeof map==='object'&&!Array.isArray(map)){
+  scenarioMapData=map;
+  const issues=validateMapState(map);
+  $('scenarioMapNote').textContent=issues.length?'劇本「'+(data.title||'未命名')+'」含有地圖資料，但格式尚未通過檢查：'+issues.slice(0,4).join('；'):'已讀取劇本「'+(data.title||'未命名')+'」的地圖設定。可按「匯入劇本地圖」載入副本，再由 GM 儲存探索進度。';
+ }else $('scenarioMapNote').textContent='劇本尚未提供地圖配置。請由劇本作者在「劇本投稿」補上地圖 JSON，或由 GM 依已確認的場景資料建立。系統不會自動猜測地形與座標。';
+}
+function importScenarioMap(){
+ if(!scenarioMapData)throw new Error('此劇本沒有可匯入的地圖資料。');
+ const issues=validateMapState(scenarioMapData);if(issues.length)throw new Error('劇本地圖未通過檢查：'+issues.slice(0,8).join('；'));
+ $('mapStateEditor').value=JSON.stringify(scenarioMapData,null,2);
+ renderRegionEditor();
+ $('mapSaveStatus').textContent='已載入劇本地圖草稿；按「儲存地圖與探索紀錄」後才會套用至本副本。';$('mapSaveStatus').className='success';
+}
+async function movePartyTo(x,y){
+ if(movementBusy)return;
+ movementBusy=true;$('movementStatus').className='muted';$('movementStatus').textContent='正在確認移動…';
+ try{
+  const {data,error}=await db.rpc('move_instance_party',{p_instance_id:instance.id,p_x:x,p_y:y});
+  if(error)throw error;
+  if(data?.status!=='moved')throw new Error('移動沒有完成，請重新整理地圖。');
+  await loadWorldState();
+  $('movementStatus').textContent='隊伍已移動至 ('+x+', '+y+')；探索紀錄已同步。';$('movementStatus').className='success';
+  if(liveChannel){try{await liveChannel.send({type:'broadcast',event:'map_moved',payload:{instance_id:instance.id}});}catch(e){}}
+ }catch(e){$('movementStatus').textContent=e.message||String(e);$('movementStatus').className='error';}
+ finally{movementBusy=false;renderMap();}
+}
+async function transitionRegion(){
+ if(!isGm||instance?.status!=='active')throw new Error('只有正式進行中的副本 GM／管理員可以切換地區。');
+ const button=$('confirmRegionTransition');button.disabled=true;
+ $('regionTransitionStatus').textContent='正在驗證出口、目的地與旅行時間…';
+ try{
+  const {data,error}=await db.rpc('gm_transition_instance_region',{p_instance_id:instance.id});
+  if(error)throw error;
+  if(data?.status!=='transitioned')throw new Error('地區切換未完成，請重新整理。');
+  $('regionTransitionStatus').textContent='已抵達 '+(data.region_key||'新地區')+'；旅行經過 '+formatGameTime(data.travel_seconds)+'。';
+  $('regionTransitionStatus').className='success';
+  await loadWorldState();
+  if(liveChannel){try{await liveChannel.send({type:'broadcast',event:'map_moved',payload:{instance_id:instance.id,region_transition:true}});}catch(e){}}
+ }catch(error){
+  $('regionTransitionStatus').textContent=error.message||String(error);
+  $('regionTransitionStatus').className='error';
+ }finally{button.disabled=false;}
+}
+async function loadWorldState(){
+ const {data,error}=await db.rpc('get_instance_world_state',{p_instance_id:instance.id});
+ if(error)throw error;
+ worldState=data?.status==='world_state_loaded'?data:null;
+ if(worldState&&isGm&&$('mapStateEditor'))$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);
+ if(worldState&&isGm&&$('mapStateEditor'))renderRegionEditor();
+ renderClock(worldState);
+ renderMap();
+}
+function mapCoordKey(x,y){return Number(x)+','+Number(y);}
+function terrainGlyph(terrain){
+ return ({forest:'🌲',wood:'🌲',mountain:'⛰️',hill:'▲',water:'🌊',river:'≈',lake:'🌊',road:'·',city:'🏙️',town:'🏘️',village:'⌂',desert:'♨',swamp:'♧',plain:'·',dungeon:'▣',ruins:'⌑'})[String(terrain||'').toLowerCase()]||'·';
+}
+function renderMap(){
+ const persisted=worldState?.map_state||{},hasSavedRegion=!!Number(persisted.region_map?.width),state={...scenarioMapData,...persisted,region_map:hasSavedRegion?persisted.region_map:(scenarioMapData?.region_map||persisted.region_map),world_map:!!Number(persisted.world_map?.width)?persisted.world_map:(scenarioMapData?.world_map||persisted.world_map),current_region_key:hasSavedRegion?persisted.current_region_key:(scenarioMapData?.current_region_key||persisted.current_region_key),current_position:hasSavedRegion?persisted.current_position:(scenarioMapData?.current_position||persisted.current_position),explored:persisted.explored||scenarioMapData?.explored||{}},root=$('explorationMap'),combat=activeEncounterData;
+ if(combat){
+  $('mapModeTag').textContent='戰鬥中';$('mapTitle').textContent=combat.encounter.title||'戰鬥地圖';$('mapDescription').textContent='戰鬥期間自動切換為戰術地圖。每格代表 '+(combat.encounter.grid_cell_meters||1)+' 公尺；戰鬥遊戲時間會自動計入副本總時間。';
+  $('mapModeButtons').classList.add('hidden');
+  const encounter=combat.encounter,participants=combat.participants,positions=combat.positions;
+  const maxX=Math.max(9,...positions.map(p=>Number(p.x)||0)),maxY=Math.max(7,...positions.map(p=>Number(p.y)||0)),cols=Math.min(24,maxX+1),rows=Math.min(18,maxY+1);
+  let html='';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const p=positions.find(q=>Number(q.x)===x&&Number(q.y)===y),unit=p&&participants.find(q=>q.character_id===p.character_id),d=unit?.characters?.character_data||{},label=d.cname||d.name||'單位';
+   html+='<div class="cell '+(unit?.side==='ally'?'ally':unit?.side==='enemy'?'enemy':'neutral')+'" title="'+esc(label)+'">'+(unit?esc(label.slice(0,2)):'')+'</div>';
+  }
+  root.style.setProperty('--cols',cols);root.innerHTML=html;$('mapProgress').textContent='';$('mapLocations').innerHTML='<span class="location-chip">第 '+esc(encounter.round_number||0)+' 回合</span><span class="location-chip">戰鬥經過 '+esc(encounter.elapsed_game_seconds||0)+' 秒</span>';
+  return;
+ }
+ $('mapModeButtons').classList.remove('hidden');
+ document.querySelectorAll('[data-map-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mapMode===mapMode));
+ const isWorld=mapMode==='world',map=isWorld?state.world_map:state.region_map;
+ $('mapModeTag').textContent=isWorld?'大世界':'目前地區';
+ if(!map||!Number(map.width)||!Number(map.height)){
+  $('mapTitle').textContent=isWorld?'尚未建立大世界地圖':'尚未建立地區地圖';
+  $('mapDescription').textContent='目前副本尚未設定這張地圖。GM 可以在下方「地圖狀態 JSON」建立格線、地形、地點與探索紀錄。';
+  root.innerHTML='<p class="muted">等待 GM 設定地圖資料。</p>';$('mapProgress').textContent='';$('mapLocations').replaceChildren();return;
+ }
+ const cols=Math.max(1,Math.min(40,Number(map.width)||1)),rows=Math.max(1,Math.min(40,Number(map.height)||1));
+ $('mapTitle').textContent=map.title||(isWorld?'大世界地圖':'目前地區地圖');
+ $('mapDescription').textContent=isGm?'GM 觀察視角顯示完整地圖與全部地點；玩家只會取得已探索格與已發現地點。':(isWorld?'黑色迷霧代表尚未探索的區域。已探索格、目前位置與已發現的重要地點會顯示；各地區探索紀錄彼此獨立。':'黑色迷霧代表尚未探索的格子。移動只會揭露隊伍實際抵達的格子；不預設視野半徑。金色外框標示隊伍目前位置。');
+ const explored=state.explored||{},regionKey=state.current_region_key||map.key||'default';
+ const seen=new Set(isWorld?(explored.world||[]):((explored.regions||{})[regionKey]||[]));
+ const tiles=new Map((Array.isArray(map.tiles)?map.tiles:[]).map(t=>[mapCoordKey(t.x,t.y),t]));
+ const locations=Array.isArray(map.locations)?map.locations:[];
+ const pos=isWorld?(map.current_position||{x:-1,y:-1}):(state.current_position||{});
+ const persistedRegion=worldState?.map_state?.region_map||{};
+ const canMove=!isWorld&&!combat&&instance?.status==='active'&&Number(persistedRegion.width)>0&&(isGm||(membership?.member_role==='player'&&['approved','active','joined'].includes(membership?.status)));
+ let html='';
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,point=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),known=isGm||seen.has(key)||isCurrent||point?.discovered===true;
+  const loc=known&&point&&(isGm||point.discovered!==false||isCurrent)?point:null;
+  const glyph=!known?'':(isCurrent?'♟':loc?(loc.symbol||'◆'):tile?terrainGlyph(tile.terrain):'·');
+  const label=!known?'尚未探索':[tile?.label,tile?.terrain,loc?.name,isCurrent?'隊伍目前位置':''].filter(Boolean).join('｜');
+  const blocked=tile?.passable===false||tile?.blocked===true||loc?.blocked===true;
+  const adjacent=Math.abs(x-Number(pos.x))+Math.abs(y-Number(pos.y))===1;
+  const canStep=canMove&&adjacent&&!isCurrent&&!blocked&&!movementBusy;
+  const classes='world-cell '+(!known?'fog ':'')+(isCurrent?'current ':'')+(loc?'location ':'')+(canStep?'move-target':'');
+  if(!isWorld){
+   html+='<button type="button" class="'+classes+'" '+(canStep?'data-map-move="'+x+','+y+'"':'disabled')+' aria-label="'+esc(label||'未探索')+'" title="'+esc(label||'未探索')+'">'+glyph+'</button>';
+  }else html+='<div class="'+classes+'" title="'+esc(label)+'">'+glyph+'</div>';
+ }
+ root.style.setProperty('--cols',cols);root.innerHTML=html;
+ $('movementStatus').textContent=canMove?'點擊綠框相鄰格即可移動隊伍；移動後會同步更新所有玩家的地圖。':(isWorld?'切換回「目前地區」才能移動。':instance?.status!=='active'?'副本尚未正式開始，不能移動。':!Number(persistedRegion.width)?'請先由 GM 匯入並儲存地區地圖，才能開始探索。':'目前沒有可移動的隊伍席位。');
+ const visibleLocations=locations.filter(l=>isGm||l.discovered===true||(Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)));
+ const exploredCount=new Set([...seen,...(Number.isInteger(Number(pos.x))&&Number.isInteger(Number(pos.y))&&Number(pos.x)>=0&&Number(pos.y)>=0?[mapCoordKey(pos.x,pos.y)]:[])]).size,discoveredCount=locations.filter(l=>l.discovered===true).length;
+ $('mapProgress').textContent='探索進度：'+exploredCount+' / '+(cols*rows)+' 格｜已發現地點：'+discoveredCount+(isGm?' / '+locations.length:'');
+ $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map((l,index)=>{
+  const atParty=Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y);
+  const canInvestigate=!isGm&&!isWorld&&!combat&&instance?.status==='active'&&membership?.member_role==='player'&&membership?.status==='approved'&&l.discovered===true&&atParty;
+  const actions=Array.isArray(l.interactions)?l.interactions:[];
+  const actionButtons=canInvestigate?actions.map((action,actionIndex)=>'<button type="button" class="secondary" data-poi-interaction="'+actionIndex+'" data-poi-x="'+Number(l.x)+'" data-poi-y="'+Number(l.y)+'">'+esc(action.label||'未命名互動')+'</button>').join(''):(canInvestigate?'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>':'');
+  return '<article class="poi-card"><div class="poi-card-title"><b>'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</b><span class="muted">'+esc(l.x)+', '+esc(l.y)+'</span></div>'+(l.description?'<p>'+esc(l.description)+'</p>':'<p class="muted">尚無公開地點描述。</p>')+(canInvestigate?(actions.length?actionButtons:'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>'):(!isGm&&!isWorld&&!atParty?'<span class="muted">隊伍抵達此處後可互動</span>':''))+(isGm&&l.discovered!==true?'<span class="muted">玩家尚未發現</span>':'')+'</article>';
+ }).join(''):'<span class="muted">尚無已發現的重要地點。</span>';
+ const exitLocation=!isWorld&&!combat?locations.find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.transition&&typeof l.transition==='object'):null;
+ const transitionPanel=$('regionTransitionPanel');
+ const canTransition=!!exitLocation&&isGm&&instance?.status==='active';
+ transitionPanel.classList.toggle('hidden',!canTransition);
+ if(canTransition){
+  const tr=exitLocation.transition;
+  $('regionTransitionTitle').textContent='出口：'+(exitLocation.name||'未命名地點');
+  $('regionTransitionDescription').textContent='目的地：'+(tr.to_region_key||'未設定')+'｜抵達座標：'+(Number.isInteger(Number(tr.x))&&Number.isInteger(Number(tr.y))?'('+tr.x+', '+tr.y+')':'未設定')+'｜旅行時間：'+(Number.isInteger(Number(tr.travel_seconds))?formatGameTime(Number(tr.travel_seconds)):'未設定')+(tr.reason?'｜'+tr.reason:'');
+  $('regionTransitionStatus').textContent='切換只會在 GM 確認後執行；目的地、座標與時間皆以劇本地圖設定為準。';
+  $('regionTransitionStatus').className='muted';
+ }
+}
+function validateMapState(state){
+ const issues=[];
+ if(!state||typeof state!=='object'||Array.isArray(state))return ['最外層必須是 JSON 物件。'];
+ const object=(v)=>v&&typeof v==='object'&&!Array.isArray(v);
+ const checkMap=(map,label)=>{
+  if(!object(map)){issues.push(label+' 必須是物件。');return;}
+  const width=Number(map.width),height=Number(map.height);
+  if(!Number.isInteger(width)||width<1||width>40)issues.push(label+'.width 必須是 1–40 的整數。');
+  if(!Number.isInteger(height)||height<1||height>40)issues.push(label+'.height 必須是 1–40 的整數。');
+  const validSize=Number.isInteger(width)&&width>=1&&width<=40&&Number.isInteger(height)&&height>=1&&height<=40;
+  for(const field of ['tiles','locations']){
+   if(map[field]!==undefined&&!Array.isArray(map[field]))issues.push(label+'.'+field+' 必須是陣列。');
+   if(Array.isArray(map[field])&&validSize){
+    const seen=new Set();
+    map[field].forEach((item,index)=>{
+     if(!object(item)){issues.push(label+'.'+field+'['+index+'] 必須是物件。');return;}
+     const x=Number(item.x),y=Number(item.y);
+     if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=width||y>=height){
+      issues.push(label+'.'+field+'['+index+'] 座標必須位於地圖範圍內。');return;
+     }
+     if(field==='tiles'){
+      const key=x+','+y;
+      if(seen.has(key))issues.push(label+' 出現重複地形座標 '+key+'。');
+      seen.add(key);
+      if(item.terrain!==undefined&&typeof item.terrain!=='string')issues.push(label+'.tiles['+index+'].terrain 必須是文字。');
+     }else {
+      if(item.name!==undefined&&typeof item.name!=='string')issues.push(label+'.locations['+index+'].name 必須是文字。');
+      if(item.interactions!==undefined&&!Array.isArray(item.interactions))issues.push(label+'.locations['+index+'].interactions 必須是陣列。');
+      if(Array.isArray(item.interactions)){if(item.interactions.length>20)issues.push(label+'.locations['+index+'] 最多設定 20 個互動。');item.interactions.forEach((action,actionIndex)=>{if(!object(action)){issues.push(label+'.locations['+index+'].interactions['+actionIndex+'] 必須是物件。');return;}if(!['investigate','search','open','activate','talk'].includes(action.type))issues.push(label+'.locations['+index+'].interactions['+actionIndex+'].type 無效。');for(const field of ['label','description','prompt'])if(action[field]!==undefined&&(typeof action[field]!=='string'||action[field].length>(field==='prompt'?500:field==='label'?80:240)))issues.push(label+'.locations['+index+'].interactions['+actionIndex+'].'+field+' 長度或格式無效。');if(typeof action.label!=='string'||!action.label.trim()||typeof action.prompt!=='string'||!action.prompt.trim())issues.push(label+'.locations['+index+'].interactions['+actionIndex+'] 必須有互動名稱與行動描述。');});}
+    }
+    });
+   }
+  }
+ };
+ if(state.current_region_key!==undefined&&state.current_region_key!==null&&typeof state.current_region_key!=='string')issues.push('current_region_key 必須是文字。');
+ if(state.current_position!==undefined){
+  if(!object(state.current_position)||!Number.isInteger(Number(state.current_position.x))||!Number.isInteger(Number(state.current_position.y))||Number(state.current_position.x)<0||Number(state.current_position.y)<0)issues.push('current_position 必須包含非負整數 x、y。');
+ }
+ if(state.region_map!==undefined){
+  checkMap(state.region_map,'region_map');
+  if(state.region_map&&object(state.region_map.regions)){
+   Object.entries(state.region_map.regions).forEach(([key,map])=>{
+    if(!/^[a-zA-Z0-9_-]{1,80}$/.test(key))issues.push('region_map.regions 的地區代碼只能使用英數、底線與連字號（最多 80 字元）。');
+    checkMap(map,'region_map.regions.'+key);
+   });
+  }else if(state.region_map?.regions!==undefined)issues.push('region_map.regions 必須是以地區代碼為鍵的物件。');
+  const checkTransitions=(map,label)=>{
+   if(!Array.isArray(map?.locations))return;
+   map.locations.forEach((location,index)=>{
+    const tr=location?.transition;if(tr===undefined)return;
+    if(!object(tr)){issues.push(label+'.locations['+index+'].transition 必須是物件。');return;}
+    if(typeof tr.to_region_key!=='string'||!tr.to_region_key.trim())issues.push(label+'.locations['+index+'] 的出口缺少 to_region_key。');
+    for(const field of ['x','y','travel_seconds'])if(!Number.isInteger(Number(tr[field]))||Number(tr[field])<0)issues.push(label+'.locations['+index+'] 的出口 '+field+' 必須是非負整數。');
+    if(tr.travel_seconds!==undefined&&Number(tr.travel_seconds)>31536000)issues.push(label+'.locations['+index+'] 的 travel_seconds 不可超過一年。');
+    if(tr.reason!==undefined&&(typeof tr.reason!=='string'||tr.reason.length>200))issues.push(label+'.locations['+index+'] 的 reason 最多 200 字元。');
+    if((tr.world_x!==undefined)!==(tr.world_y!==undefined))issues.push(label+'.locations['+index+'] 的世界地圖座標必須同時提供 world_x、world_y。');
+    for(const field of ['world_x','world_y'])if(tr[field]!==undefined&&(!Number.isInteger(Number(tr[field]))||Number(tr[field])<0))issues.push(label+'.locations['+index+'] 的 '+field+' 必須是非負整數。');
+    if(tr.world_x!==undefined&&object(state.world_map)&&Number.isInteger(Number(state.world_map.width))&&Number.isInteger(Number(state.world_map.height))&&(Number(tr.world_x)>=Number(state.world_map.width)||Number(tr.world_y)>=Number(state.world_map.height)))issues.push(label+'.locations['+index+'] 的世界地圖座標超出 world_map 範圍。');
+   });
+  };
+  checkTransitions(state.region_map,'region_map');
+  if(object(state.region_map.regions))Object.entries(state.region_map.regions).forEach(([key,map])=>checkTransitions(map,'region_map.regions.'+key));
+ }
+ if(state.world_map!==undefined)checkMap(state.world_map,'world_map');
+ if(state.current_position&&object(state.region_map)&&Number.isInteger(Number(state.region_map.width))&&Number.isInteger(Number(state.region_map.height))){
+  if(Number(state.current_position.x)>=Number(state.region_map.width)||Number(state.current_position.y)>=Number(state.region_map.height))issues.push('current_position 超出 region_map 範圍。');
+ }
+ if(state.explored!==undefined){
+  if(!object(state.explored))issues.push('explored 必須是物件。');
+  else{
+   const checkCoords=(list,label,map)=>{
+    if(!Array.isArray(list)){issues.push(label+' 必須是陣列。');return;}
+    list.forEach((key,index)=>{
+     if(typeof key!=='string'||!/^\d+,\d+$/.test(key)){issues.push(label+'['+index+'] 必須使用「x,y」格式。');return;}
+     if(map&&object(map)){
+      const [x,y]=key.split(',').map(Number);
+      if(x>=Number(map.width)||y>=Number(map.height))issues.push(label+'['+index+'] 超出地圖範圍。');
+     }
+    });
+   };
+   if(state.explored.world!==undefined)checkCoords(state.explored.world,'explored.world',state.world_map);
+   if(state.explored.regions!==undefined){
+    if(!object(state.explored.regions))issues.push('explored.regions 必須是物件。');
+    else Object.entries(state.explored.regions).forEach(([key,list])=>checkCoords(list,'explored.regions.'+key,null));
+   }
+  }
+ }
+ if(JSON.stringify(state).length>250000)issues.push('地圖 JSON 超過建議大小 250 KB。');
+ return [...new Set(issues)];
+}
+let regionEditorKey=null;
+function readMapEditorState(){
+ try{return JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('請先修正地圖 JSON：'+e.message);}
+}
+function editorMapFor(state,key){
+ const currentKey=state.current_region_key||'default';
+ if(key===currentKey)return {...(state.region_map||{})};
+ const regions=state.region_map?.regions||{};
+ return regions[key]?{...regions[key]}:null;
+}
+function writeEditorMap(state,key,map){
+ const currentKey=state.current_region_key||'default';
+ const bundle={...(state.region_map||{})},regions={...(bundle.regions||{})};
+ if(key===currentKey){
+  const currentMap={...map};delete currentMap.regions;
+  regions[currentKey]=currentMap;
+  state.region_map={...currentMap,regions};
+ }else{regions[key]=map;state.region_map={...bundle,regions};}
+}
+
+let regionEditorCell={x:0,y:0};
+
+function renderMapPreviewGrid(root,map){if(!root)return;if(!map||!Number(map.width)||!Number(map.height)){root.textContent='尚無大世界地圖資料。';return;}const w=Number(map.width),h=Number(map.height),tiles=Array.isArray(map.tiles)?map.tiles:[],locations=Array.isArray(map.locations)?map.locations:[];root.style.setProperty('--map-cols',w);root.replaceChildren();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tile=tiles.find(t=>Number(t.x)===x&&Number(t.y)===y)||{},loc=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),cell=document.createElement('div');cell.className='map-preview-cell'+(tile.terrain?' terrain-'+tile.terrain:'')+(loc?' has-location':'')+(tile.passable===false||tile.blocked===true||loc?.blocked===true?' is-blocked':'');cell.textContent=loc?.symbol||({'forest':'🌲','mountain':'▲','water':'≈','river':'≈','road':'·','city':'城','town':'鎮','village':'村','desert':'♨','swamp':'♧','dungeon':'▣','ruins':'⌑'}[tile.terrain]||(tile.terrain?'·':''));cell.title='('+x+', '+y+')｜'+(tile.terrain||'地形未設定')+(loc?'｜'+loc.name:'');root.appendChild(cell);}}
+function renderRegionMapPreview(map,state){renderMapPreviewGrid($('regionEditorPreviewGrid'),map);renderMapPreviewGrid($('worldMapPreviewGrid'),state.world_map);const list=$('regionEditorLocationList');list.replaceChildren();const locations=Array.isArray(map.locations)?map.locations:[];if(!locations.length){list.textContent='此地區尚未設定重要地點。';return;}locations.slice().sort((a,b)=>Number(a.y)-Number(b.y)||Number(a.x)-Number(b.x)).forEach(loc=>{const row=document.createElement('div'),left=document.createElement('span'),right=document.createElement('small');row.className='map-preview-location';left.textContent=(loc.symbol?loc.symbol+' ':'')+loc.name+'（'+loc.x+', '+loc.y+'）';const tags=[loc.discovered?'已發現':'未發現'];if(loc.blocked)tags.push('阻擋');if(loc.transition)tags.push('出口 → '+loc.transition.to_region_key+'（'+(loc.transition.travel_seconds??'?')+' 秒）');right.textContent=tags.join('｜');row.append(left,right);list.appendChild(row);});}
+
+function drawRegionAuthorGrid(){const root=$('regionAuthorGrid');if(!root)return;let state;try{state=readMapEditorState();}catch(e){root.textContent='請先修正地圖 JSON。';return;}const key=regionEditorKey||state.current_region_key||'default',map=editorMapFor(state,key);if(!map||!Number(map.width)||!Number(map.height)){root.textContent='請先建立地區。';return;}const w=Number(map.width),h=Number(map.height);regionEditorCell.x=Math.max(0,Math.min(w-1,regionEditorCell.x));regionEditorCell.y=Math.max(0,Math.min(h-1,regionEditorCell.y));root.style.setProperty('--map-cols',w);const tiles=Array.isArray(map.tiles)?map.tiles:[],locations=Array.isArray(map.locations)?map.locations:[];root.replaceChildren();for(let y=0;y<h;y++)for(let x=0;x<w;x++){const tile=tiles.find(t=>Number(t.x)===x&&Number(t.y)===y),loc=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),btn=document.createElement('button');btn.type='button';btn.className='map-author-cell'+(x===regionEditorCell.x&&y===regionEditorCell.y?' selected':'')+(loc?' has-location':'')+(tile?.passable===false||tile?.blocked===true||loc?.blocked===true?' blocked':'');btn.dataset.regionCell=x+','+y;btn.title='('+x+', '+y+')'+(tile?.terrain?'｜'+tile.terrain:'｜未設定')+(loc?'｜'+loc.name:'');btn.textContent=loc?.symbol||({'forest':'🌲','mountain':'▲','water':'≈','river':'≈','road':'·','city':'城','town':'鎮','village':'村','desert':'♨','swamp':'♧','dungeon':'▣','ruins':'⌑'}[tile?.terrain]||(tile?.terrain?'·':''));root.appendChild(btn);}const tile=tiles.find(t=>Number(t.x)===regionEditorCell.x&&Number(t.y)===regionEditorCell.y)||{},loc=locations.find(l=>Number(l.x)===regionEditorCell.x&&Number(l.y)===regionEditorCell.y)||{};$('regionAuthorCellStatus').textContent='目前選取：('+regionEditorCell.x+', '+regionEditorCell.y+')｜'+(tile.terrain||'地形未設定')+'｜'+(loc.name||'沒有重要地點');$('regionCellTerrain').value=tile.terrain||'';$('regionCellLabel').value=tile.label||'';$('regionCellPassable').value=tile.passable===false?'no':tile.passable===true?'yes':'default';$('regionCellBlocked').value=tile.blocked===true?'yes':'no';$('regionLocationName').value=loc.name||'';$('regionLocationSymbol').value=loc.symbol||'';$('regionLocationDescription').value=loc.description||'';$('regionLocationDiscovered').value=String(loc.discovered===true);$('regionLocationBlocked').value=String(loc.blocked===true);renderRegionInteractionList(loc);renderRegionMapPreview(map,state);}
+function renderRegionInteractionList(location){const root=$('regionInteractionList');if(!root)return;root.replaceChildren();const items=Array.isArray(location?.interactions)?location.interactions:[];if(!items.length){root.textContent='此地點尚未設定互動。';return;}items.forEach((item,index)=>{const row=document.createElement('div'),info=document.createElement('span'),remove=document.createElement('button');row.className='map-preview-location';info.textContent=(item.label||'未命名互動')+'｜'+({investigate:'調查',search:'搜索',open:'開啟／操作',activate:'啟動機關',talk:'交談'}[item.type]||item.type)+(item.description?'｜'+item.description:'');remove.type='button';remove.className='secondary';remove.textContent='移除';remove.dataset.removeRegionInteraction=String(index);row.append(info,remove);root.appendChild(row);});}
+function addRegionInteraction(){const state=readMapEditorState(),key=regionEditorKey||state.current_region_key||'default',map=editorMapFor(state,key);if(!map)throw new Error('請先選取地區。');const x=regionEditorCell.x,y=regionEditorCell.y,locations=Array.isArray(map.locations)?map.locations.slice():[],index=locations.findIndex(l=>Number(l.x)===x&&Number(l.y)===y);if(index<0)throw new Error('請先在選取格建立重要地點並套用格子設定。');const type=$('regionInteractionType').value,label=$('regionInteractionLabel').value.trim(),description=$('regionInteractionDescription').value.trim(),prompt=$('regionInteractionPrompt').value.trim();if(!label)throw new Error('請輸入互動名稱。');if(!prompt)throw new Error('請輸入行動描述，避免系統自行猜測互動目的。');const items=Array.isArray(locations[index].interactions)?locations[index].interactions.slice():[];if(items.length>=20)throw new Error('每個地點最多設定 20 個互動。');items.push({type,label,description,prompt});locations[index]={...locations[index],interactions:items};map.locations=locations;writeEditorMap(state,key,map);updateMapEditor(state);$('regionInteractionStatus').textContent='互動已加入地點；請確認後儲存地圖。';$('regionInteractionLabel').value='';$('regionInteractionDescription').value='';$('regionInteractionPrompt').value='';}
+function removeRegionInteraction(index){const state=readMapEditorState(),key=regionEditorKey||state.current_region_key||'default',map=editorMapFor(state,key);if(!map)return;const locations=(map.locations||[]).slice(),locationIndex=locations.findIndex(l=>Number(l.x)===regionEditorCell.x&&Number(l.y)===regionEditorCell.y);if(locationIndex<0)return;const items=(locations[locationIndex].interactions||[]).slice();items.splice(index,1);locations[locationIndex]={...locations[locationIndex],interactions:items};map.locations=locations;writeEditorMap(state,key,map);updateMapEditor(state);}
+function applyRegionCell(){const state=readMapEditorState(),key=regionEditorKey||state.current_region_key||'default',map=editorMapFor(state,key);if(!map)throw new Error('請先選取地區。');const x=regionEditorCell.x,y=regionEditorCell.y,tiles=Array.isArray(map.tiles)?map.tiles.slice():[],ti=tiles.findIndex(t=>Number(t.x)===x&&Number(t.y)===y),terrain=$('regionCellTerrain').value,label=$('regionCellLabel').value.trim(),pass=$('regionCellPassable').value,blocked=$('regionCellBlocked').value==='yes';if(!terrain&&!label&&pass==='default'&&!blocked){if(ti>=0)tiles.splice(ti,1);}else{const tile={...(ti>=0?tiles[ti]:{}),x,y};if(terrain)tile.terrain=terrain;else delete tile.terrain;if(label)tile.label=label;else delete tile.label;if(pass==='default')delete tile.passable;else tile.passable=pass==='yes';if(blocked)tile.blocked=true;else delete tile.blocked;if(ti>=0)tiles[ti]=tile;else tiles.push(tile);}map.tiles=tiles;const locations=Array.isArray(map.locations)?map.locations.slice():[],li=locations.findIndex(l=>Number(l.x)===x&&Number(l.y)===y),name=$('regionLocationName').value.trim();if(name){const loc={...(li>=0?locations[li]:{}),x,y,name,symbol:$('regionLocationSymbol').value.trim(),description:$('regionLocationDescription').value.trim(),discovered:$('regionLocationDiscovered').value==='true',blocked:$('regionLocationBlocked').value==='true'};if(li>=0)locations[li]=loc;else locations.push(loc);}else if(li>=0){const old=locations[li];if(old.transition)locations[li]={...old,name:old.name||'出口'};else locations.splice(li,1);}map.locations=locations;writeEditorMap(state,key,map);updateMapEditor(state);$('regionEditorStatus').textContent='格子 ('+x+', '+y+') 已更新；請確認後儲存地圖。';}
+function removeRegionCellTerrain(){const state=readMapEditorState(),key=regionEditorKey||state.current_region_key||'default',map=editorMapFor(state,key);if(!map)return;map.tiles=(map.tiles||[]).filter(t=>Number(t.x)!==regionEditorCell.x||Number(t.y)!==regionEditorCell.y);writeEditorMap(state,key,map);updateMapEditor(state);}
+function removeRegionCellLocation(){const state=readMapEditorState(),key=regionEditorKey||state.current_region_key||'default',map=editorMapFor(state,key);if(!map)return;map.locations=(map.locations||[]).filter(l=>Number(l.x)!==regionEditorCell.x||Number(l.y)!==regionEditorCell.y||!!l.transition);writeEditorMap(state,key,map);updateMapEditor(state);}
+
+function renderRegionEditor(){
+ if(!$('regionEditorSelect'))return;
+ let state;try{state=readMapEditorState();}catch(e){$('regionEditorStatus').textContent=e.message;return;}
+ const currentKey=state.current_region_key||'default',regions=state.region_map?.regions||{};
+ const keys=[...new Set([currentKey,...Object.keys(regions)])];
+ if(!regionEditorKey||!keys.includes(regionEditorKey))regionEditorKey=currentKey;
+ $('regionEditorSelect').innerHTML=keys.map(k=>'<option value="'+esc(k)+'">'+esc(k)+(k===currentKey?'（目前地區）':'')+'</option>').join('');
+ $('regionEditorSelect').value=regionEditorKey;
+ const map=editorMapFor(state,regionEditorKey)||{title:'',width:10,height:8,tiles:[],locations:[]};
+ $('regionEditorTitle').value=map.title||'';
+ $('regionEditorWidth').value=map.width||10;
+ $('regionEditorHeight').value=map.height||8;
+ $('exitTargetRegion').innerHTML=keys.filter(k=>k!==regionEditorKey).map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');
+ if(!keys.some(k=>k!==regionEditorKey))$('exitTargetRegion').innerHTML='<option value="">請先新增其他地區</option>';
+ drawRegionAuthorGrid();
+}
+function updateMapEditor(state){
+ $('mapStateEditor').value=JSON.stringify(state,null,2);
+ renderRegionEditor();
+}
+function applyRegionDetails(){
+ const state=readMapEditorState(),map=editorMapFor(state,regionEditorKey);
+ if(!map)throw new Error('找不到要編輯的地區。');
+ const width=Number($('regionEditorWidth').value),height=Number($('regionEditorHeight').value),title=$('regionEditorTitle').value.trim();
+ if(!Number.isInteger(width)||width<1||width>40||!Number.isInteger(height)||height<1||height>40)throw new Error('地圖寬高必須是 1–40 的整數。');
+ if(!title)throw new Error('請輸入地區名稱。');
+ map.title=title;map.width=width;map.height=height;map.tiles=Array.isArray(map.tiles)?map.tiles:[];map.locations=Array.isArray(map.locations)?map.locations:[];
+ if(regionEditorKey===(state.current_region_key||'default')){
+  const p=state.current_position||{x:0,y:0};
+  if(Number(p.x)>=width||Number(p.y)>=height)state.current_position={x:0,y:0};
+ }
+ writeEditorMap(state,regionEditorKey,map);updateMapEditor(state);
+ $('regionEditorStatus').textContent='已套用地區資料；記得按下「儲存地圖與探索紀錄」寫入資料庫。';
+}
+function createRegion(){
+ const state=readMapEditorState(),key=$('regionEditorKey').value.trim(),title=$('regionEditorTitle').value.trim();
+ const width=Number($('regionEditorWidth').value),height=Number($('regionEditorHeight').value);
+ if(!/^[a-zA-Z0-9_-]{1,80}$/.test(key))throw new Error('地區代碼需為 1–80 個英數、底線或連字號。');
+ if(key===(state.current_region_key||'default')||state.region_map?.regions?.[key])throw new Error('這個地區代碼已存在。');
+ if(!title)throw new Error('請輸入地區名稱。');
+ if(!Number.isInteger(width)||width<1||width>40||!Number.isInteger(height)||height<1||height>40)throw new Error('地圖寬高必須是 1–40 的整數。');
+ const map={title,width,height,tiles:[],locations:[]};
+ const currentKey=state.current_region_key||'default';
+ if(!state.region_map?.regions?.[currentKey]){
+  const currentMap={...(state.region_map||{})};delete currentMap.regions;
+  const bundle={...(state.region_map||{}),regions:{...(state.region_map?.regions||{}),[currentKey]:currentMap}};
+  state.region_map=bundle;
+ }
+ writeEditorMap(state,key,map);regionEditorKey=key;updateMapEditor(state);
+ $('regionEditorStatus').textContent='已建立地區「'+key+'」。目前隊伍位置未變動；記得儲存地圖。';
+}
+function saveRegionExit(){
+ const state=readMapEditorState(),map=editorMapFor(state,regionEditorKey);
+ if(!map)throw new Error('找不到目前編輯的地區。');
+ const name=$('exitName').value.trim(),x=Number($('exitX').value),y=Number($('exitY').value);
+ const target=$('exitTargetRegion').value,tx=Number($('exitTargetX').value),ty=Number($('exitTargetY').value),seconds=Number($('exitTravelSeconds').value);
+ const integer=(v)=>Number.isInteger(v)&&v>=0;
+ if(!name)throw new Error('請輸入出口名稱。');
+ if(!integer(x)||!integer(y)||x>=Number(map.width)||y>=Number(map.height))throw new Error('出口座標超出目前地區範圍。');
+ if(!target||target===regionEditorKey||!state.region_map?.regions?.[target])throw new Error('請選擇已建立的其他目的地區。');
+ const destination=state.region_map.regions[target];
+ if(!integer(tx)||!integer(ty)||tx>=Number(destination.width)||ty>=Number(destination.height))throw new Error('抵達座標超出目的地區範圍。');
+ if(!integer(seconds)||seconds>31536000)throw new Error('旅行時間需為 0 至 31,536,000 秒。');
+ const reason=$('exitReason').value.trim(),wx=$('exitWorldX').value.trim(),wy=$('exitWorldY').value.trim();
+ if((wx==='')!==(wy===''))throw new Error('大世界座標需同時填寫 X 與 Y，或同時留空。');
+ const transition={to_region_key:target,x:tx,y:ty,travel_seconds:seconds,reason};
+ if(wx!==''&&wy!==''){
+  const worldX=Number(wx),worldY=Number(wy);
+  if(!integer(worldX)||!integer(worldY)||!state.world_map||worldX>=Number(state.world_map.width)||worldY>=Number(state.world_map.height))throw new Error('大世界座標超出 world_map 範圍，或尚未建立大世界地圖。');
+  transition.world_x=worldX;transition.world_y=worldY;
+ }
+ const locations=Array.isArray(map.locations)?[...map.locations]:[];
+ const index=locations.findIndex(l=>Number(l.x)===x&&Number(l.y)===y);
+ const existing=index>=0?locations[index]:{};
+ const location={...existing,x,y,name,transition};
+ if(index>=0)locations[index]=location;else locations.push(location);
+ map.locations=locations;writeEditorMap(state,regionEditorKey,map);updateMapEditor(state);
+ $('exitEditorStatus').textContent='出口已寫入 JSON；請按下「儲存地圖與探索紀錄」正式保存。';
+}
+async function saveMapState(){
+ let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
+ const issues=validateMapState(state);
+ if(issues.length)throw new Error('地圖資料未通過檢查：\\n• '+issues.slice(0,12).join('\n• ')+(issues.length>12?'\n…另有 '+(issues.length-12)+' 項問題。':''));
+ const {data,error}=await db.rpc('gm_save_instance_world_state',{p_instance_id:instance.id,p_map_state:state});
+ if(error)throw error;
+ $('mapSaveStatus').textContent='地圖與探索紀錄已儲存。';$('mapSaveStatus').className='success';await loadWorldState();
+}
+async function advanceGameTime(){
+ const seconds=Number($('timeAdvanceSeconds').value),reason=$('timeAdvanceReason').value.trim();
+ const {data,error}=await db.rpc('gm_advance_instance_time',{p_instance_id:instance.id,p_seconds:seconds,p_reason:reason});
+ if(error)throw error;
+ $('timeAdvanceStatus').textContent='已記錄 '+seconds+' 秒；目前 '+formatGameTime(data.elapsed_game_seconds);$('timeAdvanceStatus').className='success';
+ $('timeAdvanceReason').value='';await loadWorldState();
+}
+
+async function loadCombat(){
+ const target=$('combatList');activeEncounterData=null;
+ const {data:encs,error}=await db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,elapsed_game_seconds,grid_cell_meters').eq('instance_id',instance.id).order('created_at',{ascending:false});
+ if(error){target.innerHTML='<p class="muted">戰鬥資料目前不可讀取：'+esc(error.message)+'</p>';return;}
+ if(!encs?.length){target.closest('.panel').classList.remove('hidden');target.innerHTML='<p class="muted">目前沒有與此副本連結的戰鬥遭遇。</p>';renderMap();return;}
+ const {data:parts,error:partsError}=await db.from('combat_participants').select('encounter_id,character_id,side,turn_order,is_active,current_action_points,max_action_points,characters(character_data)').in('encounter_id',encs.map(e=>e.id));
+ const {data:positions}=await db.from('combat_unit_positions').select('encounter_id,character_id,x,y').in('encounter_id',encs.map(e=>e.id));
+ if(partsError){target.innerHTML='<p class="error">戰鬥單位載入失敗：'+esc(partsError.message)+'</p>';return;}
+ const active=encs.find(e=>['active','in_progress','ongoing'].includes(String(e.status).toLowerCase()));
+ if(active)activeEncounterData={encounter:active,participants:(parts||[]).filter(p=>p.encounter_id===active.id),positions:(positions||[]).filter(p=>p.encounter_id===active.id)};
+ target.closest('.panel').classList.toggle('hidden',!!activeEncounterData);
+ renderMap();
+ target.innerHTML=encs.map(e=>{
+  const ps=(parts||[]).filter(p=>p.encounter_id===e.id),pos=(positions||[]).filter(p=>p.encounter_id===e.id);
+  const maxX=Math.max(9,...pos.map(p=>Number(p.x)||0)),maxY=Math.max(7,...pos.map(p=>Number(p.y)||0)),cols=Math.min(16,maxX+1),rows=Math.min(12,maxY+1);
+  let cells='';
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+   const p=pos.find(q=>Number(q.x)===x&&Number(q.y)===y),unit=p&&ps.find(q=>q.character_id===p.character_id),d=unit?.characters?.character_data||{},label=d.cname||d.name||'單位';
+   cells+='<div class="cell '+(unit?.side==='ally'?'ally':unit?.side==='enemy'?'enemy':'neutral')+'" title="'+esc(label)+'">'+(unit?esc(label.slice(0,2)):'')+'</div>';
+  }
+  return '<article class="combat"><div class="row"><b>'+esc(e.title||'未命名遭遇')+'</b><span class="tag">'+esc(e.status)+'</span></div><p class="muted">第 '+esc(e.round_number||0)+' 回合｜遊戲時間 '+esc(e.elapsed_game_seconds||0)+' 秒｜每格 '+esc(e.grid_cell_meters||1)+' 公尺｜'+ps.length+' 個單位</p><div class="map" style="--cols:'+cols+'">'+cells+'</div><p class="muted">我方／友方為青綠色，敵方為暗紅色。此版先提供戰場讀取與位置檢視，移動、施法及 AP 行動控制會在下一階段接入既有伺服器結算流程。</p></article>';
+ }).join('');
+}
+async function refreshAll(){
+ if(refreshBusy)return;refreshBusy=true;
+ try{
+  if(instance.status==='active')await loadStory();
+  else{$('sceneRevision').textContent='測試預覽｜Runtime 尚未啟動';$('currentScene').innerHTML='<p class="muted">此測試副本尚在招募階段。正式開始並初始化劇情 Runtime 後，這裡才會顯示場景內容。</p>';renderEvents([]);}
+  await Promise.all([loadMembers(),loadWorldState(),loadCombat(),refreshCheckPanels()]);
+  renderCharacter();
+ }finally{refreshBusy=false;}
+}
+
+let aiPending=null,aiEntries=[],pendingLocationInteraction=null,aiRequestId=null,aiRequestPrompt=null;
+function renderAiLog(){
+ const root=$('aiChatLog');root.replaceChildren();
+ if(!aiEntries.length){root.innerHTML='<p class="muted">尚無 AI GM 對話。</p>';return;}
+ aiEntries.forEach(entry=>{const box=document.createElement('div');box.style.marginBottom='12px';const head=document.createElement('b');head.textContent=entry.role==='user'?'你':'AI GM';const body=document.createElement('p');body.style.whiteSpace='pre-wrap';body.style.margin='4px 0 0';body.textContent=entry.content;box.append(head,body);root.append(box);});
+}
+function validateAiEndpoint(provider,raw){
+ const u=new URL(String(raw||'').trim());
+ if(u.username||u.password||u.search||u.hash)throw new Error('API Base URL 不可包含帳密、查詢參數或片段。');
+ const local=['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname);
+ if(provider==='openai'){
+  if(u.protocol!=='https:')throw new Error('雲端 API 必須使用 HTTPS。');
+ }else if(u.protocol!=='http:'||!local){
+  throw new Error('本機模型只允許 http://localhost、127.0.0.1 或 ::1。不要公開本機模型埠。');
+ }
+ return u.origin+u.pathname.replace(/\/+$/,'');
+}
+function parseAiPlan(raw){
+ let text=String(raw||'').trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
+ let parsed;
+ try{parsed=JSON.parse(text);}catch{
+  const first=text.indexOf('{'),last=text.lastIndexOf('}');
+  if(first<0||last<=first)throw new Error('AI 未回傳有效 JSON。請確認模型支援依照格式輸出。');
+  parsed=JSON.parse(text.slice(first,last+1));
+ }
+ if(!parsed||typeof parsed!=='object'||typeof parsed.narration!=='string'||!Array.isArray(parsed.actions))throw new Error('AI 回應格式錯誤：需要 narration 與 actions。');
+ if(parsed.actions.length>5)throw new Error('AI 提出的動作超過每次 5 項上限。');
+ return {narration:parsed.narration,actions:parsed.actions,needs_clarification:parsed.needs_clarification===true,clarification_question:typeof parsed.clarification_question==='string'?parsed.clarification_question:null};
+}
+function renderPendingAi(){
+ const root=$('aiPendingActions');root.replaceChildren();if(!aiPending?.actions?.length)return;
+ const card=document.createElement('div');card.className='notice';
+ const title=document.createElement('b');title.textContent='AI GM 提出的戰鬥動作｜等待伺服器驗證';
+ const note=document.createElement('p');note.textContent='動作尚未執行。確認後將直接呼叫 Supabase 權威 RPC；若不在有效戰鬥回合或資料不合法，伺服器會拒絕。';
+ const pre=document.createElement('pre');pre.textContent=JSON.stringify(aiPending.actions,null,2);
+ const controls=document.createElement('div');controls.className='actions';
+ const confirm=document.createElement('button');confirm.textContent='確認並送交伺服器';confirm.id='confirmAiActions';
+ const cancel=document.createElement('button');cancel.textContent='取消提案';cancel.className='secondary';cancel.id='cancelAiActions';
+ controls.append(confirm,cancel);card.append(title,note,pre,controls);root.append(card);
+}
+async function askAi(){
+ const prompt=$('aiPrompt').value.trim(),provider=$('aiProvider').value,baseUrl=validateAiEndpoint(provider,$('aiBaseUrl').value),model=$('aiModel').value.trim(),apiKey=$('aiApiKey').value.trim();
+ if(!prompt)throw new Error('請先輸入訊息。');
+ if(!model)throw new Error('請輸入模型 ID。');
+ if(provider==='openai'&&!apiKey)throw new Error('雲端模型需要你自己的 API Key。');
+ if(aiPending?.actions?.length)throw new Error('請先確認或取消上一批 AI 動作提案。');
+ if(!storyContext||storyContext.status!=='story_context_loaded')throw new Error('目前沒有可用的劇情 Runtime 上下文；請確認副本已開始並初始化 S0。');
+ if(aiRequestId&&aiRequestPrompt!==prompt){aiRequestId=null;aiRequestPrompt=null;}
+ if(!aiRequestId)aiRequestId=crypto.randomUUID();
+ aiRequestPrompt=prompt;const requestId=aiRequestId;
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ if(sessionError||!sessionData?.session?.access_token)throw new Error('登入工作階段已失效，請重新登入。');
+ let gmPrivateContext=null;
+ if(instance.gm_id===user.id&&isGm){
+  const {data,error}=await db.rpc('get_ai_story_context',{p_instance_id:instance.id,p_user_id:user.id});
+  if(error)throw new Error('GM 私密劇情上下文讀取失敗：'+error.message);
+  if(data?.status==='story_context_loaded')gmPrivateContext=data;
+ }
+ const context={
+  instance:{id:instance.id,title:instance.title,status:instance.status},
+  player_story_context:storyContext,
+  gm_private_context:gmPrivateContext,
+  current_character:character?{id:character.id,character_data:character.character_data}:null,
+  combat:activeEncounterData,
+  current_map:worldState
+ };
+ const systemPrompt=`你是 INFINITE REALM《無限輪迴》的 AI GM，必須使用繁體中文。以下 JSON 是本輪由 Supabase 讀取的上下文，資料庫才是遊戲狀態最終依據。\n\n嚴格規則：不得捏造角色屬性、技能、物品、DC、骰值、傷害、NPC 狀態、地圖地形、探索結果、時間或副本規則；不得宣稱尚未執行的動作已成功。玩家看不到 GM 私密上下文；絕不可在 narration、clarification_question 或 actions 洩漏該內容。只有已在玩家上下文標記為可見／已發現的內容才可向玩家揭露。若缺少資料或規則，請提出澄清，不要自行補完。actions 只能提出當前有效戰鬥上下文允許的行動，最多 5 項；不在戰鬥時 actions 必須是空陣列。不要自行擲骰或結算。story_update 一律不輸出或設為 null。只輸出單一 JSON 物件，格式：{"narration":"...","actions":[],"needs_clarification":false,"clarification_question":null,"story_update":null}。\n\n本輪權威上下文：\n${JSON.stringify(context)}`;
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+ try{
+  const headers={'Content-Type':'application/json'};
+  if(provider==='openai')headers.Authorization='Bearer '+apiKey;
+  const response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt},...aiEntries.slice(-12).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1800}),signal:controller.signal});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(payload?.error?.message||payload?.error||('AI API 回應 HTTP '+response.status));
+  const raw=payload?.choices?.[0]?.message?.content;
+  const plan=parseAiPlan(raw);
+  const narration=plan.narration+(plan.needs_clarification&&plan.clarification_question?'\n\n'+plan.clarification_question:'');
+  const {data:saved,error:saveError}=await db.rpc('append_browser_ai_story_exchange',{p_instance_id:instance.id,p_request_id:requestId,p_user_message:prompt,p_ai_response:narration});
+  if(saveError)throw new Error('AI 已回覆，但公開劇情紀錄保存失敗：'+saveError.message);
+  aiRequestId=null;aiRequestPrompt=null;
+  aiEntries.push({role:'user',content:prompt},{role:'assistant',content:narration});
+  if(aiEntries.length>20)aiEntries.splice(0,aiEntries.length-20);
+  aiPending=plan.actions.length?{actions:plan.actions,encounterId:activeEncounterData?.encounter?.id||null,actorCharacterId:character?.id||null,requestId}:null;
+  $('aiPrompt').value='';renderAiLog();renderPendingAi();
+  $('aiStatus').textContent=plan.actions.length?'已收到 AI 回應；戰鬥動作等待你確認。':'已收到 AI 回應並保存至共用劇情紀錄。';
+  $('aiStatus').className='success';
+  await loadStory();
+ }catch(e){
+  if(e.name==='AbortError')throw new Error('AI 連線逾時（90 秒）。');
+  if(e instanceof TypeError)throw new Error('無法連接 AI。請檢查網址、模型服務是否啟動，以及本機 AI 的 CORS 設定；雲端供應商也必須允許瀏覽器跨來源請求。');
+  throw e;
+ }finally{clearTimeout(timeout);}
+}
+async function executeAiActions(){
+ if(!aiPending?.actions?.length)throw new Error('目前沒有待確認的動作。');
+ if(!aiPending.encounterId||!aiPending.actorCharacterId)throw new Error('目前頁面沒有可供此角色執行動作的有效戰鬥遭遇。');
+ const {data,error}=await db.rpc('execute_ai_combat_command',{
+  p_request_id:aiPending.requestId,
+  p_encounter_id:aiPending.encounterId,
+  p_character_id:aiPending.actorCharacterId,
+  p_actions:aiPending.actions
+ });
+ if(error)throw new Error('Supabase 拒絕或無法執行此動作：'+error.message);
+ aiPending=null;
+ aiEntries.push({role:'assistant',content:'【伺服器執行結果】\n'+JSON.stringify(data,null,2)});
+ if(aiEntries.length>20)aiEntries.splice(0,aiEntries.length-20);
+ renderAiLog();renderPendingAi();$('aiStatus').textContent='Supabase 已回傳動作執行結果。';$('aiStatus').className='success';
+ await refreshAll();
+}
+$('aiPrompt').addEventListener('input',()=>{if(aiRequestId&&$('aiPrompt').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
+$('aiProvider').addEventListener('change',()=>{
+ const p=$('aiProvider').value;
+ if(p==='ollama'){$('aiBaseUrl').value='http://127.0.0.1:11434/v1';$('aiModel').value='hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M';$('aiApiKey').value='';}
+ else if(p==='lmstudio'){$('aiBaseUrl').value='http://127.0.0.1:1234/v1';$('aiModel').value='';$('aiApiKey').value='';}
+ else{$('aiBaseUrl').value='https://api.openai.com/v1';$('aiModel').value='';}
+});
+$('askAi').addEventListener('click',async()=>{const b=$('askAi');b.disabled=true;$('aiStatus').textContent='正在由本瀏覽器連接你的 AI…';try{await askAi();}catch(e){$('aiStatus').textContent=e.message||String(e);$('aiStatus').className='error';}finally{b.disabled=false;}});
+$('aiPendingActions').addEventListener('click',async e=>{
+ if(e.target.id==='cancelAiActions'){aiPending=null;renderPendingAi();$('aiStatus').textContent='已取消尚未執行的動作提案。';return;}
+ if(e.target.id==='confirmAiActions'){const b=e.target;b.disabled=true;$('aiStatus').textContent='正在由 Supabase 重新驗證並執行…';try{await executeAiActions();}catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';b.disabled=false;}}
+});
+
+$('gmAiCheckSuggestions').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-ai-check-decision]');if(!b)return;
+ const card=b.closest('[data-ai-check-suggestion]');if(!card)return;
+ const decision=b.dataset.aiCheckDecision,dcInput=card.querySelector('.ai-check-dc');
+ const dc=decision==='accept'?Number(dcInput?.value):null;
+ if(decision==='accept'&&(!Number.isInteger(dc)||dc<1||dc>300)){
+  $('gmAiCheckStatus').textContent='請由 GM 設定 1–300 的 DC。';$('gmAiCheckStatus').className='error';return;
+ }
+ b.disabled=true;$('gmAiCheckStatus').textContent=decision==='accept'?'正在採納 AI 建議…':'正在拒絕 AI 建議…';
+ try{
+  const {data,error}=await db.rpc('review_gm_instance_check_suggestion',{
+   p_instance_id:instance.id,p_suggestion_id:card.dataset.aiCheckSuggestion,
+   p_decision:decision,p_dc:dc,p_review_note:''
+  });if(error)throw error;
+  $('gmAiCheckStatus').textContent=decision==='accept'?'已採納，並建立正式檢定要求。':'已拒絕此 AI 檢定建議。';
+  $('gmAiCheckStatus').className='success';
+  await Promise.all([refreshCheckPanels(),loadStory()]);
+ }catch(err){$('gmAiCheckStatus').textContent=err.message||String(err);$('gmAiCheckStatus').className='error';b.disabled=false;}
+});
+$('createInstanceCheck').addEventListener('click',async()=>{
+ const b=$('createInstanceCheck'),characterId=$('gmCheckCharacter').value,attribute=$('gmCheckAttribute').value,dc=Number($('gmCheckDc').value),reason=$('gmCheckReason').value.trim();
+ if(!characterId||!Number.isInteger(dc)||dc<1||dc>300||!reason){$('gmCheckStatus').textContent='請選擇角色、填入 1–300 的 DC 與檢定原因。';$('gmCheckStatus').className='error';return;}
+ b.disabled=true;$('gmCheckStatus').textContent='正在建立檢定要求…';
+ try{const {data,error}=await db.rpc('gm_create_instance_check_request',{p_instance_id:instance.id,p_character_id:characterId,p_attribute:attribute,p_dc:dc,p_reason:reason});if(error)throw error;
+  $('gmCheckReason').value='';$('gmCheckStatus').textContent='已發出檢定要求（'+data.request_id.slice(0,8)+'）。';$('gmCheckStatus').className='success';
+  await Promise.all([refreshCheckPanels(),loadStory()]);
+ }catch(e){$('gmCheckStatus').textContent=e.message||String(e);$('gmCheckStatus').className='error';}finally{b.disabled=false;}
+});
+$('playerCheckList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-roll-check-request]');if(!b)return;b.disabled=true;
+ try{const {data,error}=await db.rpc('resolve_my_instance_check_request',{p_request_id:b.dataset.rollCheckRequest});if(error)throw error;
+  const result=data?.result||{};$('actionStatus').textContent='檢定完成：總值 '+(result.total??'—')+'，'+(result.outcome==='success'?'成功':'失敗')+'。';$('actionStatus').className='success';
+  await Promise.all([refreshCheckPanels(),loadStory()]);
+ }catch(err){$('actionStatus').textContent=err.message||String(err);$('actionStatus').className='error';b.disabled=false;}
+});
+$('refreshGmProposals').addEventListener('click',async()=>{const b=$('refreshGmProposals');b.disabled=true;try{await loadGmProposals();}finally{b.disabled=false;}});
+$('gmProposalReview').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-proposal-decision]');if(!button)return;
+ const card=button.closest('[data-proposal-id]');const proposal=gmProposalRows.find(p=>p.id===card?.dataset.proposalId);if(!proposal)return;
+ const decision=button.dataset.proposalDecision;button.disabled=true;
+ try{
+  const {data,error}=await db.rpc('review_gm_ai_story_proposal',{
+   p_instance_id:instance.id,p_proposal_id:proposal.id,p_decision:decision,
+   p_expected_revision:Number(proposal.base_revision),p_review_note:''
+  });
+  if(error)throw error;
+  $('aiStatus').textContent=data?.status==='stale'?'提案版本已過期，未套用任何狀態。':decision==='approve'?'已核准提案並套用允許的劇情狀態。':'已拒絕提案，遊戲狀態未變更。';
+  $('aiStatus').className=data?.status==='stale'?'error':'success';
+  await Promise.all([loadGmProposals(),loadStory()]);
+ }catch(err){$('aiStatus').textContent=err.message||String(err);$('aiStatus').className='error';button.disabled=false;}
+});
+$('submitAction').addEventListener('click',async()=>{
+ const message=$('playerAction').value.trim();if(!message)return;
+ const button=$('submitAction');button.disabled=true;$('actionStatus').textContent='正在提交…';
+ try{
+  const requestId=crypto.randomUUID();
+  let data,error;
+  if(pendingLocationInteraction){
+   const selected=pendingLocationInteraction;
+   ({data,error}=await db.rpc('submit_instance_location_interaction',{p_instance_id:instance.id,p_message:message,p_request_id:requestId,p_x:selected.x,p_y:selected.y,p_type:selected.type,p_label:selected.label}));
+  }else{
+   ({data,error}=await db.rpc('submit_instance_player_action',{p_instance_id:instance.id,p_message:message,p_request_id:requestId}));
+  }
+  if(error)throw error;
+  pendingLocationInteraction=null;
+  $('playerAction').value='';$('actionStatus').textContent='已記錄行動（事件 #'+(data?.event_id??'—')+'）。等待 GM／AI GM 處理。';$('actionStatus').className='success';
+  await loadStory();
+ }catch(e){$('actionStatus').textContent=e.message||String(e);$('actionStatus').className='error';}
+ finally{button.disabled=false;}
+});
+
+document.querySelectorAll('[data-map-mode]').forEach(b=>b.addEventListener('click',()=>{mapMode=b.dataset.mapMode;renderMap();}));
+$('regionEditorSelect').addEventListener('change',e=>{regionEditorKey=e.target.value;regionEditorCell={x:0,y:0};renderRegionEditor();});
+$('regionAuthorGrid').addEventListener('click',e=>{const b=e.target.closest('[data-region-cell]');if(!b)return;const xy=b.dataset.regionCell.split(',').map(Number);regionEditorCell={x:xy[0],y:xy[1]};drawRegionAuthorGrid();});
+$('applyRegionCell').addEventListener('click',()=>{try{applyRegionCell();}catch(e){$('regionEditorStatus').textContent=e.message||String(e);$('regionEditorStatus').className='error';}});$('removeRegionCellTerrain').addEventListener('click',removeRegionCellTerrain);$('removeRegionCellLocation').addEventListener('click',removeRegionCellLocation);
+$('addRegionInteraction').addEventListener('click',()=>{try{addRegionInteraction();}catch(e){$('regionInteractionStatus').textContent=e.message||String(e);$('regionInteractionStatus').className='error';}});
+$('regionInteractionList').addEventListener('click',e=>{const b=e.target.closest('[data-remove-region-interaction]');if(b)removeRegionInteraction(Number(b.dataset.removeRegionInteraction));});
+$('applyRegionDetails').addEventListener('click',()=>{try{applyRegionDetails();}catch(e){$('regionEditorStatus').textContent=e.message||String(e);$('regionEditorStatus').className='error';}});
+$('createRegion').addEventListener('click',()=>{try{createRegion();}catch(e){$('regionEditorStatus').textContent=e.message||String(e);$('regionEditorStatus').className='error';}});
+$('saveRegionExit').addEventListener('click',()=>{try{saveRegionExit();}catch(e){$('exitEditorStatus').textContent=e.message||String(e);$('exitEditorStatus').className='error';}});
+$('importScenarioMap').addEventListener('click',()=>{try{importScenarioMap();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}});
+$('mapLocations').addEventListener('click',e=>{
+ const interactionButton=e.target.closest('[data-poi-interaction]');
+ const investigateButton=e.target.closest('[data-investigate-poi]');
+ if(!interactionButton&&!investigateButton)return;
+ if(isGm||mapMode!=='region'||activeEncounterData||instance?.status!=='active')return;
+ const map=worldState?.map_state?.region_map,locations=Array.isArray(map?.locations)?map.locations:[];
+ const pos=worldState?.map_state?.current_position||{};
+ let poi, prompt;
+ if(interactionButton){
+  const x=Number(interactionButton.dataset.poiX),y=Number(interactionButton.dataset.poiY),actionIndex=Number(interactionButton.dataset.poiInteraction);
+  poi=locations.find(l=>Number(l.x)===x&&Number(l.y)===y&&l.discovered===true);
+  const action=poi?.interactions?.[actionIndex];
+  if(!action||Number(poi.x)!==Number(pos.x)||Number(poi.y)!==Number(pos.y))return;
+  prompt='【地點互動：'+String(action.label||'未命名互動')+'】\n地點：'+String(poi.name||'未命名地點')+'\n互動類型：'+String(action.type||'未指定')+'\n玩家行動意圖：'+String(action.prompt||'')+(action.description?'\n公開提示：'+String(action.description):'')+'\n請依副本已設定資料處理；若需要檢定，先提出檢定需求，不要預先判定結果或創造未設定的物品／規則。';
+ }else{
+  const index=Number(investigateButton.dataset.investigatePoi);
+  poi=locations.filter(l=>l.discovered===true)[index];
+  if(!poi||Number(poi.x)!==Number(pos.x)||Number(poi.y)!==Number(pos.y))return;
+  prompt='我想調查「'+String(poi.name||'這個地點')+'」。請根據目前已公開的場景與副本資料，描述我能觀察或確認的內容；若需要檢定，請先提出檢定需求，不要預先判定結果。';
+ }
+ pendingLocationInteraction=interactionButton?{x:Number(poi.x),y:Number(poi.y),type:String(poi.interactions[Number(interactionButton.dataset.poiInteraction)].type),label:String(poi.interactions[Number(interactionButton.dataset.poiInteraction)].label)}:null;
+ const field=$('playerAction');
+ field.value=field.value.trim()?field.value.trim()+'\n'+prompt:prompt;
+ $('actionStatus').textContent='已填入地點互動行動；確認內容後再按「提交行動」。';
+ $('actionStatus').className='muted';field.focus();field.scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('explorationMap').addEventListener('click',e=>{
+ const cell=e.target.closest('[data-map-move]');if(!cell||movementBusy)return;
+ const [x,y]=cell.dataset.mapMove.split(',').map(Number);
+ if(Number.isInteger(x)&&Number.isInteger(y))movePartyTo(x,y);
+});
+$('confirmRegionTransition').addEventListener('click',async()=>{const b=$('confirmRegionTransition');b.disabled=true;try{await transitionRegion();}finally{b.disabled=false;}});
+$('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;$('mapSaveStatus').textContent='儲存中…';try{await saveMapState();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
+$('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;$('timeAdvanceStatus').textContent='記錄中…';try{await advanceGameTime();}catch(e){$('timeAdvanceStatus').textContent=e.message||String(e);$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
+$('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err))});});
+async function boot(){
+ try{
+  await init();
+  if(requestedId&&user){hide('picker');await openInstance(requestedId);}
+ }catch(e){fail(e.message||String(e));if(user&&!instance)show('picker');}
+}
+boot();
+</script>
+</body></html>
