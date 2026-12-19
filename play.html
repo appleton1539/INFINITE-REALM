@@ -851,10 +851,12 @@ async function executeAiActions(){
 }
 $('aiPrompt').addEventListener('input',()=>{if(aiRequestId&&$('aiPrompt').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
 $('aiProvider').addEventListener('change',()=>{
- const p=$('aiProvider').value;
- if(p==='ollama'){$('aiBaseUrl').value='http://127.0.0.1:11434/v1';$('aiModel').value='hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M';$('aiApiKey').value='';}
- else if(p==='lmstudio'){$('aiBaseUrl').value='http://127.0.0.1:1234/v1';$('aiModel').value='';$('aiApiKey').value='';}
- else{$('aiBaseUrl').value='https://api.openai.com/v1';$('aiModel').value='';}
+ // Selecting a provider must never insert another person's endpoint, model, or credentials.
+ $('aiBaseUrl').value='';
+ $('aiModel').value='';
+ $('aiApiKey').value='';
+ $('aiBaseUrl').placeholder=$('aiProvider').value==='openai'?'輸入雲端 API 的 HTTPS Base URL':'輸入自己的本機 AI Base URL';
+ $('aiModel').placeholder='輸入自己實際使用的模型 ID';
 });
 $('askAi').addEventListener('click',async()=>{const b=$('askAi');b.disabled=true;$('aiStatus').textContent='正在由本瀏覽器連接你的 AI…';try{await askAi();}catch(e){$('aiStatus').textContent=e.message||String(e);$('aiStatus').className='error';}finally{b.disabled=false;}});
 $('aiPendingActions').addEventListener('click',async e=>{
