@@ -82,6 +82,7 @@ begin
     elsif p_trigger_type='elapsed_time' then
       v_match := v_elapsed is not null
         and coalesce(v_when->>'elapsed_seconds','') ~ '^[0-9]+$'
+        and coalesce((p_context->>'previous_elapsed_game_seconds')::bigint,0) < (v_when->>'elapsed_seconds')::bigint
         and v_elapsed >= (v_when->>'elapsed_seconds')::bigint;
     end if;
 
