@@ -165,3 +165,18 @@ The coordinator Edge Function source, local pairing command and play-page contro
 
 
 The participant Worker panel also lists the signed-in user's own registered Workers and provides owner-side global revocation. Revocation invalidates the credential and all grants; the GM roster reflects the updated availability after refresh.
+
+
+## 15. Relay dispatch and GM-visible pause alerts (2026-12-19)
+
+The Relay now supports opt-in distributed narration dispatch with `IR_AI_WORKER_MODE=required`. In this mode, the main AI GM chat request is queued as a `primary_narrator` task. The Relay derives the creator from its verified Supabase identity, chooses `player_safe` or GM-only `gm_private` scope, polls the result reader, and sends the returned content through the same action-plan validation used by the direct-model path.
+
+The browser checks the Relay health endpoint to determine whether Worker mode is enabled. In Worker mode, browser model/API-key settings are not sent; each Worker uses its own local provider configuration. A stable request UUID is retained across retries so a timed-out queued job can be reused idempotently.
+
+If the job remains queued/running past the configured wait limit, the Relay returns HTTP 503 and never falls back to the Relay host model or another participant's quota. It records a private dispatch-pause event; the exact instance GM sees the alert in the Worker authorization panel.
+
+Current scope limits:
+- Only the primary narration request is dispatched through the Worker queue so far. Script preflight and post-execution narration still use the direct Relay provider path.
+- Role-specific parallel reviewer/story analyst/NPC worker orchestration is not yet connected.
+- The Edge Function coordinator is still source-only and has not been deployed. No live multi-device Worker E2E or browser E2E has been run.
+- Unit tests cover successful dispatch, no-worker timeout with GM alert request, and oversized-context rejection. GitHub Actions status is pending/not yet reported for this latest branch head.
