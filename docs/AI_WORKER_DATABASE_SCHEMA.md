@@ -44,3 +44,32 @@ The migration creates the storage model only. The following are not yet implemen
 6. Integration with the existing `ir_action_plan`, story proposal and check suggestion pipeline.
 
 Do not configure the local Worker against the game yet. The existing `ai-relay` remains a local Ollama smoke-test endpoint and is not this coordinator.
+
+
+## Pairing and grant RPCs (2026-12-19)
+
+The following RPCs are now implemented in Supabase:
+
+### Participant-owned operations
+
+- `create_ai_worker_pairing_code(instance_id, expires_minutes)`: GM or approved player creates a 256-bit one-time pairing code. Valid for 2–15 minutes; at most three active codes per owner/instance.
+- `list_my_ai_workers()`: returns only the signed-in user's Worker metadata and grant status. Never returns credential hashes or raw credentials.
+- `revoke_my_ai_worker(worker_id)`: owner revokes the Worker; all its instance grants and related pairing codes are revoked.
+
+### GM operations
+
+- `gm_grant_ai_worker(instance_id, worker_id, allowed_roles, can_access_gm_context)`: only the instance GM can grant. The Worker must have been paired by its owner specifically for this instance, and requested roles must be within the Worker-declared capabilities.
+- `gm_revoke_ai_worker(instance_id, worker_id)`: only the instance GM can revoke the per-instance grant.
+
+### Trusted coordinator operation
+
+- `exchange_ai_worker_pairing_code(...)`: EXECUTE is granted only to `service_role`; the future Edge Function uses it to consume the pairing code atomically and issue the Worker credential once. It checks instance state and the owner's membership again at exchange time.
+
+All functions use an empty search path and schema-qualified object names. Public RPC permissions are restricted: participant/GM RPCs are granted to `authenticated`, while the exchange RPC is restricted to `service_role`. Pairing codes are hashed, one-time, and instance/owner-scoped.
+
+### Verification
+
+- A transaction-only test exercised pairing-code creation, trusted exchange, GM grant, owner listing and owner revocation; it completed without SQL errors and was rolled back, leaving all six Worker tables empty.
+- Function privilege inspection confirmed no `anon` EXECUTE; authenticated-only operations are not executable by `anon`; pairing exchange is not executable by `authenticated` and is executable by `service_role`.
+- RLS remains enabled with zero direct policies on all six Worker tables.
+- This does not yet provide a public Worker HTTP endpoint. The Edge Function coordinator and browser UI are still pending.
