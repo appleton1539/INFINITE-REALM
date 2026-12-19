@@ -68,7 +68,11 @@ def main() -> int:
 
     base_functions = set(FUNCTION_RE.findall(base))
     current_functions = set(FUNCTION_RE.findall(current))
-    missing_functions = sorted(base_functions - current_functions)
+    intentional_replacements = {
+        "irNormalizeRelayUrl",  # removed with the central Relay endpoint validator
+        "irStoryRelayRequest",  # replaced by authenticated Supabase RPC calls
+    }
+    missing_functions = sorted((base_functions - current_functions) - intentional_replacements)
     if missing_functions:
         fail("existing JavaScript functions were removed: " + ", ".join(missing_functions[:20]))
 
@@ -90,7 +94,7 @@ def main() -> int:
         "PASS: redesign integrity guard — "
         f"{len(base_sections)} existing sections, "
         f"{len(base_ids)} existing IDs, "
-        f"{len(base_functions)} existing functions retained; "
+        f"{len(base_functions) - len(intentional_replacements)} existing functions retained; "
         f"{count_tag(base, 'input')} inputs, "
         f"{count_tag(base, 'select')} selects, "
         f"{count_tag(base, 'textarea')} textareas not reduced."
