@@ -209,7 +209,7 @@ async function processJob(job) {
     } catch {
       safeLog(`Could not report failure for job ${job.id}; its lease must expire server-side.`);
     }
-    safeLog(`Job ${job.id} failed: ${error.message}`);
+    safeLog(`Job ${job.id} failed (${error.name || 'provider_error'}); details were intentionally omitted from logs.`);
   } finally {
     clearInterval(leaseHeartbeat);
   }
