@@ -302,7 +302,22 @@ export async function runAiWorkerJob(config, identity, messages, requestId, cont
     }
     await new Promise((resolve) => setTimeout(resolve, Math.min(1500, Math.max(100, deadline - Date.now()))));
   }
-  // Fail closed: never switch to another participant's provider or quota.
+  // Persist a private alert for the exact instance GM. Failure to record the alert
+  // must not hide the original paused request or trigger a provider fallback.
+  try {
+    await serviceSupabaseRequest(config, "rpc/ai_worker_record_dispatch_pause", {
+      method: "POST",
+      body: {
+        p_instance_id: config.instanceId,
+        p_job_id: jobId,
+        p_created_by: identity.userId,
+        p_last_status: lastStatus,
+      },
+    });
+  } catch {
+    // The request still fails closed; the caller receives the job ID/status.
+  }
+  // Never switch to another participant's provider or quota.
   throw Object.assign(new Error("No eligible AI Worker completed this request before the wait limit"), {
     status: 503, workerJobId: jobId, workerStatus: lastStatus,
   });
