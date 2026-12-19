@@ -961,8 +961,16 @@ $('submitAction').addEventListener('click',async()=>{
   }
   if(error)throw error;
   pendingLocationInteraction=null;
-  $('playerAction').value='';$('actionStatus').textContent='已記錄行動（事件 #'+(data?.event_id??'—')+'）。等待 GM／AI GM 處理。';$('actionStatus').className='success';
+  $('playerAction').value='';$('actionStatus').textContent='已記錄行動（事件 #'+(data?.event_id??'—')+'）。正在交由 AI GM 處理…';$('actionStatus').className='success';
   await loadStory();
+  try{
+   $('aiPrompt').value='【處理已記錄的玩家行動】\n以下行動已由 Supabase 正式記錄，請依目前劇本、場景及已公開事件作出 GM 回應，指出事件結果或需要的檢定。不得自行擲骰、修改資料庫狀態或宣稱未執行的效果已生效。\n玩家行動：'+message;
+   await askAi();
+   $('actionStatus').textContent='行動已記錄，AI GM 已回應。';$('actionStatus').className='success';
+  }catch(aiError){
+   $('actionStatus').textContent='行動已記錄，但 AI GM 暫時無法處理：'+(aiError.message||String(aiError))+'。可在 AI GM 對話區重試。';
+   $('actionStatus').className='error';
+  }
  }catch(e){$('actionStatus').textContent=e.message||String(e);$('actionStatus').className='error';}
  finally{button.disabled=false;}
 });
@@ -986,11 +994,11 @@ $('mapLocations').addEventListener('click',e=>{
   const map=worldState?.map_state?.region_map||{};
   const location=(map.locations||[]).find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.scene_key===sceneKey);
   if(!location||location.discovered!==true){$('actionStatus').textContent='此場景尚未被發現或隊伍不在該地點。';$('actionStatus').className='error';return;}
-  $('aiPrompt').value='【抵達場景／觸發事件】\n隊伍已抵達「'+sceneName+'」（場景代碼 '+sceneKey+'，座標 '+pos.x+','+pos.y+'）。請依照本副本已提交的劇本版本，載入並呈現此場景的玩家可見內容，檢查此場景進入時應觸發的事件、NPC反應與可互動線索。不得自行創造劇本未定義的事件；若此場景資料無法讀取，請明確指出缺少的資料。';
-  $('aiStatus').textContent='正在準備場景事件…';$('aiStatus').className='muted';
-  $('aiPrompt').scrollIntoView({behavior:'smooth',block:'center'});
-  $('askAi').click();
-  return;
+  const sceneAction='【抵達場景／觸發事件】\n隊伍已抵達「'+sceneName+'」（場景代碼 '+sceneKey+'，座標 '+pos.x+','+pos.y+'）。請依照本副本已提交的劇本版本，載入並呈現此場景的玩家可見內容，檢查此場景進入時應觸發的事件、NPC反應與可互動線索。不得自行創造劇本未定義的事件；若此場景資料無法讀取，請明確指出缺少的資料。';
+  $('playerAction').value=sceneAction;
+  $('actionStatus').textContent='已填入場景進入行動；按「提交行動」即可記錄並請 AI GM 處理。';
+  $('actionStatus').className='muted';
+  $('playerAction').scrollIntoView({behavior:'smooth',block:'center'});$('playerAction').focus();  return;
  }
  const interactionButton=e.target.closest('[data-poi-interaction]');
  const investigateButton=e.target.closest('[data-investigate-poi]');
