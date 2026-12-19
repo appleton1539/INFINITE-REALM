@@ -784,7 +784,7 @@ function readMapEditorState(){
 }
 function renderEventTriggers(){
  const root=$('eventTriggerList');if(!root)return;let state;try{state=readMapEditorState();}catch(e){root.innerHTML='<p class="error">請先修正地圖 JSON 格式。</p>';return;}
- const rows=Array.isArray(state.event_triggers)?state.event_triggers:[];
+ const rows=Array.isArray(state.region_map?.event_triggers)?state.region_map.event_triggers:[];
  if(!rows.length){root.innerHTML='<p class="muted">尚未建立觸發器。</p>';return;}
  root.innerHTML=rows.map((t,index)=>{const w=t.when||{},type=w.type==='location'?'地點':w.type==='npc_dialogue'?'NPC 對話':'遊戲時間';
  const condition=w.type==='location'?'地區 '+esc(w.region_key||'')+'｜座標 ('+esc(w.x)+', '+esc(w.y)+')':w.type==='npc_dialogue'?'NPC：'+esc(w.npc_name||'')+(w.contains_text?'｜包含「'+esc(w.contains_text)+'」':''):'累計 '+esc(w.elapsed_seconds)+' 秒';
@@ -793,16 +793,16 @@ function renderEventTriggers(){
 function addEventTrigger(){
  const name=$('triggerName').value.trim(),type=$('triggerType').value,title=$('triggerEventTitle').value.trim(),description=$('triggerEventDescription').value.trim();
  if(!name||!title||!description)throw new Error('請填寫觸發器名稱、事件標題與事件內容。');
- const state=readMapEditorState();state.event_triggers=Array.isArray(state.event_triggers)?state.event_triggers:[];
+ const state=readMapEditorState();if(!state.region_map||typeof state.region_map!=='object'||Array.isArray(state.region_map))throw new Error('請先匯入並建立有效的地區地圖。');state.region_map.event_triggers=Array.isArray(state.region_map.event_triggers)?state.region_map.event_triggers:[];
  const when={type};
  if(type==='location'){const region_key=$('triggerRegion').value.trim(),x=Number($('triggerX').value),y=Number($('triggerY').value);if(!region_key||!Number.isInteger(x)||x<0||!Number.isInteger(y)||y<0)throw new Error('地點觸發需要有效的地區代碼與非負整數座標。');Object.assign(when,{region_key,x,y});}
  else if(type==='npc_dialogue'){const npc_name=$('triggerNpc').value.trim();if(!npc_name)throw new Error('NPC 對話觸發需要填寫 NPC 名稱。');when.npc_name=npc_name;const contains_text=$('triggerKeyword').value.trim();if(contains_text)when.contains_text=contains_text;}
  else{const elapsed_seconds=Number($('triggerSeconds').value);if(!Number.isInteger(elapsed_seconds)||elapsed_seconds<1||elapsed_seconds>31536000)throw new Error('時間門檻必須介於 1 至 31536000 秒。');when.elapsed_seconds=elapsed_seconds;}
- state.event_triggers.push({id:crypto.randomUUID(),name,enabled:true,repeat:'once',when,then:{title,description}});
+ state.region_map.event_triggers.push({id:crypto.randomUUID(),name,enabled:true,repeat:'once',when,then:{title,description}});
  $('mapStateEditor').value=JSON.stringify(state,null,2);renderEventTriggers();$('triggerName').value='';$('triggerEventTitle').value='';$('triggerEventDescription').value='';
  setText('triggerEditorStatus','已加入草稿；請按「儲存地圖與探索紀錄」保存。');$('triggerEditorStatus').className='success';
 }
-function removeEventTrigger(index){const state=readMapEditorState();if(!Array.isArray(state.event_triggers))return;state.event_triggers.splice(index,1);$('mapStateEditor').value=JSON.stringify(state,null,2);renderEventTriggers();setText('triggerEditorStatus','已從草稿移除；請儲存以套用。');$('triggerEditorStatus').className='success';}
+function removeEventTrigger(index){const state=readMapEditorState();if(!Array.isArray(state.region_map?.event_triggers))return;state.region_map.event_triggers.splice(index,1);$('mapStateEditor').value=JSON.stringify(state,null,2);renderEventTriggers();setText('triggerEditorStatus','已從草稿移除；請儲存以套用。');$('triggerEditorStatus').className='success';}
 async function saveMapState(){
  let state;try{state=JSON.parse($('mapStateEditor').value);}catch(e){throw new Error('地圖 JSON 格式錯誤：'+e.message);}
  const issues=validateMapState(state);
