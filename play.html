@@ -505,7 +505,7 @@ function renderMap(){
   const canInvestigate=!isGm&&!isWorld&&!combat&&instance?.status==='active'&&membership?.member_role==='player'&&membership?.status==='approved'&&l.discovered===true&&atParty;
   const actions=Array.isArray(l.interactions)?l.interactions:[];
   const actionButtons=canInvestigate?actions.map((action,actionIndex)=>'<button type="button" class="secondary" data-poi-interaction="'+actionIndex+'" data-poi-x="'+Number(l.x)+'" data-poi-y="'+Number(l.y)+'">'+esc(action.label||'未命名互動')+'</button>').join(''):(canInvestigate?'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>':'');
-  return '<article class="poi-card"><div class="poi-card-title"><b>'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</b><span class="muted">'+esc(l.x)+', '+esc(l.y)+'</span></div>'+(l.description?'<p>'+esc(l.description)+'</p>':'<p class="muted">尚無公開地點描述。</p>')+(canInvestigate?(actions.length?actionButtons:'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>'):(!isGm&&!isWorld&&!atParty?'<span class="muted">隊伍抵達此處後可互動</span>':''))+(isGm&&l.discovered!==true?'<span class="muted">玩家尚未發現</span>':'')+'</article>';
+  return '<article class="poi-card"><div class="poi-card-title"><b>'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</b><span class="muted">'+esc(l.x)+', '+esc(l.y)+'</span></div>'+(l.description?'<p>'+esc(l.description)+'</p>':'<p class="muted">尚無公開地點描述。</p>')+(canInvestigate?(actions.length?actionButtons:'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>'):'')+(!isGm&&!isWorld&&!combat&&atParty&&l.scene_key?'<button type="button" data-enter-scene="'+esc(l.scene_key)+'" data-enter-scene-name="'+esc(l.name||'此地點')+'">進入場景／觸發事件</button>':(!isGm&&!isWorld&&!atParty?'<span class="muted">隊伍抵達此處後可互動</span>':''))+(isGm&&l.discovered!==true?'<span class="muted">玩家尚未發現</span>':'')+'</article>';
  }).join(''):'<span class="muted">尚無已發現的重要地點。</span>';
  const exitLocation=!isWorld&&!combat?locations.find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.transition&&typeof l.transition==='object'):null;
  const transitionPanel=$('regionTransitionPanel');
@@ -978,6 +978,20 @@ $('createRegion').addEventListener('click',()=>{try{createRegion();}catch(e){$('
 $('saveRegionExit').addEventListener('click',()=>{try{saveRegionExit();}catch(e){$('exitEditorStatus').textContent=e.message||String(e);$('exitEditorStatus').className='error';}});
 $('importScenarioMap').addEventListener('click',()=>{try{importScenarioMap();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}});
 $('mapLocations').addEventListener('click',e=>{
+ const sceneButton=e.target.closest('[data-enter-scene]');
+ if(sceneButton){
+  if(isGm||mapMode!=='region'||activeEncounterData||instance?.status!=='active')return;
+  const sceneKey=sceneButton.dataset.enterScene,sceneName=sceneButton.dataset.enterSceneName||'目前地點';
+  const pos=worldState?.map_state?.current_position||{};
+  const map=worldState?.map_state?.region_map||{};
+  const location=(map.locations||[]).find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.scene_key===sceneKey);
+  if(!location||location.discovered!==true){$('actionStatus').textContent='此場景尚未被發現或隊伍不在該地點。';$('actionStatus').className='error';return;}
+  $('aiPrompt').value='【抵達場景／觸發事件】\n隊伍已抵達「'+sceneName+'」（場景代碼 '+sceneKey+'，座標 '+pos.x+','+pos.y+'）。請依照本副本已提交的劇本版本，載入並呈現此場景的玩家可見內容，檢查此場景進入時應觸發的事件、NPC反應與可互動線索。不得自行創造劇本未定義的事件；若此場景資料無法讀取，請明確指出缺少的資料。';
+  $('aiStatus').textContent='正在準備場景事件…';$('aiStatus').className='muted';
+  $('aiPrompt').scrollIntoView({behavior:'smooth',block:'center'});
+  $('askAi').click();
+  return;
+ }
  const interactionButton=e.target.closest('[data-poi-interaction]');
  const investigateButton=e.target.closest('[data-investigate-poi]');
  if(!interactionButton&&!investigateButton)return;
