@@ -2181,7 +2181,7 @@ async function irLoadStoryProposals(instanceId,root){
  }
 }
 // Provider configuration is memory-only and isolated per room.
-el('instanceLobbyList')?.addEventListener('input',event=>{
+document.addEventListener('input',event=>{
  const protocol=event.target.closest('[data-ai-room-protocol]'),base=event.target.closest('[data-ai-room-base-url]'),model=event.target.closest('[data-ai-room-model]');
  const roomId=protocol?.dataset.aiRoomProtocol||base?.dataset.aiRoomBaseUrl||model?.dataset.aiRoomModel;
  if(!roomId)return;
@@ -2193,7 +2193,7 @@ el('instanceLobbyList')?.addEventListener('input',event=>{
   model:root.querySelector('[data-ai-room-model="'+CSS.escape(roomId)+'"]')?.value||''
  });
 });
-el('instanceLobbyList')?.addEventListener('change',event=>{
+document.addEventListener('change',event=>{
  const protocol=event.target.closest('[data-ai-room-protocol]');if(!protocol)return;
  const id=protocol.dataset.aiRoomProtocol,root=protocol.closest('article'),base=root?.querySelector('[data-ai-room-base-url="'+CSS.escape(id)+'"]');
  const defaults={'ollama-local':'http://127.0.0.1:11434/v1','lmstudio-local':'http://localhost:1234/v1'};
@@ -2204,13 +2204,13 @@ el('instanceLobbyList')?.addEventListener('change',event=>{
   model:root?.querySelector('[data-ai-room-model="'+CSS.escape(id)+'"]')?.value||''
  });
 });
-el('instanceLobbyList')?.addEventListener('input',event=>{
+document.addEventListener('input',event=>{
  const input=event.target.closest('[data-ai-room-key]');if(!input)return;
  window.irAIKeys.setRoomKey(input.dataset.aiRoomKey,input.value);
  const status=document.querySelector('[data-ai-room-status="'+CSS.escape(input.dataset.aiRoomKey)+'"]');
  if(status&&!irAiRoomModes.has(input.dataset.aiRoomKey))status.textContent=input.value.trim()?'金鑰已在目前頁面暫存；尚未啟用 AI 模式。':'目前為手動模式。';
 });
-el('instanceLobbyList')?.addEventListener('click',async event=>{
+document.addEventListener('click',async event=>{
  const enable=event.target.closest('[data-ai-room-enable]'),disable=event.target.closest('[data-ai-room-disable]');
  if(enable){const id=enable.dataset.aiRoomEnable,root=enable.closest('article'),input=root?.querySelector('[data-ai-room-key="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-room-status="'+CSS.escape(id)+'"]'),protocol=root?.querySelector('[data-ai-room-protocol="'+CSS.escape(id)+'"]')?.value||'ollama-local',baseUrl=root?.querySelector('[data-ai-room-base-url="'+CSS.escape(id)+'"]')?.value||'',model=root?.querySelector('[data-ai-room-model="'+CSS.escape(id)+'"]')?.value||'';window.irAIKeys.setRoomProvider(id,{protocol,baseUrl,model});if(input?.value.trim())window.irAIKeys.setRoomKey(id,input.value);if(!window.irAIKeys.enableRoom(id)){if(status)status.textContent='雲端服務需要輸入自己的 API Key。';return;}if(input)input.value='';if(status)status.textContent='已啟用本頁 AI：'+irProviderLabel(protocol)+'。';}
  if(disable){const id=disable.dataset.aiRoomDisable,root=disable.closest('article'),key=root?.querySelector('[data-ai-room-key="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-room-status="'+CSS.escape(id)+'"]');window.irAIKeys.disableRoom(id);if(key)key.value='';if(status)status.textContent='已清除本頁 AI 設定。';}
