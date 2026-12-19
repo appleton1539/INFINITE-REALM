@@ -98,6 +98,11 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
     <p class="muted">你可以將自己的 Ollama、LM Studio 或雲端模型 Worker 配對到本副本。配對碼只使用一次，GM 仍須另外核准它能執行的工作。</p>
     <div class="actions"><button type="button" id="issueWorkerPairing">建立一次性配對碼</button><span id="workerPairingStatus" class="muted" aria-live="polite"></span></div>
     <div id="workerPairingOutput" class="scene hidden"></div>
+    <section>
+     <div class="row"><h3>我註冊的 Worker</h3><button type="button" id="refreshMyWorkers">重新整理</button></div>
+     <div id="myWorkerList"><p class="muted">正在讀取 Worker…</p></div>
+     <p id="myWorkerStatus" class="muted" aria-live="polite"></p>
+    </section>
     <section id="gmWorkerControls" class="hidden">
      <div class="row"><h3>本副本 Worker 授權</h3><button type="button" id="refreshGmWorkers">重新整理</button></div>
      <p class="muted">只有本場 GM 能授權角色職責。GM 私密劇情資料需另外勾選，不會因 Worker 已配對而自動開放。</p>
@@ -213,6 +218,29 @@ function renderGmWorkerRoster(rows){
   actions.append(grant,revoke);card.append(heading,owner,lastSeen,roleWrap,privateLabel,actions);root.append(card);
  });
 }
+async function loadMyWorkers(){
+ $('myWorkerStatus').textContent='讀取我的 Worker…';$('myWorkerStatus').className='muted';
+ const {data,error}=await db.rpc('list_my_ai_workers');
+ if(error){$('myWorkerStatus').textContent=error.message||String(error);$('myWorkerStatus').className='error';return;}
+ const root=$('myWorkerList');root.replaceChildren();
+ const rows=Array.isArray(data?.workers)?data.workers:[];
+ if(!rows.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='你目前尚未註冊 Worker。';root.append(empty);}
+ rows.forEach(worker=>{
+  const card=document.createElement('article');card.className='event';card.dataset.myWorkerId=worker.worker_id;
+  const head=document.createElement('div');head.className='event-head';
+  const name=document.createElement('b');name.textContent=worker.display_name||'未命名 Worker';
+  const provider=document.createElement('span');provider.className='tag';provider.textContent=(worker.provider_kind||'AI')+' · '+(worker.provider_model||'未知模型');
+  head.append(name,provider);
+  const details=document.createElement('p');details.className='muted';
+  details.textContent='憑證提示：'+(worker.credential_hint||'—')+'｜最後連線：'+(worker.last_seen_at?new Date(worker.last_seen_at).toLocaleString():'尚未連線');
+  const grants=document.createElement('p');grants.className='muted';
+  const activeGrants=(Array.isArray(worker.grants)?worker.grants:[]).filter(g=>!g.revoked_at);
+  grants.textContent=activeGrants.length?'已授權副本數：'+activeGrants.length:'尚未取得任何副本授權';
+  const revoke=document.createElement('button');revoke.type='button';revoke.className='secondary';revoke.textContent='撤銷我的 Worker';revoke.dataset.myWorkerRevoke='true';
+  card.append(head,details,grants,revoke);root.append(card);
+ });
+ $('myWorkerStatus').textContent='Worker 清單已更新。';$('myWorkerStatus').className='muted';
+}
 async function loadGmWorkerRoster(){
  if(instance?.gm_id!==user?.id)return;
  $('gmWorkerStatus').textContent='讀取 Worker 清單…';$('gmWorkerStatus').className='muted';
@@ -255,6 +283,7 @@ async function openInstance(id){
  const canPairWorker=instance.gm_id===user.id||(membership?.member_role==='player'&&membership.status==='approved');
  $('workerPanel').classList.toggle('hidden',!canPairWorker);
  $('gmWorkerControls').classList.toggle('hidden',instance.gm_id!==user.id);
+ if(canPairWorker)await loadMyWorkers();
  if(instance.gm_id===user.id)await loadGmWorkerRoster();
  await refreshAll();
 }
@@ -990,6 +1019,20 @@ $('confirmRegionTransition').addEventListener('click',async()=>{const b=$('confi
 $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b.disabled=true;$('mapSaveStatus').textContent='儲存中…';try{await saveMapState();}catch(e){$('mapSaveStatus').textContent=e.message||String(e);$('mapSaveStatus').className='error';}finally{b.disabled=false;}});
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;$('timeAdvanceStatus').textContent='記錄中…';try{await advanceGameTime();}catch(e){$('timeAdvanceStatus').textContent=e.message||String(e);$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
 $('issueWorkerPairing').addEventListener('click',issueWorkerPairing);
+$('refreshMyWorkers').addEventListener('click',()=>loadMyWorkers());
+$('myWorkerList').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-my-worker-revoke]');if(!button)return;
+ const card=button.closest('[data-my-worker-id]');if(!card)return;
+ if(!confirm('確定要撤銷此 Worker？它在所有副本的授權都會失效。'))return;
+ button.disabled=true;$('myWorkerStatus').textContent='正在撤銷 Worker…';
+ try{
+  const {data,error}=await db.rpc('revoke_my_ai_worker',{p_worker_id:card.dataset.myWorkerId});
+  if(error)throw error;if(!data?.ok)throw new Error('Worker 已不存在或已撤銷。');
+  await loadMyWorkers();
+  if(instance.gm_id===user.id)await loadGmWorkerRoster();
+ }catch(error){$('myWorkerStatus').textContent=error.message||String(error);$('myWorkerStatus').className='error';}
+ finally{button.disabled=false;}
+});
 $('refreshGmWorkers').addEventListener('click',()=>loadGmWorkerRoster());
 $('gmWorkerList').addEventListener('click',async e=>{
  const card=e.target.closest('[data-worker-id]');if(!card)return;
