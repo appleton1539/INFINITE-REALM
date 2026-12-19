@@ -252,7 +252,7 @@ async function openInstance(id){
  }else character=null;
  show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('timeAdvanceControls').classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote').classList.toggle('hidden',!testPreview);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
  $('gmPanel').classList.toggle('hidden',!isGm);
- const canPairWorker=instance.gm_id===user.id||(membership?.member_role==='player'&&['approved','active','joined'].includes(membership.status));
+ const canPairWorker=instance.gm_id===user.id||(membership?.member_role==='player'&&membership.status==='approved');
  $('workerPanel').classList.toggle('hidden',!canPairWorker);
  $('gmWorkerControls').classList.toggle('hidden',instance.gm_id!==user.id);
  if(instance.gm_id===user.id)await loadGmWorkerRoster();
