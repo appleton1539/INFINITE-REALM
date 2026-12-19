@@ -188,15 +188,13 @@ async function createInstance(event) {
       .select("id")
       .single();
     if (error) {
-      if (
-        error.code === "42501" ||
-        /row-level security policy/i.test(error.message || "")
-      ) {
-        throw new Error(
-          "資料庫拒絕建立副本。請先在 Supabase 套用 migration 20261219173500_add_private_instance_gm_notes.sql，再重試。",
-        );
-      }
-      throw error;
+      const diagnostic = [
+        error.code ? `代碼：${error.code}` : "",
+        error.message || "未提供錯誤訊息",
+        error.details ? `詳細資料：${error.details}` : "",
+        error.hint ? `建議：${error.hint}` : "",
+      ].filter(Boolean).join("；");
+      throw new Error(`新增 instances 紀錄失敗（${diagnostic}）。登入帳號：${user.id}。請確認登入 session 與資料庫 RLS 的 created_by、gm_id 條件一致。`);
     }
     instanceCreated = true;
 
