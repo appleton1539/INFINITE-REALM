@@ -176,7 +176,17 @@ The browser checks the Relay health endpoint to determine whether Worker mode is
 If the job remains queued/running past the configured wait limit, the Relay returns HTTP 503 and never falls back to the Relay host model or another participant's quota. It records a private dispatch-pause event; the exact instance GM sees the alert in the Worker authorization panel.
 
 Current scope limits:
-- Only the primary narration request is dispatched through the Worker queue so far. Script preflight and post-execution narration still use the direct Relay provider path.
-- Role-specific parallel reviewer/story analyst/NPC worker orchestration is not yet connected.
+- The primary narration request is required in Worker mode. An independent reviewer task is dispatched only when a live Worker has an explicit `reviewer` grant and GM-private permission; reviewer failure is optional and never blocks the main GM response.
+- Reviewer output is schema-checked and shown as a GM-only advisory. It cannot approve or execute game actions, alter story state, or override the primary GM.
+- `story_analyst`, `npc_dialogue`, and `check_advisor` remain future specialist roles; their parallel orchestration is not yet connected.
 - The Edge Function coordinator is still source-only and has not been deployed. No live multi-device Worker E2E or browser E2E has been run.
-- Unit tests cover successful dispatch, no-worker timeout with GM alert request, and oversized-context rejection. GitHub Actions status is pending/not yet reported for this latest branch head.
+- Unit tests cover primary dispatch, optional reviewer dispatch, no-worker timeout with GM alert request, and oversized-context rejection.
+
+
+## 16. Optional reviewer Worker (2026-12-19)
+
+After the primary narrator response has passed the existing action-plan validation, the Relay checks the live, explicitly granted Worker roles through the service-role-only `ai_worker_available_roles` RPC. For an exact instance GM request, a `reviewer` task is dispatched only when a Worker is online with the `reviewer` role and separate GM-private context permission.
+
+The reviewer receives the same GM-authorized request context plus the candidate response and is instructed to return a strict advisory JSON object (`approved`, `concerns`, `rationale`). The Relay validates the envelope. The GM UI shows any concerns, while retaining the primary GM's output and decision authority. Reviewer timeout, malformed output, or absence is non-blocking and does not trigger a fallback provider or a pause alert.
+
+The available-role RPC returns only role names with a live heartbeat and active per-instance grant. It is service-role-only; it does not expose worker IDs, provider details, or credentials to the browser.
