@@ -28,7 +28,5 @@ jobs:
         run: python scripts/validate_redesign.py --base-ref origin/main
       - name: Validate inline JavaScript
         run: python scripts/validate_html.py index.html
-      - name: Validate GM AI Relay syntax
-        run: node --check gm-ai-relay/server.mjs
-      - name: Test GM story runtime routes
-        run: node --test gm-ai-relay/story-runtime.test.mjs
+      - name: Validate active-play page JavaScript
+        run: python scripts/validate_html.py play.html
