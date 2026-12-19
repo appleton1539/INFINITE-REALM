@@ -222,14 +222,8 @@ function resolveRequestModel(config, provider, apiKey) {
       typeof provider.baseUrl !== "string" || provider.baseUrl.length > 500 ||
       typeof provider.model !== "string" || !provider.model.trim() || provider.model.length > 160 ||
       typeof apiKey !== "string" || !apiKey.trim() || apiKey.length > 4096 ||
-      /[\\r\\n]/.test(apiKey)) {
-    throw Object.assign(new Error("Cloud AI requires an OpenAI-compatible provider, model ID and API Key (" + JSON.stringify({
-      protocol: provider?.protocol ?? null,
-      base_url_type: typeof provider?.baseUrl,
-      model_type: typeof provider?.model,
-      api_key_type: typeof apiKey,
-      api_key_length: typeof apiKey === "string" ? apiKey.length : null,
-    }) + ")"), { status: 400 });
+      /[\r\n]/.test(apiKey)) {
+    throw Object.assign(new Error("Cloud AI requires an OpenAI-compatible provider, model ID and API Key"), { status: 400 });
   }
   let base;
   try { base = new URL(provider.baseUrl); } catch {
