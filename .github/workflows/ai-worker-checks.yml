@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "ai-worker/**"
+      - "gm-ai-relay/**"
       - "supabase/functions/ai-worker/**"
       - "supabase/migrations/*ai_worker*"
       - "supabase/config.toml"
@@ -27,6 +28,8 @@ jobs:
           node-version: 20
       - name: Check Worker scripts and play page
         run: |
+          node --check gm-ai-relay/server.mjs
+          node --test gm-ai-relay/worker-dispatch.test.mjs
           node --check ai-worker/pair.mjs
           node --check ai-worker/worker.mjs
           node --check scripts/check-play-page.mjs
