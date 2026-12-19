@@ -799,7 +799,7 @@ function parseAiPlan(raw){
  }
  if(!parsed||typeof parsed!=='object'||typeof parsed.narration!=='string'||!Array.isArray(parsed.actions))throw new Error('AI 回應格式錯誤：需要 narration 與 actions。');
  if(parsed.actions.length>5)throw new Error('AI 提出的動作超過每次 5 項上限。');
- return {narration:parsed.narration,actions:parsed.actions,needs_clarification:parsed.needs_clarification===true,clarification_question:typeof parsed.clarification_question==='string'?parsed.clarification_question:null,story_proposal:parsed.story_proposal&&typeof parsed.story_proposal==='object'&&!Array.isArray(parsed.story_proposal)?parsed.story_proposal:null};
+ return {narration:parsed.narration,actions:parsed.actions,needs_clarification:parsed.needs_clarification===true,clarification_question:typeof parsed.clarification_question==='string'?parsed.clarification_question:null,story_proposal:parsed.story_proposal&&typeof parsed.story_proposal==='object'&&!Array.isArray(parsed.story_proposal)?parsed.story_proposal:null,check_suggestion:parsed.check_suggestion&&typeof parsed.check_suggestion==='object'&&!Array.isArray(parsed.check_suggestion)?parsed.check_suggestion:null};
 }
 function renderPendingAi(){
  const root=$('aiPendingActions');root.replaceChildren();if(!aiPending?.actions?.length)return;
@@ -852,7 +852,7 @@ async function askAi(){
   current_map:{current_region_key:mapState.current_region_key,current_position:mapState.current_position,
    discovered_locations:(mapState.region_map?.locations||[]).filter(x=>x.discovered===true).map(x=>({key:x.key,name:x.name,x:x.x,y:x.y,scene_key:x.scene_key}))}
  };
- const systemPrompt=`你是 INFINITE REALM《無限輪迴》的 AI GM，必須使用繁體中文。以下 JSON 是本輪由 Supabase 讀取的上下文，資料庫才是遊戲狀態最終依據。\n\n嚴格規則：不得捏造角色屬性、技能、物品、DC、骰值、傷害、NPC 狀態、地圖地形、探索結果、時間或副本規則；不得宣稱尚未執行的動作已成功。玩家看不到 GM 私密上下文；絕不可在 narration、clarification_question 或 actions 洩漏該內容。只有已在玩家上下文標記為可見／已發現的內容才可向玩家揭露。若缺少資料或規則，請提出澄清，不要自行補完。actions 只能提出當前有效戰鬥上下文允許的行動，最多 5 項；不在戰鬥時 actions 必須是空陣列。不要自行擲骰或結算。若且唯若你有足夠劇本依據提出場景／線索／目標／NPC 狀態變更，將建議放入 story_proposal；格式為 {"scene_key":null 或已存在場景代碼,"clues":{},"objectives":{},"npc_updates":{},"rationale":"依據"}。只提出已在劇本或 GM 上下文存在的鍵與合法狀態，不得捏造；沒有可驗證變更時 story_proposal 設為 null。此提案只會送交 GM 審核，不會直接套用。只輸出單一 JSON 物件，格式：{"narration":"...","actions":[],"needs_clarification":false,"clarification_question":null,"story_proposal":null}。\n\n本輪權威上下文：\n${JSON.stringify(context)}`;
+ const systemPrompt=`你是 INFINITE REALM《無限輪迴》的 AI GM，必須使用繁體中文。以下 JSON 是本輪由 Supabase 讀取的上下文，資料庫才是遊戲狀態最終依據。\n\n嚴格規則：不得捏造角色屬性、技能、物品、DC、骰值、傷害、NPC 狀態、地圖地形、探索結果、時間或副本規則；不得宣稱尚未執行的動作已成功。玩家看不到 GM 私密上下文；絕不可在 narration、clarification_question 或 actions 洩漏該內容。只有已在玩家上下文標記為可見／已發現的內容才可向玩家揭露。若缺少資料或規則，請提出澄清，不要自行補完。actions 只能提出當前有效戰鬥上下文允許的行動，最多 5 項；不在戰鬥時 actions 必須是空陣列。不要自行擲骰或結算。若且唯若你有足夠劇本依據提出場景／線索／目標／NPC 狀態變更，將建議放入 story_proposal；格式為 {"scene_key":null 或已存在場景代碼,"clues":{},"objectives":{},"npc_updates":{},"rationale":"依據"}。只提出已在劇本或 GM 上下文存在的鍵與合法狀態，不得捏造；沒有可驗證變更時 story_proposal 設為 null。此提案只會送交 GM 審核，不會直接套用。若行動確實需要屬性檢定，且能從目前角色資料確認角色 ID 與屬性，提出單一 check_suggestion：{"character_id":"目前玩家角色 ID","attribute":"STR/DEX/CON/INT/WIS/CHA/WIL","reason":"檢定原因","rationale":"劇本依據"}；不需要檢定則為 null。不得自行決定 DC、骰值或結果，DC 由 GM 審核時設定。只輸出單一 JSON 物件，格式：{"narration":"...","actions":[],"needs_clarification":false,"clarification_question":null,"story_proposal":null,"check_suggestion":null}。\n\n本輪權威上下文：\n${JSON.stringify(context)}`;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
   const headers={'Content-Type':'application/json'};
@@ -876,6 +876,19 @@ async function askAi(){
     proposalStatus='；已建立待審核劇情提案 '+String(proposalResult?.proposal_id||'').slice(0,8);
     await loadGmProposals();
    }catch(proposalError){proposalStatus='；劇情提案未建立：'+(proposalError.message||String(proposalError));}
+  }
+  if(plan.check_suggestion&&instance.test_mode&&instance.gm_id===user.id){
+   try{
+    const suggestion=plan.check_suggestion;
+    const {data:checkResult,error:checkError}=await db.rpc('submit_browser_ai_check_suggestion',{
+     p_instance_id:instance.id,p_base_revision:Number(storyContext.runtime.revision),
+     p_character_id:suggestion.character_id,p_attribute:suggestion.attribute,
+     p_reason:suggestion.reason,p_rationale:suggestion.rationale
+    });
+    if(checkError)throw checkError;
+    proposalStatus+='；已建立待 GM 審核的檢定建議 '+String(checkResult?.suggestion_id||'').slice(0,8);
+    await loadGmAiCheckSuggestions();
+   }catch(checkError){proposalStatus+='；檢定建議未建立：'+(checkError.message||String(checkError));}
   }
   aiPending=plan.actions.length?{actions:plan.actions,encounterId:activeEncounterData?.encounter?.id||null,actorCharacterId:character?.id||null,requestId}:null;
   $('aiPrompt').value='';renderAiLog();renderPendingAi();
