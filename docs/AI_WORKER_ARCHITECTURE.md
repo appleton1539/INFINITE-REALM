@@ -142,3 +142,14 @@ Five service-role-only RPCs now back the future HTTP coordinator: Worker heartbe
 Rollback-only SQL tests covered the happy path, duplicate completion, private-context isolation and revoked-credential rejection. They did not exercise an HTTP Edge Function or a live Worker process.
 
 The Supabase project still has no Edge Functions. The five RPCs are not directly callable by browser or Worker clients; the planned Edge Function must hold the service-role key and expose only the narrow HTTP contract.
+
+
+## 13. Edge Function coordinator source and local pairing command (2026-12-19)
+
+Added `supabase/functions/ai-worker/index.ts` as the HTTPS gateway source. It routes pairing, heartbeat, job claim, lease renewal, completion and failure requests to the service-role-only SQL RPCs. It validates request size, Worker bearer format, UUIDs and payload shape; responses are no-store; provider keys and model prompts are not logged. Pairing attempts have a per-isolate best-effort rate limit in addition to the high-entropy one-use pairing code.
+
+Added `supabase/config.toml` with JWT verification disabled for this function because it authenticates the custom 256-bit Worker bearer credential itself. The function must remain protected by its own strict token checks; never expose the service-role key.
+
+Added `ai-worker/pair.mjs` and updated the Worker environment template. After the website issues an instance-scoped pairing code, the user can run the pairing script to exchange it and save the Worker ID/token locally in the ignored `ai-worker/.env`. The script clears the one-time pairing code and does not print the full Worker credential. Provider API keys remain local.
+
+**Deployment status:** source is committed to PR #20 only. The Edge Function has not been deployed to Supabase, and no real HTTP pairing/Worker E2E has been run. The example coordinator URL will return unavailable until the function is deployed. The website UI for issuing pairing codes and GM grants is also pending.
