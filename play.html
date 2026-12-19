@@ -884,7 +884,7 @@ async function askAi(){
   const payload=await response.json().catch(()=>({}));
   if(!response.ok){
    if(payload?.ai_worker_action==='paused_no_quota_fallback'){
-    throw new Error('目前沒有可用且獲本副本授權的 AI Worker，AI GM 已暫停，不會改用其他玩家的額度。請稍後用相同訊息重試。工作編號：'+(payload.ai_worker_job_id||'未知'));
+    throw new Error('目前沒有可用且獲本副本授權的 AI Worker，本次 AI GM 請求已暫停，不會改用其他玩家的額度。請稍後用相同訊息重試。工作編號：'+(payload.ai_worker_job_id||'未知'));
    }
    throw new Error(payload?.error||('Relay 回應 HTTP '+response.status));
   }
