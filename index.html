@@ -476,7 +476,7 @@ footer .wrap{line-height:1.9}
 <section id="characters" class="section"><h2>角色圖鑑</h2><p class="muted">只展示已經由管理員正式發布的角色。</p><div id="publicCharacters" class="grid"><div class="card muted">正在載入正式角色資料…</div></div></section>
 <section id="scripts" class="section"><h2>劇本資料庫</h2><p class="muted">顯示資料庫中已正式發布的劇本；本機草稿只會顯示在目前瀏覽器。</p><div id="scriptlist" class="grid"><div class="card muted">正在載入資料庫劇本…</div></div></section>
 <section id="instances" class="section">
-<h2>副本大廳</h2><p class="muted">瀏覽招募中的副本、選擇角色報名，並查看申請狀態。GM 的建立與管理工具另列於下方。</p>
+<h2>副本大廳</h2><p class="muted">瀏覽招募中的副本、選擇角色報名，並查看申請狀態。所有已登入玩家皆可建立房間並選擇已發布劇本；房主會自動成為該房間 GM。</p>
 <div class="actions"><button type="button" id="reloadInstanceLobby">重新整理副本列表</button></div>
 <div id="instanceLobbyList" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:16px 0">登入後載入副本列表。</div>
 <div class="card" id="developerTestCharacterPanel" style="display:none;margin:16px 0;border-color:#8b7046">
@@ -488,11 +488,12 @@ footer .wrap{line-height:1.9}
 </div>
 <div id="instancePlayerNotice" class="notice" style="display:none"></div>
 <div id="instanceGmTools" style="display:none;margin-top:22px">
- <div class="card"><h3>建立新副本</h3><p class="muted">建立後會直接開放公開招募。每場最多 10 名玩家，副本時長可設定 1–336 小時。</p>
+ <div class="card"><h3>建立新副本</h3><p class="muted">建立後會直接開放公開招募。每個房間獨立運作，房主自動擔任該房間 GM。</p>
   <div class="fields">
-   <div class="field"><label for="newInstanceTitle">副本名稱</label><input id="newInstanceTitle" maxlength="80" minlength="2" placeholder="輸入副本名稱"></div>
-   <div class="field"><label for="newInstanceDescription">副本簡介</label><textarea id="newInstanceDescription" rows="3" maxlength="5000" placeholder="介紹世界背景、目標與注意事項"></textarea></div>
-   <div class="field"><label for="newInstanceMaxPlayers">玩家名額（1–10）</label><input id="newInstanceMaxPlayers" type="number" min="1" max="10" value="10"></div>
+   <div class="field"><label for="newInstanceScenario">選擇副本劇本</label><select id="newInstanceScenario"><option value="">正在載入已發布劇本…</option></select></div>
+   <div class="field"><label for="newInstanceTitle">房間名稱</label><input id="newInstanceTitle" maxlength="80" minlength="2" placeholder="可自訂房間名稱"></div>
+   <div class="field"><label for="newInstanceDescription">房間公告／簡介</label><textarea id="newInstanceDescription" rows="3" maxlength="5000" placeholder="介紹招募條件、遊戲風格與注意事項"></textarea></div>
+   <div class="field"><label for="newInstanceMaxPlayers">玩家名額（1–10）</label><input id="newInstanceMaxPlayers" type="number" min="1" max="10" value="4"></div>
    <div class="field"><label for="newInstanceDuration">副本時長（小時，1–336）</label><input id="newInstanceDuration" type="number" min="1" max="336" value="72"></div>
   </div>
   <div class="actions"><button type="button" id="createInstanceBtn">建立並開放招募</button></div><div id="createInstanceStatus" class="muted" aria-live="polite"></div>
@@ -1634,13 +1635,15 @@ async function loadInstanceLobby(){
   return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted">'+(i.visibility==='public'?'公開副本':'私人副本')+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+applyMarkup+aiMarkup+'</article>';
  }).join('');
  if(tools){
-  const canManage=['gm','admin','super_admin'].includes(currentRole);
-  tools.style.display=canManage?'block':'none';
+  tools.style.display='block';
   const createCard=tools.querySelector(':scope > .card');
-  if(createCard)createCard.style.display=currentRole==='super_admin'?'none':'';
+  if(createCard)createCard.style.display='';
+  const testAccess=el('developerTestAccessAdmin');
+  if(testAccess)testAccess.style.display=['admin','super_admin'].includes(currentRole)?'':'none';
  }
  if(tools&&tools.style.display!=='none')await loadGmInstanceManagement();
- if(tools&&tools.style.display!=='none')await loadDeveloperTestPlayerOptions();
+ if(tools&&tools.style.display!=='none')await loadInstanceScenarioOptions();
+ if(tools&&tools.style.display!=='none'&&['admin','super_admin'].includes(currentRole))await loadDeveloperTestPlayerOptions();
  await loadDeveloperTestCharacterPicker();
 }
 // Expose the module-scoped lobby loader to the classic navigation script.
@@ -2117,19 +2120,33 @@ async function rollInstanceDice(){
  }catch(e){if(result)result.textContent='擲骰失敗：'+(e?.message||String(e));if(stage){stage.className='dice-stage';stage.innerHTML='<div class="dice-stage-caption">THE ROLL WAS INTERRUPTED</div>';}}
  finally{if(button){button.disabled=!el('instanceDiceInstance')?.value;button.textContent='擲骰';}}
 }
+async function loadInstanceScenarioOptions(){
+ const select=el('newInstanceScenario');if(!select)return;
+ select.innerHTML='<option value="">正在載入已發布劇本…</option>';
+ const {data,error}=await db.from('entries').select('id,title,summary').eq('category','scripts').order('title');
+ if(error){select.innerHTML='<option value="">劇本載入失敗</option>';return;}
+ const entries=data||[];
+ const versions=entries.length?await db.from('entry_versions').select('entry_id,version_label').in('entry_id',entries.map(x=>x.id)).eq('status','published').order('created_at',{ascending:false}):{data:[],error:null};
+ if(versions.error)throw versions.error;
+ const latest=new Map();for(const v of versions.data||[])if(!latest.has(v.entry_id))latest.set(v.entry_id,v);
+ const published=entries.filter(e=>latest.has(e.id));
+ select.innerHTML='<option value="">請選擇要遊玩的副本</option>'+published.map(e=>'<option value="'+safe(e.id)+'">'+safe(e.title)+'｜'+safe(latest.get(e.id).version_label)+'</option>').join('');
+ if(!published.length)select.innerHTML='<option value="">目前沒有已發布的副本劇本</option>';
+}
 async function createInstance(){
- const title=(el('newInstanceTitle')?.value||'').trim(),description=(el('newInstanceDescription')?.value||'').trim(),maxPlayers=Number(el('newInstanceMaxPlayers')?.value),duration=Number(el('newInstanceDuration')?.value),status=el('createInstanceStatus'),button=el('createInstanceBtn');
- if(!currentUser||!['gm','admin'].includes(currentRole)){if(status)status.textContent='只有 GM 或一般管理員可以建立副本。';return;}
- if(title.length<2||title.length>80){if(status)status.textContent='副本名稱須為 2 至 80 個字元。';return;}
+ const scenarioEntryId=(el('newInstanceScenario')?.value||'').trim(),title=(el('newInstanceTitle')?.value||'').trim(),description=(el('newInstanceDescription')?.value||'').trim(),maxPlayers=Number(el('newInstanceMaxPlayers')?.value),duration=Number(el('newInstanceDuration')?.value),status=el('createInstanceStatus'),button=el('createInstanceBtn');
+ if(!currentUser){if(status)status.textContent='請先登入再建立副本房間。';return;}
+ if(!scenarioEntryId){if(status)status.textContent='請先選擇一個已發布的副本劇本。';return;}
+ if(title.length<2||title.length>80){if(status)status.textContent='房間名稱須為 2 至 80 個字元。';return;}
  if(!Number.isInteger(maxPlayers)||maxPlayers<1||maxPlayers>10||!Number.isInteger(duration)||duration<1||duration>336){if(status)status.textContent='玩家名額或副本時長超出範圍。';return;}
  if(button){button.disabled=true;button.textContent='建立中…';}
  try{
-  const {data,error}=await db.from('instances').insert({title,description,created_by:currentUser.id,gm_id:currentUser.id,status:'draft',visibility:'public',max_players:maxPlayers,duration_hours:duration}).select('id').single();
+  const {data,error}=await db.from('instances').insert({title,description,scenario_entry_id:scenarioEntryId,created_by:currentUser.id,gm_id:currentUser.id,status:'draft',visibility:'public',max_players:maxPlayers,duration_hours:duration,test_mode:false}).select('id').single();
   if(error)throw error;
   const {error:publishError}=await db.from('instances').update({status:'recruiting'}).eq('id',data.id);
-  if(publishError)throw new Error('副本已建立為草稿，但開放招募失敗：'+publishError.message);
-  if(status)status.textContent='副本建立成功，已開放公開招募。';
-  el('newInstanceTitle').value='';el('newInstanceDescription').value='';
+  if(publishError)throw new Error('房間已建立為草稿，但開放招募失敗：'+publishError.message);
+  if(status)status.textContent='房間建立成功！你現在是此房間的 GM，已開放其他玩家報名。';
+  el('newInstanceScenario').value='';el('newInstanceTitle').value='';el('newInstanceDescription').value='';
   await loadInstanceLobby();
  }catch(e){if(status)status.textContent='建立失敗：'+(e?.message||String(e));}
  finally{if(button){button.disabled=false;button.textContent='建立並開放招募';}}
