@@ -31,7 +31,7 @@ test("dispatches a player-safe job and returns only the completed worker draft",
           role: "primary_narrator",
           provider: "ollama",
           model: "test-local-model",
-          content: "{\\"narration\\":\\"門後傳來微弱的敲擊聲。\\",\\"actions\\":[],\\"needs_clarification\\":false,\\"clarification_question\\":null,\\"story_update\\":null}",
+          content: '{"narration":"門後傳來微弱的敲擊聲。","actions":[],"needs_clarification":false,"clarification_question":null,"story_update":null}',
         },
       });
     }
