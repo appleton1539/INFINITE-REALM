@@ -2464,8 +2464,13 @@ async function startInstance(instanceId){
   }
  }
  const startedAt=new Date().toISOString();
- const {error:updateError}=await db.from('instances').update({status:'active',started_at:startedAt}).eq('id',instanceId).eq('status','recruiting');
- if(updateError){if(startStatus)startStatus.textContent='啟動失敗：'+updateError.message;alert('開始副本失敗：'+updateError.message);return;}
+ const {data:startedInstance,error:updateError}=await db.from('instances').update({status:'active',started_at:startedAt}).eq('id',instanceId).eq('status','recruiting').select('id,status').maybeSingle();
+ if(updateError||startedInstance?.status!=='active'){
+  const reason=updateError?.message||'副本狀態已被其他操作變更，未能確認啟動結果。';
+  if(startStatus)startStatus.textContent='啟動失敗：'+reason;
+  alert('開始副本失敗：'+reason);
+  return;
+ }
  await loadInstanceLobby();
  if(instance.test_mode){
   const status=document.querySelector('[data-ai-room-story-status="'+CSS.escape(instanceId)+'"]');
