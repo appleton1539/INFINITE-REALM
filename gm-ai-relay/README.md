@@ -168,8 +168,8 @@ For a private single-player test instance:
 1. While the instance is still recruiting, enter the model Provider, Base URL, model ID and API Key in the room's AI settings.
 2. Set the GM Relay HTTPS URL. Issue a Relay session credential to **GM self** from the session manager; recruiting-stage test instances now permit this GM-only pre-start session.
 3. Click **Preflight: test AI key and read script**. The Relay reads the current eligible script version and GM-only context server-side, then checks whether the selected model can return the exact script title, version label and scene keys. A successful preflight does not start the instance or create Runtime state.
-4. Approve exactly one normal player membership and start the instance from GM management. The database initializer still requires active status and exactly one approved player.
-5. Click **Initialize / inspect story runtime**. The Relay pins the current eligible script version and creates scene S0. Repeating this call is non-destructive.
+4. Approve exactly one player membership and click **Preflight AI and start test instance** in GM management. The start action first runs the same authenticated Relay/model/script preflight. If it fails, the instance remains recruiting and no Runtime is created.
+5. After preflight passes, the website activates the instance and automatically calls **Initialize story runtime** to pin the eligible script version and create scene S0. The lobby reports whether both steps succeeded. If the Relay disconnects after activation, the instance remains active and the GM can use **Initialize / inspect story runtime** to retry; initialization is non-destructive and does not reset an existing Runtime.
 6. Use **Load current state** before editing. The GM-only state editor can save the current scene and JSON story flags with optimistic revision checking. The browser never receives the private GM context; the Relay reads it server-side and preserves it when saving player-facing state.
 7. Use **Finish test instance** to record success, partial success, failure, or abandonment. The database records zero rewards and completes the instance.
 
