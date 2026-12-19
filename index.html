@@ -340,7 +340,7 @@ footer .wrap{line-height:1.9}
   <div class="sidebar-intro"><span class="sidebar-kicker">INFINITE ADMINISTRATION</span><strong>管理局導覽</strong><small>選擇你要前往的設施</small></div>
   <nav class="nav" aria-label="主要導覽">
    <div class="nav-group" aria-label="總覽"><span class="nav-label">總覽</span><button data-page="home"><span class="nav-icon">⌂</span>首頁</button><button data-page="hub"><span class="nav-icon">✧</span>主神空間</button></div>
-   <div class="nav-group" aria-label="世界與冒險"><span class="nav-label">世界與冒險</span><button data-page="world"><span class="nav-icon">◎</span>世界背景</button><button data-page="instances"><span class="nav-icon">⚑</span>副本大廳</button><div class="instance-nav-submenu" id="instanceRoomSubnav" hidden><button data-page="instanceRoom" id="instanceRoomNav"><span class="nav-icon">♙</span>我的副本房間</button></div><a class="sidebar-external" href="./create-instance.html">＋ 建立副本 ↗</a><a class="sidebar-external" href="./play.html">⚔ 副本進行中 ↗</a><button data-page="scripts"><span class="nav-icon">▤</span>劇本資料庫</button><button data-page="random"><span class="nav-icon">✦</span>隨機抽取</button><button data-page="training"><span class="nav-icon">⚔</span>訓練中心</button><button data-page="economy"><span class="nav-icon">◇</span>貨幣與結算</button></div>
+   <div class="nav-group" aria-label="世界與冒險"><span class="nav-label">世界與冒險</span><button data-page="world"><span class="nav-icon">◎</span>世界背景</button><button data-page="instances"><span class="nav-icon">⚑</span>副本大廳</button><div class="instance-nav-submenu" id="instanceRoomSubnav" hidden><button data-page="instanceRoom" id="instanceRoomNav"><span class="nav-icon">♙</span>我的副本房間</button></div><a class="sidebar-action create-instance-action" href="./create-instance.html"><span class="nav-icon">＋</span>建立副本</a><a class="sidebar-action ongoing-instance-action" href="./play.html"><span class="nav-icon">⚔</span>副本進行中</a><button data-page="scripts"><span class="nav-icon">▤</span>劇本資料庫</button><button data-page="random"><span class="nav-icon">✦</span>隨機抽取</button><button data-page="training"><span class="nav-icon">⚔</span>訓練中心</button><button data-page="economy"><span class="nav-icon">◇</span>貨幣與結算</button></div>
    <div class="nav-group" aria-label="角色管理"><span class="nav-label">角色管理</span><button data-page="character"><span class="nav-icon">＋</span>角色創建</button><button data-page="myCharacter"><span class="nav-icon">♙</span>我的角色</button><button data-page="characters"><span class="nav-icon">▣</span>角色圖鑑</button><button data-page="characterRules"><span class="nav-icon">☷</span>角色規則</button></div>
    <div class="nav-group" aria-label="資料典藏"><span class="nav-label">資料典藏</span><button data-page="spells"><span class="nav-icon">✧</span>法術資料庫</button><button data-page="techniques"><span class="nav-icon">⚔</span>戰技資料庫</button><button data-page="statusCatalog"><span class="nav-icon">◈</span>異常狀態圖鑑</button><a class="sidebar-external spellbook-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQAQ3owOnTXRRaEpLBp2iKDpARYnNiKEdkhTfzjvTmjZQ14?e=tqNtRw" target="_blank" rel="noopener">外部法術書 ↗</a><a class="sidebar-external techniques-link" href="https://1drv.ms/x/c/c8ffc2ea8aa297f8/IQA3MWvp895MTpXr1SzOXIUlAaVZvNSNvcqNuR0ecNLtL5c" target="_blank" rel="noopener">外部戰技表 ↗</a></div>
    <div class="nav-group" aria-label="社群與系統"><span class="nav-label">社群與系統</span><button data-page="submit"><span class="nav-icon">✎</span>劇本投稿</button><button data-page="account"><span class="nav-icon">⚙</span>帳號／審核</button></div>
@@ -843,7 +843,7 @@ document.addEventListener('click',async e=>{
  if(openInstanceRoomButton)showPage('instanceRoom');
  const backInstanceLobbyButton=t?.closest?.('.back-instance-lobby-btn');
  if(backInstanceLobbyButton)showPage('instances');
- if(t?.classList?.contains('apply-instance-btn'))window.applyToInstance?.(t.dataset.instanceId);
+ if(t?.classList?.contains('apply-instance-btn'))await window.applyToInstance?.(t.dataset.instanceId);
  const flowTestJoinButton=t?.closest?.('.apply-flow-test-instance-btn');
  if(flowTestJoinButton){
   e.preventDefault();
@@ -852,9 +852,8 @@ document.addEventListener('click',async e=>{
   flowTestJoinButton.disabled=true;
   flowTestJoinButton.textContent='報名中…';
   try{
-   const result=await window.applyToFlowTestInstance?.(instanceId);
-   if(!result)throw new Error('測試副本報名功能尚未載入，請重新整理後再試。');
-   await window.loadInstanceLobby?.();
+   if(typeof window.applyToInstance!=='function')throw new Error('測試副本報名功能尚未載入，請重新整理後再試。');
+   await window.applyToInstance(instanceId,null);
   }catch(error){
    alert('報名失敗：'+(error?.message||String(error)));
   }finally{
@@ -866,6 +865,10 @@ document.addEventListener('click',async e=>{
  if(roomMemberButton)window.selectInstanceRoomCharacter?.(roomMemberButton.dataset.instanceId,roomMemberButton.dataset.memberId);
  const removeRoomMemberButton=t?.closest?.('.remove-instance-member-btn');
  if(removeRoomMemberButton)await window.removeInstanceMember?.(removeRoomMemberButton.dataset.instanceId,removeRoomMemberButton.dataset.memberId);
+ const blockRoomMemberButton=t?.closest?.('.block-instance-member-btn');
+ if(blockRoomMemberButton)await window.blockInstanceMember?.(blockRoomMemberButton.dataset.memberId);
+ const unblockRoomMemberButton=t?.closest?.('.unblock-instance-member-btn');
+ if(unblockRoomMemberButton)await window.unblockInstanceMember?.(unblockRoomMemberButton.dataset.blockId);
  const deleteInstanceButton=t?.closest?.('.delete-instance-btn');
  if(deleteInstanceButton)await window.deleteInstance?.(deleteInstanceButton.dataset.instanceId);
  const editGmNoteButton=t?.closest?.('.edit-instance-gm-note-btn');
@@ -1636,7 +1639,7 @@ async function loadMyWallet(){
  if(echoEl)echoEl.textContent=Number(data?.world_echoes||0).toLocaleString('zh-TW');
  if(heartEl)heartEl.textContent=Number(data?.world_hearts||0).toLocaleString('zh-TW');
 }
-let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[],irMyRoomInstances=[],irLobbyGmNotes=new Map(),irLobbyRosters=new Map(),irLobbyCreatorNames=new Map(),irRoomMemberRows=new Map(),irRoomRosterUserId='',irRoomRosterError='',irLobbyNotesError='',irLobbyRosterError='',irLobbyCreatorError='',instanceLobbyView='player';
+let irLobbyInstances=[],irMyCharacters=[],irMyMemberships=[],irMyRoomInstances=[],irMyBlockedInstanceIds=new Set(),irLobbyGmNotes=new Map(),irLobbyRosters=new Map(),irLobbyCreatorNames=new Map(),irRoomMemberRows=new Map(),irRoomRosterUserId='',irRoomRosterError='',irLobbyNotesError='',irLobbyRosterError='',irLobbyCreatorError='',instanceLobbyView='player';
 function isReservedInstanceMembership(membership){
  return ['pending','approved','active','joined'].includes(membership?.status);
 }
@@ -1815,7 +1818,7 @@ async function loadInstanceLobby(){
  if(irRoomRosterUserId!==(currentUser?.id||'')){irRoomMemberRows=new Map();irRoomRosterError='';irRoomRosterUserId=currentUser?.id||'';}
  updateInstanceLobbyView();
  if(!currentUser){
-  irLobbyInstances=[];irMyMemberships=[];irMyRoomInstances=[];irLobbyGmNotes=new Map();irLobbyRosters=new Map();irLobbyCreatorNames=new Map();irRoomMemberRows=new Map();irRoomRosterError='';irLobbyNotesError='';irLobbyRosterError='';irLobbyCreatorError='';
+  irLobbyInstances=[];irMyMemberships=[];irMyRoomInstances=[];irMyBlockedInstanceIds=new Set();irLobbyGmNotes=new Map();irLobbyRosters=new Map();irLobbyCreatorNames=new Map();irRoomMemberRows=new Map();irRoomRosterError='';irLobbyNotesError='';irLobbyRosterError='';irLobbyCreatorError='';
   updateInstanceRoomAccess();
   if(list)list.innerHTML='<div class="card muted">請先登入以查看與報名副本。</div>';
   if(tools)tools.style.display='none';
@@ -1824,16 +1827,19 @@ async function loadInstanceLobby(){
   return;
  }
  if(list)list.innerHTML='<div class="card muted">正在載入副本列表…</div>';
- const [instances,members,characters,profileCharacter]=await Promise.all([
+ const [instances,members,characters,profileCharacter,blockedInstances]=await Promise.all([
   db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,duration_hours,created_at,started_at,test_mode,is_flow_test').in('status',['draft','recruiting','active']).order('created_at',{ascending:false}).limit(100),
   db.from('instance_members').select('instance_id,status,character_id').eq('user_id',currentUser.id),
   db.from('characters').select('id,character_data').eq('owner_id',currentUser.id).eq('status','active'),
-  db.from('characters').select('id,status,character_data,luck_reserve').eq('owner_id',currentUser.id).maybeSingle()
+  db.from('characters').select('id,status,character_data,luck_reserve').eq('owner_id',currentUser.id).maybeSingle(),
+  db.rpc('get_my_instance_blocked_ids')
  ]);
  renderInstanceCharacterPreview(profileCharacter.data,profileCharacter.error);
  if(instances.error){if(list)list.innerHTML='<div class="card">副本列表載入失敗：'+safe(instances.error.message)+'</div>';if(el('instanceRoomContent'))el('instanceRoomContent').innerHTML='<div class="card">副本房間載入失敗：'+safe(instances.error.message)+'</div>';return;}
  if(members.error){if(list)list.innerHTML='<div class="card">報名狀態載入失敗：'+safe(members.error.message)+'</div>';if(el('instanceRoomContent'))el('instanceRoomContent').innerHTML='<div class="card">房間成員資料載入失敗：'+safe(members.error.message)+'</div>';return;}
+ if(blockedInstances.error){if(list)list.innerHTML='<div class="card">封鎖狀態載入失敗：'+safe(blockedInstances.error.message)+'</div>';return;}
  irMyMemberships=members.data||[];irMyCharacters=characters.data||[];
+ irMyBlockedInstanceIds=new Set((blockedInstances.data||[]).map(row=>row.instance_id));
  const roomMembershipIds=Array.from(new Set(irMyMemberships.filter(isReservedInstanceMembership).map(m=>m.instance_id)));
  const [ownedInstances,memberInstances]=await Promise.all([
   db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,duration_hours,created_at,started_at,test_mode,is_flow_test').eq('gm_id',currentUser.id).in('status',['draft','recruiting','active']).order('created_at',{ascending:false}).limit(100),
@@ -1898,17 +1904,21 @@ async function loadInstanceLobby(){
   const blockedByOtherRoom=Boolean(reservedRoom&&reservedRoom.id!==i.id);
   const status=i.status==='recruiting'?'招募中（'+(i.visibility==='public'?'公開':'私人')+'副本）':'進行中（'+(i.visibility==='public'?'公開':'私人')+'副本）';
   const isFlowTest=i.is_flow_test===true&&i.test_mode!==true;
-  const apply=Boolean(canApply&&!isManager&&!blockedByOtherRoom&&i.visibility==='public'&&i.status==='recruiting'&&!membership&&(irMyCharacters.length||isFlowTest));
-  const showJoinAction=!isManager&&!membership&&i.visibility==='public'&&i.status==='recruiting';
+  const isBlocked=irMyBlockedInstanceIds.has(i.id);
+  const canReapply=Boolean(membership&&['rejected','left','removed'].includes(membership.status));
+  const apply=Boolean(canApply&&!isManager&&!blockedByOtherRoom&&!isBlocked&&i.visibility==='public'&&i.status==='recruiting'&&(!membership||canReapply)&&(irMyCharacters.length||isFlowTest));
+  const showJoinAction=!isManager&&(!membership||canReapply)&&i.visibility==='public'&&i.status==='recruiting';
   let applyMarkup='';
-  if(showJoinAction&&apply&&!irMyCharacters.length&&isFlowTest){
+  if(isBlocked){
+   applyMarkup='<p class="instance-membership-status instance-membership-blocked">你的報名狀態：已被房主封鎖，無法重新加入</p>';
+  }else if(showJoinAction&&apply&&!irMyCharacters.length&&isFlowTest){
    applyMarkup='<div class="field" style="margin-top:10px"><button type="button" class="apply-flow-test-instance-btn" data-instance-id="'+safe(i.id)+'">使用臨時測試角色報名</button><p class="muted">不需正式角色；此角色僅供這個流程測試副本使用，報名後仍需 GM 審核。</p></div>';
   }else if(showJoinAction&&apply){
    applyMarkup='<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">報名加入此副本</button></div>';
   }else if(showJoinAction){
    applyMarkup='<div class="field" style="margin-top:10px"><button type="button" disabled>加入此副本</button><p class="muted">'+(blockedByOtherRoom?'你已有房間「'+safe(reservedRoom.title)+'」，退出或結束目前房間後才能加入其他副本。':!canApply?'管理員帳號不可申請玩家席位。':!irMyCharacters.length&&!isFlowTest?'請先建立已核准的正式角色，才能報名加入。':'目前無法報名加入。')+'</p></div>';
   }else if(membership){
-   applyMarkup='<p class="muted">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>';
+   applyMarkup='<p class="muted instance-membership-status">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>';
   }else if(blockedByOtherRoom){
    applyMarkup='<p class="muted">你目前已有副本房間「'+safe(reservedRoom.title)+'」，退出或結束該房間後才能加入其他副本。</p>';
   }else if(isManager){
@@ -1961,12 +1971,15 @@ function renderInstanceRoom(){
   const players=irRoomMemberRows.get(i.id)||[];
   const approvedPlayers=players.filter(player=>['approved','active','joined'].includes(player.member_status));
   const pendingPlayers=players.filter(player=>player.member_status==='pending');
-  const renderPlayer=(player,pending)=>'<div class="instance-room-member '+(pending?'pending':'approved')+'"><button type="button" class="instance-room-member-name" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'" aria-pressed="false">'+safe(player.player_name||'未設定暱稱')+(player.is_self?'（你）':'')+'</button>'+(isOwner&&pending?'<span class="instance-room-review-actions"><button type="button" class="review-instance-btn" data-member-id="'+safe(player.member_id)+'" data-decision="approve" aria-label="核准 '+safe(player.player_name)+'">✓</button><button type="button" class="review-instance-btn secondary" data-member-id="'+safe(player.member_id)+'" data-decision="reject" aria-label="拒絕 '+safe(player.player_name)+'">×</button></span>':'')+(isOwner&&!pending?'<button type="button" class="secondary remove-instance-member-btn" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'">移除</button>':'')+'</div>';
+  const blockedPlayers=players.filter(player=>player.member_status==='blocked');
+  const renderPlayer=(player,pending)=>'<div class="instance-room-member '+(pending?'pending':'approved')+'"><button type="button" class="instance-room-member-name" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'" aria-pressed="false">'+safe(player.player_name||'未設定暱稱')+(player.is_self?'（你）':'')+'</button>'+(isOwner&&pending?'<span class="instance-room-review-actions"><button type="button" class="review-instance-btn" data-member-id="'+safe(player.member_id)+'" data-decision="approve" aria-label="核准 '+safe(player.player_name)+'">✓</button><button type="button" class="review-instance-btn secondary" data-member-id="'+safe(player.member_id)+'" data-decision="reject" aria-label="拒絕 '+safe(player.player_name)+'">×</button></span>':'')+(isOwner&&!pending?'<button type="button" class="secondary remove-instance-member-btn" data-instance-id="'+safe(i.id)+'" data-member-id="'+safe(player.member_id)+'">移除</button>':'')+(isOwner?'<button type="button" class="instance-room-block-btn block-instance-member-btn" data-member-id="'+safe(player.member_id)+'">封鎖並移出</button>':'')+'</div>';
+  const renderBlockedPlayer=player=>'<div class="instance-room-member blocked"><span class="instance-room-member-name">'+safe(player.player_name||'未設定暱稱')+'</span><span class="instance-room-member-blocked-label">已封鎖</span><button type="button" class="instance-room-unblock-btn unblock-instance-member-btn" data-block-id="'+safe(player.member_id)+'">解除封鎖</button></div>';
   const rosterMarkup=irRoomRosterError
    ?'<section class="instance-roster"><h3>房間成員</h3><p class="muted">房間成員載入失敗：'+safe(irRoomRosterError)+'</p></section>'
    :'<section class="instance-roster instance-room-roster"><div class="instance-room-roster-heading"><h3>房間成員（'+approvedPlayers.length+'／'+Number(i.max_players)+'）</h3><span class="tag">待審核 '+pendingPlayers.length+' 人</span></div>'+
     (approvedPlayers.length?approvedPlayers.map(player=>renderPlayer(player,false)).join(''):'<p class="muted">目前沒有已加入的玩家。</p>')+
-    (pendingPlayers.length?'<h4 class="instance-room-pending-title">待審核報名</h4>'+pendingPlayers.map(player=>renderPlayer(player,true)).join(''):'')+'</section>';
+    (pendingPlayers.length?'<h4 class="instance-room-pending-title">待審核報名</h4>'+pendingPlayers.map(player=>renderPlayer(player,true)).join(''):'')+
+    (isOwner&&blockedPlayers.length?'<h4 class="instance-room-pending-title">已封鎖玩家</h4>'+blockedPlayers.map(renderBlockedPlayer).join(''):'')+'</section>';
   const noteText=irLobbyNotesError?'GM 備註載入失敗：'+irLobbyNotesError:(irLobbyGmNotes.get(i.id)||'GM 尚未新增備註。');
   const noteEditor=isOwner?renderInstanceGmNoteEditor(i.id):'';
   const canUseAi=(i.status==='active'||(i.status==='recruiting'&&isOwner))
@@ -2607,20 +2620,24 @@ async function loadDeveloperTestCharacterPicker(){
   panel.style.display='block';
  }
 }
-async function applyToInstance(instanceId){
- const select=[...document.querySelectorAll('.instance-character-choice')].find(x=>x.dataset.instanceId===instanceId);
- const characterId=select?.value;
- if(!currentUser||currentRole==='super_admin'){alert('目前帳號不可申請玩家席位。');return;}
- if(!characterId){alert('請先選擇正式角色。');return;}
- const {error}=await db.from('instance_members').insert({instance_id:instanceId,user_id:currentUser.id,character_id:characterId,member_role:'player',status:'pending'});
- if(error){alert('報名失敗：'+error.message);return;}
- await loadInstanceLobby();
+async function applyToInstance(instanceId,characterId){
+ if(characterId===undefined){
+  const select=[...document.querySelectorAll('.instance-character-choice')].find(x=>x.dataset.instanceId===instanceId);
+  characterId=select?.value||null;
+ }
+ if(!currentUser||currentRole==='super_admin'){alert('目前帳號不可申請玩家席位。');return null;}
+ try{
+  const {data,error}=await db.rpc('apply_to_instance',{p_instance_id:instanceId,p_character_id:characterId||null});
+  if(error)throw error;
+  await loadInstanceLobby();
+  return data;
+ }catch(error){
+  alert('報名失敗：'+(error?.message||String(error)));
+  return null;
+ }
 }
 async function applyToFlowTestInstance(instanceId){
- if(!currentUser||currentRole==='super_admin')throw new Error('目前帳號不可申請玩家席位。');
- const {data,error}=await db.rpc('apply_to_flow_test_instance',{p_instance_id:instanceId});
- if(error)throw error;
- return data;
+ return await applyToInstance(instanceId,null);
 }
 async function reviewInstanceMember(memberId,decision){
  const {error}=await db.rpc('review_instance_member',{p_member_id:memberId,p_decision:decision});
@@ -2635,6 +2652,19 @@ async function removeInstanceMember(instanceId,memberId){
  if(!currentUser||!member||!confirm(confirmation))return;
  const {error}=await db.rpc('remove_instance_member',{p_member_id:memberId});
  if(error){alert('移除玩家失敗：'+error.message);return;}
+ await loadInstanceRoom();
+}
+async function blockInstanceMember(memberId){
+ const member=[...irRoomMemberRows.values()].flat().find(row=>row.member_id===memberId);
+ if(!currentUser||!member||member.is_self||!confirm('封鎖「'+(member.player_name||'此玩家')+'」並將其移出副本？封鎖期間無法再次報名。'))return;
+ const {error}=await db.rpc('block_instance_member',{p_member_id:memberId});
+ if(error){alert('封鎖玩家失敗：'+error.message);return;}
+ await loadInstanceRoom();
+}
+async function unblockInstanceMember(blockId){
+ if(!currentUser||!confirm('解除此玩家的封鎖？解除後，對方可以再次嘗試報名加入。'))return;
+ const {error}=await db.rpc('unblock_instance_member',{p_block_id:blockId});
+ if(error){alert('解除封鎖失敗：'+error.message);return;}
  await loadInstanceRoom();
 }
 async function startInstance(instanceId){
@@ -4608,7 +4638,7 @@ window.irAICombat={
 Object.assign(window,{
  addFlowTestPlayer,applyToFlowTestInstance,applyToInstance,cancelInstanceGmNoteEdit,deleteInstance,editInstanceGmNote,executeInstanceSettlement,leaveInstance,loadContributionRoster,loadEconomyPage,
  loadInstanceCheckCharacters,loadInstanceDiceHistory,loadSettlementInstances,resolveInstanceAttributeCheck,
- removeInstanceMember,reviewInstanceMember,rollInstanceDice,saveContributionScores,saveInstanceGmNote,selectInstanceRoomCharacter,startInstance,
+ blockInstanceMember,removeInstanceMember,reviewInstanceMember,rollInstanceDice,saveContributionScores,saveInstanceGmNote,selectInstanceRoomCharacter,startInstance,unblockInstanceMember,
  updateInstanceCheckOptions,updateInstanceDiceModeAvailability
 });
 try{
