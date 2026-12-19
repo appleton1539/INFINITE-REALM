@@ -1,2 +1,5 @@
 [functions.ai-worker]
 verify_jwt = false
+
+[functions.ai-gm]
+verify_jwt = true
