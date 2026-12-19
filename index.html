@@ -2455,6 +2455,7 @@ async function startInstance(instanceId){
   try{
    const preview=await window.irAIKeys.previewRoomStory(instanceId);
    if(preview?.script_context_loaded!==true||preview?.model_preflight!=='passed')throw new Error('AI 劇本預檢未通過，尚未啟動副本。');
+   if(!Array.isArray(preview?.scenario?.scene_keys)||!preview.scenario.scene_keys.includes('S0'))throw new Error('目前劇本沒有可用的 S0 起始場景，請先修正劇本再啟動。');
    if(startStatus)startStatus.textContent='步驟 2/3：AI 已成功讀取劇本（'+(preview.scenario?.version_label||'版本已確認')+'），正在啟動副本…';
   }catch(error){
    if(startStatus)startStatus.textContent='預檢失敗；副本仍維持招募中。'+(error?.message||String(error));
