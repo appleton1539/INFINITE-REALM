@@ -32,6 +32,8 @@ body{background:radial-gradient(ellipse at 15% -10%,#243c654d,transparent 36%),r
 .site-sidebar .nav button.active{background:linear-gradient(90deg,#2b405f,#1c2d46);border-color:#806c4b;color:var(--ir-gold-bright);box-shadow:inset 3px 0 0 var(--ir-gold)}
 .site-sidebar .nav .ongoing-instance-action{color:#f3a0a5;font-weight:800}
 .site-sidebar .nav .ongoing-instance-action:hover{background:#3a1c29;border-color:#88444e;color:#ffd2d4}
+.site-sidebar .nav .nav-disclosure-icon{margin-left:auto;color:#8fa4c1;transition:transform .18s ease}
+.site-sidebar .nav [aria-expanded=false] .nav-disclosure-icon{transform:rotate(-90deg)}
 .nav-icon{width:22px;flex:0 0 22px;text-align:center;color:var(--ir-gold);font-size:1rem}
 .site-sidebar .nav .sidebar-external{font-size:.78rem;color:#9cced4;padding:7px 12px 7px 45px}
 .sidebar-bottom{margin-top:auto;padding:20px 12px 0;border-top:1px solid var(--ir-line-soft);display:grid;gap:7px}
@@ -372,13 +374,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #instanceRoom .instance-room-member.blocked{border-color:#a83d49;background:#3a1c29}
 #instanceRoom .instance-room-member-blocked-label{color:#ffb1b5;font-size:.75rem;font-weight:800;white-space:nowrap}
 #instanceRoom .remove-instance-member-btn{flex:0 0 auto}
-#instanceRoom .instance-room-character-panel{position:sticky;top:94px;min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c);border-color:#3a5273}
-#instanceRoom .instance-room-character-panel>p{margin:14px 0 4px;overflow-wrap:anywhere}
-#instanceRoom #instanceRoomCharacterPreview{min-height:130px;margin-top:8px}
+.instance-character-data-panel{position:sticky;top:94px;min-width:0;padding:clamp(16px,2.5vw,25px);background:linear-gradient(145deg,#172741,#101a2c);border-color:#3a5273}
+.instance-character-data-panel>p{margin:14px 0 4px;overflow-wrap:anywhere}
+.instance-character-data-preview{min-height:130px;margin-top:8px}
 #instanceRoom .instance-room-exit{display:flex;justify-content:flex-end;margin-top:14px}
 @media(max-width:900px){
  #instanceRoom .instance-room-layout{grid-template-columns:minmax(0,1fr)}
- #instanceRoom .instance-room-character-panel{position:static}
+ .instance-character-data-panel{position:static}
 }
 #scripts #scriptlist{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:stretch;margin-top:20px}
 #scripts #scriptlist>.card{min-width:0;display:flex;flex-direction:column;gap:9px;padding:21px;background:linear-gradient(150deg,#192c47,#101a2c);border-color:#3a5273}
