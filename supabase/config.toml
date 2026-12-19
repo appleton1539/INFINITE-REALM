@@ -1,0 +1,2 @@
+[functions.ai-worker]
+verify_jwt = false
