@@ -159,7 +159,6 @@ BEGIN
   IF NOT private.ir_validate_ai_worker_credential(p_worker_id,p_worker_token)
      OR p_lease_token IS NULL OR length(p_lease_token)<>64 OR p_lease_token !~ '^[0-9a-f]{64}$'
      OR p_idempotency_key IS NULL OR length(p_idempotency_key)>128
-     OR p_error_code IS NULL
      OR p_error_code NOT IN ('provider_timeout','provider_error','invalid_output','worker_shutdown','unknown') THEN
     RETURN jsonb_build_object('ok',false,'error','invalid_worker_or_failure_payload');
   END IF;
