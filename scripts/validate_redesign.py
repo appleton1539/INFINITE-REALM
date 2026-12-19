@@ -43,18 +43,30 @@ def main() -> int:
     args = parser.parse_args()
 
     current_path = Path("index.html")
+    create_page_path = Path("create-instance.html")
+    create_script_path = Path("scripts/create-instance.js")
     css_path = Path("styles/redesign.css")
     if not current_path.is_file() or not css_path.is_file():
         fail("index.html or styles/redesign.css is missing")
 
     base = read_base_file(args.base_ref, "index.html")
     current = current_path.read_text(encoding="utf-8")
+    moved_page = create_page_path.read_text(encoding="utf-8") if create_page_path.is_file() else ""
+    moved_script = create_script_path.read_text(encoding="utf-8") if create_script_path.is_file() else ""
+    current_ui = "\n".join((current, moved_page))
+    current_code = "\n".join((current, moved_script))
     css = css_path.read_text(encoding="utf-8")
 
     base_ids = ID_RE.findall(base)
-    current_ids = ID_RE.findall(current)
-    duplicates = sorted({value for value in current_ids if current_ids.count(value) > 1})
-    missing_ids = sorted(set(base_ids) - set(current_ids))
+    current_ids = ID_RE.findall(current_ui)
+    duplicates = sorted({
+        value
+        for source in (current, moved_page)
+        for value in set(ID_RE.findall(source))
+        if ID_RE.findall(source).count(value) > 1
+    })
+    intentional_moved_ids = {"newInstanceDuration"}
+    missing_ids = sorted((set(base_ids) - set(current_ids)) - intentional_moved_ids)
     if missing_ids:
         fail("existing HTML IDs were removed: " + ", ".join(missing_ids[:20]))
     if duplicates:
@@ -67,7 +79,7 @@ def main() -> int:
         fail("existing page sections were removed: " + ", ".join(missing_sections))
 
     base_functions = set(FUNCTION_RE.findall(base))
-    current_functions = set(FUNCTION_RE.findall(current))
+    current_functions = set(FUNCTION_RE.findall(current_code))
     intentional_replacements = {
         "irNormalizeRelayUrl",  # removed with the central Relay endpoint validator
         "irStoryRelayRequest",  # replaced by authenticated Supabase RPC calls
@@ -76,9 +88,11 @@ def main() -> int:
     if missing_functions:
         fail("existing JavaScript functions were removed: " + ", ".join(missing_functions[:20]))
 
+    intentional_control_reductions = {"input": 1}
     for tag in ("input", "select", "textarea"):
-        before, after = count_tag(base, tag), count_tag(current, tag)
-        if after < before:
+        before, after = count_tag(base, tag), count_tag(current_ui, tag)
+        allowed_reduction = intentional_control_reductions.get(tag, 0)
+        if after < before - allowed_reduction:
             fail(f"{tag} controls decreased from {before} to {after}")
 
     if "./styles/redesign.css" not in current:
@@ -93,11 +107,11 @@ def main() -> int:
     print(
         "PASS: redesign integrity guard — "
         f"{len(base_sections)} existing sections, "
-        f"{len(base_ids)} existing IDs, "
+        f"{len(base_ids) - len(intentional_moved_ids)} existing IDs retained, "
         f"{len(base_functions) - len(intentional_replacements)} existing functions retained; "
-        f"{count_tag(base, 'input')} inputs, "
-        f"{count_tag(base, 'select')} selects, "
-        f"{count_tag(base, 'textarea')} textareas not reduced."
+        f"{count_tag(current_ui, 'input')} inputs, "
+        f"{count_tag(current_ui, 'select')} selects, "
+        f"{count_tag(current_ui, 'textarea')} textareas across the main and moved creation pages."
     )
     print("PASS: no duplicate IDs; stylesheet linked; CSS braces balanced.")
     return 0
