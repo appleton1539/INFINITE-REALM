@@ -1,0 +1,99 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { runAiWorkerJob } from "./server.mjs";
+
+const instanceId = "13b2168c-fd3f-45d8-9508-c75255b14a24";
+const userId = "a0c0fcf7-163f-4e26-8205-c46932756e0d";
+const jobId = "2c7f5e12-7e5a-4c5f-a6b1-0b4f6c9a8d10";
+
+function response(payload) {
+  return new Response(JSON.stringify(payload), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+test("dispatches a player-safe job and returns only the completed worker draft", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  let polls = 0;
+  globalThis.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push({ url: String(url), body, headers: options.headers });
+    if (String(url).endsWith("/rpc/ai_worker_enqueue_job")) {
+      return response({ status: "queued", job_id: jobId, job_status: "queued" });
+    }
+    if (String(url).endsWith("/rpc/ai_worker_get_job_result")) {
+      polls += 1;
+      if (polls === 1) return response({ status: "running", job_id: jobId });
+      return response({
+        status: "completed",
+        job_id: jobId,
+        review_status: "pending",
+        output: {
+          role: "primary_narrator",
+          provider: "ollama",
+          model: "test-local-model",
+          content: "{\\"narration\\":\\"門後傳來微弱的敲擊聲。\\",\\"actions\\":[],\\"needs_clarification\\":false,\\"clarification_question\\":null,\\"story_update\\":null}",
+        },
+      });
+    }
+    throw new Error("Unexpected URL " + url);
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const result = await runAiWorkerJob({
+    instanceId,
+    supabaseUrl: "https://example.supabase.co",
+    serviceRoleKey: "sb_secret_test",
+    authTimeoutMs: 1000,
+    workerWaitMs: 1000,
+    maxResponseBytes: 10000,
+  }, { userId, memberRole: "player" }, [
+    { role: "system", content: "player-safe rules" },
+    { role: "user", content: "Listen at the door." },
+  ], "11111111-1111-4111-8111-111111111111", "player_safe");
+
+  assert.equal(result.jobId, jobId);
+  assert.match(result.output.content, /門後傳來微弱的敲擊聲/);
+  assert.equal(requests[0].body.p_created_by, userId);
+  assert.equal(requests[0].body.p_context_scope, "player_safe");
+  assert.equal(requests[0].body.p_role, "primary_narrator");
+  assert.equal(requests[0].body.p_job_type, "narration");
+  assert.equal(requests[0].body.p_payload.task.messages.length, 2);
+  assert.equal(requests[1].body.p_created_by, userId);
+  assert.equal(requests[0].headers.apikey, "sb_secret_test");
+});
+
+test("does not fall back when no eligible worker completes the queued job", async (t) => {
+  const originalFetch = globalThis.fetch;
+  let enqueueCount = 0;
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith("/rpc/ai_worker_enqueue_job")) {
+      enqueueCount += 1;
+      return response({ status: "queued", job_id: jobId, job_status: "queued" });
+    }
+    if (String(url).endsWith("/rpc/ai_worker_get_job_result")) {
+      return response({ status: "queued", job_id: jobId });
+    }
+    throw new Error("Unexpected URL " + url);
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  await assert.rejects(
+    runAiWorkerJob({
+      instanceId,
+      supabaseUrl: "https://example.supabase.co",
+      serviceRoleKey: "sb_secret_test",
+      authTimeoutMs: 1000,
+      workerWaitMs: 20,
+      maxResponseBytes: 10000,
+    }, { userId, memberRole: "player" }, [
+      { role: "system", content: "safe context" },
+    ], "22222222-2222-4222-8222-222222222222", "player_safe"),
+    (error) => error.status === 503 &&
+      error.workerJobId === jobId &&
+      error.workerStatus === "queued"
+  );
+  assert.equal(enqueueCount, 1);
+});
