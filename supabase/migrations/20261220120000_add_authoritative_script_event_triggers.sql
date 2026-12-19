@@ -54,8 +54,8 @@ begin
   v_message := coalesce(p_context->>'message','');
 
   for v_trigger in
-    select item from jsonb_array_elements(v_map->'event_triggers') item
-    where jsonb_typeof(item)='object'
+    select t.item from jsonb_array_elements(v_map->'event_triggers') as t(item)
+    where jsonb_typeof(t.item)='object'
       and coalesce(item->>'enabled','true') <> 'false'
       and coalesce(item->>'repeat','once') = 'once'
   loop
