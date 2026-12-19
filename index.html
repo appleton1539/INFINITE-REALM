@@ -1535,12 +1535,6 @@ function irNormalizeProviderSettings(value={}){
 }
 function irProviderNeedsKey(settings){return !['ollama-local','lmstudio-local'].includes(settings?.protocol);}
 function irProviderLabel(protocol){return protocol==='ollama-local'?'Ollama 本地模型':protocol==='lmstudio-local'?'LM Studio 本地模型':protocol==='anthropic'?'Anthropic Messages':protocol==='gemini'?'Google Gemini':protocol==='custom'?'自訂協定':'OpenAI 相容 API';}
-function irNormalizeRelayUrl(raw){
- const u=new URL(String(raw||'').trim());
- const loopback=['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname);
- if(u.username||u.password||u.search||u.hash||u.pathname!=='/'||!(u.protocol==='https:'||(u.protocol==='http:'&&loopback)))throw new Error('Relay 網址必須是 HTTPS 網址；只有 localhost 可使用 HTTP。');
- return u.origin;
-}
 const irTrainingAiMessages=[];
 async function irCallLocalModel(settings,messages){
  let base=String(settings?.baseUrl||'').trim();while(base.endsWith('/'))base=base.slice(0,-1);
@@ -1731,15 +1725,6 @@ async function irLoadStoryProposals(instanceId,root){
   actions.append(approve,reject);card.append(summary,note,actions);target.appendChild(card);
  }
 }
-el('instanceLobbyList')?.addEventListener('input',event=>{
- const urlInput=event.target.closest('[data-ai-room-relay-url]'),tokenInput=event.target.closest('[data-ai-room-relay-token]');
- const id=urlInput?.dataset.aiRoomRelayUrl||tokenInput?.dataset.aiRoomRelayToken;if(!id)return;
- const root=event.target.closest('article')||el('instanceLobbyList');
- window.irAIKeys.setRoomRelay(id,{
-  baseUrl:root.querySelector('[data-ai-room-relay-url="'+CSS.escape(id)+'"]')?.value||'',
-  token:root.querySelector('[data-ai-room-relay-token="'+CSS.escape(id)+'"]')?.value||''
- });
-});
 // Provider configuration is memory-only and isolated per room.
 el('instanceLobbyList')?.addEventListener('input',event=>{
  const protocol=event.target.closest('[data-ai-room-protocol]'),base=event.target.closest('[data-ai-room-base-url]'),model=event.target.closest('[data-ai-room-model]');
@@ -1775,38 +1760,7 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
  if(enable){const id=enable.dataset.aiRoomEnable,input=document.querySelector('[data-ai-room-key="'+CSS.escape(id)+'"]'),status=document.querySelector('[data-ai-room-status="'+CSS.escape(id)+'"]');
   if(input?.value.trim())window.irAIKeys.setRoomKey(id,input.value);
   if(!window.irAIKeys.enableRoom(id)){if(status)status.textContent='目前選擇的是雲端服務，請先輸入 API Key；本地 Ollama／LM Studio 可不填金鑰。';return;}
-  if(input)input.value='';
-  if(status){const provider=window.irAIKeys.getRoomProvider(id);status.textContent='已啟用本副本 AI 模式設定（'+irProviderLabel(provider.protocol)+'）。'+(irProviderNeedsKey(provider)?'金鑰僅暫存於目前頁面。':'本地模型模式不要求 API Key。')+'可先執行劇本預檢，通過後即可由共用 Relay 使用此模型。';}
- }
- if(disable){const id=disable.dataset.aiRoomDisable;window.irAIKeys.disableRoom(id);const input=document.querySelector('[data-ai-room-key="'+CSS.escape(id)+'"]'),status=document.querySelector('[data-ai-room-status="'+CSS.escape(id)+'"]');if(input)input.value='';if(status)status.textContent='已退出 AI 模式並清除本副本金鑰；目前為手動模式。';}
- const loadRelayMembers=event.target.closest('[data-ai-relay-load-members]'),issueRelay=event.target.closest('[data-ai-relay-issue]'),revokeRelay=event.target.closest('[data-ai-relay-revoke]');
- if(loadRelayMembers){
-  const id=loadRelayMembers.dataset.aiRelayLoadMembers,root=loadRelayMembers.closest('article'),select=root?.querySelector('[data-ai-relay-target="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-relay-admin-status="'+CSS.escape(id)+'"]');
-  loadRelayMembers.disabled=true;if(status)status.textContent='正在載入已核准玩家…';
-  try{const {data,error}=await db.from('instance_members').select('user_id').eq('instance_id',id).eq('member_role','player').eq('status','approved');if(error)throw error;
-   const gmOption='<option value="'+safe(currentUser?.id||'')+'">GM 自己（本機連線）</option>';
-   if(select)select.innerHTML='<option value="">選擇已核准玩家</option>'+[...new Set((data||[]).map(x=>x.user_id))].map(uid=>'<option value="'+safe(uid)+'">'+safe(uid)+'</option>').join('')+gmOption;
-   if(status)status.textContent='已載入 '+(data||[]).length+' 位核准玩家。名單以帳號 UUID 顯示。';
-  }catch(error){if(status)status.textContent='載入失敗：'+(error?.message||String(error));}
-  finally{loadRelayMembers.disabled=false;}
- }
- if(issueRelay){
-  const id=issueRelay.dataset.aiRelayIssue,root=issueRelay.closest('article'),target=root?.querySelector('[data-ai-relay-target="'+CSS.escape(id)+'"]')?.value,sessionRole=root?.querySelector('[data-ai-relay-role="'+CSS.escape(id)+'"]')?.value||'gm',expiry=Number(root?.querySelector('[data-ai-relay-expiry="'+CSS.escape(id)+'"]')?.value||24),result=root?.querySelector('[data-ai-relay-result="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-relay-admin-status="'+CSS.escape(id)+'"]');
-  if(!target){if(status)status.textContent='請先選擇憑證使用者。';return;}
-  issueRelay.disabled=true;if(status)status.textContent='正在核發個人憑證…';
-  try{const issued=await window.irAIKeys.issueRoomRelaySession(id,target,expiry,sessionRole);if(result)result.value='憑證：'+issued.token+'\nSession ID：'+issued.session_id+'\n到期：'+issued.expires_at;if(status)status.textContent='核發成功。原始憑證不會再次顯示；請立即複製並私下交付。';}
-  catch(error){if(status)status.textContent='核發失敗：'+(error?.message||String(error));}
-  finally{issueRelay.disabled=false;}
- }
- if(revokeRelay){
-  const id=revokeRelay.dataset.aiRelayRevoke,root=revokeRelay.closest('article'),sessionId=root?.querySelector('[data-ai-relay-revoke-id="'+CSS.escape(id)+'"]')?.value.trim(),status=root?.querySelector('[data-ai-relay-admin-status="'+CSS.escape(id)+'"]');
-  if(!sessionId){if(status)status.textContent='請輸入要撤銷的 Session ID。';return;}
-  revokeRelay.disabled=true;
-  try{const result=await window.irAIKeys.revokeRoomRelaySession(id,sessionId);if(status)status.textContent=result?.revoked?'已撤銷該 Session。':'找不到有效 Session，或它已經撤銷。';}
-  catch(error){if(status)status.textContent='撤銷失敗：'+(error?.message||String(error));}
-  finally{revokeRelay.disabled=false;}
- }
- const loadStoryProposals=event.target.closest('[data-ai-room-story-proposals-load]');
+  if(input)input.value='';const loadStoryProposals=event.target.closest('[data-ai-room-story-proposals-load]');
  if(loadStoryProposals){
   const id=loadStoryProposals.dataset.aiRoomStoryProposalsLoad,root=loadStoryProposals.closest('article'),status=root?.querySelector('[data-ai-room-story-status="'+CSS.escape(id)+'"]');
   loadStoryProposals.disabled=true;
@@ -1879,16 +1833,14 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
   previewStory.disabled=true;if(status)status.textContent='正在以目前 AI Key 讀取劇本與 GM 私有資料，確認模型回傳版本及場景識別碼…';
   try{
    const result=await window.irAIKeys.previewRoomStory(id);
-   if(status)status.textContent='預檢成功：AI 已讀取「'+result.scenario.title+'」｜'+result.scenario.version_label+'｜場景 '+result.scenario.scene_keys.join('、')+'。GM 私有資料全程留在 Relay 伺服器端；副本尚未開始，Runtime 尚未建立。';
+   if(status)status.textContent='預檢成功：AI 已讀取「'+result.scenario.title+'」｜'+result.scenario.version_label+'｜場景 '+result.scenario.scene_keys.join('、')+'。GM 私密資料僅回傳給指定 GM 瀏覽器；副本尚未開始，Runtime 尚未建立。';
   }catch(error){if(status)status.textContent='劇本預檢失敗：'+(error?.message||String(error));}
   finally{previewStory.disabled=false;}
  }
  const initStory=event.target.closest('[data-ai-room-story-init]');
  if(initStory){
-  const id=initStory.dataset.aiRoomStoryInit,root=initStory.closest('article'),status=root?.querySelector('[data-ai-room-story-status="'+CSS.escape(id)+'"]'),settings=window.irAIKeys.getRoomRelay(id);
-  if(!settings.baseUrl||!settings.token){if(status)status.textContent='請先填入 GM Relay HTTPS 網址與 GM 自己的個人 Relay 憑證。';return;}
-  if(!/^[0-9a-f]{64}$/.test(settings.token)){if(status)status.textContent='GM Relay 憑證格式不正確（需 64 位十六進位字元）。';return;}
-  initStory.disabled=true;if(status)status.textContent='正在驗證 GM 身分並初始化 S0…';
+  const id=initStory.dataset.aiRoomStoryInit,root=initStory.closest('article'),status=root?.querySelector('[data-ai-room-story-status="'+CSS.escape(id)+'"]');
+initStory.disabled=true;if(status)status.textContent='正在驗證 GM 身分並初始化 S0…';
   try{
    const payload=await irStoryRpcRequest(id,'/v1/story/initialize',{});
    const runtime=payload?.story_runtime||{};
@@ -1900,9 +1852,9 @@ el('instanceLobbyList')?.addEventListener('click',async event=>{
  const ask=event.target.closest('[data-ai-room-ask]'),reset=event.target.closest('[data-ai-room-reset]'),executeActions=event.target.closest('[data-ai-room-execute]'),cancelActions=event.target.closest('[data-ai-room-cancel]');
  if(ask){
   const id=ask.dataset.aiRoomAsk,root=ask.closest('article'),prompt=root?.querySelector('[data-ai-room-prompt="'+CSS.escape(id)+'"]'),status=root?.querySelector('[data-ai-room-relay-status="'+CSS.escape(id)+'"]');
-  ask.disabled=true;if(status)status.textContent='正在向 GM 主機送出訊息…';
+  ask.disabled=true;if(status)status.textContent='正在由此瀏覽器直接呼叫 AI…';
   try{const plan=await window.irAIKeys.askRoom(id,prompt?.value||'');if(prompt)prompt.value='';irRenderRoomAiChat(id);if(status){const contextStatus=window.irAIKeys.getRoomContextStatus(id),contextLabel=contextStatus==='combat_context_loaded'?'已載入本輪最新戰鬥資料。':contextStatus==='no_active_encounter'?'目前沒有進行中的戰鬥，AI 以一般敘事模式回應。':contextStatus==='multiple_active_encounters'?'偵測到多場進行中的戰鬥，未載入戰鬥資料。':'目前沒有可用角色戰鬥上下文。';status.textContent=(plan.actions.length?'AI GM 提出 '+plan.actions.length+' 個動作，等待確認。':'已收到共用 AI GM 回應。')+(plan.storyProposalPending?'另有劇情更新提案已送交 GM 審核。':'')+contextLabel;}}
-  catch(error){if(status)status.textContent=error?.message||'Relay 連線失敗。';}
+  catch(error){if(status)status.textContent=error?.message||'AI 連線失敗。';}
   finally{ask.disabled=false;}
  }
  if(executeActions){
@@ -2376,7 +2328,7 @@ async function startInstance(instanceId){
    await irLoadStoryRuntime(instanceId,root);
    if(status)status.textContent='測試副本已啟動，S0 Runtime 已就緒｜Revision '+(runtime.revision??0)+'。可以進入副本遊戲頁。';
   }catch(error){
-   if(status)status.textContent='副本已啟動，但 S0 初始化未完成：'+(error?.message||String(error))+'。請確認 Relay 仍在線，然後按「初始化／檢查劇情 Runtime」重試。';
+   if(status)status.textContent='副本已啟動，但 S0 初始化未完成：'+(error?.message||String(error))+'。請確認 GM 瀏覽器 AI 設定仍有效，然後按「初始化／檢查劇情 Runtime」重試。';
    alert('副本已啟動，但劇情 Runtime 初始化失敗：'+(error?.message||String(error))+'。副本不會自動重置；請在 AI GM 區重試初始化。');
   }
  }
