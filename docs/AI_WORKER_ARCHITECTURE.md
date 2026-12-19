@@ -162,3 +162,6 @@ Revoking a per-instance grant or globally revoking a Worker now releases its act
 The play workspace now includes participant-owned one-time pairing-code creation and an exact-instance-GM Worker roster. The GM can choose allowed roles, separately toggle GM-private context, save a grant, and revoke a grant. The UI calls the restricted RPCs; it does not read private Worker tables directly.
 
 The coordinator Edge Function source, local pairing command and play-page controls are committed in PR #20. They are not deployed to the Supabase project or formal website. The Edge Function deployment and browser/network E2E remain pending.
+
+
+The participant Worker panel also lists the signed-in user's own registered Workers and provides owner-side global revocation. Revocation invalidates the credential and all grants; the GM roster reflects the updated availability after refresh.
