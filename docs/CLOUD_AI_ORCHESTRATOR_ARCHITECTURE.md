@@ -8,18 +8,20 @@
 The project selects:
 
 - **AI connection: direct** — the game client calls the project's HTTPS coordinator directly; no mandatory localhost GM Relay.
-- **AI resource: shared** — the default provider credential and usage budget are shared by the project, not owned by one player.
-- **Coordinator: cloud** — Supabase Edge Functions authenticate requests, assemble permitted context, call the configured provider, and validate returned drafts.
+- **AI resources: room-scoped pool** — each instance room can add one or more cloud API credentials and one or more local AI endpoints/Workers. A credential or local model is contributed by a participant only with explicit consent. The pool belongs to that instance, not to the whole platform or a single permanent owner.
+- **Coordinator: cloud** — Supabase Edge Functions authenticate requests, assemble permitted context, dispatch parallel tasks to eligible room resources, merge outputs, and validate returned drafts.
 
-The network path is:
+The network path for cloud providers is:
 
-`Browser → Supabase Edge Function (AI GM coordinator) → configured AI provider`
+`Browser → Supabase Edge Function (AI GM coordinator) → one or more configured AI providers`
 
-Optional local execution remains available:
+For local AI, use an outbound registered Worker:
 
-`Browser / coordinator → registered AI Worker → local Ollama or compatible endpoint`
+`Local AI Worker → outbound polling / lease gateway ← Cloud AI coordinator`
 
-A shared secret provider key must never be placed in browser code, localStorage, a public database row, or Git. Therefore “direct” means direct game-client-to-cloud-coordinator, **not** browser-to-provider with a shared secret. Browser-to-provider direct mode is only acceptable with a user-owned key or a provider-issued short-lived public/ephemeral credential, neither of which is the default shared mode.
+A browser may optionally connect directly to its own local Ollama/LM Studio endpoint for personal use, but a cloud coordinator cannot reliably call another participant's localhost. To participate in shared multi-AI orchestration, local AI must be exposed through the existing outbound Worker protocol (or another authenticated outbound connector).
+
+A provider key must never be placed in browser code, localStorage, a public database row, or Git. Room-scoped keys need server-side encrypted storage: the database stores ciphertext and non-secret metadata; the encryption master key is held only as an Edge Function secret. The exact key-vault implementation must be security-reviewed before deployment. This is different from one globally shared Supabase Edge Function provider key.
 
 ## 2. Responsibilities and trust boundaries
 
@@ -35,10 +37,13 @@ A shared secret provider key must never be placed in browser code, localStorage,
 - Verifies the Supabase access token and resolves the caller from the verified token, never from a caller-supplied user ID.
 - Confirms the caller is the exact instance GM or an approved active participant for the requested operation.
 - Reads instance state and scoped context through narrowly scoped RPCs.
-- Selects the configured provider/model from server-controlled configuration; clients cannot submit arbitrary provider URLs, headers, or model endpoints.
-- Enforces request size, output size, timeout, per-user and per-instance quotas, concurrency, and idempotency.
-- Calls the provider and parses the response as untrusted data.
+- Selects eligible credentials and local Workers from the current instance's resource pool; clients cannot submit arbitrary provider URLs, headers, or model endpoints.
+- Dispatches independent tasks concurrently (for example primary narration, rules review, NPC dialogue suggestions, and story analysis), with per-resource concurrency limits.
+- Supports parallel review/ensemble tasks for important outputs, and merges results without allowing specialist outputs to override the authoritative primary result.
+- Enforces request size, output size, timeout, per-resource, per-user and per-instance quotas, concurrency, and idempotency.
+- Calls providers and parses every response as untrusted data.
 - Returns a narrative draft and/or structured proposal. It does not directly mutate game state.
+- Publishes room-safe resource status so participants can see which AIs are enabled, ready, busy, queued, offline, or in error. Never exposes keys or private endpoint credentials.
 
 ### AI provider
 
@@ -120,28 +125,44 @@ Use separate context builders:
 
 The player map visibility whitelist and `get_ai_story_context` exact-GM restriction already introduced in PR #20 must remain in force. Do not bypass them with broad service-role queries. Any new SECURITY DEFINER RPC must verify `auth.uid()` against the authenticated request and exact instance role internally.
 
-## 5. Provider configuration and shared usage
+## 5. Room-scoped AI resources, credentials and usage
 
-Provider credentials are configured only as Supabase Edge Function secrets, for example:
+Each instance has an independent AI resource pool. The room can contain any supported number of resources subject to configurable safety limits:
 
-- `IR_AI_PROVIDER_PRIMARY_KEY`
-- `IR_AI_PROVIDER_SECONDARY_KEY` (optional)
-- `IR_AI_PROVIDER_PRIMARY_MODEL`
-- `IR_AI_PROVIDER_PRIMARY_BASE_URL` (deployment-controlled allowlist only)
+- Cloud API key resource: provider, model, credential owner, display label, enabled state, role capabilities, priority, timeout and quota policy.
+- Local AI resource: registered Worker ID, model/provider metadata, supported roles, heartbeat, current load and instance grant.
+- Optional personal browser-local endpoint: available only to that browser session; it is not considered a shared room resource unless registered as an outbound Worker.
 
-The provider URL is deployment configuration, not a request parameter. Only HTTPS endpoints on an explicit allowlist are accepted. Do not store API keys in SQL tables, browser storage, HTML, source control, logs, or AI Worker job payloads.
+A participant may contribute a key or local Worker only after explicit consent. The room GM (or room policy) can enable/disable a contributed resource and assign permitted task roles. The contributor can revoke their resource; revocation must stop new task assignments and invalidate active leases where applicable. Removing a resource must not erase game history.
 
-Database metadata may store provider ID, enabled flag, model alias, priority, timeout, and quota policy, but never credentials. Keep configuration readable only by trusted server-side code.
+### Secret handling
 
-Initial quota policy must be configurable and conservative:
-- Global shared daily token/cost budget.
-- Per-instance request and token budget.
-- Per-user rate limit to prevent monopolization.
-- Bounded concurrent requests.
+Room-specific cloud API keys cannot be implemented by placing them in browser storage or by creating a single Edge Function secret per participant. The intended design is a server-side encrypted credential vault:
+- Browser submits the key once over HTTPS after authentication and explicit consent.
+- Edge Function validates provider type and encrypts the key before persistence.
+- Database stores ciphertext, nonce, key version, owner ID, instance ID, provider metadata and status; RLS prevents client reads.
+- Encryption master key is held only in an Edge Function secret and never returned to clients.
+- Decryption occurs only inside the coordinator immediately before a provider request.
+- Keys are redacted from errors, logs, traces and AI Worker job payloads.
+- Key rotation and owner revocation are supported.
+- This vault design requires a security review and automated tests before any real credentials are accepted.
+
+Provider URLs and model endpoints are server-validated against provider-specific rules. Arbitrary client-supplied URLs are rejected to prevent SSRF. For compatible custom endpoints, the room GM must select an allowed provider class and the endpoint must pass HTTPS/private-network restrictions. Local models should use the Worker protocol rather than arbitrary cloud fetches to localhost.
+
+### Resource scheduling and quotas
+
+The coordinator schedules each task against eligible room resources based on role capability, health, latency, current load, quota remaining and room priority. It should support:
+- Parallel dispatch for independent tasks.
+- A primary response path that can stream/render as soon as the primary narrator finishes.
+- Background specialist review that does not block the primary response unless the task policy explicitly requires consensus.
+- Parallel independent opinions followed by a bounded merge step for high-impact decisions.
+- Per-resource request/token/cost caps and per-owner spending controls.
+- Per-instance budget and per-user rate limits.
+- Bounded concurrency and queue depth.
 - Idempotency by `client_request_id`.
-- Usage records contain counts/cost estimates and provider/model identifiers, never prompts, secrets, or private context.
+- Usage records with counts/cost estimates and provider/model/resource identifiers, never raw keys or private prompts.
 
-If the shared quota is exhausted, return a clear retryable quota response and pause AI narration; do not switch to another participant's personal provider key.
+The room policy must explicitly define who pays for contributed cloud resources and whether they may be used for a given task. Never silently consume another participant's key or quota. If a resource is exhausted or revoked, mark it unavailable and reschedule only to other resources that the room policy and resource owner have authorized. If none remain, pause the affected AI task and notify the room.
 
 ## 6. Output validation and game authority
 
@@ -179,9 +200,10 @@ Do not port the 70k-line-class Relay server wholesale into one Edge Function. Ex
 
 The play workspace should expose these user-facing choices:
 
-1. **Shared cloud AI (default):** no API key entry; status and quota are shown safely.
-2. **My local AI (optional):** connect to the player's own Ollama/LM Studio endpoint, with explicit browser CORS and HTTPS/mixed-content warnings.
-3. **My AI Worker (optional):** pair a Worker and grant it to an instance using the existing controls.
+1. **Add cloud AI key:** a participant may add one or more provider keys to the current room after consent; the UI shows provider/model/owner label, never the secret.
+2. **Add local AI Worker:** pair one or more Ollama/LM Studio Workers and grant them to the current instance using existing controls.
+3. **Personal local-only mode (optional):** connect this browser to its own local endpoint; label it as browser-local and do not claim it is available to other room members.
+4. **Room AI pool:** show all room resources and their live state, roles, current task, latency and safe quota/health metadata.
 
 The old Relay URL and Relay token must no longer be required for ordinary instance play once the cloud endpoint is implemented and tested. Keep the Worker management panel and exact-GM grant controls.
 
@@ -213,8 +235,11 @@ Before enabling the cloud path in the test instance:
 - [ ] JWT is verified by Supabase Edge runtime and caller identity is derived from claims.
 - [ ] Player requests cannot access GM-private context or submit GM-only commands.
 - [ ] GM-private context is available only to exact instance GM.
-- [ ] Provider key is server-only and absent from all responses/logs.
-- [ ] Provider URL/model cannot be overridden by client input.
+- [ ] Every room API key is encrypted server-side and absent from client reads, responses, logs and Worker payloads.
+- [ ] Key contribution, room enablement, owner revocation and spending consent are explicit and audited.
+- [ ] Provider URL/model cannot be overridden by untrusted client input.
+- [ ] Multiple room resources can run independent tasks concurrently and merge validated results.
+- [ ] Room status shows enabled/ready/busy/queued/offline/error resources without exposing secrets.
 - [ ] All state mutations use existing authoritative RPCs and explicit confirmation.
 - [ ] Context is assembled from database state, not client-supplied claims.
 - [ ] Output and request sizes, timeouts, concurrency and quotas are bounded.
@@ -243,7 +268,8 @@ At the time this contract was added:
 - PR #20 remains open and unmerged.
 - This branch is based on the inspected PR #20 head.
 - No production website, Supabase schema, Edge Function deployment, or provider secret has been changed.
-- Added `supabase/functions/ai-gm/index.ts` as an authenticated bootstrap: JWT verification via Supabase Auth, strict CORS allowlist, 64 KiB request cap, no-store/security headers, safe provider-configuration status, and explicit 501 responses for routes whose membership/context/authority adapters are not yet implemented. It is intentionally not a usable game endpoint yet.
+- Added `supabase/functions/ai-gm/index.ts` as an authenticated bootstrap: JWT verification via Supabase Auth, strict CORS allowlist, 64 KiB request cap, no-store/security headers, and explicit 501 responses for routes whose room-resource, membership/context and authority adapters are not yet implemented. It is intentionally not a usable game endpoint yet.
+- Clarified the resource model: each room owns a pool of participant-contributed cloud API credentials and local AI Workers, with explicit owner consent, room enablement, revocation, parallel dispatch, result merging and live status visibility. It is not a single global shared API key.
 - Added `[functions.ai-gm] verify_jwt = true` to `supabase/config.toml`; the existing Worker function keeps its custom bearer verification.
 - Extended the AI Worker CI workflow to type-check the new Edge Function and run on the isolated branch.
 - The next implementation task is exact instance-role authorization and authoritative context assembly, followed by provider adapter and integration tests.
