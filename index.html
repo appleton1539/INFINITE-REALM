@@ -2421,7 +2421,7 @@ async function loadGmInstanceManagement(){
  const pm=new Map((profiles.data||[]).map(p=>[p.id,p]));
  target.innerHTML=managed.map(i=>{
   const rows=(members.data||[]).filter(m=>m.instance_id===i.id),pending=rows.filter(m=>m.status==='pending'),approved=rows.filter(m=>m.status==='approved');
-  const actions=i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'" '+(approved.length?'':'disabled')+'>開始副本</button>':'';
+  const actions=i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'" '+(approved.length?'':'disabled')+'>'+(i.test_mode?'預檢 AI 並啟動測試副本':'開始副本')+'</button>'+(i.test_mode?'<p class="muted" data-instance-start-status="'+safe(i.id)+'" role="status" aria-live="polite">啟動前會先確認 GM Relay 與劇本可讀取；通過後才會開始副本並初始化 S0。</p>':''):'';
   const review=pending.length?pending.map(m=>'<div class="row" style="justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0"><span>'+safe(pm.get(m.user_id)?.display_name||'未設定暱稱')+'</span><span><button type="button" class="review-instance-btn" data-member-id="'+safe(m.id)+'" data-decision="approve">核准</button> <button type="button" class="review-instance-btn secondary" data-member-id="'+safe(m.id)+'" data-decision="reject">拒絕</button></span></div>').join(''):'<p class="muted">目前沒有待審核報名。</p>';
   return '<article class="card" style="margin:12px 0"><div class="row" style="justify-content:space-between"><b>'+safe(i.title)+'</b><span class="badge">'+({draft:'草稿',recruiting:'招募中',active:'進行中'})[i.status]+'</span></div><p class="muted">已核准 '+approved.length+'／'+Number(i.max_players)+' 人｜待審核 '+pending.length+' 人</p>'+actions+'<h4>待審核報名</h4>'+review+'</article>';
  }).join('');
@@ -2432,7 +2432,7 @@ async function reviewInstanceMember(memberId,decision){
  await loadInstanceLobby();
 }
 async function startInstance(instanceId){
- const {data:instance,error:instanceError}=await db.from('instances').select('id,title,test_mode,max_players,status').eq('id',instanceId).single();
+ const {data:instance,error:instanceError}=await db.from('instances').select('id,title,test_mode,max_players,status,gm_id').eq('id',instanceId).single();
  if(instanceError||!instance){alert('無法讀取副本資料：'+(instanceError?.message||'副本不存在'));return;}
  if(instance.status!=='recruiting'){alert('只有招募中的副本可以開始。');return;}
  const {data:members,error}=await db.from('instance_members').select('id,member_role,status').eq('instance_id',instanceId).eq('status','approved');
@@ -2442,13 +2442,47 @@ async function startInstance(instanceId){
  if(instance.test_mode&&(Number(instance.max_players)!==1||approvedPlayers.length!==1)){
   alert('單人開發者測試副本必須恰有一名已核准玩家，且名額上限為 1。');return;
  }
+ if(instance.test_mode&&instance.gm_id!==currentUser?.id){
+  alert('只有此測試副本的指定 GM 可以啟動與初始化 Runtime。');return;
+ }
  const warning=instance.test_mode
-  ?'確定啟動單人開發者測試副本？啟動後請在副本大廳的 AI GM 區設定 Relay，核發 GM 自己的憑證，再按「初始化／檢查劇情 Runtime」建立 S0。初始化完成前，AI GM 會拒絕進行劇情對話。'
+  ?'即將先執行 AI Relay／劇本預檢。預檢通過後才會啟動副本，並自動初始化 S0。若預檢失敗，副本會維持招募中。確定繼續？'
   :'確定開始此副本？開始後玩家將無法再報名。';
  if(!confirm(warning))return;
- const {error:updateError}=await db.from('instances').update({status:'active',started_at:new Date().toISOString()}).eq('id',instanceId).eq('status','recruiting');
- if(updateError){alert('開始副本失敗：'+updateError.message);return;}
+ const startStatus=document.querySelector('[data-instance-start-status="'+CSS.escape(instanceId)+'"]');
+ if(instance.test_mode){
+  if(startStatus)startStatus.textContent='步驟 1/3：正在檢查 GM Relay、AI Provider 與劇本讀取能力…';
+  try{
+   const preview=await window.irAIKeys.previewRoomStory(instanceId);
+   if(preview?.script_context_loaded!==true||preview?.model_preflight!=='passed')throw new Error('AI 劇本預檢未通過，尚未啟動副本。');
+   if(startStatus)startStatus.textContent='步驟 2/3：AI 已成功讀取劇本（'+(preview.scenario?.version_label||'版本已確認')+'），正在啟動副本…';
+  }catch(error){
+   if(startStatus)startStatus.textContent='預檢失敗；副本仍維持招募中。'+(error?.message||String(error));
+   alert('測試副本尚未啟動：'+(error?.message||String(error))+'。請修正 Relay／模型設定後重試。');
+   return;
+  }
+ }
+ const startedAt=new Date().toISOString();
+ const {error:updateError}=await db.from('instances').update({status:'active',started_at:startedAt}).eq('id',instanceId).eq('status','recruiting');
+ if(updateError){if(startStatus)startStatus.textContent='啟動失敗：'+updateError.message;alert('開始副本失敗：'+updateError.message);return;}
  await loadInstanceLobby();
+ if(instance.test_mode){
+  const status=document.querySelector('[data-ai-room-story-status="'+CSS.escape(instanceId)+'"]');
+  const root=status?.closest('article')||document.querySelector('[data-ai-room-story-init="'+CSS.escape(instanceId)+'"]')?.closest('article');
+  if(status)status.textContent='步驟 3/3：副本已啟動，正在初始化 S0 Runtime…';
+  try{
+   const initialized=await irStoryRelayRequest(instanceId,'/v1/story/initialize',{});
+   const runtime=initialized?.story_runtime||{};
+   if(initialized?.status&&initialized.status!=='story_runtime_initialized'&&initialized.status!=='already_initialized'&&!runtime.current_scene_key){
+    throw new Error('Relay 未回傳可確認的 Runtime 初始化結果。');
+   }
+   await irLoadStoryRuntime(instanceId,root);
+   if(status)status.textContent='測試副本已啟動，S0 Runtime 已就緒｜Revision '+(runtime.revision??0)+'。可以進入副本遊戲頁。';
+  }catch(error){
+   if(status)status.textContent='副本已啟動，但 S0 初始化未完成：'+(error?.message||String(error))+'。請確認 Relay 仍在線，然後按「初始化／檢查劇情 Runtime」重試。';
+   alert('副本已啟動，但劇情 Runtime 初始化失敗：'+(error?.message||String(error))+'。副本不會自動重置；請在 AI GM 區重試初始化。');
+  }
+ }
 }
 async function loadCurrencyHistory(){
  const target=el('currencyHistory');if(!target)return;
