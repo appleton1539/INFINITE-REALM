@@ -152,7 +152,10 @@ async function loadPicker(){
  const target=$('instanceChoices');
  if(!visible.length){target.innerHTML='<p class="muted">目前沒有你可進入或觀察的進行中副本。</p>';show('picker');return;}
  target.innerHTML=visible.map(i=>'<article class="combat"><div class="row"><b>'+esc(i.title)+'</b><span class="tag live">'+statusText(i.status)+'</span></div><p class="muted">'+esc(i.description||'尚無副本簡介')+'</p><div class="row"><small class="muted">'+(i.test_mode?'開發者測試副本':'一般副本')+'｜名額 '+esc(i.max_players)+'</small><button type="button" data-enter="'+esc(i.id)+'">進入副本</button></div></article>').join('');
- target.querySelectorAll('[data-enter]').forEach(b=>b.addEventListener('click',()=>openInstance(b.dataset.enter)));
+ target.querySelectorAll('[data-enter]').forEach(b=>b.addEventListener('click',()=>{
+  const selected=visible.find(item=>item.id===b.dataset.enter);if(!selected)return;
+  location.href='./instance-game.html?instance='+encodeURIComponent(selected.id)+'&title='+encodeURIComponent(selected.title||'副本遊戲測試');
+ }));
  show('picker');
 }
 async function subscribeLiveUpdates(){

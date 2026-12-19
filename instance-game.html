@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e1b">
+<title>副本遊戲｜INFINITE REALM</title>
+<link rel="stylesheet" href="./styles/redesign.css?v=0.0.37">
+<style>
+:root{color-scheme:dark;--game-bg:#080e1b;--game-panel:#111c30;--game-line:#304766;--game-ink:#edf3ff;--game-muted:#a6b6ce;--game-gold:#f0d49a}
+*{box-sizing:border-box}
+body{min-width:320px;min-height:100vh;margin:0;background:radial-gradient(ellipse at 18% -10%,#243c654d,transparent 36%),var(--game-bg);color:var(--game-ink);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+button,input{font:inherit}
+.game-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 18px;background:#080e1bf2;border-bottom:1px solid var(--game-line);backdrop-filter:blur(16px)}
+.game-header h1{flex:1;min-width:0;margin:0;color:var(--game-gold);font-size:1.15rem;overflow-wrap:anywhere}
+.game-header a,.game-header button{min-height:38px;padding:7px 12px;border:1px solid #405a7b;border-radius:9px;background:#172741;color:var(--game-ink);text-decoration:none;cursor:pointer}
+.game-header .panel-toggles{display:flex;flex-wrap:wrap;gap:8px}
+.workspace{--left-width:264px;--right-width:528px;display:grid;grid-template-columns:minmax(0,var(--left-width)) minmax(320px,1fr) minmax(0,var(--right-width));gap:12px;max-width:1920px;min-height:calc(100vh - 68px);margin:auto;padding:14px}
+.workspace.left-collapsed{grid-template-columns:0 minmax(320px,1fr) minmax(0,var(--right-width))}
+.workspace.right-collapsed{grid-template-columns:minmax(0,var(--left-width)) minmax(320px,1fr) 0}
+.workspace.left-collapsed.right-collapsed{grid-template-columns:0 minmax(320px,1fr) 0}
+.side-panel,.map-panel{min-width:0;border:1px solid var(--game-line);border-radius:14px;background:linear-gradient(145deg,#172741,#101a2c);box-shadow:0 12px 30px #02091435}
+.side-panel{align-self:start;padding:16px;overflow:auto}
+.side-panel h2,.map-panel h2{margin:0;color:var(--game-gold);font-size:1rem}
+.side-panel p{color:var(--game-muted)}
+.side-panel[hidden]{display:none}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-tag{display:inline-flex;padding:3px 9px;border:1px solid #806b4b;border-radius:999px;color:#edcf93;font-size:.75rem}
+.width-control{display:grid;gap:5px;margin:17px 0;padding:11px;border:1px solid #344b69;border-radius:10px;background:#0d182a;color:var(--game-muted);font-size:.8rem}
+.width-control span{display:flex;justify-content:space-between;gap:8px}
+.width-control input{width:100%;accent-color:#d7b779}
+.game-main{min-width:0;display:grid;align-content:start;gap:12px}
+.map-panel{padding:clamp(14px,2vw,22px);overflow:hidden}
+.map-panel-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.map-panel-header p{margin:5px 0 0;color:var(--game-muted);font-size:.82rem}
+.zoom-controls{display:flex;align-items:center;gap:7px}
+.zoom-controls button{width:38px;height:36px;border:1px solid #526987;border-radius:8px;background:#1a2d47;color:var(--game-ink);font-size:1rem;cursor:pointer}
+.zoom-controls output{min-width:54px;text-align:center;color:var(--game-muted);font-variant-numeric:tabular-nums}
+.map-viewport{max-width:100%;max-height:calc(100vh - 220px);margin:18px auto 0;overflow:auto;padding:9px;border:1px solid #263a56;border-radius:12px;background:#091426}
+.map-board{--tile-size:76px;display:grid;grid-template-columns:repeat(5,var(--tile-size));grid-auto-rows:var(--tile-size);gap:3px;width:max-content;margin:auto;padding:3px}
+.map-tile{display:grid;place-items:center;min-width:0;border:1px solid #101e31;border-radius:4px;background:#304b3b;box-shadow:inset 0 0 0 1px #ffffff12}
+.map-tile.forest{background:#24533b}.map-tile.grass{background:#526c43}.map-tile.water{background:#245274}.map-tile.rock{background:#5b6065}.map-tile.sand{background:#82704b}
+.map-tile.player{outline:3px solid #f0d49a;outline-offset:-4px;background:#715d37}
+.map-tile span{font-size:clamp(11px,1.3vw,16px);font-weight:750;color:#f1f5df;text-shadow:0 1px 3px #000b}
+.map-footnote{margin:12px 0 0;color:var(--game-muted);font-size:.78rem}
+.info-block{margin-top:14px;padding:12px;border:1px solid #344b69;border-radius:10px;background:#0d182a}
+.info-block h3{margin:0 0 7px;color:#dce7f6;font-size:.88rem}
+.info-block p{margin:0;color:var(--game-muted);font-size:.82rem}
+@media(max-width:1100px){.workspace,.workspace.left-collapsed,.workspace.right-collapsed,.workspace.left-collapsed.right-collapsed{grid-template-columns:minmax(200px,var(--left-width)) minmax(0,1fr)}.workspace.left-collapsed{grid-template-columns:0 minmax(0,1fr)}.workspace.right-collapsed{grid-template-columns:minmax(0,var(--left-width)) minmax(0,1fr)}.workspace.left-collapsed.right-collapsed{grid-template-columns:0 minmax(0,1fr)}.right-panel{grid-column:1/-1}}
+@media(max-width:760px){.game-header{align-items:flex-start;flex-wrap:wrap}.game-header h1{order:3;flex-basis:100%}.workspace,.workspace.left-collapsed,.workspace.right-collapsed,.workspace.left-collapsed.right-collapsed{grid-template-columns:minmax(0,1fr);padding:10px}.right-panel{grid-column:auto}.side-panel[hidden]{display:none}.map-viewport{max-height:65vh}.map-board{--tile-size:min(15vw,76px)}}
+</style>
+</head>
+<body>
+<header class="game-header">
+ <a href="./index.html#instances">← 返回副本大廳</a>
+ <h1 id="gameTitle">副本遊戲</h1>
+ <div class="panel-toggles">
+  <button type="button" id="toggleLeftPanel" aria-controls="leftPanel" aria-expanded="true">隱藏左側欄</button>
+  <button type="button" id="toggleRightPanel" aria-controls="rightPanel" aria-expanded="true">隱藏右側欄</button>
+ </div>
+</header>
+<div class="workspace" id="workspace">
+ <aside class="side-panel left-panel" id="leftPanel">
+  <div class="panel-heading"><h2>副本控制</h2><span class="panel-tag">左側欄</span></div>
+  <label class="width-control" for="leftWidth">
+   <span><span>側欄寬度</span><output id="leftWidthOutput">264 px</output></span>
+   <input id="leftWidth" type="range" min="180" max="420" step="4" value="264">
+  </label>
+  <div class="info-block"><h3>副本狀態</h3><p>進行中</p></div>
+  <div class="info-block"><h3>副本識別碼</h3><p id="instanceIdLabel">尚未指定</p></div>
+  <p>此頁目前使用測試地圖，尚未載入正式副本地圖資料。</p>
+ </aside>
+ <main class="game-main">
+  <section class="map-panel" aria-labelledby="mapHeading">
+   <div class="map-panel-header">
+    <div><h2 id="mapHeading">測試地圖（5 × 5）</h2><p>方格地圖測試｜目前不讀取地圖資料</p></div>
+    <div class="zoom-controls" aria-label="地圖縮放">
+     <button type="button" id="zoomOut" aria-label="縮小地圖">−</button>
+     <output id="zoomLevel" aria-live="polite">100%</output>
+     <button type="button" id="zoomIn" aria-label="放大地圖">＋</button>
+     <button type="button" id="zoomReset" aria-label="重設地圖縮放">重設</button>
+    </div>
+   </div>
+   <div class="map-viewport" aria-label="可捲動的地圖視窗">
+    <div class="map-board" id="mapBoard" role="grid" aria-label="5 乘 5 測試地圖"></div>
+   </div>
+   <p class="map-footnote">顏色方格僅供版面與縮放測試，不代表正式地形或探索狀態。</p>
+  </section>
+ </main>
+ <aside class="side-panel right-panel" id="rightPanel">
+  <div class="panel-heading"><h2>副本資訊</h2><span class="panel-tag">右側欄</span></div>
+  <label class="width-control" for="rightWidth">
+   <span><span>側欄寬度</span><output id="rightWidthOutput">528 px</output></span>
+   <input id="rightWidth" type="range" min="280" max="760" step="8" value="528">
+  </label>
+  <div class="info-block"><h3>房間成員</h3><p>遊戲介面測試中，尚未載入成員名單。</p></div>
+  <div class="info-block"><h3>地圖資料</h3><p>目前顯示 5 × 5 測試方格。</p></div>
+ </aside>
+</div>
+<script>
+(function(){
+ const params=new URLSearchParams(location.search);
+ const instanceId=params.get('instance')||'';
+ const title=params.get('title')||'副本遊戲測試';
+ const workspace=document.getElementById('workspace');
+ const leftPanel=document.getElementById('leftPanel');
+ const rightPanel=document.getElementById('rightPanel');
+ const leftWidth=document.getElementById('leftWidth');
+ const rightWidth=document.getElementById('rightWidth');
+ const leftToggle=document.getElementById('toggleLeftPanel');
+ const rightToggle=document.getElementById('toggleRightPanel');
+ const mapBoard=document.getElementById('mapBoard');
+ const tiles=['grass','forest','forest','grass','water','grass','grass','forest','grass','water','sand','grass','player','rock','water','sand','sand','grass','rock','grass','forest','grass','grass','grass','forest'];
+ const labels={grass:'草地',forest:'森林',water:'水域',rock:'岩石',sand:'沙地',player:'隊伍位置'};
+ document.title=title+'｜副本遊戲';
+ document.getElementById('gameTitle').textContent=title;
+ document.getElementById('instanceIdLabel').textContent=instanceId||'直接開啟的測試畫面';
+ mapBoard.innerHTML=tiles.map((terrain,index)=>'<div class="map-tile '+terrain+'" role="gridcell" aria-label="'+labels[terrain]+'，第 '+(Math.floor(index/5)+1)+' 列第 '+(index%5+1)+' 格"><span>'+(terrain==='player'?'●':'')+'</span></div>').join('');
+ function updateWidths(){
+  workspace.style.setProperty('--left-width',leftWidth.value+'px');
+  workspace.style.setProperty('--right-width',rightWidth.value+'px');
+  document.getElementById('leftWidthOutput').value=leftWidth.value+' px';
+  document.getElementById('rightWidthOutput').value=rightWidth.value+' px';
+ }
+ function setPanel(panel,button,hidden,label){
+  panel.hidden=hidden;
+  button.setAttribute('aria-expanded',String(!hidden));
+  button.textContent=(hidden?'顯示':'隱藏')+label;
+  workspace.classList.toggle(label==='左側欄'?'left-collapsed':'right-collapsed',hidden);
+ }
+ leftWidth.addEventListener('input',updateWidths);
+ rightWidth.addEventListener('input',updateWidths);
+ leftToggle.addEventListener('click',()=>setPanel(leftPanel,leftToggle,!leftPanel.hidden,'左側欄'));
+ rightToggle.addEventListener('click',()=>setPanel(rightPanel,rightToggle,!rightPanel.hidden,'右側欄'));
+ let zoom=1;
+ function updateZoom(){mapBoard.style.setProperty('--tile-size',(76*zoom)+'px');document.getElementById('zoomLevel').value=Math.round(zoom*100)+'%';}
+ document.getElementById('zoomIn').addEventListener('click',()=>{zoom=Math.min(1.8,Math.round((zoom+.1)*10)/10);updateZoom();});
+ document.getElementById('zoomOut').addEventListener('click',()=>{zoom=Math.max(.6,Math.round((zoom-.1)*10)/10);updateZoom();});
+ document.getElementById('zoomReset').addEventListener('click',()=>{zoom=1;updateZoom();});
+ updateWidths();updateZoom();
+})();
+</script>
+</body>
+</html>
