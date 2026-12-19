@@ -174,3 +174,48 @@ test("dispatches an optional reviewer role without recording a required-task pau
   assert.equal(requests[0].body.p_context_scope, "gm_private");
   assert.equal(requests.some(request => request.url.endsWith("/rpc/ai_worker_record_dispatch_pause")), false);
 });
+
+
+test("dispatches a story analyst advisory job with the specialist role", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    requests.push({ url: String(url), body });
+    if (String(url).endsWith("/rpc/ai_worker_enqueue_job")) {
+      return response({ status: "queued", job_id: jobId, job_status: "queued" });
+    }
+    if (String(url).endsWith("/rpc/ai_worker_get_job_result")) {
+      return response({
+        status: "completed",
+        job_id: jobId,
+        output: { content: '{"observations":["場景狀態與已公開線索一致。"],"unresolved_questions":[],"rationale":"依目前可見資料判斷。"}' },
+      });
+    }
+    throw new Error("Unexpected URL " + url);
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const result = await runAiWorkerJob({
+    instanceId,
+    supabaseUrl: "https://example.supabase.co",
+    serviceRoleKey: "sb_secret_test",
+    authTimeoutMs: 1000,
+    workerWaitMs: 1000,
+    maxResponseBytes: 10000,
+  }, { userId, memberRole: "gm" }, [
+    { role: "system", content: "private story context" },
+    { role: "user", content: "check continuity" },
+  ], "55555555-5555-4555-8555-555555555555", "gm_private", {
+    role: "story_analyst",
+    jobType: "story_analysis",
+    waitMs: 1000,
+    recordPause: false,
+  });
+
+  assert.equal(result.jobId, jobId);
+  assert.equal(requests[0].body.p_role, "story_analyst");
+  assert.equal(requests[0].body.p_job_type, "story_analysis");
+  assert.equal(requests[0].body.p_context_scope, "gm_private");
+  assert.equal(requests.some(request => request.url.endsWith("/rpc/ai_worker_record_dispatch_pause")), false);
+});
