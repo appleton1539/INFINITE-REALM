@@ -326,7 +326,7 @@ footer .wrap{line-height:1.9}
 .map-author-grid{display:grid;grid-template-columns:repeat(var(--map-cols,10),minmax(24px,1fr));gap:3px;max-width:100%;overflow:auto;padding:8px;background:#081426;border:1px solid var(--line);border-radius:10px}.map-author-cell{min-width:24px;aspect-ratio:1;padding:0;border:1px solid #405574;border-radius:4px;background:#14243b;color:#dce8fa;font-size:.72rem;display:grid;place-items:center}.map-author-cell.selected{outline:2px solid var(--gold);outline-offset:1px;background:#65512d}.map-author-cell.has-location{border-color:#8ebcff}.map-author-cell.blocked{background:#432b39}.map-author-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}.map-author-tools label{display:flex;flex-direction:column;gap:4px;font-size:.88rem}.map-author-tools input,.map-author-tools select{width:100%;background:#091426;color:var(--ink);border:1px solid #3a5275;border-radius:8px;padding:9px}.map-author-status{font-size:.86rem;color:var(--muted)}@media(max-width:600px){.map-author-grid{gap:2px;padding:5px}.map-author-cell{min-width:20px;font-size:.65rem}}
 
 .map-preview-wrap{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(8,20,38,.55)}.map-preview-grid{display:grid;grid-template-columns:repeat(var(--map-cols,10),minmax(22px,1fr));gap:2px;max-width:100%;overflow:auto;padding:7px;background:#071323;border-radius:8px}.map-preview-cell{min-width:22px;aspect-ratio:1;display:grid;place-items:center;border:1px solid #344a68;border-radius:3px;background:#14243b;color:#e5efff;font-size:.68rem;overflow:hidden}.map-preview-cell.terrain-forest{background:#174432}.map-preview-cell.terrain-mountain{background:#5b5c65}.map-preview-cell.terrain-water,.map-preview-cell.terrain-river{background:#164e70}.map-preview-cell.terrain-road{background:#665638}.map-preview-cell.terrain-city,.map-preview-cell.terrain-town,.map-preview-cell.terrain-village,.map-preview-cell.terrain-dungeon{background:#58466e}.map-preview-cell.is-blocked{outline:1px solid #ed8292}.map-preview-cell.has-location{border:2px solid #f0cb75}.map-preview-legend{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0;color:var(--muted);font-size:.78rem}.map-preview-list{display:grid;gap:6px;margin-top:8px}.map-preview-location{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:rgba(15,31,53,.6);font-size:.86rem}.map-preview-location small{color:var(--muted)}.map-preview-empty{color:var(--muted);font-size:.85rem;padding:8px}.map-preview-title{font-weight:650;margin:4px 0 8px}@media(max-width:600px){.map-preview-grid{gap:1px;padding:4px}.map-preview-cell{min-width:18px;font-size:.58rem}.map-preview-location{flex-direction:column;gap:3px}}
-</style><link rel="stylesheet" href="./styles/redesign.css?v=0.0.37"></head><body>
+</style><link rel="stylesheet" href="./styles/redesign.css?v=0.0.38"></head><body>
 <a class="skip-link" href="#mainContent">跳至主要內容</a>
 <header class="site-header">
  <div class="wrap header-inner">
@@ -910,10 +910,13 @@ document.addEventListener('click',async e=>{
   e.preventDefault();
   if(startButton.disabled||startButton.dataset.starting==='true')return;
   const instanceId=startButton.dataset.instanceId,previousText=startButton.textContent;
-  const status=findInstanceStartStatus(instanceId);
+  const status=window.findInstanceStartStatus?.(instanceId);
   startButton.dataset.starting='true';startButton.disabled=true;startButton.textContent='啟動檢查中…';
   if(status)status.textContent='已收到開始指令，正在檢查副本與 AI 連線…';
-  try{await window.startInstance?.(instanceId);}
+  try{
+   if(typeof window.startInstance!=='function')throw new Error('副本啟動功能尚未載入，請重新整理頁面後再試。');
+   await window.startInstance(instanceId);
+  }
   catch(error){console.error('[INFINITE REALM] startInstance failed',error);if(status)status.textContent='啟動失敗：'+(error?.message||String(error));alert('開始副本失敗：'+(error?.message||String(error)));}
   finally{startButton.dataset.starting='false';if(startButton.isConnected){startButton.disabled=false;startButton.textContent=previousText;}}
  }
@@ -1946,8 +1949,9 @@ async function loadInstanceLobby(){
   const deleteMarkup=showOwnerTools&&i.status==='recruiting'?'<button type="button" class="secondary delete-instance-btn" data-instance-id="'+safe(i.id)+'">刪除副本</button>':'';
   const activeDeleteNote=showOwnerTools&&i.status==='active'?'<p class="muted">進行中的副本無法刪除；完成副本後房間會結束。</p>':'';
   const ownerActions=startMarkup||createTestPlayerMarkup||deleteMarkup?'<div class="instance-owner-actions">'+startMarkup+createTestPlayerMarkup+deleteMarkup+'</div>':'';
+  const startStatusMarkup=showOwnerTools&&i.status==='recruiting'?'<p class="muted" data-instance-start-status="'+safe(i.id)+'" role="status" aria-live="polite"></p>':'';
   const roomHint=isOwner&&instanceLobbyView==='player'?'<p class="muted">這是你建立的副本；管理功能可在「副本管理（GM）」視角或房間頁使用。</p>':'';
-  return '<article class="card instance-lobby-card" data-instance-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted"'+(creatorNamesError?' title="'+safe(creatorNamesError)+'"':'')+'>建立者：'+safe(creatorName)+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+applyMarkup+roomLinkMarkup+rosterMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+gmNoteEditor+'</section>'+ownerActions+roomHint+activeDeleteNote+'</article>';
+  return '<article class="card instance-lobby-card" data-instance-card="'+safe(i.id)+'"><div class="row" style="justify-content:space-between;align-items:center"><span class="badge">'+status+'</span><small class="muted"'+(creatorNamesError?' title="'+safe(creatorNamesError)+'"':'')+'>建立者：'+safe(creatorName)+'</small></div><h3>'+safe(i.title)+'</h3><p>'+safe(i.description||'尚無副本簡介')+'</p><p class="muted">名額上限：'+Number(i.max_players)+' 人｜時長：'+Number(i.duration_hours)+' 小時</p>'+enterMarkup+applyMarkup+roomLinkMarkup+rosterMarkup+'<section class="instance-gm-note"><h4>GM 備註</h4><p data-instance-gm-note-content="'+safe(i.id)+'">'+safe(noteText)+'</p>'+gmNoteEditor+'</section>'+ownerActions+startStatusMarkup+roomHint+activeDeleteNote+'</article>';
  }).join('');
  updateInstanceLobbyView();
  renderInstanceRoom();
@@ -2710,7 +2714,10 @@ async function startInstance(instanceId){
   alert('開始副本失敗：'+reason);
   return;
  }
- await loadInstanceLobby();
+ if(!instance.test_mode){
+  window.location.href=instanceGameHref(instance);
+  return;
+ }
  let runtimeReady=true;
  if(instance.test_mode){
   const status=document.querySelector('.section.active [data-ai-room-story-status="'+CSS.escape(instanceId)+'"]')||document.querySelector('[data-ai-room-story-status="'+CSS.escape(instanceId)+'"]');
@@ -2728,6 +2735,7 @@ async function startInstance(instanceId){
    if(status)status.textContent='副本已啟動，但 S0 初始化未完成：'+(error?.message||String(error))+'。請確認 GM 瀏覽器 AI 設定仍有效，然後按「初始化／檢查劇情 Runtime」重試。';
    alert('副本已啟動，但劇情 Runtime 初始化失敗：'+(error?.message||String(error))+'。副本不會自動重置；請在 AI GM 區重試初始化。');
    runtimeReady=false;
+   void loadInstanceLobby().catch(refreshError=>console.error('[INFINITE REALM] instance lobby refresh after runtime initialization failure failed',refreshError));
   }
  }
  if(runtimeReady)window.location.href=instanceGameHref(instance);
@@ -4644,7 +4652,7 @@ window.irAICombat={
 Object.assign(window,{
  addFlowTestPlayer,applyToFlowTestInstance,applyToInstance,cancelInstanceGmNoteEdit,deleteInstance,editInstanceGmNote,executeInstanceSettlement,leaveInstance,loadContributionRoster,loadEconomyPage,
  loadInstanceCheckCharacters,loadInstanceDiceHistory,loadSettlementInstances,resolveInstanceAttributeCheck,
- blockInstanceMember,removeInstanceMember,reviewInstanceMember,rollInstanceDice,saveContributionScores,saveInstanceGmNote,selectInstanceRoomCharacter,startInstance,unblockInstanceMember,
+ blockInstanceMember,findInstanceStartStatus,removeInstanceMember,reviewInstanceMember,rollInstanceDice,saveContributionScores,saveInstanceGmNote,selectInstanceRoomCharacter,startInstance,unblockInstanceMember,
  updateInstanceCheckOptions,updateInstanceDiceModeAvailability
 });
 try{
