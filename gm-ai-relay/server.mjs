@@ -63,13 +63,18 @@ function loadConfig(env = process.env) {
   const maxRequests = Number(env.IR_RELAY_MAX_REQUESTS_PER_MINUTE || 20);
   const maxConcurrent = Number(env.IR_RELAY_MAX_CONCURRENT || 1);
   const timeoutMs = Number(env.IR_RELAY_TIMEOUT_MS || 90000);
+  const aiWorkerMode = env.IR_AI_WORKER_MODE || "disabled";
+  const workerWaitMs = Number(env.IR_AI_WORKER_WAIT_MS || Math.min(80000, timeoutMs - 5000));
   if (!Number.isInteger(port) || port < 1 || port > 65535 ||
-      ![maxRequests, maxConcurrent, timeoutMs].every(Number.isInteger) ||
-      maxRequests < 1 || maxConcurrent !== 1 || timeoutMs < 1000) {
-    throw new Error("Invalid relay limits; shared conversation requires IR_RELAY_MAX_CONCURRENT=1");
+      ![maxRequests, maxConcurrent, timeoutMs, workerWaitMs].every(Number.isInteger) ||
+      maxRequests < 1 || maxConcurrent !== 1 || timeoutMs < 1000 ||
+      !["disabled", "required"].includes(aiWorkerMode) ||
+      (aiWorkerMode === "required" && (!serviceRoleKey || workerWaitMs < 1000 || workerWaitMs >= timeoutMs))) {
+    throw new Error("Invalid relay limits or AI Worker configuration; worker mode requires a server-side Supabase secret and a wait time shorter than the Relay timeout.");
   }
   return {
     instanceId, model, supabaseUrl: supabase.origin, supabaseKey, serviceRoleKey, requireStoryContext,
+    aiWorkerMode, workerWaitMs,
     modelUrl: new URL("chat/completions", parsed.href.endsWith("/") ? parsed : new URL(parsed.href + "/")).href,
     origins, port, maxRequests, maxConcurrent, timeoutMs,
     authTimeoutMs: 10000, maxBodyBytes: 65536, maxResponseBytes: 1048576,
@@ -240,6 +245,62 @@ function resolveRequestModel(config, provider, apiKey) {
     model: provider.model.trim(),
     headers: { authorization: "Bearer " + apiKey },
   };
+}
+
+async function runAiWorkerJob(config, identity, messages, requestId, contextScope) {
+  if (!config.serviceRoleKey) {
+    throw Object.assign(new Error("AI Worker mode requires a server-side Supabase secret"), { status: 503 });
+  }
+  const idempotencyKey = "relay-" + requestId;
+  const queued = await serviceSupabaseRequest(config, "rpc/ai_worker_enqueue_job", {
+    method: "POST",
+    body: {
+      p_instance_id: config.instanceId,
+      // This identity was verified from Supabase Auth and the Relay session RPC.
+      p_created_by: identity.userId,
+      p_job_type: "narration",
+      p_role: "primary_narrator",
+      p_context_scope: contextScope,
+      p_payload: { task: { messages } },
+      p_idempotency_key: idempotencyKey,
+    },
+  });
+  const jobId = queued?.job_id;
+  if (typeof jobId !== "string") {
+    throw Object.assign(new Error("AI Worker coordinator did not return a job ID"), { status: 503 });
+  }
+  const deadline = Date.now() + config.workerWaitMs;
+  let lastStatus = queued.job_status || queued.status || "queued";
+  while (Date.now() < deadline) {
+    const result = await serviceSupabaseRequest(config, "rpc/ai_worker_get_job_result", {
+      method: "POST",
+      body: {
+        p_instance_id: config.instanceId,
+        p_job_id: jobId,
+        p_created_by: identity.userId,
+      },
+    });
+    lastStatus = result?.status || lastStatus;
+    if (lastStatus === "completed") {
+      const output = result.output;
+      if (!output || typeof output !== "object" || Array.isArray(output) ||
+          typeof output.content !== "string" || !output.content.trim() ||
+          output.content.length > config.maxResponseBytes) {
+        throw Object.assign(new Error("AI Worker returned an invalid result envelope"), { status: 502 });
+      }
+      return { jobId, output };
+    }
+    if (["failed", "cancelled", "rejected"].includes(lastStatus)) {
+      throw Object.assign(new Error("AI Worker job did not complete (" + lastStatus + ")"), {
+        status: 503, workerJobId: jobId, workerStatus: lastStatus,
+      });
+    }
+    await new Promise((resolve) => setTimeout(resolve, Math.min(1500, Math.max(100, deadline - Date.now()))));
+  }
+  // Fail closed: never switch to another participant's provider or quota.
+  throw Object.assign(new Error("No eligible AI Worker completed this request before the wait limit"), {
+    status: 503, workerJobId: jobId, workerStatus: lastStatus,
+  });
 }
 
 async function getAiStoryPreviewContext(config, identity) {
@@ -957,7 +1018,9 @@ export function createRelayServer(config) {
       }
       const contextResult = await getCurrentCombatContext(config, accessJwt, identity);
       const storyResult = await getAiStoryContext(config, identity);
-      const modelTarget = resolveRequestModel(config, input.provider, req.headers["x-ir-model-api-key"]);
+      const modelTarget = config.aiWorkerMode === "required"
+        ? null
+        : resolveRequestModel(config, input.provider, req.headers["x-ir-model-api-key"]);
       if (config.requireStoryContext && storyResult.status !== "story_context_loaded") {
         return json(res, 409, {
           error: "Developer test story context is unavailable; do not continue this scenario.",
@@ -981,25 +1044,42 @@ export function createRelayServer(config) {
         ? storyEventsToMessages(storyResult.events)
         : sharedHistory.slice(1);
       const messages = [systemMessage, storyContextMessage, contextMessage, ...durableHistory, userMessage];
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
-      let upstream;
-      let text;
-      try {
-        upstream = await fetch(modelTarget.modelUrl, {
-          method: "POST",
-          headers: { "content-type": "application/json", ...modelTarget.headers },
-          body: JSON.stringify({ model: modelTarget.model, messages, stream: false, response_format: { type: "json_object" } }),
-          signal: controller.signal,
-        });
-        text = await readLimited(upstream, config.maxResponseBytes);
-      } finally { clearTimeout(timeout); }
-      if (!upstream.ok) return json(res, 502, { error: "Local model request failed", upstream_status: upstream.status }, cors);
       let payload;
-      try { payload = JSON.parse(text); } catch { return json(res, 502, { error: "Local model returned invalid JSON" }, cors); }
-      const answer = payload?.choices?.[0]?.message?.content;
-      if (typeof answer !== "string" || !answer.trim()) {
-        return json(res, 502, { error: "Local model response format is unsupported" }, cors);
+      let answer;
+      let workerJobId = null;
+      if (config.aiWorkerMode === "required") {
+        const requestId = input.request_id || crypto.randomUUID();
+        const contextScope = identity.memberRole === "gm" && storyResult.status === "story_context_loaded"
+          ? "gm_private"
+          : "player_safe";
+        const workerResult = await runAiWorkerJob(config, identity, messages, requestId, contextScope);
+        workerJobId = workerResult.jobId;
+        answer = workerResult.output.content.trim();
+        payload = {
+          model: workerResult.output.model || "distributed-ai-worker",
+          choices: [{ message: { role: "assistant", content: answer } }],
+          usage: workerResult.output.usage || null,
+        };
+      } else {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
+        let upstream;
+        let text;
+        try {
+          upstream = await fetch(modelTarget.modelUrl, {
+            method: "POST",
+            headers: { "content-type": "application/json", ...modelTarget.headers },
+            body: JSON.stringify({ model: modelTarget.model, messages, stream: false, response_format: { type: "json_object" } }),
+            signal: controller.signal,
+          });
+          text = await readLimited(upstream, config.maxResponseBytes);
+        } finally { clearTimeout(timeout); }
+        if (!upstream.ok) return json(res, 502, { error: "Local model request failed", upstream_status: upstream.status }, cors);
+        try { payload = JSON.parse(text); } catch { return json(res, 502, { error: "Local model returned invalid JSON" }, cors); }
+        answer = payload?.choices?.[0]?.message?.content;
+        if (typeof answer !== "string" || !answer.trim()) {
+          return json(res, 502, { error: "Local model response format is unsupported" }, cors);
+        }
       }
       const plan = parseAndValidateActionPlan(answer.trim(), contextResult.context, contextResult.status, identity, storyResult.context);
       let storyProposal = null;
@@ -1028,6 +1108,7 @@ export function createRelayServer(config) {
         ir_encounter_id: contextResult.context?.encounter?.id || null,
         ir_actor_character_id: contextResult.context?.actor?.id || null,
         ir_context_status: contextResult.status,
+        ir_ai_worker_job_id: workerJobId,
       }, cors);
     } catch (error) {
       const status = error?.status || (error?.name === "AbortError" ? 504 : 502);
@@ -1046,7 +1127,14 @@ export function createRelayServer(config) {
                   : status === 400 || status === 413
                     ? error.message
                     : "Relay could not complete the game action request";
-      return json(res, status, { error: message }, cors);
+      return json(res, status, {
+        error: message,
+        ...(error?.workerJobId ? { ai_worker_job_id: error.workerJobId } : {}),
+        ...(error?.workerStatus ? { ai_worker_status: error.workerStatus } : {}),
+        ...(config.aiWorkerMode === "required" && status === 503
+          ? { ai_worker_action: "paused_no_quota_fallback" }
+          : {}),
+      }, cors);
     } finally { active--; }
   });
   return server;
