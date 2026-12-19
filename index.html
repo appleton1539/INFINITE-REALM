@@ -844,6 +844,23 @@ document.addEventListener('click',async e=>{
  const backInstanceLobbyButton=t?.closest?.('.back-instance-lobby-btn');
  if(backInstanceLobbyButton)showPage('instances');
  if(t?.classList?.contains('apply-instance-btn'))window.applyToInstance?.(t.dataset.instanceId);
+ const flowTestJoinButton=t?.closest?.('.apply-flow-test-instance-btn');
+ if(flowTestJoinButton){
+  e.preventDefault();
+  if(flowTestJoinButton.disabled)return;
+  const instanceId=flowTestJoinButton.dataset.instanceId;
+  flowTestJoinButton.disabled=true;
+  flowTestJoinButton.textContent='報名中…';
+  try{
+   const result=await window.applyToFlowTestInstance?.(instanceId);
+   if(!result)throw new Error('測試副本報名功能尚未載入，請重新整理後再試。');
+   await window.loadInstanceLobby?.();
+  }catch(error){
+   alert('報名失敗：'+(error?.message||String(error)));
+  }finally{
+   if(flowTestJoinButton.isConnected)flowTestJoinButton.disabled=false;
+  }
+ }
  if(t?.classList?.contains('review-instance-btn'))window.reviewInstanceMember?.(t.dataset.memberId,t.dataset.decision);
  const roomMemberButton=t?.closest?.('.instance-room-member-name');
  if(roomMemberButton)window.selectInstanceRoomCharacter?.(roomMemberButton.dataset.instanceId,roomMemberButton.dataset.memberId);
@@ -1880,18 +1897,31 @@ async function loadInstanceLobby(){
   const hasReservedMembership=isReservedInstanceMembership(membership);
   const blockedByOtherRoom=Boolean(reservedRoom&&reservedRoom.id!==i.id);
   const status=i.status==='recruiting'?'招募中（'+(i.visibility==='public'?'公開':'私人')+'副本）':'進行中（'+(i.visibility==='public'?'公開':'私人')+'副本）';
-  const apply=Boolean(canApply&&!isManager&&!blockedByOtherRoom&&i.visibility==='public'&&i.status==='recruiting'&&!membership&&irMyCharacters.length);
+  const isFlowTest=i.is_flow_test===true&&i.test_mode!==true;
+  const apply=Boolean(canApply&&!isManager&&!blockedByOtherRoom&&i.visibility==='public'&&i.status==='recruiting'&&!membership&&(irMyCharacters.length||isFlowTest));
   const showJoinAction=!isManager&&!membership&&i.visibility==='public'&&i.status==='recruiting';
-  const applyMarkup=showJoinAction
-   ?apply?'<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">報名加入此副本</button></div>'
-    :'<div class="field" style="margin-top:10px"><button type="button" disabled>加入此副本</button><p class="muted">'+(blockedByOtherRoom?'你已有房間「'+safe(reservedRoom.title)+'」，退出或結束目前房間後才能加入其他副本。':!canApply?'管理員帳號不可申請玩家席位。':'請先建立已核准的正式角色，才能報名加入。')+'</p></div>'
-   :membership?'<p class="muted">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>':
-   blockedByOtherRoom?'<p class="muted">你目前已有副本房間「'+safe(reservedRoom.title)+'」，退出或結束該房間後才能加入其他副本。</p>':
-   isManager?'<p class="muted">你負責管理此副本。</p>':
-   i.status==='active'?'<p class="muted">副本已開始，不再接受報名。</p>':
-   !canApply?'<p class="muted">觀察員不可申請玩家席位。</p>':
-   i.visibility==='private'?'<p class="muted">此為私人副本，請由 GM 授權你進入。</p>':
-   !irMyCharacters.length?'<p class="muted">你尚無已核准角色，請先建立正式角色。</p>':'';
+  let applyMarkup='';
+  if(showJoinAction&&apply&&!irMyCharacters.length&&isFlowTest){
+   applyMarkup='<div class="field" style="margin-top:10px"><button type="button" class="apply-flow-test-instance-btn" data-instance-id="'+safe(i.id)+'">使用臨時測試角色報名</button><p class="muted">不需正式角色；此角色僅供這個流程測試副本使用，報名後仍需 GM 審核。</p></div>';
+  }else if(showJoinAction&&apply){
+   applyMarkup='<div class="field" style="margin-top:10px"><label>選擇報名角色</label><select class="instance-character-choice" data-instance-id="'+safe(i.id)+'">'+irMyCharacters.map(c=>'<option value="'+safe(c.id)+'">'+safe(c.character_data?.name||c.character_data?.character_name||'未命名角色')+'</option>').join('')+'</select><button type="button" class="apply-instance-btn" data-instance-id="'+safe(i.id)+'">報名加入此副本</button></div>';
+  }else if(showJoinAction){
+   applyMarkup='<div class="field" style="margin-top:10px"><button type="button" disabled>加入此副本</button><p class="muted">'+(blockedByOtherRoom?'你已有房間「'+safe(reservedRoom.title)+'」，退出或結束目前房間後才能加入其他副本。':!canApply?'管理員帳號不可申請玩家席位。':!irMyCharacters.length&&!isFlowTest?'請先建立已核准的正式角色，才能報名加入。':'目前無法報名加入。')+'</p></div>';
+  }else if(membership){
+   applyMarkup='<p class="muted">你的報名狀態：'+({pending:'等待 GM 審核',approved:'已核准',rejected:'未通過',left:'已退出',removed:'已移出'})[membership.status]+'</p>';
+  }else if(blockedByOtherRoom){
+   applyMarkup='<p class="muted">你目前已有副本房間「'+safe(reservedRoom.title)+'」，退出或結束該房間後才能加入其他副本。</p>';
+  }else if(isManager){
+   applyMarkup='<p class="muted">你負責管理此副本。</p>';
+  }else if(i.status==='active'){
+   applyMarkup='<p class="muted">副本已開始，不再接受報名。</p>';
+  }else if(!canApply){
+   applyMarkup='<p class="muted">觀察員不可申請玩家席位。</p>';
+  }else if(i.visibility==='private'){
+   applyMarkup='<p class="muted">此為私人副本，請由 GM 授權你進入。</p>';
+  }else if(!irMyCharacters.length&&!isFlowTest){
+   applyMarkup='<p class="muted">你尚無已核准角色，請先建立正式角色。</p>';
+  }
   const creatorName=creatorNames.get(i.gm_id)||(creatorNamesError?'名稱載入失敗':'帳號 '+String(i.gm_id||'').slice(0,8));
   const noteText=gmNotesError?'GM 備註載入失敗：'+gmNotesError:(irLobbyGmNotes.get(i.id)||'GM 尚未新增備註。');
   const players=instanceRosters.get(i.id)||[];
@@ -2585,6 +2615,12 @@ async function applyToInstance(instanceId){
  const {error}=await db.from('instance_members').insert({instance_id:instanceId,user_id:currentUser.id,character_id:characterId,member_role:'player',status:'pending'});
  if(error){alert('報名失敗：'+error.message);return;}
  await loadInstanceLobby();
+}
+async function applyToFlowTestInstance(instanceId){
+ if(!currentUser||currentRole==='super_admin')throw new Error('目前帳號不可申請玩家席位。');
+ const {data,error}=await db.rpc('apply_to_flow_test_instance',{p_instance_id:instanceId});
+ if(error)throw error;
+ return data;
 }
 async function reviewInstanceMember(memberId,decision){
  const {error}=await db.rpc('review_instance_member',{p_member_id:memberId,p_decision:decision});
@@ -4570,7 +4606,7 @@ window.irAICombat={
  createRequestId(){return crypto.randomUUID();}
 };
 Object.assign(window,{
- addFlowTestPlayer,applyToInstance,cancelInstanceGmNoteEdit,deleteInstance,editInstanceGmNote,executeInstanceSettlement,leaveInstance,loadContributionRoster,loadEconomyPage,
+ addFlowTestPlayer,applyToFlowTestInstance,applyToInstance,cancelInstanceGmNoteEdit,deleteInstance,editInstanceGmNote,executeInstanceSettlement,leaveInstance,loadContributionRoster,loadEconomyPage,
  loadInstanceCheckCharacters,loadInstanceDiceHistory,loadSettlementInstances,resolveInstanceAttributeCheck,
  removeInstanceMember,reviewInstanceMember,rollInstanceDice,saveContributionScores,saveInstanceGmNote,selectInstanceRoomCharacter,startInstance,
  updateInstanceCheckOptions,updateInstanceDiceModeAvailability
