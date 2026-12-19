@@ -153,3 +153,12 @@ Added `supabase/config.toml` with JWT verification disabled for this function be
 Added `ai-worker/pair.mjs` and updated the Worker environment template. After the website issues an instance-scoped pairing code, the user can run the pairing script to exchange it and save the Worker ID/token locally in the ignored `ai-worker/.env`. The script clears the one-time pairing code and does not print the full Worker credential. Provider API keys remain local.
 
 **Deployment status:** source is committed to PR #20 only. The Edge Function has not been deployed to Supabase, and no real HTTP pairing/Worker E2E has been run. The example coordinator URL will return unavailable until the function is deployed. The website UI for issuing pairing codes and GM grants is also pending.
+
+
+## 14. Revocation and instance Worker controls (2026-12-19)
+
+Revoking a per-instance grant or globally revoking a Worker now releases its active leases immediately. Jobs with retry budget are returned to the queue; exhausted jobs fail. Lease renewal, completion and failure re-check the current Worker grant, role, instance state, membership and private-context scope, so a stale lease cannot be used after revocation.
+
+The play workspace now includes participant-owned one-time pairing-code creation and an exact-instance-GM Worker roster. The GM can choose allowed roles, separately toggle GM-private context, save a grant, and revoke a grant. The UI calls the restricted RPCs; it does not read private Worker tables directly.
+
+The coordinator Edge Function source, local pairing command and play-page controls are committed in PR #20. They are not deployed to the Supabase project or formal website. The Edge Function deployment and browser/network E2E remain pending.
