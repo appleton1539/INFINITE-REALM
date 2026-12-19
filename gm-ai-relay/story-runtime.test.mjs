@@ -338,7 +338,7 @@ test("pre-start script preflight sends private context to the selected model but
         model: "gpt-test",
       },
     }, { "x-ir-model-api-key": "sk-test-preflight" });
-    assert.equal(result.status, 200);
+    assert.equal(result.status, 200, JSON.stringify(result.body));
     assert.equal(result.body.script_context_loaded, true);
     assert.equal(result.body.model_preflight, "passed");
     assert.deepEqual(result.body.scenario.scene_keys, ["S0", "S1", "S2"]);
