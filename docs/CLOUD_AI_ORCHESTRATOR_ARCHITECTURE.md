@@ -120,3 +120,15 @@ The immediate goal is a playable test instance, not the full multi-AI marketplac
 - The website validates and records the result through existing database pathways.
 - The existing test instance is not started automatically.
 - Additional player-owned API keys and local models are added after this one-browser flow passes.
+
+## 10. Migration progress (2026-12-19)
+
+- [x] Isolated branch `feat/browser-direct-ai` created; production branch and GitHub Pages deployment remain untouched.
+- [x] Replaced the active-play page's Relay URL/token form with browser-direct Ollama / LM Studio / OpenAI-compatible settings.
+- [x] Added migration files for authenticated story exchange persistence and GM-only browser RPCs (preview context, Runtime start, state save, finish, and story proposal creation).
+- [ ] The main lobby (`index.html`) still contains legacy Relay setup, credential management, and start-preflight call sites. These must be migrated before the old Relay runtime can be deleted safely.
+- [ ] Remove obsolete Relay / outbound Worker source folders, Edge Functions, workflow, and setup documentation after all remaining call sites are replaced.
+- [ ] Apply the new database migrations only after SQL review and explicit deployment approval; they have not been applied to the live Supabase project.
+- [ ] Run authenticated browser tests for the GM and player views, local Ollama CORS, direct cloud provider CORS, shared story persistence, combat action RPCs, and private-context isolation.
+
+Do not use the old Relay quickstart or attempt to start a test instance from the public production site during this migration. The public site remains unchanged.
