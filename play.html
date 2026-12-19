@@ -851,7 +851,9 @@ async function refreshAll(){
  try{
   if(instance.status==='active')await loadStory();
   else{$('sceneRevision').textContent='測試預覽｜Runtime 尚未啟動';$('currentScene').innerHTML='<p class="muted">此測試副本尚在招募階段。正式開始並初始化劇情 Runtime 後，這裡才會顯示場景內容。</p>';renderEvents([]);}
-  await Promise.all([loadMembers(),loadWorldState(),loadCombat(),refreshCheckPanels()]);renderCharacter();
+  await Promise.all([loadMembers(),loadWorldState(),loadCombat(),refreshCheckPanels()]);
+  if(instance?.gm_id===user?.id)await loadGmWorkerRoster();
+  renderCharacter();
  }finally{refreshBusy=false;}
 }
 
