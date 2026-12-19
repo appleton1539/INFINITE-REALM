@@ -14,6 +14,7 @@ on:
       - feat/active-instance-play-workspace
     paths:
       - "ai-worker/**"
+      - "gm-ai-relay/**"
       - "supabase/functions/ai-worker/**"
       - "supabase/migrations/*ai_worker*"
       - "supabase/config.toml"
