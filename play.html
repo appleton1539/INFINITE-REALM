@@ -173,7 +173,7 @@ function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'�
 function eventText(e){const p=e.payload||{};if(e.event_type==='script_trigger')return '【劇本事件】'+(p.title||p.trigger_name||'事件觸發')+'：'+(p.description||'');return p.message||p.user_message||p.ai_response||p.narration||p.text||p.content||p.summary||JSON.stringify(p);}
 function show(id){$(id)?.classList.remove('hidden')}
 function hide(id){$(id)?.classList.add('hidden')}
-function fail(message){setText('pageStatus',message);$('pageStatus').className='error';}
+function fail(message){const status=$('pageStatus');if(status){status.textContent='載入／操作失敗：'+message;status.className='error';status.style.cssText='display:block;position:sticky;top:58px;z-index:20;padding:12px 16px;margin:12px auto;max-width:1400px;border:1px solid #a65b70;border-radius:10px;background:#351b29;color:#ffdce2;';}if(!instance){show('picker');hide('game');}}
 async function init(){
  const {data:{session},error}=await db.auth.getSession();
  if(error)throw error;
@@ -1096,8 +1096,8 @@ async function executeAiActions(){
 $('playerAction').addEventListener('input',()=>{if(aiRequestId&&$('playerAction').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
 function updateLocalAiGuide(){
  // 兩種本機服務的教學都保持可見，避免使用者切換服務後找不到另一種教學。
- $('ollamaGuide').classList.remove('hidden');
- $('lmstudioGuide').classList.remove('hidden');
+ $('ollamaGuide')?.classList.remove('hidden');
+ $('lmstudioGuideDetails')?.classList.remove('hidden');
 }
 $('aiProvider').addEventListener('change',()=>{
  // Selecting a provider must never insert another person's endpoint, model, or credentials.
