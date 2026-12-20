@@ -38,7 +38,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 <section id="picker" class="panel hidden"><div class="eyebrow">ACTIVE OPERATIONS</div><h1>進行中的副本</h1><p class="muted">只列出你已核准加入、由你主持，或你有權觀察的進行中副本。</p><div id="instanceChoices">正在讀取…</div></section>
 <section id="game" class="hidden">
  <div class="panel hero"><div class="row"><div><div class="eyebrow">INFINITE REALM · INSTANCE SESSION</div><h1 id="instanceTitle">載入副本中…</h1><p id="instanceDescription" class="muted"></p></div><div><span id="instanceStatus" class="tag live">進行中</span> <span id="instanceMode" class="tag">一般副本</span></div></div><div class="row"><small id="instanceMeta" class="muted"></small><button id="refreshAll" class="secondary">重新整理</button></div></div>
- <section class="panel hidden" id="testCharacterPicker" style="margin-top:15px"><div class="row"><h2>開發者測試角色｜四選一</h2><span class="tag test">臨時角色</span></div><p class="muted">選擇本次測試要使用的角色。角色只綁定此測試副本，不會覆蓋你的正式角色；可在測試期間更換。</p><div id="testCharacterChoices" class="fields"><p class="muted">正在載入四位測試角色…</p></div><p id="testCharacterStatus" class="muted" role="status" aria-live="polite"></p></section>
+ <section class="panel hidden" id="testCharacterPicker" style="margin-top:15px"><div class="row"><h2>開發者測試角色｜四選一</h2><span class="tag test">臨時角色</span></div><p class="muted">選擇本次測試要使用的角色。角色只綁定此測試副本，不會覆蓋你的正式角色；可在測試期間更換。測試副本不允許使用帳號內的正式角色。</p><p><a href="#aiProvider">先設定本地 AI？前往 Ollama／LM Studio 連線教學 ↓</a></p><div id="testCharacterChoices" class="fields"><p class="muted">正在載入四位測試角色…</p></div><p id="testCharacterStatus" class="muted" role="status" aria-live="polite"></p></section>
  <div class="layout" style="margin-top:15px">
   <div class="stack">
 
@@ -74,7 +74,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
      <div class="composer-title"><span class="composer-dot"></span><b>你的角色行動</b></div>
      <textarea id="playerAction" maxlength="4000" placeholder="直接以角色身分描述行動、神情、觀察、內心想法，或對眼前的人說話。世界會依照你的行動作出回應……"></textarea>
      <div class="actions"><button id="submitAction">送出行動</button><button id="askAi" class="secondary">請 AI GM 回應</button><span id="actionStatus" class="muted" aria-live="polite"></span><span id="aiStatus" class="muted" aria-live="polite"></span></div>
-     <details class="chat-settings"><summary>AI 連線設定</summary><div class="fold-content"><p class="muted">由目前瀏覽器直接連接你自己的 AI。API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="模型 ID"></div><div class="field"><label for="aiApiKey">API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。不要公開 Ollama 的 11434 埠，也不要輸入 Supabase Secret Key。</p>
+     <details class="chat-settings"><summary>AI 連線設定</summary><div class="fold-content"><p class="muted">由目前瀏覽器直接連接你自己的 AI。API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field" id="aiProvider"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="模型 ID"></div><div class="field"><label for="aiApiKey">API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。不要公開 Ollama 的 11434 埠，也不要輸入 Supabase Secret Key。</p>
 <div class="notice" style="margin-top:12px"><b>本機 AI 連線教學</b><p class="muted" style="margin:6px 0 10px">模型在你自己的電腦執行；副本頁面只透過瀏覽器連到本機服務。請先完成下方對應服務的設定，再填寫上方欄位。</p>
 <section id="ollamaGuide"><h3 style="margin:12px 0 6px">A. Ollama（建議使用）</h3>
 <ol><li>先安裝並啟動 <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama for Windows</a>。如果右下角系統匣已有 Ollama 圖示，通常代表服務已啟動。</li>
@@ -83,7 +83,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 <li>確認本機服務有回應：<pre>Invoke-RestMethod http://127.0.0.1:11434/api/tags</pre>若回傳模型清單，代表 Ollama 服務可連線。若顯示連線失敗，先確認 Ollama 已啟動。</li>
 <li>回到上方欄位填入：<ul><li>AI 類型：<b>Ollama 本機模型</b></li><li>API Base URL：<code>http://127.0.0.1:11434/v1</code></li><li>模型 ID：以 <code>ollama list</code> 顯示的名稱為準；上述範例為 <code>hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M</code></li><li>API Key：留空</li></ul></li></ol>
 <p class="muted">Ollama 官方說明：<a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">CORS／OLLAMA_ORIGINS</a> · <a href="https://docs.ollama.com/openai" target="_blank" rel="noopener">OpenAI 相容 API</a></p></section>
-<section id="lmstudioGuide"><h3 style="margin:12px 0 6px">B. LM Studio</h3>
+<section id="lmstudioGuideDetails"><h3 style="margin:12px 0 6px">B. LM Studio</h3>
 <ol><li>安裝並開啟 <a href="https://lmstudio.ai/" target="_blank" rel="noopener">LM Studio</a>，下載模型並載入至目前工作階段。</li><li>進入 Developer／Local Server 頁面，啟動本機 API Server，確認服務監聽在 1234 埠；如有 CORS 選項，請啟用並允許本網站來源。</li><li>上方欄位填入：AI 類型選 <b>LM Studio 本機模型</b>；API Base URL 填 <code>http://127.0.0.1:1234/v1</code>；模型 ID 使用 LM Studio Server 顯示的識別名稱；API Key 留空。</li></ol>
 <p class="muted">若 LM Studio 使用不同連接埠，請以其 Server 頁面顯示的位址為準。</p></section>
 <div class="muted" style="font-size:.86rem">常見問題：<br>• <b>Failed to fetch／CORS</b>：檢查服務是否啟動、網站來源是否加入允許清單，並在修改設定後重新啟動服務。<br>• <b>模型不存在</b>：執行 <code>ollama list</code>，將顯示的模型名稱完整貼入模型 ID。<br>• <b>連線被拒絕</b>：確認 Base URL、連接埠與本機服務狀態。<br>• 本機 AI 只在你這台電腦可用；其他團員若要使用，也必須在自己的電腦安裝並啟動 AI 服務。</div></div></div></details>
@@ -213,26 +213,34 @@ async function openInstance(id){
  const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,started_at,scenario_entry_id').eq('id',id).single();
  if(error)throw error;
  isGm=!!i&&(i.gm_id===user.id||['admin','super_admin'].includes(role));
- const testPreview=!!i&&i.test_mode&&i.status==='recruiting'&&isGm;
- if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本的 GM／管理員可在招募階段預覽地圖。');
- instance=i;scenarioMapData=null;if(isGm)await loadScenarioMap();else setText('scenarioMapNote','玩家端不載入完整劇本地圖；地形與地點只會由伺服器回傳已探索或已發現的資訊。');await subscribeLiveUpdates();
+ const testMode=i?.test_mode===true;
+ const testPreview=!!i&&testMode&&i.status==='recruiting'&&i.gm_id===user.id;
+ if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本 GM 可在招募階段預覽。');
+ instance=i;scenarioMapData=null;
+ if(isGm)await loadScenarioMap();else setText('scenarioMapNote','玩家端不載入完整劇本地圖；地形與地點只會由伺服器回傳已探索或已發現的資訊。');
+ await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
- if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
+ if(testMode&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)||i.gm_id!==user.id))throw new Error('測試副本必須由本場 GM 以玩家席位進入；請確認 GM 玩家席位已建立並核准。');
+ if(!testMode&&!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
  setText('instanceTitle',i.title);setText('instanceDescription',i.description||'此副本尚未提供簡介。');
- setText('instanceMode',i.test_mode?'開發者測試副本':'一般副本');$('instanceMode')?.classList.toggle('test',!!i.test_mode);
- setText('instanceStatus',statusText(i.status)+(testPreview?'｜測試預覽':''));setText('instanceMeta','副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(testPreview?'GM 測試預覽（尚未開始，遊戲時間不會推進）':isGm?'GM／管理觀察視角':'玩家視角'));
+ setText('instanceMode',testMode?'開發者測試副本':'一般副本');$('instanceMode')?.classList.toggle('test',testMode);
+ setText('instanceStatus',statusText(i.status)+(testPreview?'｜測試預覽':''));setText('instanceMeta','副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(testPreview?'GM 測試預覽（尚未開始，遊戲時間不會推進）':testMode?'四位試用角色模式':isGm?'GM／管理觀察視角':'玩家視角'));
+ character=null;
  if(membership?.character_id){
-  const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character').eq('id',membership.character_id).maybeSingle();
-  if(charError)throw charError;character=c;
- }else character=null;
- show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);$('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');
- $('gmPanel')?.classList.toggle('hidden',!isGm);$('testEndingPanel')?.classList.toggle('hidden',!isGm||!instance.test_mode||instance.status!=='active');
+  const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id').eq('id',membership.character_id).maybeSingle();
+  if(charError)throw charError;
+  if(!testMode||(c?.is_test_character===true&&c?.test_instance_id===i.id))character=c;
+ }
+ show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);
+ $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved'||(testMode&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)));
+ $('gmPanel')?.classList.toggle('hidden',!isGm);$('testEndingPanel')?.classList.toggle('hidden',!isGm||!testMode||instance.status!=='active');
  await refreshAll();
+ if(testMode)await renderTestCharacterPicker();
 }
 async function renderTestCharacterPicker(){
  const panel=$('testCharacterPicker'),target=$('testCharacterChoices'),status=$('testCharacterStatus');
- if(!instance?.test_mode||!isGm||!membership||membership.member_role!=='player'){hide('testCharacterPicker');return;}
+ if(!instance?.test_mode||instance.gm_id!==user.id||!membership||membership.member_role!=='player'){hide('testCharacterPicker');return;}
  show('testCharacterPicker');target.innerHTML='<p class="muted">正在讀取測試角色…</p>';
  const {data,error}=await db.from('instance_test_character_templates').select('template_key,display_name,role_title,description,test_focus,character_data').eq('scenario_entry_id',instance.scenario_entry_id).eq('is_active',true).order('display_name');
  if(error)throw error;
@@ -1041,9 +1049,9 @@ async function executeAiActions(){
 }
 $('playerAction').addEventListener('input',()=>{if(aiRequestId&&$('playerAction').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
 function updateLocalAiGuide(){
- const provider=$('aiProvider').value;
- $('ollamaGuide').classList.toggle('hidden',provider!=='ollama');
- $('lmstudioGuide').classList.toggle('hidden',provider!=='lmstudio');
+ // 兩種本機服務的教學都保持可見，避免使用者切換服務後找不到另一種教學。
+ $('ollamaGuide').classList.remove('hidden');
+ $('lmstudioGuide').classList.remove('hidden');
 }
 $('aiProvider').addEventListener('change',()=>{
  // Selecting a provider must never insert another person's endpoint, model, or credentials.
