@@ -979,7 +979,7 @@ async function askAi(){
   aiEntries.push({role:'user',content:prompt},{role:'assistant',content:narration});
   if(aiEntries.length>12)aiEntries.splice(0,aiEntries.length-12);
   let proposalStatus='';
-  if(plan.story_proposal&&instance.test_mode&&instance.gm_id===user.id){
+  if(plan.story_proposal&&instance.test_mode){
    try{
     const {data:proposalResult,error:proposalError}=await db.rpc('submit_browser_ai_story_proposal',{p_instance_id:instance.id,p_base_revision:Number(storyContext.runtime.revision),p_proposal:plan.story_proposal});
     if(proposalError)throw proposalError;
@@ -987,7 +987,7 @@ async function askAi(){
     await loadGmProposals();
    }catch(proposalError){proposalStatus='；劇情提案未建立：'+(proposalError.message||String(proposalError));}
   }
-  if(plan.check_suggestion&&instance.test_mode&&instance.gm_id===user.id){
+  if(plan.check_suggestion&&instance.test_mode){
    try{
     const suggestion=plan.check_suggestion;
     const {data:checkResult,error:checkError}=await db.rpc('submit_browser_ai_check_suggestion',{
