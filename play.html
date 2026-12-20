@@ -1099,7 +1099,7 @@ $('playerCheckList').addEventListener('click',async e=>{
 $('refreshGmProposals').addEventListener('click',async()=>{const b=$('refreshGmProposals');b.disabled=true;try{await loadGmProposals();}finally{b.disabled=false;}});
 $('finishTestInstance').addEventListener('click',async()=>{
  const b=$('finishTestInstance'),outcome=$('testEndingOutcome').value,summary=$('testEndingSummary').value.trim();
- if(!summary){setText('testEndingStatus','請填寫實際結局與判定依據，不能只選擇結果。');$('testEndingStatus').className='error';return;}
+ if(summary.length<20){setText('testEndingStatus','請至少填寫 20 字，記錄實際撤離行動、證據及判定依據。');$('testEndingStatus').className='error';return;}
  const labels={success:'成功撤離',partial_success:'部分成功',failure:'失敗',abandoned:'正式放棄'};
  if(!confirm('確定將此測試副本判定為「'+labels[outcome]+'」並結束？結束後不能繼續遊玩。'))return;
  b.disabled=true;setText('testEndingStatus','正在由資料庫驗證 GM 身分並結束副本…');
