@@ -93,7 +93,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
    </section>   <section class="panel"><h2>參與席位</h2><div id="memberList"><p class="muted">正在讀取…</p></div></section>
   </aside>
  </div>
- <section class="panel gm-console-bottom" id="gmPanel"><div class="row"><h2>GM／觀察員控制台</h2><span class="tag">管理功能</span></div><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div><h3>AI GM 檢定建議</h3><p class="muted">AI 只能建議檢定屬性與理由，不能指定 DC 或直接擲骰。由 GM 決定是否採納及難度。</p><div id="gmAiCheckSuggestions"><p class="muted">目前沒有 AI 檢定建議。</p></div><p id="gmAiCheckStatus" class="muted" aria-live="polite"></p></section><div id="mapGmControls" class="hidden">
+ <section class="panel gm-console-bottom" id="gmPanel"><div class="row"><h2>GM／觀察員控制台</h2><span class="tag">管理功能</span></div><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene hidden" id="testEndingPanel" style="margin-top:14px"><h3>測試副本結局確認</h3><p class="muted">只有此副本 GM 能執行。請先核對玩家實際完成的目標、取得的證據、NPC 狀態與撤離結果。AI 不會自動結束副本；按下確認後才會呼叫既有的零獎勵結束流程。</p><div class="fields"><div class="field"><label for="testEndingOutcome">結局判定</label><select id="testEndingOutcome"><option value="success">成功撤離</option><option value="partial_success">部分成功</option><option value="failure">失敗</option><option value="abandoned">正式放棄</option></select></div></div><div class="field"><label for="testEndingSummary">結局紀錄與判定依據（必填）</label><textarea id="testEndingSummary" maxlength="4000" rows="5" placeholder="記錄實際發生的撤離行動、星核記錄匣狀態、林澈救援狀態、其他已取得證據，以及為何符合此結局。"></textarea></div><div class="actions"><button type="button" id="finishTestInstance">確認結束測試副本</button><span id="testEndingStatus" class="muted" role="status" aria-live="polite"></span></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div><h3>AI GM 檢定建議</h3><p class="muted">AI 只能建議檢定屬性與理由，不能指定 DC 或直接擲骰。由 GM 決定是否採納及難度。</p><div id="gmAiCheckSuggestions"><p class="muted">目前沒有 AI 檢定建議。</p></div><p id="gmAiCheckStatus" class="muted" aria-live="polite"></p></section><div id="mapGmControls" class="hidden">
      <h3 style="margin-top:16px">GM 地圖與時間管理</h3>
      <p class="muted">地圖設定以本副本為單位保存。探索格以「x,y」記錄；大世界未列入 explored.world 的格子會被迷霧遮擋。跨地區設定：在 region_map.regions 中以地區代碼建立其他地區地圖；目前地區的出口地點可加上 transition:{to_region_key,x,y,travel_seconds,reason}。只有隊伍站在該出口時，GM 才能確認切換；旅行秒數必須由劇本明確設定；若出口有設定 world_x、world_y，切換時也會同步大世界位置與探索紀錄。</p>
      <div class="scene" id="regionBuilder" style="margin:12px 0">
@@ -227,7 +227,7 @@ async function openInstance(id){
   if(charError)throw charError;character=c;
  }else character=null;
  show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);$('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');
- $('gmPanel')?.classList.toggle('hidden',!isGm);
+ $('gmPanel')?.classList.toggle('hidden',!isGm);$('testEndingPanel')?.classList.toggle('hidden',!isGm||!instance.test_mode||instance.status!=='active');
  await refreshAll();
 }
 async function renderTestCharacterPicker(){
@@ -1097,6 +1097,21 @@ $('playerCheckList').addEventListener('click',async e=>{
  }catch(err){setText('actionStatus',err.message||String(err));$('actionStatus').className='error';b.disabled=false;}
 });
 $('refreshGmProposals').addEventListener('click',async()=>{const b=$('refreshGmProposals');b.disabled=true;try{await loadGmProposals();}finally{b.disabled=false;}});
+$('finishTestInstance').addEventListener('click',async()=>{
+ const b=$('finishTestInstance'),outcome=$('testEndingOutcome').value,summary=$('testEndingSummary').value.trim();
+ if(!summary){setText('testEndingStatus','請填寫實際結局與判定依據，不能只選擇結果。');$('testEndingStatus').className='error';return;}
+ const labels={success:'成功撤離',partial_success:'部分成功',failure:'失敗',abandoned:'正式放棄'};
+ if(!confirm('確定將此測試副本判定為「'+labels[outcome]+'」並結束？結束後不能繼續遊玩。'))return;
+ b.disabled=true;setText('testEndingStatus','正在由資料庫驗證 GM 身分並結束副本…');
+ try{
+  const {data,error}=await db.rpc('gm_finish_developer_test_instance',{p_instance_id:instance.id,p_outcome:outcome,p_summary:summary});
+  if(error)throw error;
+  setText('testEndingStatus','測試副本已結束；結果已保存，獎勵為零。');
+  $('testEndingStatus').className='success';
+  $('testEndingPanel').classList.add('hidden');
+  await refreshAll();
+ }catch(err){setText('testEndingStatus',err.message||String(err));$('testEndingStatus').className='error';b.disabled=false;}
+});
 $('gmProposalReview').addEventListener('click',async e=>{
  const button=e.target.closest('[data-proposal-decision]');if(!button)return;
  const card=button.closest('[data-proposal-id]');const proposal=gmProposalRows.find(p=>p.id===card?.dataset.proposalId);if(!proposal)return;
