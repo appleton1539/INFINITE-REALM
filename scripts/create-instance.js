@@ -13,6 +13,7 @@ const scenarioLoadStatus = document.getElementById("scenarioLoadStatus");
 const createStatus = document.getElementById("createInstanceStatus");
 const form = document.getElementById("createInstanceForm");
 let currentUser = null;
+let currentRole = "player";
 const publishedScripts = new Map();
 let publishedScriptsLoaded = false;
 let publishedScriptsLoadPromise = null;
@@ -34,11 +35,14 @@ async function setAuthState(user) {
   try {
     const { data, error } = await db
       .from("profiles")
-      .select("display_name")
+      .select("display_name,role")
       .eq("id", currentUser.id)
       .maybeSingle();
     if (error) throw error;
     profileName = data?.display_name || "";
+    currentRole = data?.role || "player";
+    const modeField = document.getElementById("instanceModeField");
+    if (modeField) modeField.hidden = !["admin", "super_admin"].includes(currentRole);
   } catch (error) {
     profileReadError = error.message || String(error);
   }
@@ -104,6 +108,7 @@ async function loadPublishedScripts() {
 
 function updateScenarioPreview() {
   const selection = scenarioSelect.value;
+  const instanceMode = document.getElementById("newInstanceMode")?.value || "standard";
   const script = publishedScripts.get(selection);
   if (script) {
     const summary = String(
@@ -134,6 +139,18 @@ function updateScenarioPreview() {
 }
 
 scenarioSelect.addEventListener("change", updateScenarioPreview);
+const aiProviderSelect = document.getElementById("createAiProvider");
+function updateCreateAiGuide() {
+  const provider = aiProviderSelect?.value || "ollama-local";
+  const ollama = document.getElementById("createOllamaGuide");
+  const lmstudio = document.getElementById("createLmstudioGuide");
+  const guide = document.getElementById("createAiGuide");
+  if (ollama) ollama.hidden = provider !== "ollama-local";
+  if (lmstudio) lmstudio.hidden = provider !== "lmstudio-local";
+  if (guide) guide.hidden = provider === "openai-compatible";
+}
+aiProviderSelect?.addEventListener("change", updateCreateAiGuide);
+updateCreateAiGuide();
 
 async function createInstance(event) {
   event.preventDefault();
@@ -176,6 +193,17 @@ async function createInstance(event) {
     createStatus.textContent = "請先選擇劇本。";
     return;
   }
+  if (instanceMode === "developer_test" && !["admin", "super_admin"].includes(currentRole)) {
+    createStatus.dataset.state = "error";
+    createStatus.textContent = "只有管理員可以建立開發者測試副本。";
+    return;
+  }
+  if (instanceMode === "developer_test" && (selection === "__testing__" || !selection)) {
+    createStatus.dataset.state = "error";
+    createStatus.textContent = "開發者測試副本必須選擇已發布劇本。";
+    return;
+  }
+
   if (
     selection && selection !== "__testing__" && !publishedScripts.has(selection)
   ) {
@@ -190,6 +218,22 @@ async function createInstance(event) {
 
   let instanceCreated = false;
   try {
+    if (instanceMode === "developer_test") {
+      const { data: testCreated, error: testError } = await db.rpc("create_developer_test_instance", {
+        p_title: title,
+        p_description: description,
+        p_scenario_entry_id: selection,
+        p_duration_hours: duration
+      });
+      if (testError) throw testError;
+      if (!testCreated?.instance_id) throw new Error("資料庫未回傳測試副本 ID。");
+      createStatus.dataset.state = "success";
+      createStatus.textContent = "開發者測試副本已建立並授權目前帳號。正在前往副本大廳…";
+      createButton.disabled = true;
+      window.setTimeout(() => window.location.assign("./index.html#instances"), 700);
+      return;
+    }
+
     const instance = {
       title,
       description,
