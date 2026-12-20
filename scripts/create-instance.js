@@ -230,7 +230,7 @@ async function createInstance(event) {
       createStatus.dataset.state = "success";
       createStatus.textContent = "開發者測試副本已建立並授權目前帳號。正在前往副本大廳…";
       createButton.disabled = true;
-      window.setTimeout(() => window.location.assign("./index.html#instances"), 700);
+      window.setTimeout(() => window.location.assign("./play.html?instance=" + encodeURIComponent(testCreated.instance_id) + "&title=" + encodeURIComponent(title)), 500);
       return;
     }
 
