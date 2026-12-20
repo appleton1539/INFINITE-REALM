@@ -545,7 +545,13 @@ function mapCoordKey(x,y){return Number(x)+','+Number(y);}
 function terrainGlyph(terrain){
  return ({forest:'🌲',wood:'🌲',mountain:'⛰️',hill:'▲',water:'🌊',river:'≈',lake:'🌊',road:'·',city:'🏙️',town:'🏘️',village:'⌂',desert:'♨',swamp:'♧',plain:'·',dungeon:'▣',ruins:'⌑'})[String(terrain||'').toLowerCase()]||'·';
 }
+function isMapGmView(){
+ // A developer GM who is also a player in a solo test instance should see
+ // the same fog-of-war and discovered POIs as a normal player.
+ return isGm&&!(instance?.test_mode===true&&membership?.member_role==='player');
+}
 function renderMap(){
+ const gmMapView=isMapGmView();
  const persisted=worldState?.map_state||{},hasSavedRegion=!!Number(persisted.region_map?.width),state={...scenarioMapData,...persisted,region_map:hasSavedRegion?persisted.region_map:(scenarioMapData?.region_map||persisted.region_map),world_map:!!Number(persisted.world_map?.width)?persisted.world_map:(scenarioMapData?.world_map||persisted.world_map),current_region_key:hasSavedRegion?persisted.current_region_key:(scenarioMapData?.current_region_key||persisted.current_region_key),current_position:hasSavedRegion?persisted.current_position:(scenarioMapData?.current_position||persisted.current_position),explored:persisted.explored||scenarioMapData?.explored||{}},root=$('explorationMap'),combat=activeEncounterData;
  if(combat){
   setText('mapModeTag','戰鬥中');setText('mapTitle',combat.encounter.title||'戰鬥地圖');setText('mapDescription','戰鬥期間自動切換為戰術地圖。每格代表 '+(combat.encounter.grid_cell_meters||1)+' 公尺；戰鬥遊戲時間會自動計入副本總時間。');
@@ -571,18 +577,18 @@ function renderMap(){
  }
  const cols=Math.max(1,Math.min(40,Number(map.width)||1)),rows=Math.max(1,Math.min(40,Number(map.height)||1));
  setText('mapTitle',map.title||(isWorld?'大世界地圖':'目前地區地圖'));
- setText('mapDescription',isGm?'GM 觀察視角顯示完整地圖與全部地點；玩家只會取得已探索格與已發現地點。':(isWorld?'黑色迷霧代表尚未探索的區域。已探索格、目前位置與已發現的重要地點會顯示；各地區探索紀錄彼此獨立。':'黑色迷霧代表尚未探索的格子。移動只會揭露隊伍實際抵達的格子；不預設視野半徑。金色外框標示隊伍目前位置。'));
+ setText('mapDescription',gmMapView?'GM 觀察視角顯示完整地圖與全部地點；玩家只會取得已探索格與已發現地點。':(isWorld?'黑色迷霧代表尚未探索的區域。已探索格、目前位置與已發現的重要地點會顯示；各地區探索紀錄彼此獨立。':'黑色迷霧代表尚未探索的格子。移動只會揭露隊伍實際抵達的格子；不預設視野半徑。金色外框標示隊伍目前位置。'));
  const explored=state.explored||{},regionKey=state.current_region_key||map.key||'default';
  const seen=new Set(isWorld?(explored.world||[]):((explored.regions||{})[regionKey]||[]));
  const tiles=new Map((Array.isArray(map.tiles)?map.tiles:[]).map(t=>[mapCoordKey(t.x,t.y),t]));
  const locations=Array.isArray(map.locations)?map.locations:[];
  const pos=isWorld?(map.current_position||{x:-1,y:-1}):(state.current_position||{});
  const persistedRegion=worldState?.map_state?.region_map||{};
- const canMove=!isWorld&&!combat&&instance?.status==='active'&&Number(persistedRegion.width)>0&&(isGm||(membership?.member_role==='player'&&['approved','active','joined'].includes(membership?.status)));
+ const canMove=!isWorld&&!combat&&instance?.status==='active'&&Number(persistedRegion.width)>0&&(gmMapView||(membership?.member_role==='player'&&['approved','active','joined'].includes(membership?.status)));
  let html='';
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
-  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,point=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),known=isGm||seen.has(key)||isCurrent||point?.discovered===true;
-  const loc=known&&point&&(isGm||point.discovered!==false||isCurrent)?point:null;
+  const key=mapCoordKey(x,y),tile=tiles.get(key),isCurrent=Number(pos.x)===x&&Number(pos.y)===y,point=locations.find(l=>Number(l.x)===x&&Number(l.y)===y),known=gmMapView||seen.has(key)||isCurrent||point?.discovered===true;
+  const loc=known&&point&&(gmMapView||point.discovered!==false||isCurrent)?point:null;
   const glyph=!known?'':(isCurrent?'♟':loc?(loc.symbol||'◆'):tile?terrainGlyph(tile.terrain):'·');
   const label=!known?'尚未探索':[tile?.label,tile?.terrain,loc?.name,isCurrent?'隊伍目前位置':''].filter(Boolean).join('｜');
   const blocked=tile?.passable===false||tile?.blocked===true||loc?.blocked===true;
@@ -595,19 +601,19 @@ function renderMap(){
  }
  root.style.setProperty('--cols',cols);root.innerHTML=html;
  setText('movementStatus',canMove?'點擊綠框相鄰格即可移動隊伍；移動後會同步更新所有玩家的地圖。':(isWorld?'切換回「目前地區」才能移動。':instance?.status!=='active'?'副本尚未正式開始，不能移動。':!Number(persistedRegion.width)?'請先由 GM 匯入並儲存地區地圖，才能開始探索。':'目前沒有可移動的隊伍席位。'));
- const visibleLocations=locations.filter(l=>isGm||l.discovered===true||(Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)));
+ const visibleLocations=locations.filter(l=>gmMapView||l.discovered===true||(Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)));
  const exploredCount=new Set([...seen,...(Number.isInteger(Number(pos.x))&&Number.isInteger(Number(pos.y))&&Number(pos.x)>=0&&Number(pos.y)>=0?[mapCoordKey(pos.x,pos.y)]:[])]).size,discoveredCount=locations.filter(l=>l.discovered===true).length;
- setText('mapProgress','探索進度：'+exploredCount+' / '+(cols*rows)+' 格｜已發現地點：'+discoveredCount+(isGm?' / '+locations.length:''));
+ setText('mapProgress','探索進度：'+exploredCount+' / '+(cols*rows)+' 格｜已發現地點：'+discoveredCount+(gmMapView?' / '+locations.length:''));
  $('mapLocations').innerHTML=visibleLocations.length?visibleLocations.map((l,index)=>{
   const atParty=Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y);
-  const canInvestigate=!isGm&&!isWorld&&!combat&&instance?.status==='active'&&membership?.member_role==='player'&&membership?.status==='approved'&&l.discovered===true&&atParty;
+  const canInvestigate=!gmMapView&&!isWorld&&!combat&&instance?.status==='active'&&membership?.member_role==='player'&&membership?.status==='approved'&&l.discovered===true&&atParty;
   const actions=Array.isArray(l.interactions)?l.interactions:[];
   const actionButtons=canInvestigate?actions.map((action,actionIndex)=>'<button type="button" class="secondary" data-poi-interaction="'+actionIndex+'" data-poi-x="'+Number(l.x)+'" data-poi-y="'+Number(l.y)+'">'+esc(action.label||'未命名互動')+'</button>').join(''):(canInvestigate?'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>':'');
-  return '<article class="poi-card"><div class="poi-card-title"><b>'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</b><span class="muted">'+esc(l.x)+', '+esc(l.y)+'</span></div>'+(l.description?'<p>'+esc(l.description)+'</p>':'<p class="muted">尚無公開地點描述。</p>')+(canInvestigate?(actions.length?actionButtons:'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>'):'')+(!isGm&&!isWorld&&!combat&&atParty&&l.scene_key?'<button type="button" data-enter-scene="'+esc(l.scene_key)+'" data-enter-scene-name="'+esc(l.name||'此地點')+'">進入場景／觸發事件</button>':(!isGm&&!isWorld&&!atParty?'<span class="muted">隊伍抵達此處後可互動</span>':''))+(isGm&&l.discovered!==true?'<span class="muted">玩家尚未發現</span>':'')+'</article>';
+  return '<article class="poi-card"><div class="poi-card-title"><b>'+esc(l.symbol||'◆')+' '+esc(l.name||'未命名地點')+'</b><span class="muted">'+esc(l.x)+', '+esc(l.y)+'</span></div>'+(l.description?'<p>'+esc(l.description)+'</p>':'<p class="muted">尚無公開地點描述。</p>')+(canInvestigate?(actions.length?actionButtons:'<button type="button" class="secondary" data-investigate-poi="'+index+'">調查此地點</button>'):'')+(!gmMapView&&!isWorld&&!combat&&atParty&&l.scene_key?'<button type="button" data-enter-scene="'+esc(l.scene_key)+'" data-enter-scene-name="'+esc(l.name||'此地點')+'">進入場景／觸發事件</button>':(!gmMapView&&!isWorld&&!atParty?'<span class="muted">隊伍抵達此處後可互動</span>':''))+(gmMapView&&l.discovered!==true?'<span class="muted">玩家尚未發現</span>':'')+'</article>';
  }).join(''):'<span class="muted">尚無已發現的重要地點。</span>';
  const exitLocation=!isWorld&&!combat?locations.find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.transition&&typeof l.transition==='object'):null;
  const transitionPanel=$('regionTransitionPanel');
- const canTransition=!!exitLocation&&isGm&&instance?.status==='active';
+ const canTransition=!!exitLocation&&gmMapView&&instance?.status==='active';
  transitionPanel?.classList.toggle('hidden',!canTransition);
  if(canTransition){
   const tr=exitLocation.transition;
@@ -1210,7 +1216,7 @@ $('importScenarioMap').addEventListener('click',()=>{try{importScenarioMap();}ca
 $('mapLocations').addEventListener('click',e=>{
  const sceneButton=e.target.closest('[data-enter-scene]');
  if(sceneButton){
-  if(isGm||mapMode!=='region'||activeEncounterData||instance?.status!=='active')return;
+  if(isMapGmView()||mapMode!=='region'||activeEncounterData||instance?.status!=='active')return;
   const sceneKey=sceneButton.dataset.enterScene,sceneName=sceneButton.dataset.enterSceneName||'目前地點';
   const pos=worldState?.map_state?.current_position||{};
   const map=worldState?.map_state?.region_map||{};
@@ -1225,7 +1231,7 @@ $('mapLocations').addEventListener('click',e=>{
  const interactionButton=e.target.closest('[data-poi-interaction]');
  const investigateButton=e.target.closest('[data-investigate-poi]');
  if(!interactionButton&&!investigateButton)return;
- if(isGm||mapMode!=='region'||activeEncounterData||instance?.status!=='active')return;
+ if(isMapGmView()||mapMode!=='region'||activeEncounterData||instance?.status!=='active')return;
  const map=worldState?.map_state?.region_map,locations=Array.isArray(map?.locations)?map.locations:[];
  const pos=worldState?.map_state?.current_position||{};
  let poi, prompt;
