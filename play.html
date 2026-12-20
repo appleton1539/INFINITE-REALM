@@ -221,7 +221,7 @@ async function openInstance(id){
  await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
- if(testMode&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)||i.gm_id!==user.id))throw new Error('測試副本必須由本場 GM 以玩家席位進入；請確認 GM 玩家席位已建立並核准。');
+ if(testMode&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('測試副本必須先在副本大廳選擇一位試用角色並取得核准，才能進入。');
  if(!testMode&&!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
  setText('instanceTitle',i.title);setText('instanceDescription',i.description||'此副本尚未提供簡介。');
  setText('instanceMode',testMode?'開發者測試副本':'一般副本');$('instanceMode')?.classList.toggle('test',testMode);
@@ -230,7 +230,7 @@ async function openInstance(id){
  if(membership?.character_id){
   const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id').eq('id',membership.character_id).maybeSingle();
   if(charError)throw charError;
-  if(!testMode||(c?.is_test_character===true&&c?.test_instance_id===i.id))character=c;
+  if(!testMode||(c?.is_test_character===true&&(c?.test_instance_id===i.id||(!c?.test_instance_id&&c?.source_entry_id===i.scenario_entry_id))))character=c;
  }
  show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);
  $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved'||(testMode&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)));
