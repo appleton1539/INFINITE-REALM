@@ -29,7 +29,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 .chat-composer{border:1px solid #425a7a;border-radius:13px;padding:12px;background:linear-gradient(145deg,#172944,#101b2d);box-shadow:0 -8px 24px #02061133}.composer-title{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.9rem}.composer-title .muted{margin-left:auto;font-size:.75rem}.composer-dot{width:8px;height:8px;border-radius:50%;background:#8ed6b1;box-shadow:0 0 10px #8ed6b188}.chat-composer textarea{min-height:76px;max-height:180px}.utility-fold{font-size:.9rem}#aiPanel #aiChatLog{max-height:180px;overflow:auto}
 @media(max-width:980px){.immersive-hub{position:static;max-height:none;order:-1}.chat-transcript{max-height:55vh;min-height:240px}}@media(max-width:560px){.chat-transcript{min-height:220px;padding:9px}.immersive-hub{padding:10px}}
 
-</style>
+.single-chat{gap:14px}.single-chat .chat-transcript{min-height:420px;max-height:68vh;overflow:auto;padding:16px;background:radial-gradient(ellipse at top,#17243a,#080f1d 72%);border:1px solid #354966;border-radius:14px}.chat-scene-context{padding:12px 14px;margin-bottom:14px;border-left:3px solid #8aa6c8;background:#ffffff08;border-radius:0 10px 10px 0}.chat-kind{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:6px}.scene-kind{color:#9bb9df}.chat-active-event{margin-top:8px;color:#e7c47e}.chat-checks{margin-top:16px;padding:12px;border:1px solid #785f43;border-radius:10px;background:#b58a2910}.check-kind{color:#e7c47e}.chat-ai-log{margin-top:10px}.single-chat #storyEvents{max-height:none;overflow:visible}.single-chat .chat-composer{position:sticky;bottom:0;z-index:3;background:linear-gradient(145deg,#172944,#101b2d);border-color:#526b8b}.chat-settings{margin-top:10px;border-top:1px solid #ffffff20;padding-top:8px}.chat-settings>summary{cursor:pointer;color:#a9bad1;font-size:.82rem}.chat-settings .fold-content{padding-top:10px}.single-chat .chat-composer textarea{min-height:100px}.single-chat .actions{align-items:center}@media(max-width:980px){.single-chat .chat-transcript{max-height:62vh;min-height:320px}}</style>
 </head>
 <body>
 <header><div class="head"><a class="brand" href="./index.html">INFINITE REALM</a><span class="muted">副本進行中</span><a href="./index.html">返回主網站 ↗</a></div></header>
@@ -60,20 +60,26 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
    <section class="panel"><div class="row"><h2>戰鬥與戰術地圖</h2><span class="muted">依資料庫戰鬥狀態顯示</span></div><div id="combatList"><p class="muted">正在讀取戰鬥…</p></div></section>
   </div>
   <aside class="stack">
-   <section class="panel play-hub immersive-hub" id="playHubPanel">
- <div class="row"><div><div class="eyebrow">LIVE ROLEPLAY</div><h2>冒險紀錄</h2></div><span id="eventHubStatus" class="tag live">同步中</span></div>
- <div class="immersive-context">
-  <details class="hub-fold"><summary>目前場景與目標</summary><div class="fold-content"><div id="currentScene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div><div class="scene" style="margin-top:10px"><h3>目前進行中的事件</h3><div id="activeEventSummary"><p class="muted">正在讀取目前事件…</p></div></div></div></details>
-
- </div>
- <div class="chat-transcript" aria-label="公開冒險紀錄"><div class="chat-caption">STORY LOG · 公開冒險紀錄</div><div id="storyEvents"><p class="muted">正在讀取…</p></div></div>
- <section class="chat-composer" id="actionPanel"><div class="composer-title"><span class="composer-dot"></span><b>你的行動</b><span class="muted">角色視角</span></div><textarea id="playerAction" maxlength="4000" placeholder="以角色的身分自由扮演：描述動作、神情、觀察、內心想法，或直接寫出你對眼前人物說的話。例如：我皺起眉，望向值班醫師：「你剛才說的第七號實驗，到底是怎麼回事？」"></textarea><div class="actions"><button id="submitAction">送出行動</button><span id="actionStatus" class="muted" aria-live="polite"></span></div></section>
- <details class="hub-fold utility-fold" id="aiPanel"><summary>AI GM 連線與直接提問</summary><div class="fold-content"><p class="muted">由目前瀏覽器直接連接你自己的 AI。Ollama／LM Studio 不需要 Relay；雲端 API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="請輸入自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="請輸入自己使用的模型 ID"></div><div class="field"><label for="aiApiKey">自己的 API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。不要公開 Ollama 的 11434 埠，也不要在此輸入 Supabase Secret Key。</p><div id="aiChatLog" class="scene" aria-live="polite"><p class="muted">尚無 AI GM 對話。</p></div><div class="field"><label for="aiPrompt">直接詢問 AI GM</label><textarea id="aiPrompt" maxlength="4000" placeholder="詢問場景、角色觀察或請 GM 澄清規則…"></textarea></div><div class="actions"><button id="askAi">測試連線並傳送</button><span id="aiStatus" class="muted" aria-live="polite"></span></div><div id="aiPendingActions"></div></div></details>
- <details class="hub-fold utility-fold" id="playerCheckPanel"><summary>待處理屬性檢定 <span class="fold-count">由 GM 發出</span></summary><div class="fold-content"><p class="muted">GM 指定的檢定會出現在這裡。DC 由伺服器保存，玩家不能自行修改。</p><div id="playerCheckList"><p class="muted">目前沒有檢定要求。</p></div></div></details>
-</section>
-<section class="panel"><h2>本場角色</h2><div id="characterPanel"><p class="muted">正在載入角色…</p></div></section>
+   <section class="panel play-hub immersive-hub single-chat" id="playHubPanel">
+    <div class="row"><div><div class="eyebrow">LIVE ROLEPLAY</div><h2>冒險紀錄</h2></div><span id="eventHubStatus" class="tag live">同步中</span></div>
+    <div class="chat-transcript" aria-label="冒險對話與事件紀錄">
+     <div class="chat-caption">ADVENTURE · 冒險現場</div>
+     <div class="chat-scene-context"><div class="chat-kind scene-kind">場景</div><div id="currentScene"><p class="muted">正在載入劇情資料…</p></div><div id="objectiveList"></div><div id="activeEventSummary" class="chat-active-event"></div></div>
+     <div id="storyEvents"><p class="muted">正在讀取冒險紀錄…</p></div>
+     <section class="chat-checks" id="playerCheckPanel"><div class="chat-kind check-kind">待處理檢定</div><p class="muted">GM 指定的檢定會顯示在這裡；DC 由伺服器保存。</p><div id="playerCheckList"><p class="muted">目前沒有檢定要求。</p></div></section>
+     <div id="aiChatLog" class="chat-ai-log" aria-live="polite"></div>
+    </div>
+    <section class="chat-composer" id="actionPanel">
+     <div class="composer-title"><span class="composer-dot"></span><b>你的角色行動</b><span class="muted">自由扮演，不必選擇 NPC</span></div>
+     <textarea id="playerAction" maxlength="4000" placeholder="直接以角色身分描述行動、神情、觀察、內心想法，或對眼前的人說話。世界會依照你的行動作出回應……"></textarea>
+     <div class="actions"><button id="submitAction">送出行動</button><button id="askAi" class="secondary">請 AI GM 回應</button><span id="actionStatus" class="muted" aria-live="polite"></span><span id="aiStatus" class="muted" aria-live="polite"></span></div>
+     <details class="chat-settings"><summary>AI 連線設定</summary><div class="fold-content"><p class="muted">由目前瀏覽器直接連接你自己的 AI。API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="模型 ID"></div><div class="field"><label for="aiApiKey">API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。不要公開 Ollama 的 11434 埠，也不要輸入 Supabase Secret Key。</p></div></details>
+     <div id="aiPendingActions"></div>
+     <div id="aiPrompt" class="hidden" aria-hidden="true"></div>
+    </section>
+   </section>
+   <section class="panel"><h2>本場角色</h2><div id="characterPanel"><p class="muted">正在載入角色…</p></div></section>
    <section class="panel"><h2>參與席位</h2><div id="memberList"><p class="muted">正在讀取…</p></div></section>
-   
   </aside>
  </div>
  <section class="panel gm-console-bottom" id="gmPanel"><div class="row"><h2>GM／觀察員控制台</h2><span class="tag">管理功能</span></div><p class="muted">管理員與 GM 可在此檢視 Runtime 的 GM 私有上下文。玩家畫面不會取得此資料。</p><div id="gmRuntime"><p class="muted">僅 GM 與管理員可見。</p></div><section class="scene" style="margin-top:14px"><div class="row"><h3>AI 劇情提案審核</h3><button class="secondary" id="refreshGmProposals" type="button">重新整理</button></div><p class="muted">只有此副本 GM 能查看與審核提案。核准前不會套用劇情狀態；版本已變更的提案會被標記為過期。</p><div id="gmProposalReview" aria-live="polite"><p class="muted">載入中…</p></div></section><section class="scene" style="margin-top:14px"><h3>GM 屬性檢定</h3><p class="muted">目前支援 STR／DEX／CON／INT／WIS／CHA／WIL 屬性檢定。DC 由 GM 設定並由伺服器保存；技能熟練度檢定尚未啟用。</p><div class="fields"><div class="field"><label for="gmCheckCharacter">指定角色</label><select id="gmCheckCharacter"><option value="">載入角色…</option></select></div><div class="field"><label for="gmCheckAttribute">檢定屬性</label><select id="gmCheckAttribute"><option>STR</option><option>DEX</option><option>CON</option><option>INT</option><option>WIS</option><option>CHA</option><option>WIL</option></select></div><div class="field"><label for="gmCheckDc">難度 DC</label><input id="gmCheckDc" type="number" min="1" max="300" step="1" value="12"></div></div><div class="field"><label for="gmCheckReason">檢定原因</label><input id="gmCheckReason" maxlength="500" placeholder="說明角色需要完成的檢定"></div><div class="actions"><button type="button" id="createInstanceCheck">發出檢定要求</button><span id="gmCheckStatus" class="muted"></span></div><div id="gmCheckList"><p class="muted">尚無檢定紀錄。</p></div><h3>AI GM 檢定建議</h3><p class="muted">AI 只能建議檢定屬性與理由，不能指定 DC 或直接擲骰。由 GM 決定是否採納及難度。</p><div id="gmAiCheckSuggestions"><p class="muted">目前沒有 AI 檢定建議。</p></div><p id="gmAiCheckStatus" class="muted" aria-live="polite"></p></section><div id="mapGmControls" class="hidden">
@@ -900,7 +906,7 @@ function renderPendingAi(){
  controls.append(confirm,cancel);card.append(title,note,pre,controls);root.append(card);
 }
 async function askAi(){
- const prompt=$('aiPrompt').value.trim(),provider=$('aiProvider').value,baseUrl=validateAiEndpoint(provider,$('aiBaseUrl').value),model=$('aiModel').value.trim(),apiKey=$('aiApiKey').value.trim();
+ const prompt=$('playerAction').value.trim(),provider=$('aiProvider').value,baseUrl=validateAiEndpoint(provider,$('aiBaseUrl').value),model=$('aiModel').value.trim(),apiKey=$('aiApiKey').value.trim();
  if(!prompt)throw new Error('請先輸入訊息。');
  if(!model)throw new Error('請輸入模型 ID。');
  if(provider==='openai'&&!apiKey)throw new Error('雲端模型需要你自己的 API Key。');
@@ -1004,7 +1010,7 @@ async function executeAiActions(){
  renderAiLog();renderPendingAi();setText('aiStatus','Supabase 已回傳動作執行結果。');$('aiStatus').className='success';
  await refreshAll();
 }
-$('aiPrompt').addEventListener('input',()=>{if(aiRequestId&&$('aiPrompt').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
+$('playerAction').addEventListener('input',()=>{if(aiRequestId&&$('playerAction').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
 $('aiProvider').addEventListener('change',()=>{
  // Selecting a provider must never insert another person's endpoint, model, or credentials.
  $('aiBaseUrl').value='';
