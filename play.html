@@ -987,7 +987,7 @@ async function askAi(){
     await loadGmProposals();
    }catch(proposalError){proposalStatus='；劇情提案未建立：'+(proposalError.message||String(proposalError));}
   }
-  if(plan.check_suggestion&&instance.test_mode){
+  if(plan.check_suggestion&&instance.test_mode&&instance.gm_id===user.id){
    try{
     const suggestion=plan.check_suggestion;
     const {data:checkResult,error:checkError}=await db.rpc('submit_browser_ai_check_suggestion',{
