@@ -261,7 +261,9 @@ async function renderTestCharacterPicker(){
    const {data:newCharacter,error:characterError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id').eq('id',result.character_id).single();
    if(characterError)throw characterError;
    character=newCharacter;membership={...membership,character_id:newCharacter.id};
-   renderCharacter();status.textContent='已選擇 '+(result.character_name||'測試角色')+'，正式角色資料不受影響。';status.className='success';
+   renderCharacter();
+   $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||membership.status!=='approved');
+   status.textContent='已選擇 '+(result.character_name||'測試角色')+'，正式角色資料不受影響。';status.className='success';
    await renderTestCharacterPicker();
   }catch(error){status.textContent='選擇失敗：'+(error.message||String(error));status.className='error';target.querySelectorAll('button').forEach(b=>b.disabled=false);}
  }));
