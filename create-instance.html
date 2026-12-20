@@ -257,6 +257,44 @@
               <div id="scenarioPreview" class="scenario-preview"
                 aria-live="polite">請選擇已發布劇本或測試流程範本。</div>
             </div>
+            <div class="field full" id="createAiProviderField">
+              <label for="createAiProvider">AI GM 類型</label>
+              <select id="createAiProvider" name="aiProvider">
+                <option value="ollama-local" selected>Ollama 本地 AI</option>
+                <option value="lmstudio-local">LM Studio 本地 AI</option>
+                <option value="openai-compatible">OpenAI 相容雲端 API</option>
+              </select>
+              <small class="help">先選擇預計使用的 AI。建立副本後，仍須在副本 AI GM 設定填入模型 ID／Base URL 並啟用；API Key 不會在建立副本時收集或上傳。</small>
+            </div>
+            <section class="scenario-preview full" id="createAiGuide" aria-live="polite">
+              <h3>本地 AI 連線教學</h3>
+              <div id="createOllamaGuide">
+                <b>Ollama</b>
+                <ol>
+                  <li>安裝並啟動 <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>。</li>
+                  <li>Windows PowerShell 執行 <code>ollama pull hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M</code>。</li>
+                  <li>設定網站來源：<code>[Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS','https://appleton1539.github.io','User')</code>，完全結束 Ollama 後重新開啟。</li>
+                  <li>副本 AI GM 設定填入 Base URL <code>http://127.0.0.1:11434/v1</code>；模型 ID 以 <code>ollama list</code> 顯示為準；API Key 留空。</li>
+                </ol>
+              </div>
+              <div id="createLmstudioGuide" hidden>
+                <b>LM Studio</b>
+                <ol>
+                  <li>安裝 <a href="https://lmstudio.ai/" target="_blank" rel="noopener">LM Studio</a>，下載並載入模型。</li>
+                  <li>在 Developer／Local Server 啟動 API Server（通常是 1234 埠），啟用 CORS 並允許本網站來源。</li>
+                  <li>副本 AI GM 設定填入 Base URL <code>http://127.0.0.1:1234/v1</code>；模型 ID 使用 Server 顯示的名稱；API Key 留空。</li>
+                </ol>
+              </div>
+              <p class="help">本地 AI 只在你自己的電腦執行。不要公開 11434／1234 埠，也不要把 Supabase Secret Key 填入 AI 欄位。</p>
+            </section>
+            <div class="field full" id="instanceModeField" hidden>
+              <label for="newInstanceMode">副本模式</label>
+              <select id="newInstanceMode" name="instanceMode">
+                <option value="standard" selected>一般副本</option>
+                <option value="developer_test">開發者測試副本（僅管理員）</option>
+              </select>
+              <small class="help">測試副本為私人單人副本，使用臨時測試角色，不會使用或修改正式角色，且不發放正式獎勵。</small>
+            </div>
             <div class="field full">
               <label for="newInstanceDescription">劇本簡介</label>
               <textarea id="newInstanceDescription" name="description"
@@ -282,8 +320,7 @@
                 min="1" max="336" step="1" value="72" required>
             </div>
           </div>
-          <p
-            class="notice">測試劇本選項只供測試建立流程，不會新增正式劇本，也不會啟用受限的開發者測試模式。</p>
+          <p class="notice">「測試流程範本」只驗證一般副本建立流程；開發者測試副本使用獨立的私人單人模式與臨時角色。</p>
           <div class="actions">
             <button class="button primary" id="createInstanceBtn" type="submit"
               disabled>建立並開放招募</button>
