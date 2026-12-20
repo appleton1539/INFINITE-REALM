@@ -74,7 +74,19 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
      <div class="composer-title"><span class="composer-dot"></span><b>你的角色行動</b></div>
      <textarea id="playerAction" maxlength="4000" placeholder="直接以角色身分描述行動、神情、觀察、內心想法，或對眼前的人說話。世界會依照你的行動作出回應……"></textarea>
      <div class="actions"><button id="submitAction">送出行動</button><button id="askAi" class="secondary">請 AI GM 回應</button><span id="actionStatus" class="muted" aria-live="polite"></span><span id="aiStatus" class="muted" aria-live="polite"></span></div>
-     <details class="chat-settings"><summary>AI 連線設定</summary><div class="fold-content"><p class="muted">由目前瀏覽器直接連接你自己的 AI。API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="模型 ID"></div><div class="field"><label for="aiApiKey">API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。不要公開 Ollama 的 11434 埠，也不要輸入 Supabase Secret Key。</p></div></details>
+     <details class="chat-settings"><summary>AI 連線設定</summary><div class="fold-content"><p class="muted">由目前瀏覽器直接連接你自己的 AI。API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="模型 ID"></div><div class="field"><label for="aiApiKey">API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的瀏覽器 CORS 請求。不要公開 Ollama 的 11434 埠，也不要輸入 Supabase Secret Key。</p>
+<div class="notice" style="margin-top:12px"><b>本機 AI 連線教學</b><p class="muted" style="margin:6px 0 10px">模型在你自己的電腦執行；副本頁面只透過瀏覽器連到本機服務。請先完成下方對應服務的設定，再填寫上方欄位。</p>
+<section id="ollamaGuide"><h3 style="margin:12px 0 6px">A. Ollama（建議使用）</h3>
+<ol><li>先安裝並啟動 <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama for Windows</a>。如果右下角系統匣已有 Ollama 圖示，通常代表服務已啟動。</li>
+<li>開啟 PowerShell，下載你要使用的模型（以下是目前設定的 Qwen 範例）：<pre>ollama pull hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M</pre>下載完成後可用 <code>ollama list</code> 確認模型名稱。</li>
+<li><b>允許本網站連線（重要）</b>：Ollama 預設不一定允許 GitHub Pages 網站來源。PowerShell 執行：<pre>setx OLLAMA_ORIGINS "https://appleton1539.github.io"</pre>接著從 Windows 系統匣完全結束 Ollama，再重新啟動 Ollama。若你也會在本機開發版使用，請把開發網址一併加入逗號分隔清單，例如 <code>https://appleton1539.github.io,http://localhost:5500</code>。只加入你信任的網站來源，不要設成 <code>*</code>。</li>
+<li>確認本機服務有回應：<pre>Invoke-RestMethod http://127.0.0.1:11434/api/tags</pre>若回傳模型清單，代表 Ollama 服務可連線。若顯示連線失敗，先確認 Ollama 已啟動。</li>
+<li>回到上方欄位填入：<ul><li>AI 類型：<b>Ollama 本機模型</b></li><li>API Base URL：<code>http://127.0.0.1:11434/v1</code></li><li>模型 ID：以 <code>ollama list</code> 顯示的名稱為準；上述範例為 <code>hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M</code></li><li>API Key：留空</li></ul></li></ol>
+<p class="muted">Ollama 官方說明：<a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">CORS／OLLAMA_ORIGINS</a> · <a href="https://docs.ollama.com/openai" target="_blank" rel="noopener">OpenAI 相容 API</a></p></section>
+<section id="lmstudioGuide"><h3 style="margin:12px 0 6px">B. LM Studio</h3>
+<ol><li>安裝並開啟 <a href="https://lmstudio.ai/" target="_blank" rel="noopener">LM Studio</a>，下載模型並載入至目前工作階段。</li><li>進入 Developer／Local Server 頁面，啟動本機 API Server，確認服務監聽在 1234 埠；如有 CORS 選項，請啟用並允許本網站來源。</li><li>上方欄位填入：AI 類型選 <b>LM Studio 本機模型</b>；API Base URL 填 <code>http://127.0.0.1:1234/v1</code>；模型 ID 使用 LM Studio Server 顯示的識別名稱；API Key 留空。</li></ol>
+<p class="muted">若 LM Studio 使用不同連接埠，請以其 Server 頁面顯示的位址為準。</p></section>
+<div class="muted" style="font-size:.86rem">常見問題：<br>• <b>Failed to fetch／CORS</b>：檢查服務是否啟動、網站來源是否加入允許清單，並在修改設定後重新啟動服務。<br>• <b>模型不存在</b>：執行 <code>ollama list</code>，將顯示的模型名稱完整貼入模型 ID。<br>• <b>連線被拒絕</b>：確認 Base URL、連接埠與本機服務狀態。<br>• 本機 AI 只在你這台電腦可用；其他團員若要使用，也必須在自己的電腦安裝並啟動 AI 服務。</div></div></div></details>
      <div id="aiPendingActions"></div>
      <div id="aiPrompt" class="hidden" aria-hidden="true"></div>
     </section>
@@ -1028,14 +1040,21 @@ async function executeAiActions(){
  await refreshAll();
 }
 $('playerAction').addEventListener('input',()=>{if(aiRequestId&&$('playerAction').value.trim()!==aiRequestPrompt){aiRequestId=null;aiRequestPrompt=null;}});
+function updateLocalAiGuide(){
+ const provider=$('aiProvider').value;
+ $('ollamaGuide').classList.toggle('hidden',provider!=='ollama');
+ $('lmstudioGuide').classList.toggle('hidden',provider!=='lmstudio');
+}
 $('aiProvider').addEventListener('change',()=>{
  // Selecting a provider must never insert another person's endpoint, model, or credentials.
  $('aiBaseUrl').value='';
  $('aiModel').value='';
  $('aiApiKey').value='';
- $('aiBaseUrl').placeholder=$('aiProvider').value==='openai'?'輸入雲端 API 的 HTTPS Base URL':'輸入自己的本機 AI Base URL';
+ $('aiBaseUrl').placeholder=$('aiProvider').value==='openai'?'輸入雲端 API 的 HTTPS Base URL':$('aiProvider').value==='ollama'?'http://127.0.0.1:11434/v1':'http://127.0.0.1:1234/v1';
  $('aiModel').placeholder='輸入自己實際使用的模型 ID';
+ updateLocalAiGuide();
 });
+updateLocalAiGuide();
 $('askAi').addEventListener('click',async()=>{const b=$('askAi');b.disabled=true;setText('aiStatus','正在由本瀏覽器連接你的 AI…');try{await askAi();}catch(e){setText('aiStatus',e.message||String(e));$('aiStatus').className='error';}finally{b.disabled=false;}});
 $('aiPendingActions').addEventListener('click',async e=>{
  if(e.target.id==='cancelAiActions'){aiPending=null;renderPendingAi();setText('aiStatus','已取消尚未執行的動作提案。');return;}
