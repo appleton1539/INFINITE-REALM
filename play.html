@@ -166,7 +166,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 const db=createClient('https://rblbxkupztphkehhzojr.supabase.co','sb_publishable_95Ag0ojWMcrNltvb4EQKdw_sSVimPNO');
 const $=id=>document.getElementById(id),setText=(id,value)=>{const el=$(id);if(el)el.textContent=value;},esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,movementBusy=false,storyContext=null,worldState=null,scenarioMapData=null,mapMode='region',activeEncounterData=null,liveChannel=null;
+let user=null,role='player',instance=null,membership=null,character=null,isGm=false,refreshBusy=false,movementBusy=false,storyContext=null,worldState=null,mapViewState=null,scenarioMapData=null,mapMode='region',activeEncounterData=null,liveChannel=null;
 const params=new URLSearchParams(location.search),requestedId=params.get('instance');
 function statusText(s){return ({recruiting:'招募中',active:'進行中',ended:'已結束',draft:'草稿'})[s]||s||'未知';}
 function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'系統'})[k]||k||'系統';}
@@ -472,7 +472,7 @@ async function movePartyTo(x,y){
   await loadWorldState();
   await loadStory();
   pendingLocationInteraction=null;
-  const arrived=(worldState?.map_state?.region_map?.locations||[]).find(l=>Number(l.x)===x&&Number(l.y)===y&&l.discovered===true);
+  const arrived=((mapViewState||worldState)?.map_state?.region_map?.locations||[]).find(l=>Number(l.x)===x&&Number(l.y)===y&&l.discovered===true);
   const locationName=arrived?.name||('座標 ('+x+', '+y+')');
   setText('movementStatus','隊伍已抵達 '+locationName+'；地圖位置、探索紀錄與地點事件已同步。');$('movementStatus').className='success';
   if(liveChannel){try{await liveChannel.send({type:'broadcast',event:'map_moved',payload:{instance_id:instance.id}});}catch(e){}}
@@ -528,13 +528,19 @@ async function loadWorldState(){
    loadedWorldState=seeded?.status==='world_state_loaded'?seeded:null;
   }
   worldState=loadedWorldState;
+  mapViewState=worldState;
+  if(worldState&&isGm&&instance?.test_mode===true&&membership?.member_role==='player'){
+   const {data:playerView,error:playerViewError}=await db.rpc('get_instance_world_state_player_view',{p_instance_id:instance.id});
+   if(playerViewError)throw new Error('玩家視角探索迷霧載入失敗：'+playerViewError.message);
+   mapViewState=playerView?.status==='world_state_loaded'?playerView:worldState;
+  }
   if(worldState&&isGm&&$('mapStateEditor')){$('mapStateEditor').value=JSON.stringify(worldState.map_state,null,2);renderEventTriggers();}
   if(worldState&&isGm&&$('mapStateEditor'))renderRegionEditor();
   renderClock(worldState);
   renderMap();
   setText('mapProgress',worldState?'地圖資料已同步。':(scenarioMapData?'目前使用劇本地圖預覽；副本尚未回傳已儲存地圖狀態。':'資料庫尚未提供地圖狀態。'));
  }catch(error){
-  worldState=null;
+  worldState=null;mapViewState=null;
   renderClock(null);
   try{renderMap();}catch(renderError){root.innerHTML='<p class="error">地圖顯示失敗：'+esc(renderError.message||String(renderError))+'</p>';}
   setText('mapProgress','地圖載入失敗：'+(error.message||String(error)));
@@ -552,7 +558,7 @@ function isMapGmView(){
 }
 function renderMap(){
  const gmMapView=isMapGmView();
- const persisted=worldState?.map_state||{},hasSavedRegion=!!Number(persisted.region_map?.width),state={...scenarioMapData,...persisted,region_map:hasSavedRegion?persisted.region_map:(scenarioMapData?.region_map||persisted.region_map),world_map:!!Number(persisted.world_map?.width)?persisted.world_map:(scenarioMapData?.world_map||persisted.world_map),current_region_key:hasSavedRegion?persisted.current_region_key:(scenarioMapData?.current_region_key||persisted.current_region_key),current_position:hasSavedRegion?persisted.current_position:(scenarioMapData?.current_position||persisted.current_position),explored:persisted.explored||scenarioMapData?.explored||{}},root=$('explorationMap'),combat=activeEncounterData;
+ const persisted=(mapViewState||worldState)?.map_state||{},hasSavedRegion=!!Number(persisted.region_map?.width),state={...scenarioMapData,...persisted,region_map:hasSavedRegion?persisted.region_map:(scenarioMapData?.region_map||persisted.region_map),world_map:!!Number(persisted.world_map?.width)?persisted.world_map:(scenarioMapData?.world_map||persisted.world_map),current_region_key:hasSavedRegion?persisted.current_region_key:(scenarioMapData?.current_region_key||persisted.current_region_key),current_position:hasSavedRegion?persisted.current_position:(scenarioMapData?.current_position||persisted.current_position),explored:persisted.explored||scenarioMapData?.explored||{}},root=$('explorationMap'),combat=activeEncounterData;
  if(combat){
   setText('mapModeTag','戰鬥中');setText('mapTitle',combat.encounter.title||'戰鬥地圖');setText('mapDescription','戰鬥期間自動切換為戰術地圖。每格代表 '+(combat.encounter.grid_cell_meters||1)+' 公尺；戰鬥遊戲時間會自動計入副本總時間。');
   $('mapModeButtons')?.classList.add('hidden');
@@ -978,7 +984,7 @@ async function askAi(promptOverride=null){
  }
  const runtime=storyContext.runtime||{},scenario=storyContext.scenario||{},visible=scenario.player_visible||{};
  const currentSceneKey=runtime.current_scene_key||null;
- const mapState=worldState?.map_state||{};
+ const mapState=(mapViewState||worldState)?.map_state||{};
  const currentPosition=mapState.current_position||{};
  const currentMapLocation=(mapState.region_map?.locations||[]).find(x=>Number(x.x)===Number(currentPosition.x)&&Number(x.y)===Number(currentPosition.y)&&x.discovered===true)||null;
  const arrivedSceneKey=currentMapLocation?.scene_key||null;
