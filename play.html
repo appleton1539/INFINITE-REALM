@@ -159,8 +159,8 @@ const params=new URLSearchParams(location.search),requestedId=params.get('instan
 function statusText(s){return ({recruiting:'招募中',active:'進行中',ended:'已結束',draft:'草稿'})[s]||s||'未知';}
 function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'系統'})[k]||k||'系統';}
 function eventText(e){const p=e.payload||{};if(e.event_type==='script_trigger')return '【劇本事件】'+(p.title||p.trigger_name||'事件觸發')+'：'+(p.description||'');return p.message||p.user_message||p.ai_response||p.narration||p.text||p.content||p.summary||JSON.stringify(p);}
-function show(id){$(id).classList.remove('hidden')}
-function hide(id){$(id).classList.add('hidden')}
+function show(id){$(id)?.classList.remove('hidden')}
+function hide(id){$(id)?.classList.add('hidden')}
 function fail(message){setText('pageStatus',message);$('pageStatus').className='error';}
 async function init(){
  const {data:{session},error}=await db.auth.getSession();
@@ -208,14 +208,14 @@ async function openInstance(id){
  if(memberError)throw memberError;membership=m;
  if(!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
  setText('instanceTitle',i.title);setText('instanceDescription',i.description||'此副本尚未提供簡介。');
- setText('instanceMode',i.test_mode?'開發者測試副本':'一般副本');$('instanceMode').classList.toggle('test',!!i.test_mode);
+ setText('instanceMode',i.test_mode?'開發者測試副本':'一般副本');$('instanceMode')?.classList.toggle('test',!!i.test_mode);
  setText('instanceStatus',statusText(i.status)+(testPreview?'｜測試預覽':''));setText('instanceMeta','副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(testPreview?'GM 測試預覽（尚未開始，遊戲時間不會推進）':isGm?'GM／管理觀察視角':'玩家視角'));
  if(membership?.character_id){
   const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character').eq('id',membership.character_id).maybeSingle();
   if(charError)throw charError;character=c;
  }else character=null;
- show('game');$('mapGmControls').classList.toggle('hidden',!isGm);$('timeAdvanceControls').classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote').classList.toggle('hidden',!testPreview);$('actionPanel').classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');$('aiPanel').classList.toggle('hidden',instance.status!=='active'||!((membership&&membership.member_role==='player'&&['approved','active','joined'].includes(membership.status))||instance.gm_id===user.id));
- $('gmPanel').classList.toggle('hidden',!isGm);
+ show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);$('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved');
+ $('gmPanel')?.classList.toggle('hidden',!isGm);
  await refreshAll();
 }
 async function renderTestCharacterPicker(){
@@ -501,7 +501,7 @@ function renderMap(){
  const persisted=worldState?.map_state||{},hasSavedRegion=!!Number(persisted.region_map?.width),state={...scenarioMapData,...persisted,region_map:hasSavedRegion?persisted.region_map:(scenarioMapData?.region_map||persisted.region_map),world_map:!!Number(persisted.world_map?.width)?persisted.world_map:(scenarioMapData?.world_map||persisted.world_map),current_region_key:hasSavedRegion?persisted.current_region_key:(scenarioMapData?.current_region_key||persisted.current_region_key),current_position:hasSavedRegion?persisted.current_position:(scenarioMapData?.current_position||persisted.current_position),explored:persisted.explored||scenarioMapData?.explored||{}},root=$('explorationMap'),combat=activeEncounterData;
  if(combat){
   setText('mapModeTag','戰鬥中');setText('mapTitle',combat.encounter.title||'戰鬥地圖');setText('mapDescription','戰鬥期間自動切換為戰術地圖。每格代表 '+(combat.encounter.grid_cell_meters||1)+' 公尺；戰鬥遊戲時間會自動計入副本總時間。');
-  $('mapModeButtons').classList.add('hidden');
+  $('mapModeButtons')?.classList.add('hidden');
   const encounter=combat.encounter,participants=combat.participants,positions=combat.positions;
   const maxX=Math.max(9,...positions.map(p=>Number(p.x)||0)),maxY=Math.max(7,...positions.map(p=>Number(p.y)||0)),cols=Math.min(24,maxX+1),rows=Math.min(18,maxY+1);
   let html='';
@@ -512,7 +512,7 @@ function renderMap(){
   root.style.setProperty('--cols',cols);root.innerHTML=html;setText('mapProgress','');$('mapLocations').innerHTML='<span class="location-chip">第 '+esc(encounter.round_number||0)+' 回合</span><span class="location-chip">戰鬥經過 '+esc(encounter.elapsed_game_seconds||0)+' 秒</span>';
   return;
  }
- $('mapModeButtons').classList.remove('hidden');
+ $('mapModeButtons')?.classList.remove('hidden');
  document.querySelectorAll('[data-map-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mapMode===mapMode));
  const isWorld=mapMode==='world',map=isWorld?state.world_map:state.region_map;
  setText('mapModeTag',isWorld?'大世界':'目前地區');
@@ -560,7 +560,7 @@ function renderMap(){
  const exitLocation=!isWorld&&!combat?locations.find(l=>Number(l.x)===Number(pos.x)&&Number(l.y)===Number(pos.y)&&l.transition&&typeof l.transition==='object'):null;
  const transitionPanel=$('regionTransitionPanel');
  const canTransition=!!exitLocation&&isGm&&instance?.status==='active';
- transitionPanel.classList.toggle('hidden',!canTransition);
+ transitionPanel?.classList.toggle('hidden',!canTransition);
  if(canTransition){
   const tr=exitLocation.transition;
   setText('regionTransitionTitle','出口：'+(exitLocation.name||'未命名地點'));
@@ -812,13 +812,13 @@ async function loadCombat(){
  const target=$('combatList');activeEncounterData=null;
  const {data:encs,error}=await db.from('combat_encounters').select('id,title,status,round_number,active_turn_index,elapsed_game_seconds,grid_cell_meters').eq('instance_id',instance.id).order('created_at',{ascending:false});
  if(error){target.innerHTML='<p class="muted">戰鬥資料目前不可讀取：'+esc(error.message)+'</p>';return;}
- if(!encs?.length){target.closest('.panel').classList.remove('hidden');target.innerHTML='<p class="muted">目前沒有與此副本連結的戰鬥遭遇。</p>';renderMap();return;}
+ if(!encs?.length){target.closest('.panel')?.classList.remove('hidden');target.innerHTML='<p class="muted">目前沒有與此副本連結的戰鬥遭遇。</p>';renderMap();return;}
  const {data:parts,error:partsError}=await db.from('combat_participants').select('encounter_id,character_id,side,turn_order,is_active,current_action_points,max_action_points,characters(character_data)').in('encounter_id',encs.map(e=>e.id));
  const {data:positions}=await db.from('combat_unit_positions').select('encounter_id,character_id,x,y').in('encounter_id',encs.map(e=>e.id));
  if(partsError){target.innerHTML='<p class="error">戰鬥單位載入失敗：'+esc(partsError.message)+'</p>';return;}
  const active=encs.find(e=>['active','in_progress','ongoing'].includes(String(e.status).toLowerCase()));
  if(active)activeEncounterData={encounter:active,participants:(parts||[]).filter(p=>p.encounter_id===active.id),positions:(positions||[]).filter(p=>p.encounter_id===active.id)};
- target.closest('.panel').classList.toggle('hidden',!!activeEncounterData);
+ target.closest('.panel')?.classList.toggle('hidden',!!activeEncounterData);
  renderMap();
  target.innerHTML=encs.map(e=>{
   const ps=(parts||[]).filter(p=>p.encounter_id===e.id),pos=(positions||[]).filter(p=>p.encounter_id===e.id);
