@@ -108,7 +108,6 @@ async function loadPublishedScripts() {
 
 function updateScenarioPreview() {
   const selection = scenarioSelect.value;
-  const instanceMode = document.getElementById("newInstanceMode")?.value || "standard";
   const script = publishedScripts.get(selection);
   if (script) {
     const summary = String(
@@ -172,6 +171,7 @@ async function createInstance(event) {
     document.getElementById("newInstanceDuration").value,
   );
   const selection = scenarioSelect.value;
+  const instanceMode = document.getElementById("newInstanceMode")?.value || "standard";
 
   if (title.length < 2 || title.length > 80) {
     createStatus.dataset.state = "error";
