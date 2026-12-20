@@ -44,8 +44,10 @@ begin
   if position(v_old in v_review)=0 then raise exception 'review object merge anchor not found'; end if;
   v_review := replace(v_review,v_old,v_block||v_old);
 
-  v_old := '''{objectives}'',v_objectives,true),''{npcs}'',v_npcs,true),';
-  v_new := '''{objectives}'',v_objectives,true),''{objects}'',v_objects,true),''{npcs}'',v_npcs,true),';
+  v_old := $old$story_state=jsonb_set(jsonb_set(jsonb_set(story_state,'{clues}',v_clues,true),
+        '{objectives}',v_objectives,true),'{npcs}',v_npcs,true),$old$;
+  v_new := $new$story_state=jsonb_set(jsonb_set(jsonb_set(jsonb_set(story_state,'{clues}',v_clues,true),
+        '{objectives}',v_objectives,true),'{objects}',v_objects,true),'{npcs}',v_npcs,true),$new$;
   if position(v_old in v_review)=0 then raise exception 'review runtime update anchor not found'; end if;
   v_review := replace(v_review,v_old,v_new);
 
