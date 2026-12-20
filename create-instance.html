@@ -274,6 +274,7 @@
                   <li>安裝並啟動 <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>。</li>
                   <li>Windows PowerShell 執行 <code>ollama pull hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M</code>。</li>
                   <li>設定網站來源：<code>[Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS','https://appleton1539.github.io','User')</code>，完全結束 Ollama 後重新開啟。</li>
+                  <li>在 Chrome 網址列左側點網站資訊圖示，進入「網站設定」，把「本機網路」及「Loopback 網路」（若有分開顯示）改成「允許」，再重新載入網站。Chrome 142 之後會要求網站明確取得本機網路存取權。</li>
                   <li>副本 AI GM 設定填入 Base URL <code>http://127.0.0.1:11434/v1</code>；模型 ID 以 <code>ollama list</code> 顯示為準；API Key 留空。</li>
                 </ol>
               </div>
