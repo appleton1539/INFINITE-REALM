@@ -173,7 +173,7 @@ function actorLabel(k){return ({player:'玩家',ai_gm:'AI GM',gm:'GM',system:'�
 function eventText(e){const p=e.payload||{};if(e.event_type==='script_trigger')return '【劇本事件】'+(p.title||p.trigger_name||'事件觸發')+'：'+(p.description||'');return p.message||p.user_message||p.ai_response||p.narration||p.text||p.content||p.summary||JSON.stringify(p);}
 function show(id){$(id)?.classList.remove('hidden')}
 function hide(id){$(id)?.classList.add('hidden')}
-function fail(message){const status=$('pageStatus');if(status){status.textContent='載入／操作失敗：'+message;status.className='error';status.style.cssText='display:block;position:sticky;top:58px;z-index:20;padding:12px 16px;margin:12px auto;max-width:1400px;border:1px solid #a65b70;border-radius:10px;background:#351b29;color:#ffdce2;';}if(!instance){show('picker');hide('game');}}
+function fail(message){const status=$('pageStatus');if(status){status.textContent='載入／操作失敗：'+message;status.className='error';status.style.cssText='display:block;position:sticky;top:58px;z-index:20;padding:12px 16px;margin:12px auto;max-width:1400px;border:1px solid #a65b70;border-radius:10px;background:#351b29;color:#ffdce2;';}if($('game')?.classList.contains('hidden')){show('picker');hide('game');}}
 async function init(){
  const {data:{session},error}=await db.auth.getSession();
  if(error)throw error;
