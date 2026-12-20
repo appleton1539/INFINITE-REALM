@@ -2570,7 +2570,7 @@ async function rollInstanceDice(){
  }catch(e){if(result)result.textContent='擲骰失敗：'+(e?.message||String(e));if(stage){stage.className='dice-stage';stage.innerHTML='<div class="dice-stage-caption">THE ROLL WAS INTERRUPTED</div>';}}
  finally{if(button){button.disabled=!el('instanceDiceInstance')?.value;button.textContent='擲骰';}}
 }
-const IR_DEVELOPER_TEST_INSTANCE_ID='13b2168c-fd3f-45d8-9508-c75255b14a24';
+const IR_DEVELOPER_TEST_INSTANCE_ID='b74c30b2-da70-402a-84a8-87be55f5c983';
 async function loadDeveloperTestPlayerOptions(){
  const select=el('developerTestAccessPlayerSelect');
  const status=el('developerTestAccessStatus');
