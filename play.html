@@ -932,8 +932,26 @@ async function askAi(){
   runtime:{current_scene_key:currentSceneKey,revision:runtime.revision,scene:runtime.scene,npcs:runtime.story_state?.npcs||{},objectives:runtime.story_state?.objectives||{},scene_flags:runtime.story_state?.scene_flags||{}},
   recent_events:(storyContext.recent_events||[]).slice(-8)
  };
- const privateKeys=['clues','npc','npc_runtime_defaults','npc_action_rules','npc_movement_rules','objectives','events','scene_triggers','checks'];
- const compactPrivate=gmPrivateContext?{...Object.fromEntries(privateKeys.filter(k=>gmPrivateContext[k]!==undefined).map(k=>[k,gmPrivateContext[k]])),runtime_state:{clues:runtime.story_state?.clues||{},objectives:runtime.story_state?.objectives||{},scene_flags:runtime.story_state?.scene_flags||{},npcs:runtime.story_state?.npcs||{}}}:null;
+ const runtimeNpcs=runtime.story_state?.npcs||{};
+ const activeNpcKeys=Object.entries(runtimeNpcs)
+  .filter(([key,state])=>state?.location===currentSceneKey||(key==='qiongdeng'&&state?.location==='offscreen'))
+  .map(([key])=>key);
+ const activeNpcObject=(source)=>Object.fromEntries(activeNpcKeys.filter(key=>source?.[key]!==undefined).map(key=>[key,source[key]]));
+ const activeNpcActions=Object.fromEntries(activeNpcKeys.filter(key=>gmPrivateContext?.npc_action_rules?.actions_by_npc?.[key]!==undefined).map(key=>[key,gmPrivateContext.npc_action_rules.actions_by_npc[key]]));
+ const compactPrivate=gmPrivateContext?{
+  clues:gmPrivateContext.clues||{},
+  npc:activeNpcObject(gmPrivateContext.npc),
+  npc_dialogue:{...activeNpcObject(gmPrivateContext.npc_dialogue),global_rules:gmPrivateContext.npc_dialogue?.global_rules||{}},
+  npc_action_rules:{...(gmPrivateContext.npc_action_rules||{}),actions_by_npc:activeNpcActions},
+  npc_movement_rules:gmPrivateContext.npc_movement_rules||{},
+  objectives:gmPrivateContext.objectives||{},
+  items:gmPrivateContext.items||{},
+  ending_rules:gmPrivateContext.ending_rules||{},
+  combat_constraints:gmPrivateContext.combat_constraints||{},
+  hard_constraints:gmPrivateContext.hard_constraints||[],
+  scene_design:currentSceneKey&&gmPrivateContext.scene_design?.[currentSceneKey]?{[currentSceneKey]:gmPrivateContext.scene_design[currentSceneKey]}:{},
+  runtime_state:{clues:runtime.story_state?.clues||{},objectives:runtime.story_state?.objectives||{},scene_flags:runtime.story_state?.scene_flags||{},npcs:runtimeNpcs}
+ }:null;
  const mapState=worldState?.map_state||{};
  const context={
   instance:{id:instance.id,title:instance.title,status:instance.status},
