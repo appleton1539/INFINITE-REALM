@@ -267,26 +267,35 @@
               <small class="help">先選擇預計使用的 AI。建立副本後，仍須在副本 AI GM 設定填入模型 ID／Base URL 並啟用；API Key 不會在建立副本時收集或上傳。</small>
             </div>
             <section class="scenario-preview full" id="createAiGuide" aria-live="polite">
-              <h3>本地 AI 連線教學</h3>
+              <h3>本地 AI 連線教學｜所有團員皆適用</h3>
+              <p><b>重要：</b>本地模型不會隨副本分享，也不會安裝在網站伺服器。哪位玩家／GM 要由自己的瀏覽器直接呼叫本地 AI，就必須在自己的電腦完成以下設定；若整團只有主持人的瀏覽器負責呼叫 AI GM，則只需主持人設定。每台電腦、每個瀏覽器都要各自授權。</p>
               <div id="createOllamaGuide">
                 <b>Ollama</b>
                 <ol>
-                  <li>安裝並啟動 <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>。</li>
-                  <li>Windows PowerShell 執行 <code>ollama pull hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M</code>。</li>
-                  <li>設定網站來源：<code>[Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS','https://appleton1539.github.io','User')</code>，完全結束 Ollama 後重新開啟。</li>
-                  <li>在 Chrome 網址列左側點網站資訊圖示，進入「網站設定」，把「本機網路」及「Loopback 網路」（若有分開顯示）改成「允許」，再重新載入網站。Chrome 142 之後會要求網站明確取得本機網路存取權。</li>
-                  <li>副本 AI GM 設定填入 Base URL <code>http://127.0.0.1:11434/v1</code>；模型 ID 以 <code>ollama list</code> 顯示為準；API Key 留空。</li>
+                  <li>在自己的電腦安裝並啟動 <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>，再依官方教學下載模型。Windows／macOS／Linux 均可使用。</li>
+                  <li>允許本網站來源存取 Ollama。本站目前網址來源為 <code>https://appleton1539.github.io</code>（請勿填入副本網址或其他玩家的電腦位址）。
+                    <ul>
+                      <li><b>Windows：</b>在「編輯使用者環境變數」新增 <code>OLLAMA_ORIGINS</code>，值設為 <code>https://appleton1539.github.io</code>；完全結束 Ollama 再重新啟動。</li>
+                      <li><b>macOS：</b>先退出 Ollama，在終端機執行 <code>launchctl setenv OLLAMA_ORIGINS "https://appleton1539.github.io"</code>，再重新開啟 Ollama。</li>
+                      <li><b>Linux（systemd 服務）：</b>執行 <code>sudo systemctl edit ollama</code>，在 <code>[Service]</code> 區段加入 <code>Environment="OLLAMA_ORIGINS=https://appleton1539.github.io"</code>，儲存後執行 <code>sudo systemctl daemon-reload</code> 及 <code>sudo systemctl restart ollama</code>。</li>
+                    </ul>
+                  </li>
+                  <li>使用 Chrome／Chromium 時，點網址列左側網站資訊 → 網站設定，允許「本機網路」及「Loopback 網路」（若有分開顯示）。其他瀏覽器若出現本機網路存取提示，也要允許本站。</li>
+                  <li>副本內 AI GM 設定填入 Base URL <code>http://127.0.0.1:11434/v1</code>；模型 ID 使用 <code>ollama list</code> 顯示的完整名稱；API Key 留空。</li>
                 </ol>
+                <p class="help">官方文件：<a href="https://docs.ollama.com/faq" target="_blank" rel="noopener">Ollama 環境變數與 CORS</a></p>
               </div>
               <div id="createLmstudioGuide" hidden>
                 <b>LM Studio</b>
                 <ol>
-                  <li>安裝 <a href="https://lmstudio.ai/" target="_blank" rel="noopener">LM Studio</a>，下載並載入模型。</li>
-                  <li>在 Developer／Local Server 啟動 API Server（通常是 1234 埠），啟用 CORS 並允許本網站來源。</li>
-                  <li>副本 AI GM 設定填入 Base URL <code>http://127.0.0.1:1234/v1</code>；模型 ID 使用 Server 顯示的名稱；API Key 留空。</li>
+                  <li>在自己的電腦安裝 <a href="https://lmstudio.ai/" target="_blank" rel="noopener">LM Studio</a>，下載模型並載入。</li>
+                  <li>進入 Developer → Local Server，啟動 Server 並啟用 Enable CORS；或使用 CLI 執行 <code>lms server start --cors</code>。預設只監聽本機，不要改成對外公開。</li>
+                  <li>使用 Chrome／Chromium 時，點網址列左側網站資訊 → 網站設定，允許「本機網路」及「Loopback 網路」（若有分開顯示）。</li>
+                  <li>副本內 AI GM 設定填入 Base URL <code>http://127.0.0.1:1234/v1</code>；模型 ID 使用 Server 顯示的識別名稱；API Key 依伺服器設定填寫，未啟用驗證時可留空。</li>
                 </ol>
+                <p class="help">官方文件：<a href="https://lmstudio.ai/docs/developer/core/server/settings" target="_blank" rel="noopener">Server 設定與 CORS</a> · <a href="https://lmstudio.ai/docs/cli/serve/server-start" target="_blank" rel="noopener">Server CLI</a></p>
               </div>
-              <p class="help">本地 AI 只在你自己的電腦執行。不要公開 11434／1234 埠，也不要把 Supabase Secret Key 填入 AI 欄位。</p>
+              <p class="help">安全提醒：不要公開 11434／1234 埠、不要將服務綁定至 <code>0.0.0.0</code>，也不要把 Supabase Secret Key 填入 AI 欄位。此設定是每位使用者自己的裝置設定，不會替其他團員自動完成。</p>
             </section>
             <div class="field full" id="instanceModeField" hidden>
               <label for="newInstanceMode">副本模式</label>
