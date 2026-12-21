@@ -214,6 +214,8 @@ async function openInstance(id){
  if(error)throw error;
  isGm=!!i&&(i.gm_id===user.id||['admin','super_admin'].includes(role));
  const testMode=i?.test_mode===true;
+ const flowTest=i?.is_flow_test===true;
+ const isolatedTestInstance=testMode||flowTest;
  const testPreview=!!i&&testMode&&i.status==='recruiting'&&i.gm_id===user.id;
  if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本 GM 可在招募階段預覽。');
  instance=i;scenarioMapData=null;
@@ -221,7 +223,7 @@ async function openInstance(id){
  await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
- if(testMode&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('測試副本必須先在副本大廳選擇一位試用角色並取得核准，才能進入。');
+ if(isolatedTestInstance&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('測試副本必須先在副本大廳選擇一位試用角色並取得核准，才能進入。');
  if(!testMode&&!isGm&&(!membership||membership.member_role!=='player'||!['approved','active','joined'].includes(membership.status)))throw new Error('你不是此副本的核准玩家。');
  setText('instanceTitle',i.title);setText('instanceDescription',i.description||'此副本尚未提供簡介。');
  setText('instanceMode',testMode?'開發者測試副本':'一般副本');$('instanceMode')?.classList.toggle('test',testMode);
@@ -235,12 +237,20 @@ async function openInstance(id){
  // Hard guard: a developer test instance must never fall back to the account's
  // formal character. Repair old/stale memberships by assigning a fresh
  // instance-scoped temporary character before rendering the game.
- if(testMode&&membership?.member_role==='player'&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)){
-  const {data:templates,error:templateError}=await db.from('instance_test_character_templates').select('template_key,display_name').eq('scenario_entry_id',i.scenario_entry_id).eq('is_active',true).order('display_name').limit(1);
-  if(templateError)throw templateError;
-  if(!templates?.length)throw new Error('此測試副本沒有啟用中的臨時角色範本；為避免誤用正式角色，已阻止進入。請先設定測試角色範本。');
-  const {data:assigned,error:assignError}=await db.rpc('select_developer_test_character',{p_instance_id:i.id,p_template_key:templates[0].template_key});
-  if(assignError)throw new Error('正式角色隔離檢查未通過，且無法自動建立臨時角色：'+assignError.message);
+ if(isolatedTestInstance&&membership?.member_role==='player'&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)){
+  let assigned=null;
+  if(flowTest){
+   const {data,error}=await db.rpc('ensure_flow_test_instance_character',{p_instance_id:i.id});
+   if(error)throw new Error('流程測試角色隔離失敗，已阻止載入正式角色：'+error.message);
+   assigned=data;
+  }else{
+   const {data:templates,error:templateError}=await db.from('instance_test_character_templates').select('template_key,display_name').eq('scenario_entry_id',i.scenario_entry_id).eq('is_active',true).order('display_name').limit(1);
+   if(templateError)throw templateError;
+   if(!templates?.length)throw new Error('此測試副本沒有啟用中的臨時角色範本；為避免誤用正式角色，已阻止進入。請先設定測試角色範本。');
+   const {data,error}=await db.rpc('select_developer_test_character',{p_instance_id:i.id,p_template_key:templates[0].template_key});
+   if(error)throw new Error('正式角色隔離檢查未通過，且無法自動建立臨時角色：'+error.message);
+   assigned=data;
+  }
   if(!assigned?.character_id)throw new Error('資料庫未回傳臨時測試角色 ID，已阻止載入正式角色。');
   const {data:tempCharacter,error:tempError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id,source_entry_id').eq('id',assigned.character_id).single();
   if(tempError)throw tempError;
@@ -249,7 +259,7 @@ async function openInstance(id){
   membership={...membership,character_id:tempCharacter.id};
  }
  show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);
- $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved'||(testMode&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)));
+ $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved'||(isolatedTestInstance&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)));
  $('gmPanel')?.classList.toggle('hidden',!isGm);$('testEndingPanel')?.classList.toggle('hidden',!isGm||!testMode||instance.status!=='active');
  await refreshAll();
  if(testMode)await renderTestCharacterPicker();
