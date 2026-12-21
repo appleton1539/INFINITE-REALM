@@ -1064,10 +1064,11 @@ async function askAi(promptOverride=null){
   if(provider==='gemini'){
    headers['x-goog-api-key']=apiKey;
    const contents=[...aiEntries.slice(-4).map(e=>({role:e.role==='assistant'?'model':'user',parts:[{text:e.content}]})),{role:'user',parts:[{text:prompt}]}];
-   response=await fetch(baseUrl+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({systemInstruction:{parts:[{text:fullSystemPrompt}]},contents,generationConfig:{temperature:0.4,maxOutputTokens:1200,responseMimeType:'application/json'}}),signal:controller.signal});
-   payload=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(payload?.error?.message||('Gemini API 回應 HTTP '+response.status));
-   raw=(payload?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+   const interactionInput=aiEntries.slice(-4).map(e=>(e.role==='assistant'?'AI GM':'玩家')+'：'+e.content).concat(['玩家：'+prompt]).join('\n\n');
+    response=await fetch(baseUrl+'/interactions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,input:interactionInput,system_instruction:fullSystemPrompt,store:false,generation_config:{temperature:0.4,max_output_tokens:1200}}),signal:controller.signal});
+    payload=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(payload?.error?.message||('Gemini Interactions API 回應 HTTP '+response.status));
+    raw=String(payload?.output_text||(payload?.steps||[]).filter(x=>x.type==='model_output').flatMap(x=>x.content||[]).filter(x=>x.type==='text').map(x=>x.text||'').join('')||'');
   }else{
    if(provider==='openai')headers.Authorization='Bearer '+apiKey;
    response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:fullSystemPrompt},...aiEntries.slice(-4).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1200,...(provider==='ollama'?{options:{num_ctx:4096}}:{})}),signal:controller.signal});
@@ -1145,8 +1146,8 @@ $('aiProvider').addEventListener('change',()=>{
  $('aiApiKey').value='';
  const selected=$('aiProvider').value;
  $('aiBaseUrl').placeholder=selected==='gemini'?'https://generativelanguage.googleapis.com/v1beta':selected==='openai'?'輸入雲端 API 的 HTTPS Base URL':selected==='ollama'?'http://127.0.0.1:11434/v1':'http://127.0.0.1:1234/v1';
- $('aiModel').placeholder=selected==='gemini'?'gemini-2.5-flash':'輸入自己實際使用的模型 ID';
- if(selected==='gemini'){$('aiBaseUrl').value='https://generativelanguage.googleapis.com/v1beta';$('aiModel').value='gemini-2.5-flash';}
+ $('aiModel').placeholder=selected==='gemini'?'gemini-3.5-flash-lite':'輸入自己實際使用的模型 ID';
+ if(selected==='gemini'){$('aiBaseUrl').value='https://generativelanguage.googleapis.com/v1beta';$('aiModel').value='gemini-3.5-flash-lite';}
  updateLocalAiGuide();
 });
 updateLocalAiGuide();
@@ -1159,12 +1160,12 @@ $('testAiConnection')?.addEventListener('click',async()=>{
   if(provider==='gemini'){
    const key=$('aiApiKey').value.trim(),model=$('aiModel').value.trim();
    if(!key)throw new Error('請先貼上 Google AI Studio API Key。');
-   if(!model)throw new Error('請輸入 Gemini 模型 ID，例如 gemini-2.5-flash。');
+   if(!model)throw new Error('請輸入 Gemini 模型 ID，例如 gemini-3.5-flash-lite。');
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
-   let response;try{response=await fetch(base+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'只回覆：Gemini 連線測試成功'}]}],generationConfig:{maxOutputTokens:30}}),signal:controller.signal});}finally{clearTimeout(timer);}
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data?.error?.message||('Gemini API 回應 HTTP '+response.status));
-   const reply=(data?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('').trim();
+   let response;try{response=await fetch(base+'/interactions',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model,input:'只回覆：Gemini 連線測試成功',store:false,generation_config:{max_output_tokens:30}}),signal:controller.signal});}finally{clearTimeout(timer);}
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data?.error?.message||('Gemini Interactions API 回應 HTTP '+response.status));
+    const reply=String(data?.output_text||(data?.steps||[]).filter(x=>x.type==='model_output').flatMap(x=>x.content||[]).filter(x=>x.type==='text').map(x=>x.text||'').join('')||'').trim();
    if(!reply)throw new Error('Gemini API 已回應，但沒有可讀取的候選文字。');
    status.textContent='Gemini 連線成功（'+model+'）：'+reply;status.className='success';return;
   }
