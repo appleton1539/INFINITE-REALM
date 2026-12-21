@@ -954,6 +954,7 @@ function renderAiLog(){
  if(!aiEntries.length){root.innerHTML='<p class="muted">尚無 AI GM 對話。</p>';return;}
  aiEntries.forEach(entry=>{const box=document.createElement('div');box.style.marginBottom='12px';const head=document.createElement('b');head.textContent=entry.role==='user'?'你':'AI GM';const body=document.createElement('p');body.style.whiteSpace='pre-wrap';body.style.margin='4px 0 0';body.textContent=entry.content;box.append(head,body);root.append(box);});
 }
+function cleanGoogleApiKey(value){return String(value??'').replace(/[\s\u200B-\u200D\uFEFF]/g,'').replace(/^['"]|['"]$/g,'')}
 function validateAiEndpoint(provider,raw){
  if(!['ollama','lmstudio','openai','gemini'].includes(provider))throw new Error('請先選擇 AI 類型。');
  if(!String(raw||'').trim())throw new Error('請先輸入自己的 AI Base URL。');
@@ -992,7 +993,7 @@ function renderPendingAi(){
  controls.append(confirm,cancel);card.append(title,note,pre,controls);root.append(card);
 }
 async function askAi(promptOverride=null){
- const prompt=String(promptOverride??$('playerAction').value).trim(),provider=$('aiProvider').value,baseUrl=validateAiEndpoint(provider,$('aiBaseUrl').value),model=$('aiModel').value.trim(),apiKey=$('aiApiKey').value.trim();
+ const prompt=String(promptOverride??$('playerAction').value).trim(),provider=$('aiProvider').value,baseUrl=validateAiEndpoint(provider,$('aiBaseUrl').value),model=$('aiModel').value.trim(),apiKey=provider==='gemini'?cleanGoogleApiKey($('aiApiKey').value):$('aiApiKey').value.trim();if(provider==='gemini'&&/[^\x21-\x7E]/.test(apiKey))throw new Error('Google API Key 含有非 ASCII 字元，請從 AI Studio 重新複製完整金鑰。');
  if(!prompt)throw new Error('請先輸入訊息。');
  if(!model)throw new Error('請輸入模型 ID。');
  if(['openai','gemini'].includes(provider)&&!apiKey)throw new Error('雲端模型需要你自己的 API Key。');
