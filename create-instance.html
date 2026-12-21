@@ -263,12 +263,23 @@
                 <option value="ollama-local" selected>Ollama 本地 AI</option>
                 <option value="lmstudio-local">LM Studio 本地 AI</option>
                 <option value="openai-compatible">OpenAI 相容雲端 API</option>
+                <option value="gemini">Google Gemini（原生 API）</option>
               </select>
               <small class="help">先選擇預計使用的 AI。建立副本後，仍須在副本 AI GM 設定填入模型 ID／Base URL 並啟用；API Key 不會在建立副本時收集或上傳。</small>
             </div>
             <section class="scenario-preview full" id="createAiGuide" aria-live="polite">
               <h3>本地 AI 連線教學｜所有團員皆適用</h3>
               <p><b>重要：</b>本地模型不會隨副本分享，也不會安裝在網站伺服器。哪位玩家／GM 要由自己的瀏覽器直接呼叫本地 AI，就必須在自己的電腦完成以下設定；若整團只有主持人的瀏覽器負責呼叫 AI GM，則只需主持人設定。每台電腦、每個瀏覽器都要各自授權。</p>
+              <div id="createGeminiGuide" hidden>
+                <b>Google Gemini（原生雲端 API）</b>
+                <ol>
+                  <li>前往 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio API Keys</a>，登入 Google 帳號並建立自己的 API Key。</li>
+                  <li>建立副本後，進入副本大廳的「AI GM｜設定與對話」，Provider 選「Google Gemini（原生 API）」。</li>
+                  <li>Base URL 使用 <code>https://generativelanguage.googleapis.com/v1beta</code>；模型 ID 建議使用 <code>gemini-2.5-flash</code>；將 API Key 貼入 API Key 欄位。</li>
+                  <li>按「暫存並啟用」，再執行開局前 AI 劇本預檢，確認 Gemini 能讀取劇本並產生回覆。</li>
+                </ol>
+                <p class="help">Gemini 會透過 Google 原生 generateContent API 呼叫，不是 OpenAI 相容 API。API Key 不會在建立副本時收集或上傳；請勿貼在 GM 備註、劇本或聊天室。直接從瀏覽器呼叫時，金鑰會送往 Google 的 HTTPS API，請自行保管並留意 Google AI Studio 的配額與計費政策。</p>
+              </div>
               <div id="createOllamaGuide">
                 <b>Ollama</b>
                 <ol>
