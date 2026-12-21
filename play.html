@@ -74,7 +74,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
      <div class="composer-title"><span class="composer-dot"></span><b>你的角色行動</b></div>
      <textarea id="playerAction" maxlength="4000" placeholder="直接以角色身分描述行動、神情、觀察、內心想法，或對眼前的人說話。世界會依照你的行動作出回應……"></textarea>
      <div class="actions"><button id="submitAction">送出行動</button><button id="askAi" class="secondary">請 AI GM 回應</button><span id="actionStatus" class="muted" aria-live="polite"></span><span id="aiStatus" class="muted" aria-live="polite"></span></div>
-     <details class="chat-settings" id="aiSettings" open><summary>AI 連線設定</summary><div class="fold-content"><p class="muted">由目前這台電腦的瀏覽器直接連接本機 AI。每位要使用本地模型的玩家／GM 都必須在自己的裝置安裝並啟動模型服務、授權本站；設定不會隨副本分享。API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="模型 ID"></div><div class="field"><label for="aiApiKey">API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的 CORS 請求；Chrome 也必須允許本網站存取 Loopback 本機網路。不要公開 Ollama 的 11434 埠，也不要輸入 Supabase Secret Key。</p><div class="actions"><button type="button" id="testAiConnection" class="secondary">測試本地 AI 連線</button><span id="aiConnectionStatus" class="muted" role="status" aria-live="polite"></span></div>
+     <details class="chat-settings" id="aiSettings" open><summary>AI 連線設定</summary><div class="fold-content"><p class="muted">由目前這台電腦的瀏覽器直接連接本機 AI。每位要使用本地模型的玩家／GM 都必須在自己的裝置安裝並啟動模型服務、授權本站；設定不會隨副本分享。API Key 只保留在本頁記憶體，不會上傳至 Supabase。</p><div class="fields"><div class="field"><label for="aiProvider">AI 類型</label><select id="aiProvider"><option value="ollama" selected>Ollama 本機模型</option><option value="lmstudio">LM Studio 本機模型</option><option value="openai">OpenAI 相容雲端 API</option><option value="gemini">Google Gemini（原生 API）</option></select></div><div class="field"><label for="aiBaseUrl">API Base URL</label><input id="aiBaseUrl" type="url" value="http://127.0.0.1:11434/v1" autocomplete="off" placeholder="自己的 AI 服務網址"></div><div class="field"><label for="aiModel">模型 ID</label><input id="aiModel" value="hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M" autocomplete="off" placeholder="模型 ID"></div><div class="field"><label for="aiApiKey">API Key（本機模型留空）</label><input id="aiApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="只在本頁記憶體使用"></div></div><p class="muted">本機模型需允許網站來源的 CORS 請求；Chrome 也必須允許本網站存取 Loopback 本機網路。不要公開 Ollama 的 11434 埠，也不要輸入 Supabase Secret Key。</p><div class="actions"><button type="button" id="testAiConnection" class="secondary">測試本地 AI 連線</button><span id="aiConnectionStatus" class="muted" role="status" aria-live="polite"></span></div>
 <div class="notice" style="margin-top:12px"><b>本機 AI 連線教學</b><p class="muted" style="margin:6px 0 10px">模型只在執行 AI GM 請求的那位團員自己的電腦執行，不會放在網站伺服器，也不會自動共享給其他人。若只有主持人負責呼叫 AI GM，只需主持人設定；若其他團員也要從自己的瀏覽器呼叫本地模型，就必須各自在自己的電腦完成教學與瀏覽器授權。</p>
 <section id="ollamaGuide"><h3 style="margin:12px 0 6px">A. Ollama（建議使用）</h3>
 <ol><li>在自己的 Windows／macOS／Linux 電腦安裝並啟動 <a href="https://ollama.com/download" target="_blank" rel="noopener">Ollama</a>。</li>
@@ -955,13 +955,14 @@ function renderAiLog(){
  aiEntries.forEach(entry=>{const box=document.createElement('div');box.style.marginBottom='12px';const head=document.createElement('b');head.textContent=entry.role==='user'?'你':'AI GM';const body=document.createElement('p');body.style.whiteSpace='pre-wrap';body.style.margin='4px 0 0';body.textContent=entry.content;box.append(head,body);root.append(box);});
 }
 function validateAiEndpoint(provider,raw){
- if(!['ollama','lmstudio','openai'].includes(provider))throw new Error('請先選擇 AI 類型。');
+ if(!['ollama','lmstudio','openai','gemini'].includes(provider))throw new Error('請先選擇 AI 類型。');
  if(!String(raw||'').trim())throw new Error('請先輸入自己的 AI Base URL。');
  const u=new URL(String(raw||'').trim());
  if(u.username||u.password||u.search||u.hash)throw new Error('API Base URL 不可包含帳密、查詢參數或片段。');
  const local=['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname);
- if(provider==='openai'){
+ if(provider==='openai'||provider==='gemini'){
   if(u.protocol!=='https:')throw new Error('雲端 API 必須使用 HTTPS。');
+  if(provider==='gemini'&&u.hostname!=='generativelanguage.googleapis.com')throw new Error('Gemini Base URL 必須是 generativelanguage.googleapis.com。');
  }else if(u.protocol!=='http:'||!local){
   throw new Error('本機模型只允許 http://localhost、127.0.0.1 或 ::1。不要公開本機模型埠。');
  }
@@ -994,7 +995,7 @@ async function askAi(promptOverride=null){
  const prompt=String(promptOverride??$('playerAction').value).trim(),provider=$('aiProvider').value,baseUrl=validateAiEndpoint(provider,$('aiBaseUrl').value),model=$('aiModel').value.trim(),apiKey=$('aiApiKey').value.trim();
  if(!prompt)throw new Error('請先輸入訊息。');
  if(!model)throw new Error('請輸入模型 ID。');
- if(provider==='openai'&&!apiKey)throw new Error('雲端模型需要你自己的 API Key。');
+ if(['openai','gemini'].includes(provider)&&!apiKey)throw new Error('雲端模型需要你自己的 API Key。');
  if(aiPending?.actions?.length)throw new Error('請先確認或取消上一批 AI 動作提案。');
  if(!storyContext||storyContext.status!=='story_context_loaded')throw new Error('目前沒有可用的劇情 Runtime 上下文；請確認副本已開始並初始化 S0。');
  if(aiRequestId&&aiRequestPrompt!==prompt){aiRequestId=null;aiRequestPrompt=null;}
@@ -1058,11 +1059,23 @@ async function askAi(promptOverride=null){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
  try{
   const headers={'Content-Type':'application/json'};
-  if(provider==='openai')headers.Authorization='Bearer '+apiKey;
-  const response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:systemPrompt+'\n\n地圖抵達規則：若 current_map.scene_entry_pending=true，代表隊伍已由伺服器實際抵達 current_map.current_location.scene_key，但劇情 Runtime 的 current_scene_key 尚未更新。請使用本輪提供的該場景玩家可見資料與 GM 私有場景規則，先描述玩家當下可觀察到的抵達情境，並在有充分劇本依據時提出 story_proposal.scene_key 將場景切換至該場景；不得因此自動取得線索、物品或完成互動。抵達事件只代表進入場景，不等於調查完成。'},...aiEntries.slice(-4).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1200,...(provider==='ollama'?{options:{num_ctx:4096}}:{})}),signal:controller.signal});
-  const payload=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(payload?.error?.message||payload?.error||('AI API 回應 HTTP '+response.status));
-  const raw=payload?.choices?.[0]?.message?.content;
+  let response,payload,raw;
+  const fullSystemPrompt=systemPrompt+'\\n\\n地圖抵達規則：若 current_map.scene_entry_pending=true，代表隊伍已由伺服器實際抵達 current_map.current_location.scene_key，但劇情 Runtime 的 current_scene_key 尚未更新。請使用本輪提供的該場景玩家可見資料與 GM 私有場景規則，先描述玩家當下可觀察到的抵達情境，並在有充分劇本依據時提出 story_proposal.scene_key 將場景切換至該場景；不得因此自動取得線索、物品或完成互動。抵達事件只代表進入場景，不等於調查完成。';
+  if(provider==='gemini'){
+   headers['x-goog-api-key']=apiKey;
+   const contents=[...aiEntries.slice(-4).map(e=>({role:e.role==='assistant'?'model':'user',parts:[{text:e.content}]})),{role:'user',parts:[{text:prompt}]}];
+   response=await fetch(baseUrl+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({systemInstruction:{parts:[{text:fullSystemPrompt}]},contents,generationConfig:{temperature:0.4,maxOutputTokens:1200,responseMimeType:'application/json'}}),signal:controller.signal});
+   payload=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(payload?.error?.message||('Gemini API 回應 HTTP '+response.status));
+   raw=(payload?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+  }else{
+   if(provider==='openai')headers.Authorization='Bearer '+apiKey;
+   response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:fullSystemPrompt},...aiEntries.slice(-4).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1200,...(provider==='ollama'?{options:{num_ctx:4096}}:{})}),signal:controller.signal});
+   payload=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(payload?.error?.message||payload?.error||('AI API 回應 HTTP '+response.status));
+   raw=payload?.choices?.[0]?.message?.content;
+  }
+  if(!raw)throw new Error('AI API 已連線，但沒有回傳可讀取的文字內容。');
   const plan=parseAiPlan(raw);
   const narration=plan.narration+(plan.needs_clarification&&plan.clarification_question?'\n\n'+plan.clarification_question:'');
   const {data:saved,error:saveError}=await db.rpc('append_browser_ai_story_exchange',{p_instance_id:instance.id,p_request_id:requestId,p_user_message:prompt,p_ai_response:narration});
@@ -1130,18 +1143,32 @@ $('aiProvider').addEventListener('change',()=>{
  $('aiBaseUrl').value='';
  $('aiModel').value='';
  $('aiApiKey').value='';
- $('aiBaseUrl').placeholder=$('aiProvider').value==='openai'?'輸入雲端 API 的 HTTPS Base URL':$('aiProvider').value==='ollama'?'http://127.0.0.1:11434/v1':'http://127.0.0.1:1234/v1';
- $('aiModel').placeholder='輸入自己實際使用的模型 ID';
+ const selected=$('aiProvider').value;
+ $('aiBaseUrl').placeholder=selected==='gemini'?'https://generativelanguage.googleapis.com/v1beta':selected==='openai'?'輸入雲端 API 的 HTTPS Base URL':selected==='ollama'?'http://127.0.0.1:11434/v1':'http://127.0.0.1:1234/v1';
+ $('aiModel').placeholder=selected==='gemini'?'gemini-2.5-flash':'輸入自己實際使用的模型 ID';
+ if(selected==='gemini'){$('aiBaseUrl').value='https://generativelanguage.googleapis.com/v1beta';$('aiModel').value='gemini-2.5-flash';}
  updateLocalAiGuide();
 });
 updateLocalAiGuide();
 $('testAiConnection')?.addEventListener('click',async()=>{
  const button=$('testAiConnection'),status=$('aiConnectionStatus');
- button.disabled=true;status.textContent='正在測試本機 API…';status.className='muted';
+ button.disabled=true;status.textContent='正在測試 AI API…';status.className='muted';
  try{
   const provider=$('aiProvider').value;
-  if(provider==='openai')throw new Error('此按鈕只測試本機 Ollama／LM Studio；雲端 API 請用「請 AI GM 回應」驗證。');
   const base=validateAiEndpoint(provider,$('aiBaseUrl').value);
+  if(provider==='gemini'){
+   const key=$('aiApiKey').value.trim(),model=$('aiModel').value.trim();
+   if(!key)throw new Error('請先貼上 Google AI Studio API Key。');
+   if(!model)throw new Error('請輸入 Gemini 模型 ID，例如 gemini-2.5-flash。');
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+   let response;try{response=await fetch(base+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:'只回覆：Gemini 連線測試成功'}]}],generationConfig:{maxOutputTokens:30}}),signal:controller.signal});}finally{clearTimeout(timer);}
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data?.error?.message||('Gemini API 回應 HTTP '+response.status));
+   const reply=(data?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('').trim();
+   if(!reply)throw new Error('Gemini API 已回應，但沒有可讀取的候選文字。');
+   status.textContent='Gemini 連線成功（'+model+'）：'+reply;status.className='success';return;
+  }
+  if(provider==='openai')throw new Error('OpenAI 相容 API 請使用「請 AI GM 回應」進行實際測試。');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
   let response;
   try{response=await fetch(base+'/models',{method:'GET',mode:'cors',credentials:'omit',headers:{Accept:'application/json'},signal:controller.signal});}
