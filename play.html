@@ -213,7 +213,7 @@ async function subscribeLiveUpdates(){
   .subscribe();
 }
 async function openInstance(id){
- setText('pageStatus','正在載入副本工作區…');hide('picker');
+ bootStatus('正在取得副本資料','向 Supabase 讀取副本基本資料與狀態…');setText('pageStatus','正在載入副本工作區…');hide('picker');
  const {data:i,error}=await db.from('instances').select('id,title,description,gm_id,status,visibility,max_players,test_mode,is_flow_test,started_at,scenario_entry_id').eq('id',id).single();
  if(error)throw error;
  isGm=!!i&&(i.gm_id===user.id||['admin','super_admin'].includes(role));
@@ -223,7 +223,9 @@ async function openInstance(id){
  const testPreview=!!i&&testMode&&i.status==='recruiting'&&i.gm_id===user.id;
  if(!i||(i.status!=='active'&&!testPreview))throw new Error('此副本目前不是進行中狀態；只有本場測試副本 GM 可在招募階段預覽。');
  instance=i;scenarioMapData=null;
+ bootStatus('副本資料已取得','正在載入劇本地圖與副本權限…');
  if(isGm)await loadScenarioMap();else setText('scenarioMapNote','玩家端不載入完整劇本地圖；地形與地點只會由伺服器回傳已探索或已發現的資訊。');
+ bootStatus('劇本資料已處理','正在確認成員資格與角色綁定…');
  await subscribeLiveUpdates();
  const {data:m,error:memberError}=await db.from('instance_members').select('id,status,member_role,character_id').eq('instance_id',id).eq('user_id',user.id).maybeSingle();
  if(memberError)throw memberError;membership=m;
@@ -262,11 +264,14 @@ async function openInstance(id){
   character=tempCharacter;
   membership={...membership,character_id:tempCharacter.id};
  }
+ bootStatus('角色與權限驗證完成','正在同步劇情、地圖、戰鬥與成員資料…');
  show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);
  $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved'||(isolatedTestInstance&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)));
  $('gmPanel')?.classList.toggle('hidden',!isGm);$('testEndingPanel')?.classList.toggle('hidden',!isGm||!testMode||instance.status!=='active');
  await refreshAll();
- if(testMode)await renderTestCharacterPicker();
+ bootStatus('副本資料同步完成','必要資料已完成初次讀取。');
+ if(testMode){bootStatus('正在載入測試角色選單','正在讀取可選擇的測試角色範本…');await renderTestCharacterPicker();}
+ bootStatus('載入完成','副本工作區已就緒。');
 }
 async function renderTestCharacterPicker(){
  const panel=$('testCharacterPicker'),target=$('testCharacterChoices'),status=$('testCharacterStatus');
@@ -1069,7 +1074,6 @@ async function askAi(promptOverride=null){
   if(provider==='gemini'){
    headers['x-goog-api-key']=apiKey;
    const contents=[...aiEntries.slice(-4).map(e=>({role:e.role==='assistant'?'model':'user',parts:[{text:e.content}]})),{role:'user',parts:[{text:prompt}]}];
-   const contents=[...aiEntries.slice(-4).map(e=>({role:e.role==='assistant'?'model':'user',parts:[{text:e.content}]})),{role:'user',parts:[{text:prompt}]}];
     response=await fetch(baseUrl+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({systemInstruction:{parts:[{text:fullSystemPrompt}]},contents,generationConfig:{temperature:0.4,maxOutputTokens:1200,responseMimeType:'application/json'}}),signal:controller.signal});
     payload=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error('Gemini HTTP '+response.status+'：'+(payload?.error?.message||JSON.stringify(payload))); 
@@ -1353,7 +1357,7 @@ $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;setText('timeAdvanceStatus','記錄中…');try{await advanceGameTime();}catch(e){setText('timeAdvanceStatus',e.message||String(e));$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err))});});
-function bootStatus(title,message){const t=$('bootTitle'),m=$('bootMessage');if(t)t.textContent=title;if(m)m.textContent=message;}
+function bootStatus(title,message){const t=$('bootTitle'),m=$('bootMessage');if(t)t.textContent=title;if(m)m.textContent=message;const p=$('pageStatus');if(p)p.textContent=title+'：'+message;}
 async function boot(){
  const overlay=$('bootOverlay');let finished=false;const watchdog=setTimeout(()=>{if(finished)return;bootStatus('載入時間較長','仍在等待伺服器回應。若超過 30 秒仍無變化，請使用下方重新載入或返回副本大廳。');$('bootSpinner').hidden=true;$('bootRetry').hidden=false;$('bootBack').hidden=false;},30000);
  try{
