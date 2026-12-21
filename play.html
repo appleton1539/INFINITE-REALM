@@ -30,8 +30,12 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 @media(max-width:980px){.immersive-hub{position:static;max-height:none;order:-1}.chat-transcript{max-height:55vh;min-height:240px}}@media(max-width:560px){.chat-transcript{min-height:220px;padding:9px}.immersive-hub{padding:10px}}
 
 .play-sidebar{align-items:stretch;min-width:0}.play-sidebar>.panel{min-width:0}.single-chat{gap:14px}.single-chat .chat-transcript{min-height:420px;max-height:68vh;overflow:auto;padding:16px;background:radial-gradient(ellipse at top,#17243a,#080f1d 72%);border:1px solid #354966;border-radius:14px}.chat-scene-context{padding:12px 14px;margin-bottom:14px;border-left:3px solid #8aa6c8;background:#ffffff08;border-radius:0 10px 10px 0}.chat-kind{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin-bottom:6px}.scene-kind{color:#9bb9df}.chat-active-event{margin-top:8px;color:#e7c47e}.chat-checks{margin-top:16px;padding:12px;border:1px solid #785f43;border-radius:10px;background:#b58a2910}.check-kind{color:#e7c47e}.chat-ai-log{margin-top:10px}.single-chat #storyEvents{max-height:none;overflow:visible}.single-chat .chat-composer{position:relative;bottom:auto;z-index:1;background:linear-gradient(145deg,#172944,#101b2d);border-color:#526b8b}.chat-settings{margin-top:10px;border-top:1px solid #ffffff20;padding-top:8px}.chat-settings>summary{cursor:pointer;color:#a9bad1;font-size:.82rem}.chat-settings .fold-content{padding-top:10px}.single-chat .chat-composer textarea{min-height:100px}.single-chat .actions{align-items:center}@media(max-width:980px){.play-sidebar{display:flex;flex-direction:column}.play-sidebar>#playHubPanel{order:2}.play-sidebar>#playHubPanel+.panel{order:3}.play-sidebar>#playHubPanel~.panel:first-of-type{order:1}.single-chat .chat-transcript{max-height:62vh;min-height:320px}}</style>
+<style>
+#bootOverlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#1b3155,#080d1b 70%)}#bootOverlay[hidden]{display:none!important}.boot-card{width:min(520px,100%);padding:26px;border:1px solid #526b8b;border-radius:16px;background:linear-gradient(145deg,#172641,#0d1729);box-shadow:0 24px 80px #0009;text-align:center}.boot-spinner{width:34px;height:34px;margin:4px auto 16px;border:3px solid #526783;border-top-color:#edc77f;border-radius:50%;animation:irspin 1s linear infinite}@keyframes irspin{to{transform:rotate(360deg)}}.boot-error{color:#ffaaaa;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
+<section id="bootOverlay" role="status" aria-live="polite"><div class="boot-card"><div class="boot-spinner" id="bootSpinner"></div><div class="eyebrow">INFINITE REALM · INITIALIZING</div><h2 id="bootTitle">正在載入副本</h2><p id="bootMessage" class="muted">正在確認登入狀態、讀取副本資料與初始化遊戲畫面。請稍候，請勿關閉頁面。</p><p id="bootError" class="boot-error" hidden></p><button id="bootRetry" type="button" hidden onclick="location.reload()">重新載入</button><a id="bootBack" href="./index.html#instances" hidden style="display:inline-block;margin-left:10px">返回副本大廳</a></div></section>
 <header><div class="head"><a class="brand" href="./index.html">INFINITE REALM</a><span class="muted">副本進行中</span><a href="./index.html">返回主網站 ↗</a></div></header>
 <main>
 <section id="loginGate" class="panel hidden"><h2>請先登入</h2><p class="muted">副本遊戲頁會使用主網站目前的登入狀態。請先登入，再返回此頁。</p><a href="./index.html#account">前往帳號中心</a></section>
@@ -1349,11 +1353,15 @@ $('saveMapState').addEventListener('click',async()=>{const b=$('saveMapState');b
 $('advanceGameTime').addEventListener('click',async()=>{const b=$('advanceGameTime');b.disabled=true;setText('timeAdvanceStatus','記錄中…');try{await advanceGameTime();}catch(e){setText('timeAdvanceStatus',e.message||String(e));$('timeAdvanceStatus').className='error';}finally{b.disabled=false;}});
 $('refreshAll').addEventListener('click',()=>refreshAll().catch(e=>fail(e.message||String(e))));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b)openInstance(b.dataset.enter).catch(err=>{show('picker');fail(err.message||String(err))});});
+function bootStatus(title,message){const t=$('bootTitle'),m=$('bootMessage');if(t)t.textContent=title;if(m)m.textContent=message;}
 async function boot(){
+ const overlay=$('bootOverlay');let finished=false;const watchdog=setTimeout(()=>{if(finished)return;bootStatus('載入時間較長','仍在等待伺服器回應。若超過 30 秒仍無變化，請使用下方重新載入或返回副本大廳。');$('bootSpinner').hidden=true;$('bootRetry').hidden=false;$('bootBack').hidden=false;},30000);
  try{
+  bootStatus('正在確認登入','正在讀取登入狀態與帳號權限…');
   await init();
-  if(requestedId&&user){hide('picker');await openInstance(requestedId);}
- }catch(e){fail(e.message||String(e));if(user&&!instance)show('picker');}
+  if(requestedId&&user){bootStatus('正在載入副本資料','正在讀取角色、地圖、劇情與即時狀態…');hide('picker');await openInstance(requestedId);}
+  finished=true;clearTimeout(watchdog);overlay.hidden=true;
+ }catch(e){finished=true;clearTimeout(watchdog);fail(e.message||String(e));bootStatus('副本載入失敗','載入程序遇到錯誤，並非仍在背景載入。');$('bootSpinner').hidden=true;$('bootError').hidden=false;$('bootError').textContent=e.message||String(e);$('bootRetry').hidden=false;$('bootBack').hidden=false;if(user&&!instance)show('picker');}
 }
 boot();
 </script>
