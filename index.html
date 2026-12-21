@@ -1992,7 +1992,7 @@ async function loadInstanceLobby(){
   const enterMarkup=i.status==='active'&&(isOwner||membership?.status==='approved'||['admin','super_admin'].includes(currentRole))?'<div class="actions"><a href="'+instanceGameHref(i)+'" class="button">進入副本遊戲 ↗</a></div>':'';
   const roomLinkMarkup=(isOwner||hasReservedMembership)?'<div class="actions"><button type="button" class="secondary open-instance-room-btn">前往我的副本房間</button></div>':'';
   const gmNoteEditor=showOwnerTools?renderInstanceGmNoteEditor(i.id):'';
-  const startMarkup=showOwnerTools&&i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'">'+(i.test_mode?'預檢 AI 並啟動測試副本':'開始副本')+'</button>':'';
+  const startMarkup=showOwnerTools&&i.status==='recruiting'?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'">'+(i.test_mode?'預檢 AI 並啟動測試副本':(i.is_flow_test?'開始流程測試':'檢查 AI 並開始副本'))+'</button>':'';
   const createTestPlayerMarkup=showOwnerTools&&i.is_flow_test&&i.status==='recruiting'?'<button type="button" class="secondary create-flow-test-player-btn" data-instance-id="'+safe(i.id)+'">建立玩家</button>':'';
   const deleteMarkup=showOwnerTools&&i.status==='recruiting'?'<button type="button" class="secondary delete-instance-btn" data-instance-id="'+safe(i.id)+'">刪除副本</button>':'';
   const activeDeleteNote=showOwnerTools&&i.status==='active'?'<p class="muted">進行中的副本無法刪除；完成副本後房間會結束。</p>':'';
@@ -2041,7 +2041,7 @@ function renderInstanceRoom(){
   const enterMarkup=i.status==='active'&&(isOwner||membership?.status==='approved'||['admin','super_admin'].includes(currentRole))
    ?'<div class="actions"><a href="'+instanceGameHref(i)+'" class="button">進入副本遊戲 ↗</a></div>':'';
   const startMarkup=isOwner&&i.status==='recruiting'
-   ?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'">'+(i.test_mode?'預檢 AI 並啟動測試副本':'開始副本')+'</button>':'';
+   ?'<button type="button" class="start-instance-btn" data-instance-id="'+safe(i.id)+'">'+(i.test_mode?'預檢 AI 並啟動測試副本':(i.is_flow_test?'開始流程測試':'檢查 AI 並開始副本'))+'</button>':'';
   const createTestPlayerMarkup=isOwner&&i.is_flow_test&&i.status==='recruiting'
    ?'<button type="button" class="secondary create-flow-test-player-btn" data-instance-id="'+safe(i.id)+'">建立玩家</button>':'';
   const deleteMarkup=isOwner&&i.status==='recruiting'
@@ -2738,7 +2738,7 @@ function instanceGameHref(instance){
  return './play.html?instance='+encodeURIComponent(instance.id)+'&title='+encodeURIComponent(instance.title||'副本遊戲測試');
 }
 async function startInstance(instanceId){
- const {data:instance,error:instanceError}=await db.from('instances').select('id,title,test_mode,max_players,status,gm_id').eq('id',instanceId).single();
+ const {data:instance,error:instanceError}=await db.from('instances').select('id,title,test_mode,is_flow_test,max_players,status,gm_id').eq('id',instanceId).single();
  if(instanceError||!instance){alert('無法讀取副本資料：'+(instanceError?.message||'副本不存在'));return;}
  if(instance.status!=='recruiting'){alert('只有招募中的副本可以開始。');return;}
  const {data:members,error}=await db.from('instance_members').select('id,member_role,status').eq('instance_id',instanceId).eq('status','approved');
@@ -2751,21 +2751,23 @@ async function startInstance(instanceId){
  if(instance.test_mode&&instance.gm_id!==currentUser?.id){
   alert('只有此測試副本的指定 GM 可以啟動與初始化 Runtime。');return;
  }
- const warning=instance.test_mode
-  ?'即將由 GM 瀏覽器直連 AI 執行劇本預檢。預檢通過後才會啟動副本，並自動初始化 S0。若預檢失敗，副本會維持招募中。確定繼續？'
-  :'確定開始此副本？開始後玩家將無法再報名。';
+ const needsAiPreflight=!instance.is_flow_test;
+ const warning=needsAiPreflight
+  ?'開始前將由副本 GM 的瀏覽器實際連線 AI，並確認模型能讀取本副本劇本。若連線或預檢失敗，副本會維持招募中，不會啟動。確定繼續？'
+  :'此為流程測試副本，不執行 AI 劇本預檢。確定開始？';
  if(!confirm(warning))return;
  const startStatus=findInstanceStartStatus(instanceId);
- if(instance.test_mode){
-  if(startStatus)startStatus.textContent='步驟 1/3：正在由 GM 瀏覽器直連 AI 執行劇本預檢…';
+ if(needsAiPreflight){
+  if(startStatus)startStatus.textContent='步驟 1/3：正在檢查 GM 瀏覽器的 AI 連線與劇本讀取能力…';
   try{
+   if(typeof window.irAIKeys?.previewRoomStory!=='function')throw new Error('AI 預檢模組尚未載入，請重新整理副本大廳後再試。');
    const preview=await window.irAIKeys.previewRoomStory(instanceId);
    if(preview?.script_context_loaded!==true||preview?.model_preflight!=='passed')throw new Error('AI 劇本預檢未通過，尚未啟動副本。');
    if(!Array.isArray(preview?.scenario?.scene_keys)||!preview.scenario.scene_keys.includes('S0'))throw new Error('目前劇本沒有可用的 S0 起始場景，請先修正劇本再啟動。');
-   if(startStatus)startStatus.textContent='步驟 2/3：AI 已成功讀取劇本（'+(preview.scenario?.version_label||'版本已確認')+'），正在啟動副本…';
+   if(startStatus)startStatus.textContent='步驟 2/3：AI 連線成功，模型已讀取劇本（'+(preview.scenario?.version_label||'版本已確認')+'），正在啟動副本…';
   }catch(error){
-   if(startStatus)startStatus.textContent='預檢失敗；副本仍維持招募中。'+(error?.message||String(error));
-   alert('測試副本尚未啟動：'+(error?.message||String(error))+'。請修正本頁 AI 設定後重試。');
+   if(startStatus)startStatus.textContent='AI 連線／劇本預檢失敗；副本仍維持招募中。'+(error?.message||String(error));
+   alert('副本尚未啟動：AI 連線或劇本預檢失敗。'+(error?.message||String(error))+'。請由 GM 在副本房間設定並啟用 AI，再重試。');
    return;
   }
  }
