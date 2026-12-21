@@ -2194,11 +2194,14 @@ document.addEventListener('change',event=>{
  const protocol=event.target.closest('[data-ai-room-protocol]');if(!protocol)return;
  const id=protocol.dataset.aiRoomProtocol,root=protocol.closest('article'),base=root?.querySelector('[data-ai-room-base-url="'+CSS.escape(id)+'"]');
  const defaults={'ollama-local':'http://127.0.0.1:11434/v1','lmstudio-local':'http://localhost:1234/v1','gemini':'https://generativelanguage.googleapis.com/v1beta'};
- if(base&&defaults[protocol.value]&&(!base.value.trim()||base.value.includes('api.example.com')))base.value=defaults[protocol.value];
+ const modelInput=root?.querySelector('[data-ai-room-model="'+CSS.escape(id)+'"]');
+ if(base&&defaults[protocol.value]&&(!base.value.trim()||base.value.includes('api.example.com')||protocol.value==='gemini'&&base.value.includes('/v1')))base.value=defaults[protocol.value];
+ if(modelInput&&protocol.value==='gemini'&&(!modelInput.value.trim()||modelInput.value.startsWith('hf.co/')))modelInput.value='gemini-2.5-flash';
+ if(modelInput&&protocol.value==='ollama-local'&&modelInput.value==='gemini-2.5-flash')modelInput.value='hf.co/gguf/Qwen3.5-2B-GGUF:Q4_K_M';
  window.irAIKeys.setRoomProvider(id,{
   protocol:protocol.value,
   baseUrl:base?.value||'',
-  model:root?.querySelector('[data-ai-room-model="'+CSS.escape(id)+'"]')?.value||(protocol==='gemini'?'gemini-2.5-flash':'')
+  model:modelInput?.value||''
  });
 });
 document.addEventListener('input',event=>{
