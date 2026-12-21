@@ -896,11 +896,7 @@ document.addEventListener('click',async e=>{
    if(!result)throw new Error('測試玩家功能尚未載入，請重新整理頁面後重試。');
    await window.loadInstanceLobby?.();
    const refreshedStatus=document.querySelector('[data-flow-test-player-status="'+CSS.escape(instanceId)+'"]');
-   if(refreshedStatus)refreshedStatus.textContent=result.character_source==='account'
-    ?'已使用你的正式角色「'+(result.character_name||'未命名角色')+'」加入為已核准玩家。'
-    :result.character_source==='existing'
-     ?'你已是此副本的已核准玩家，綁定角色為「'+(result.character_name||'測試角色')+'」。'
-     :'沒有可用的正式角色，已自動建立臨時測試角色「'+(result.character_name||'測試角色')+'」並加入。';
+   if(refreshedStatus)refreshedStatus.textContent='已建立獨立的臨時測試角色「'+(result.character_name||'測試角色')+'」並加入；正式角色不會被使用或修改。';
   }catch(error){
    if(status)status.textContent='建立測試玩家失敗：'+(error?.message||String(error));
   }finally{
