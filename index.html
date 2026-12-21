@@ -2302,8 +2302,13 @@ document.addEventListener('click',async event=>{
    const {data:instance,error}=await db.from('instances').select('status').eq('id',id).maybeSingle();
    if(error)throw error;
    if(instance?.status==='active'){
-    const {count}=await db.from('instance_story_runtime').select('instance_id',{count:'exact',head:true}).eq('instance_id',id);
-    if(status)status.textContent=count?'副本已啟動，S0 Runtime 已建立。':'副本已啟動，但 Runtime 尚未建立；請檢查 AI GM 設定後重試初始化。';
+    try{
+     const runtimePayload=await irStoryRpcRequest(id,'status',{});
+     const runtime=runtimePayload?.story_runtime||{};
+     if(status)status.textContent='副本已啟動，Runtime 已確認：'+(runtime.current_scene_key||'S0')+'｜Revision '+(runtime.revision??0)+'。';
+    }catch(runtimeError){
+     if(status)status.textContent='副本已啟動，但 Runtime 尚未能確認：'+(runtimeError?.message||String(runtimeError))+'。請重試「初始化／檢查 Runtime」。';
+    }
    }else if(status)status.textContent='尚未啟動。請依副本大廳顯示的錯誤訊息修正 AI 連線或劇本資料後重試。';
   }catch(error){if(status)status.textContent='啟動流程失敗：'+(error?.message||String(error));}
   finally{startStory.disabled=false;}
