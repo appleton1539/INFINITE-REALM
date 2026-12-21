@@ -143,9 +143,11 @@ function updateCreateAiGuide() {
   const provider = aiProviderSelect?.value || "ollama-local";
   const ollama = document.getElementById("createOllamaGuide");
   const lmstudio = document.getElementById("createLmstudioGuide");
+  const gemini = document.getElementById("createGeminiGuide");
   const guide = document.getElementById("createAiGuide");
   if (ollama) ollama.hidden = provider !== "ollama-local";
   if (lmstudio) lmstudio.hidden = provider !== "lmstudio-local";
+  if (gemini) gemini.hidden = provider !== "gemini";
   if (guide) guide.hidden = provider === "openai-compatible";
 }
 aiProviderSelect?.addEventListener("change", updateCreateAiGuide);
