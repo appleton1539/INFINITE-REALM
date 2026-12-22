@@ -2140,7 +2140,16 @@ function irRenderRoomAiChat(id){
  const actions=document.createElement('div');actions.className='actions';actions.append(button,cancel);
  card.append(title,note,pre,actions);proposalRoot.appendChild(card);
 }
-async function irStoryRpcRequest(instanceId,path,body={}){let data,error;if(path==='status'){({data,error}=await db.rpc('get_ai_story_context',{p_instance_id:instanceId,p_user_id:currentUser.id}));if(!error&&data?.status==='story_context_loaded')return {scenario:data.scenario,story_runtime:data.runtime};if(!error)throw new Error('Runtime 尚未初始化。')}else if(path==='initialize')({data,error}=await db.rpc('gm_start_ai_story_runtime',{p_instance_id:instanceId}));else if(path==='state')({data,error}=await db.rpc('gm_save_ai_story_state',{p_instance_id:instanceId,p_current_scene_key:body.current_scene_key,p_story_state:body.story_state,p_expected_revision:body.expected_revision}));else if(path==='finish')({data,error}=await db.rpc('gm_finish_developer_test_instance',{p_instance_id:instanceId,p_outcome:body.outcome,p_summary:body.summary||''}));else if(path==='proposals'){if(body.action==='list')({data,error}=await db.rpc('get_gm_ai_story_proposals',{p_instance_id:instanceId}));else ({data,error}=await db.rpc('review_gm_ai_story_proposal',{p_instance_id:instanceId,p_proposal_id:body.proposal_id,p_decision:body.action,p_expected_revision:body.expected_revision,p_review_note:body.note||''}))}else throw new Error('未知劇情操作。');if(error)throw error;if(path==='initialize'||path==='state')return {story_runtime:data};if(path==='finish')return {test_result:data};if(path==='proposals'&&body.action!=='list')return {review:data};return data}
+async function irStoryRpcRequest(instanceId,path,body={}){let data,error;if(path==='status'){({data,error}=await db.rpc('get_ai_story_context',{p_instance_id:instanceId,p_user_id:currentUser.id}));if(!error&&data?.status==='story_context_loaded')return {scenario:data.scenario,story_runtime:data.runtime};if(!error)throw new Error('Runtime 尚未初始化。')}else if(path==='initialize'){
+ const existing=await db.rpc('get_ai_story_context',{p_instance_id:instanceId,p_user_id:currentUser.id});
+ if(existing.error)throw existing.error;
+ if(existing.data?.status==='story_context_loaded'){
+  if(!existing.data.runtime?.current_scene_key)throw new Error('既有 Runtime 缺少場景，已停止初始化。');
+  return {story_runtime:{...existing.data.runtime,status:'active',already_initialized:true}};
+ }
+ if(existing.data?.status!=='story_runtime_not_initialized')throw new Error('無法確認 Runtime 狀態，已停止初始化。');
+ ({data,error}=await db.rpc('gm_start_ai_story_runtime',{p_instance_id:instanceId}));
+}else if(path==='state')({data,error}=await db.rpc('gm_save_ai_story_state',{p_instance_id:instanceId,p_current_scene_key:body.current_scene_key,p_story_state:body.story_state,p_expected_revision:body.expected_revision}));else if(path==='finish')({data,error}=await db.rpc('gm_finish_developer_test_instance',{p_instance_id:instanceId,p_outcome:body.outcome,p_summary:body.summary||''}));else if(path==='proposals'){if(body.action==='list')({data,error}=await db.rpc('get_gm_ai_story_proposals',{p_instance_id:instanceId}));else ({data,error}=await db.rpc('review_gm_ai_story_proposal',{p_instance_id:instanceId,p_proposal_id:body.proposal_id,p_decision:body.action,p_expected_revision:body.expected_revision,p_review_note:body.note||''}))}else throw new Error('未知劇情操作。');if(error)throw error;if(path==='initialize'||path==='state')return {story_runtime:data};if(path==='finish')return {test_result:data};if(path==='proposals'&&body.action!=='list')return {review:data};return data}
 async function irLoadStoryRuntime(instanceId,root){
  const payload=await irStoryRpcRequest(instanceId,'status',{});
  const runtime=payload.story_runtime||{};
@@ -2829,7 +2838,7 @@ async function startInstance(instanceId){
   try{
    const initialized=await irStoryRpcRequest(instanceId,'initialize',{});
    const runtime=initialized?.story_runtime||{};
-   if(initialized?.status&&initialized.status!=='story_runtime_initialized'&&initialized.status!=='already_initialized'&&!runtime.current_scene_key){
+   if(runtime.status!=='active'||typeof runtime.current_scene_key!=='string'||!runtime.current_scene_key.trim()){
     throw new Error('Supabase 未回傳可確認的 Runtime 初始化結果。');
    }
    await irLoadStoryRuntime(instanceId,root);
