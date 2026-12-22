@@ -33,7 +33,7 @@ select,input,textarea{width:100%;background:#091426;color:#fff;border:1px solid 
 <style>
 #bootOverlay{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#1b3155,#080d1b 70%)}#bootOverlay[hidden]{display:none!important}.boot-card{width:min(520px,100%);padding:26px;border:1px solid #526b8b;border-radius:16px;background:linear-gradient(145deg,#172641,#0d1729);box-shadow:0 24px 80px #0009;text-align:center}.boot-spinner{width:34px;height:34px;margin:4px auto 16px;border:3px solid #526783;border-top-color:#edc77f;border-radius:50%;animation:irspin 1s linear infinite}@keyframes irspin{to{transform:rotate(360deg)}}.boot-error{color:#ffaaaa;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
-</head>
+<script src="./scripts/ai_endpoint.js"></script></head>
 <body>
 <section id="bootOverlay" role="status" aria-live="polite"><div class="boot-card"><div class="boot-spinner" id="bootSpinner"></div><div class="eyebrow">INFINITE REALM · INITIALIZING</div><h2 id="bootTitle">正在載入副本</h2><p id="bootMessage" class="muted">正在確認登入狀態、讀取副本資料與初始化遊戲畫面。請稍候，請勿關閉頁面。</p><p id="bootError" class="boot-error" hidden></p><button id="bootRetry" type="button" hidden onclick="location.reload()">重新載入</button><a id="bootBack" href="./index.html#instances" hidden style="display:inline-block;margin-left:10px">返回副本大廳</a></div></section>
 <header><div class="head"><a class="brand" href="./index.html">INFINITE REALM</a><span class="muted">副本進行中</span><a href="./index.html">返回主網站 ↗</a></div></header>
@@ -235,35 +235,19 @@ async function openInstance(id){
  setText('instanceMode',testMode?'開發者測試副本':'一般副本');$('instanceMode')?.classList.toggle('test',testMode);
  setText('instanceStatus',statusText(i.status)+(testPreview?'｜測試預覽':''));setText('instanceMeta','副本 ID：'+i.id+'｜開始時間：'+(i.started_at?new Date(i.started_at).toLocaleString():'未記錄')+'｜'+(testPreview?'GM 測試預覽（尚未開始，遊戲時間不會推進）':testMode?'四位試用角色模式':isGm?'GM／管理觀察視角':'玩家視角'));
  character=null;
- if(membership?.character_id){
-  const {data:c,error:charError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id,source_entry_id').eq('id',membership.character_id).maybeSingle();
-  if(charError)throw charError;
-  if(!testMode||(c?.is_test_character===true&&c?.test_instance_id===i.id))character=c;
- }
- // Hard guard: a developer test instance must never fall back to the account's
- // formal character. Repair old/stale memberships by assigning a fresh
- // instance-scoped temporary character before rendering the game.
- if(isolatedTestInstance&&membership?.member_role==='player'&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)){
-  let assigned=null;
-  if(flowTest){
-   const {data,error}=await db.rpc('ensure_flow_test_instance_character',{p_instance_id:i.id});
-   if(error)throw new Error('流程測試角色隔離失敗，已阻止載入正式角色：'+error.message);
-   assigned=data;
-  }else{
-   const {data:templates,error:templateError}=await db.from('instance_test_character_templates').select('template_key,display_name').eq('scenario_entry_id',i.scenario_entry_id).eq('is_active',true).order('display_name').limit(1);
-   if(templateError)throw templateError;
-   if(!templates?.length)throw new Error('此測試副本沒有啟用中的臨時角色範本；為避免誤用正式角色，已阻止進入。請先設定測試角色範本。');
-   const {data,error}=await db.rpc('select_developer_test_character',{p_instance_id:i.id,p_template_key:templates[0].template_key});
-   if(error)throw new Error('正式角色隔離檢查未通過，且無法自動建立臨時角色：'+error.message);
-   assigned=data;
+  if(membership?.character_id){
+   const {data:c,error:charError}=await db.from('characters').select('id,owner_id,character_data,portrait_path,is_test_character,test_instance_id,source_entry_id').eq('id',membership.character_id).maybeSingle();
+   if(charError)throw charError;
+   if(!c)throw new Error('角色資料無法讀取，請回副本大廳確認席位。');
+   if(isolatedTestInstance){
+    if(c.is_test_character!==true||c.test_instance_id!==i.id||c.owner_id!==null)
+     throw new Error('此席位未綁定本副本專用測試角色，已停止進入。請由 GM 確認席位。');
+   }else if(c.is_test_character!==false||c.owner_id!==user.id||c.test_instance_id!==null){
+    throw new Error('正式角色與席位身份不符，已停止進入。');
+   }
+   character=c;
   }
-  if(!assigned?.character_id)throw new Error('資料庫未回傳臨時測試角色 ID，已阻止載入正式角色。');
-  const {data:tempCharacter,error:tempError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id,source_entry_id').eq('id',assigned.character_id).single();
-  if(tempError)throw tempError;
-  if(tempCharacter?.is_test_character!==true||tempCharacter?.test_instance_id!==i.id)throw new Error('臨時角色歸屬驗證失敗，已阻止載入角色。');
-  character=tempCharacter;
-  membership={...membership,character_id:tempCharacter.id};
- }
+  if(isolatedTestInstance&&!character)throw new Error('缺少此副本專用測試角色，已停止進入。');
  bootStatus('角色與權限驗證完成','正在同步劇情、地圖、戰鬥與成員資料…');
  show('game');$('mapGmControls')?.classList.toggle('hidden',!isGm);$('timeAdvanceControls')?.classList.toggle('hidden',instance.status!=='active');$('testPreviewClockNote')?.classList.toggle('hidden',!testPreview);
  $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||!membership||membership.member_role!=='player'||membership.status!=='approved'||(isolatedTestInstance&&(!character||character.is_test_character!==true||character.test_instance_id!==i.id)));
@@ -276,6 +260,7 @@ async function openInstance(id){
 async function renderTestCharacterPicker(){
  const panel=$('testCharacterPicker'),target=$('testCharacterChoices'),status=$('testCharacterStatus');
  if(!instance?.test_mode||instance.gm_id!==user.id||!membership||membership.member_role!=='player'){hide('testCharacterPicker');return;}
+ if(instance.status!=='recruiting'){hide('testCharacterPicker');return;}
  show('testCharacterPicker');target.innerHTML='<p class="muted">正在讀取測試角色…</p>';
  const {data,error}=await db.from('instance_test_character_templates').select('template_key,display_name,role_title,description,test_focus,character_data').eq('scenario_entry_id',instance.scenario_entry_id).eq('is_active',true).order('display_name');
  if(error)throw error;
@@ -295,7 +280,9 @@ async function renderTestCharacterPicker(){
    if(!result?.character_id)throw new Error('資料庫沒有回傳新角色識別碼。');
    const {data:newCharacter,error:characterError}=await db.from('characters').select('id,character_data,portrait_path,is_test_character,test_instance_id').eq('id',result.character_id).single();
    if(characterError)throw characterError;
-   character=newCharacter;membership={...membership,character_id:newCharacter.id};
+   if(newCharacter?.is_test_character!==true||newCharacter?.test_instance_id!==instance.id)
+     throw new Error('回傳角色不屬於此測試副本。');
+    character=newCharacter;membership={...membership,character_id:newCharacter.id};
    renderCharacter();
    $('actionPanel')?.classList.toggle('hidden',instance.status!=='active'||membership.status!=='approved');
    status.textContent='已選擇 '+(result.character_name||'測試角色')+'，正式角色資料不受影響。';status.className='success';
@@ -965,18 +952,7 @@ function renderAiLog(){
 }
 function cleanGoogleApiKey(value){return String(value??'').replace(/[\s\u200B-\u200D\uFEFF]/g,'').replace(/^['"]|['"]$/g,'')}
 function validateAiEndpoint(provider,raw){
- if(!['ollama','lmstudio','openai','gemini'].includes(provider))throw new Error('請先選擇 AI 類型。');
- if(!String(raw||'').trim())throw new Error('請先輸入自己的 AI Base URL。');
- const u=new URL(String(raw||'').trim());
- if(u.username||u.password||u.search||u.hash)throw new Error('API Base URL 不可包含帳密、查詢參數或片段。');
- const local=['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname);
- if(provider==='openai'||provider==='gemini'){
-  if(u.protocol!=='https:')throw new Error('雲端 API 必須使用 HTTPS。');
-  if(provider==='gemini'&&u.hostname!=='generativelanguage.googleapis.com')throw new Error('Gemini Base URL 必須是 generativelanguage.googleapis.com。');
- }else if(u.protocol!=='http:'||!local){
-  throw new Error('本機模型只允許 http://localhost、127.0.0.1 或 ::1。不要公開本機模型埠。');
- }
- return u.origin+u.pathname.replace(/\/+$/,'');
+ return window.irValidateAiEndpoint(provider,raw);
 }
 function parseAiPlan(raw){
  let text=String(raw||'').trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'');
@@ -1034,25 +1010,28 @@ async function askAi(promptOverride=null){
   runtime:{current_scene_key:currentSceneKey,revision:runtime.revision,scene:runtime.scene,npcs:runtime.story_state?.npcs||{},objectives:runtime.story_state?.objectives||{},scene_flags:runtime.story_state?.scene_flags||{},objects:runtime.story_state?.objects||{}},
   recent_events:(storyContext.recent_events||[]).slice(-8)
  };
- const runtimeNpcs=runtime.story_state?.npcs||{};
+ const gmRuntime=gmPrivateContext?.runtime||{};
+ const gmContext=gmRuntime.gm_context||gmPrivateContext||{};
+ const gmState=gmRuntime.story_state||{};
+ const runtimeNpcs=gmState.npcs||{};
  const activeNpcKeys=Object.entries(runtimeNpcs)
-  .filter(([key,state])=>state?.location===currentSceneKey||(key==='qiongdeng'&&state?.location==='offscreen'))
+  .filter(([key,state])=>state?.location===currentSceneKey||(arrivedSceneKey&&state?.location===arrivedSceneKey))
   .map(([key])=>key);
  const activeNpcObject=(source)=>Object.fromEntries(activeNpcKeys.filter(key=>source?.[key]!==undefined).map(key=>[key,source[key]]));
- const activeNpcActions=Object.fromEntries(activeNpcKeys.filter(key=>gmPrivateContext?.npc_action_rules?.actions_by_npc?.[key]!==undefined).map(key=>[key,gmPrivateContext.npc_action_rules.actions_by_npc[key]]));
+ const activeNpcActions=Object.fromEntries(activeNpcKeys.filter(key=>gmPrivateContext?.npc_action_rules?.actions_by_npc?.[key]!==undefined).map(key=>[key,gmContext.npc_action_rules.actions_by_npc[key]]));
  const compactPrivate=gmPrivateContext?{
-  clues:gmPrivateContext.clues||{},
-  npc:activeNpcObject(gmPrivateContext.npc),
-  npc_dialogue:{...activeNpcObject(gmPrivateContext.npc_dialogue),global_rules:gmPrivateContext.npc_dialogue?.global_rules||{}},
-  npc_action_rules:{...(gmPrivateContext.npc_action_rules||{}),actions_by_npc:activeNpcActions},
-  npc_movement_rules:gmPrivateContext.npc_movement_rules||{},
-  objectives:gmPrivateContext.objectives||{},
-  items:gmPrivateContext.items||{},
-  ending_rules:gmPrivateContext.ending_rules||{},
-  combat_constraints:gmPrivateContext.combat_constraints||{},
-  hard_constraints:gmPrivateContext.hard_constraints||[],
-  scene_design:Object.fromEntries([...relevantSceneKeys].filter(key=>gmPrivateContext.scene_design?.[key]).map(key=>[key,gmPrivateContext.scene_design[key]])),
-  runtime_state:{clues:runtime.story_state?.clues||{},objectives:runtime.story_state?.objectives||{},scene_flags:runtime.story_state?.scene_flags||{},npcs:runtimeNpcs,objects:runtime.story_state?.objects||{}}
+  clues:gmContext.clues||{},
+  npc:activeNpcObject(gmContext.npc),
+  npc_dialogue:{...activeNpcObject(gmContext.npc_dialogue),global_rules:gmContext.npc_dialogue?.global_rules||{}},
+  npc_action_rules:{...(gmContext.npc_action_rules||{}),actions_by_npc:activeNpcActions},
+  npc_movement_rules:gmContext.npc_movement_rules||{},
+  objectives:gmContext.objectives||{},
+  items:gmContext.items||{},
+  ending_rules:gmContext.ending_rules||{},
+  combat_constraints:gmContext.combat_constraints||{},
+  hard_constraints:gmContext.hard_constraints||[],
+  scene_design:Object.fromEntries([...relevantSceneKeys].filter(key=>gmContext.scene_design?.[key]).map(key=>[key,gmContext.scene_design[key]])),
+  runtime_state:{clues:gmState.clues||{},objectives:gmState.objectives||{},scene_flags:gmState.scene_flags||{},npcs:runtimeNpcs,objects:gmState.objects||{}}
  }:null;
  const context={
   instance:{id:instance.id,title:instance.title,status:instance.status},
@@ -1074,13 +1053,13 @@ async function askAi(promptOverride=null){
   if(provider==='gemini'){
    headers['x-goog-api-key']=apiKey;
    const contents=[...aiEntries.slice(-4).map(e=>({role:e.role==='assistant'?'model':'user',parts:[{text:e.content}]})),{role:'user',parts:[{text:prompt}]}];
-    response=await fetch(baseUrl+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({systemInstruction:{parts:[{text:fullSystemPrompt}]},contents,generationConfig:{temperature:0.4,maxOutputTokens:1200,responseMimeType:'application/json'}}),signal:controller.signal});
+    response=await fetch(baseUrl+'/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',mode:'cors',credentials:'omit',redirect:'error',headers,body:JSON.stringify({systemInstruction:{parts:[{text:fullSystemPrompt}]},contents,generationConfig:{temperature:0.4,maxOutputTokens:1200,responseMimeType:'application/json'}}),signal:controller.signal});
     payload=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error('Gemini HTTP '+response.status+'：'+(payload?.error?.message||JSON.stringify(payload))); 
     raw=(payload?.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
   }else{
    if(provider==='openai')headers.Authorization='Bearer '+apiKey;
-   response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',headers,body:JSON.stringify({model,messages:[{role:'system',content:fullSystemPrompt},...aiEntries.slice(-4).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1200,...(provider==='ollama'?{options:{num_ctx:4096}}:{})}),signal:controller.signal});
+   response=await fetch(baseUrl+'/chat/completions',{method:'POST',mode:'cors',credentials:'omit',redirect:'error',headers,body:JSON.stringify({model,messages:[{role:'system',content:fullSystemPrompt},...aiEntries.slice(-4).map(e=>({role:e.role,content:e.content})),{role:'user',content:prompt}],temperature:0.4,max_tokens:1200,...(provider==='ollama'?{options:{num_ctx:4096}}:{})}),signal:controller.signal});
    payload=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(payload?.error?.message||payload?.error||('AI API 回應 HTTP '+response.status));
    raw=payload?.choices?.[0]?.message?.content;
