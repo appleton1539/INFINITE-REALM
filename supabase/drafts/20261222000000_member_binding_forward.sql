@@ -2,6 +2,65 @@
 -- No backfill or changes to existing player rows. Existing invalid bindings fail closed.
 begin;
 
+-- Existing temporary characters need a separately reviewed ownership backfill.
+create table private.instance_test_character_owners (
+  character_id uuid primary key references public.characters(id) on delete cascade,
+  instance_id uuid not null references public.instances(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade
+);
+alter table private.instance_test_character_owners enable row level security;
+revoke all on private.instance_test_character_owners from public, anon, authenticated;
+
+-- Replace the older permissive test-character policies with scoped ownership checks.
+drop policy if exists "test instance members read their temporary characters" on public.characters;
+drop policy if exists "flow test members read their temporary characters" on public.characters;
+create or replace function private.ir_can_read_scoped_test_character(p_character_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $function$
+  select auth.uid() is not null and exists (
+    select 1 from private.instance_test_character_owners o
+    join public.characters c on c.id = o.character_id and c.test_instance_id = o.instance_id
+    join public.instance_members m on m.character_id = c.id and m.instance_id = o.instance_id
+      and m.user_id = o.user_id
+    join public.instances i on i.id = m.instance_id
+    where c.id = p_character_id and c.is_test_character and c.owner_id is null
+      and o.user_id = auth.uid() and m.member_role = 'player'
+      and m.status in ('approved','active','joined')
+      and ((i.is_flow_test and not i.test_mode) or (i.test_mode and exists (
+        select 1 from public.developer_test_instance_access a
+        where a.instance_id = i.id and a.user_id = o.user_id and a.is_active
+      )))
+  );
+$function$;
+revoke all on function private.ir_can_read_scoped_test_character(uuid) from public, anon;
+grant execute on function private.ir_can_read_scoped_test_character(uuid) to authenticated;
+create policy "members read scoped test characters" on public.characters for select to authenticated
+using (is_test_character and private.ir_can_read_scoped_test_character(id));
+
+create or replace function private.ir_can_read_instance_character_portrait(p_path text)
+returns boolean language sql stable security definer set search_path = ''
+as $function$
+  select auth.uid() is not null and exists (
+    select 1 from public.characters c
+    join public.instance_members target on target.character_id = c.id and target.member_role = 'player'
+    join public.instances i on i.id = target.instance_id and i.status in ('recruiting','active')
+    where c.portrait_path = p_path
+      and ((not c.is_test_character and c.owner_id = target.user_id and not i.test_mode and not i.is_flow_test)
+        or (c.is_test_character and (i.is_flow_test or i.test_mode)
+          and c.owner_id is null and c.test_instance_id = i.id
+          and exists (select 1 from private.instance_test_character_owners o
+            where o.character_id = c.id and o.instance_id = i.id and o.user_id = target.user_id)))
+      and ((i.gm_id = auth.uid() and target.status in ('pending','approved','active','joined'))
+        or (target.status in ('approved','active','joined') and exists (
+          select 1 from public.instance_members viewer where viewer.instance_id = i.id
+            and viewer.user_id = auth.uid() and viewer.member_role = 'player'
+            and viewer.status in ('pending','approved','active','joined')
+        )))
+  );
+$function$;
+revoke all on function private.ir_can_read_instance_character_portrait(text) from public, anon;
+grant execute on function private.ir_can_read_instance_character_portrait(text) to authenticated;
+
 -- All ordinary membership changes must use the existing SECURITY DEFINER RPCs.
 drop policy if exists "gms review instance membership" on public.instance_members;
 revoke update on public.instance_members from authenticated;
@@ -20,6 +79,13 @@ begin
   select * into c from public.characters where id = p_character_id;
   if not found or c.status <> 'active' then
     raise exception '角色不存在或尚未核准。' using errcode = '42501';
+  end if;
+  if i.test_mode is true or i.is_flow_test is true then
+    if not exists (select 1 from private.instance_test_character_owners o
+      where o.character_id = p_character_id and o.instance_id = p_instance_id
+        and o.user_id = p_user_id) then
+      raise exception '測試角色不屬於此使用者與副本。' using errcode = '42501';
+    end if;
   end if;
   if i.test_mode is true then
     if i.is_flow_test is true or i.visibility <> 'private' or i.max_players <> 1
@@ -178,6 +244,8 @@ begin
     and c.is_test_character is true
     and c.test_instance_id = p_instance_id
     and c.owner_id is null
+    and exists (select 1 from private.instance_test_character_owners o
+      where o.character_id = c.id and o.instance_id = p_instance_id and o.user_id = v_user_id)
     and m.member_role = 'player'
     and m.status in ('pending','approved','active','joined')
   limit 1;
@@ -216,6 +284,8 @@ begin
     p_instance_id
   )
   returning id into v_character_id;
+  insert into private.instance_test_character_owners(character_id,instance_id,user_id)
+  values (v_character_id,p_instance_id,v_user_id);
 
   insert into public.instance_members(
     instance_id, user_id, character_id, member_role, status, joined_at, reviewed_at, reviewed_by
@@ -369,6 +439,8 @@ begin
         null, false, true, p_instance_id
       )
       returning id into v_character_id;
+      insert into private.instance_test_character_owners(character_id,instance_id,user_id)
+      values (v_character_id,p_instance_id,v_user_id);
     end if;
   end if;
 
@@ -448,6 +520,8 @@ begin
       where c.id = v_member.character_id and c.is_test_character is true
         and c.owner_id is null and c.test_instance_id = p_instance_id
         and c.status = 'active'
+        and exists (select 1 from private.instance_test_character_owners o
+          where o.character_id = c.id and o.instance_id = p_instance_id and o.user_id = v_user_id)
     ) then
       return jsonb_build_object('instance_id', p_instance_id,
         'membership_id', v_member.id, 'character_id', v_member.character_id,
@@ -489,6 +563,8 @@ begin
     null, false, true, p_instance_id
   )
   returning id into v_character_id;
+  insert into private.instance_test_character_owners(character_id,instance_id,user_id)
+  values (v_character_id,p_instance_id,v_user_id);
 
   if v_member.id is not null then
     update public.instance_members
@@ -605,10 +681,14 @@ begin
       where binding_instance.id = m.instance_id and (
         (binding_instance.test_mode is true and c.is_test_character is true
          and c.owner_id is null and c.test_instance_id = m.instance_id
+         and exists (select 1 from private.instance_test_character_owners o
+           where o.character_id = c.id and o.instance_id = m.instance_id and o.user_id = m.user_id)
          and exists (select 1 from public.developer_test_instance_access a
                      where a.instance_id = m.instance_id and a.user_id = m.user_id and a.is_active))
         or (binding_instance.test_mode is false and binding_instance.is_flow_test is true
-            and c.is_test_character is true and c.owner_id is null and c.test_instance_id = m.instance_id)
+            and c.is_test_character is true and c.owner_id is null and c.test_instance_id = m.instance_id
+            and exists (select 1 from private.instance_test_character_owners o
+              where o.character_id = c.id and o.instance_id = m.instance_id and o.user_id = m.user_id))
         or (binding_instance.test_mode is false and binding_instance.is_flow_test is false
             and c.is_test_character is false and c.owner_id = m.user_id and c.test_instance_id is null)
       )
@@ -678,6 +758,8 @@ begin
     portrait_path, is_npc, is_test_character, test_instance_id)
   values (null, null, 'active'::public.ir_character_status, t.character_data,
     null, false, true, p_instance_id) returning id into new_id;
+  insert into private.instance_test_character_owners(character_id,instance_id,user_id)
+    values (new_id,p_instance_id,actor);
   update public.instance_members set character_id = new_id where id = m.id;
   return jsonb_build_object('instance_id', p_instance_id, 'character_id', new_id,
     'character_name', t.display_name);

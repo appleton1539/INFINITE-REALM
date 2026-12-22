@@ -37,5 +37,11 @@ class DraftContractTests(unittest.TestCase):
         self.assertIn("a.user_id = actor and a.is_active", selection)
         self.assertIn("where id = m.id", selection)
 
+    def test_temporary_ownership_is_registered_and_checked(self):
+        self.assertIn("create table private.instance_test_character_owners", draft)
+        self.assertIn("o.user_id = p_user_id", draft)
+        self.assertEqual(draft.count("insert into private.instance_test_character_owners("), 4)
+        self.assertIn("members read scoped test characters", draft)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
