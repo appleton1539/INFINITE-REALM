@@ -1,6 +1,6 @@
 # INFINITE REALM｜無限輪迴 — AI 開發協作規範
 
-> 本文件是 GPT、Codex、Claude Code、Cursor 及其他 AI 開發代理的共同專案規範。
+> 本文件是 GPT、Codex、Gemini 及其他經授權 AI 協作者的共同專案規範。
 > 開始任何工作前，必須先閱讀本文件及任務涉及的現有程式碼、文件與 migration。
 
 ## 1. 專案定位
@@ -34,18 +34,18 @@
 
 ## 4. AI 角色分工
 
-- GPT：需求統籌、拆解任務、規格與驗收、跨代理整合。
-- Codex：主要程式實作、測試、程式碼變更及 PR。
-- Claude Code：獨立程式碼審查、風險分析、邊界測試與重構建議。
-- Cursor：前端互動、介面除錯及人工瀏覽器檢查。
-- Gemini：AI GM、劇本／敘事規則分析及 Gemini API 專項測試。
+- GPT：專案總負責；需求統籌、架構決策、獨立程式碼審查、任務拆解、驗收與跨代理整合。
+- Codex：主要程式實作、測試、程式碼變更及 PR；預設先在獨立分支工作。
+- Gemini：AI GM、劇本／NPC／敘事規則分析及遊戲體驗測試；不得將劇情建議當成資料庫權威狀態。
+
+本專案目前不採用 Claude Code 或 Cursor 作為協作依賴。
 
 任何代理都必須遵守本文件；分工不代表可越權操作。
 
 ## 5. Git 與協作流程
 
 1. `main` 是正式整合分支。未經明確授權，不得直接向 `main` push、commit、merge 或部署。
-2. 每個任務使用獨立分支，命名建議：`codex/<task>`、`claude/<task>`、`cursor/<task>` 或 `docs/<task>`。
+2. 每個任務使用獨立分支，命名建議：`codex/<task>`、`gpt-audit/<task>`、`gemini-review/<task>` 或 `docs/<task>`。
 3. 不同代理不可同時修改同一分支或同一檔案。先同步最新基底，再以 PR 交付。
 4. PR 必須說明：問題、根因、修改檔案、行為變化、測試命令與結果、尚未驗證項目、資料庫 migration 需求。
 5. 審查者先檢查 diff 與測試證據；不可只因另一個 AI 說「完成」就批准。
