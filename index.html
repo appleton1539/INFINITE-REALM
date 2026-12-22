@@ -1741,8 +1741,30 @@ const irAiRoomKeys=new Map(),irAiRoomModes=new Set(),irAiRoomProviders=new Map()
 const IR_ROOM_AI_SESSION_PREFIX='ir_room_ai_v1:';
 function irCleanGoogleApiKey(value){return String(value??'').replace(/[\s\u200B-\u200D\uFEFF]/g,'').replace(/^['"]|['"]$/g,'')}
 function irAssertAsciiGoogleApiKey(value){const key=irCleanGoogleApiKey(value);if(!key)throw new Error('請輸入 Google AI Studio 完整 API Key。');if(/[^\x21-\x7E]/.test(key))throw new Error('API Key 含有非 ASCII 字元，請從 Google AI Studio 使用複製按鈕重新複製完整金鑰，不要複製遮蔽文字或附帶說明。');return key}
-try{for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i);if(!k||!k.startsWith(IR_ROOM_AI_SESSION_PREFIX))continue;const id=k.slice(IR_ROOM_AI_SESSION_PREFIX.length);if(!id)continue;const saved=JSON.parse(sessionStorage.getItem(k)||'{}');if(typeof saved.key==='string'&&saved.key)irAiRoomKeys.set(id,saved.key);if(saved.provider&&typeof saved.provider==='object')irAiRoomProviders.set(id,irNormalizeProviderSettings(saved.provider));if(saved.enabled===true&&(!irProviderNeedsKey(irAiRoomProviders.get(id)||{})||irAiRoomKeys.has(id)))irAiRoomModes.add(id);}}catch(e){console.warn('AI room session restore skipped',e)}
-function irSaveRoomAiSession(id){try{const data={provider:irAiRoomProviders.get(id)||null,key:irAiRoomKeys.get(id)||'',enabled:irAiRoomModes.has(id)};if(data.provider||data.key||data.enabled)sessionStorage.setItem(IR_ROOM_AI_SESSION_PREFIX+id,JSON.stringify(data));else sessionStorage.removeItem(IR_ROOM_AI_SESSION_PREFIX+id);}catch(e){console.warn('AI room session save failed',e)}}
+// Only non-secret provider settings survive a page reload. Purge legacy stored keys.
+try{
+ for(let i=sessionStorage.length-1;i>=0;i--){
+  const k=sessionStorage.key(i);
+  if(!k||!k.startsWith(IR_ROOM_AI_SESSION_PREFIX))continue;
+  const id=k.slice(IR_ROOM_AI_SESSION_PREFIX.length);
+  let saved={};
+  try{saved=JSON.parse(sessionStorage.getItem(k)||'{}')||{};}
+  catch{sessionStorage.removeItem(k);continue;}
+  const provider=irNormalizeProviderSettings(saved.provider||{});
+  if(id&&saved.provider)irAiRoomProviders.set(id,provider);
+  if(id&&saved.enabled&&!irProviderNeedsKey(provider))irAiRoomModes.add(id);
+  sessionStorage.setItem(k,JSON.stringify({provider:saved.provider?provider:null,
+   enabled:!!saved.enabled&&!irProviderNeedsKey(provider)}));
+ }
+}catch{console.warn('AI room settings restore skipped')}
+function irSaveRoomAiSession(id){
+ try{
+  const provider=irAiRoomProviders.get(id)||null;
+  const enabled=irAiRoomModes.has(id)&&!irProviderNeedsKey(provider||{});
+  if(provider||enabled)sessionStorage.setItem(IR_ROOM_AI_SESSION_PREFIX+id,JSON.stringify({provider,enabled}));
+  else sessionStorage.removeItem(IR_ROOM_AI_SESSION_PREFIX+id);
+ }catch{console.warn('AI room settings save failed')}
+}
 let irTrainingAiKey='',irTrainingAiMode=false;
 let irTrainingAiProvider={protocol:'openai-compatible',baseUrl:'',model:''};
 function renderInstanceRoomAiControls(instance,providerSettings,isOwner){
