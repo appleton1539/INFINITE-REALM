@@ -8,6 +8,8 @@ const authStatus = document.getElementById("authStatus");
 const loginLinkRow = document.getElementById("loginLinkRow");
 const createButton = document.getElementById("createInstanceBtn");
 const scenarioSelect = document.getElementById("scenarioSelect");
+const flowScenarioSelect = document.getElementById("flowScenarioSelect");
+const flowScenarioField = document.getElementById("flowScenarioField");
 const scenarioPreview = document.getElementById("scenarioPreview");
 const scenarioLoadStatus = document.getElementById("scenarioLoadStatus");
 const createStatus = document.getElementById("createInstanceStatus");
@@ -89,6 +91,10 @@ async function loadPublishedScripts() {
           option.value = script.entry_id;
           option.textContent = script.title;
           scenarioSelect.append(option);
+          const flowOption = document.createElement("option");
+          flowOption.value = script.entry_id;
+          flowOption.textContent = script.title;
+          flowScenarioSelect.append(flowOption);
         }
         publishedScriptsLoaded = true;
         scenarioLoadStatus.textContent = publishedScripts.size
@@ -108,6 +114,9 @@ async function loadPublishedScripts() {
 
 function updateScenarioPreview() {
   const selection = scenarioSelect.value;
+  const flow = selection === "__testing__";
+  flowScenarioField.hidden = !flow;
+  flowScenarioSelect.required = flow;
   const script = publishedScripts.get(selection);
   if (script) {
     const summary = String(
@@ -128,10 +137,10 @@ function updateScenarioPreview() {
   }
   if (selection === "__testing__") {
     const descriptionInput = document.getElementById("newInstanceDescription");
-    lastAutoDescription = "測試流程範本，未綁定正式劇本。";
+    lastAutoDescription = "測試流程範本，啟動時使用所選劇本。";
     descriptionInput.value = lastAutoDescription;
     scenarioPreview.textContent =
-      "流程測試範本：可用來驗證建立副本與公開招募流程；不會連結資料庫劇本，不代表可直接開始劇情。";
+      "流程測試範本會驗證建立、招募與 Runtime 啟動。請選擇已發布劇本。";
     return;
   }
   scenarioPreview.textContent = "請選擇已發布劇本或測試流程範本。";
@@ -214,6 +223,12 @@ async function createInstance(event) {
     return;
   }
 
+  if (selection === "__testing__" && !publishedScripts.has(flowScenarioSelect.value)) {
+    createStatus.dataset.state = "error";
+    createStatus.textContent = "流程測試需要選擇已發布劇本。";
+    return;
+  }
+
   createButton.disabled = true;
   createStatus.dataset.state = "pending";
   createStatus.textContent = "正在建立副本…";
@@ -247,9 +262,7 @@ async function createInstance(event) {
       duration_hours: duration,
       is_flow_test: selection === "__testing__",
     };
-    if (selection && selection !== "__testing__") {
-      instance.scenario_entry_id = selection;
-    }
+    instance.scenario_entry_id = selection === "__testing__" ? flowScenarioSelect.value : selection;
 
     const { data, error } = await db
       .from("instances")
