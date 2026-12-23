@@ -1,5 +1,37 @@
 # 夜班資料庫審查
 
+## 第二輪 RPC 與啟動草案審查
+
+### 角色寫入路徑
+
+| 函式 | 寫入與控制 |
+|---|---|
+| `private.ir_apply_to_instance(uuid,uuid)` | 重新申請可更新 character_id。草案固定 actor 為 auth.uid，正式角色檢查 owner，流程角色建立時登記所有權。UPDATE trigger 限本人已退出／拒絕／移除後回 pending。 |
+| `private.ir_apply_to_flow_test_instance(uuid)` | 舊公開 wrapper 原本另建角色。草案改委派至統一申請，僅允許公開流程副本。 |
+| `private.ir_add_flow_test_instance_player(uuid)` | 房主自用流程測試角色建立／重加入，保留已有且歸屬已確認的角色；不替換不符角色。 |
+| `private.ir_create_developer_test_character(uuid,text)`、`private.ir_select_developer_test_character(uuid,text)` | 驗證授權、單人測試、副本範圍及本人。切換限招募中，建立新臨時角色並登記，保留舊角色。 |
+| `private.ir_review_instance_member`、`private.ir_remove_instance_member`、`private.ir_leave_instance`、`private.ir_block_instance_member` | 更新狀態，不直接替換角色。重新核准仍由 UPDATE trigger 驗證。舊 flow rejoin 亦僅更新狀態，無對照時會拒絕。 |
+
+盤點依據為 migrations、patches 與兩份草案中的 instance_members INSERT／UPDATE。遠端手動函式與 grants 待查。既有 `20261130074000` 已撤銷 authenticated UPDATE；草案保留撤銷並移除舊 policy。新增 DEFINER 固定空 search_path，使用 auth.uid 及明確授權。私有對照表啟用 RLS 並撤銷一般角色權限。
+
+### 啟動依賴與失敗恢復
+
+1. 先核對 migration history、重複版本 20261218210000、patch 物件與動態 SQL。既有歷史不可改寫。
+2. 隔離環境建立必要 schema、RPC、角色與合成帳號。核對第一份草案的角色對照及 trigger。
+3. 第二份草案依賴 `private.ir_assert_member_character`、`instance_story_runtime`、`scenario_gm_secrets` 與已發布 S0。三種模式鎖定同一副本列。建立 Runtime 與 active 更新在同一交易；錯誤會回滾。既有 active Runtime 只回傳目前狀態。
+4. 新 trigger 拒絕一般客戶端直接切 active、招募後改模式、進行中換劇本或退回招募。需在隔離環境驗證 SECURITY INVOKER 的 current_user 行為及既有 RPC 相容性。
+5. 兩份草案均未執行，不能當成可直接部署的 migration。若需回滾，先保存 schema／函式／grants 與對照，制定向前修復，禁止恢復廣泛 UPDATE。
+
+第二份草案將 `get_gm_browser_story_preview_context` 與 `get_ai_story_context` 限定為本人 GM 可讀，並統一使用已發布劇本。玩家上下文僅增加明確列於公開 NPC 清單且位於當前場景的狀態與位置。現有故事提案 RPC 的測試模式限制仍需獨立驗證。
+
+### 舊資料核對
+
+`supabase/tests/inspect_test_character_ownership.sql` 僅提供唯讀候選與衝突查詢，尚未執行。單一席位對應不足以證明原始所有權。應以可信的建立稽核、授權紀錄及人工核准核對角色、使用者、副本。孤立、跨副本、多人共用或無來源者列為待處理。
+
+第一份草案目前在同一交易建立空對照表並啟用驗證。正式採用前需拆出建表與經核准的回填階段，再啟用驗證。不得從現有 membership 自動推定所有權。對照未完成時既有測試角色會被拒絕，故目前不能直接套用。
+
+## 第一輪歷史紀錄
+
 ## 狀態
 
 P0 仍需隔離 PostgreSQL／Supabase 驗證。兩份 SQL 位於 `supabase/drafts/`，尚未放入自動 migration 目錄，也未執行。不可直接套用正式環境。

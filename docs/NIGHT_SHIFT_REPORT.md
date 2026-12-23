@@ -1,5 +1,20 @@
 # INFINITE REALM 夜班工程報告
 
+## 第二輪修正與交付
+
+**部分完成，等待 GPT 獨立審查。** 本輪保留 SQL 草案狀態，隔離 PostgreSQL 尚未驗證。
+
+- `index.html:startInstance` 不再直接更新 active。三種模式均呼叫 `start_instance_with_runtime`。RPC 草案鎖定副本、驗證席位、寫入 Runtime 後於同一交易更新狀態。重試保留既有場景與 revision。
+- 流程測試先前會跳過 Runtime，且舊範本沒有劇本。新建流程測試需選已發布劇本。既有未綁定副本會明確拒絕啟動，需人工決策處理。沒有改動既有副本。
+- `play.html` 修正玩家 NPC 投影讀取。SQL 草案僅投影場景明確列出的 NPC 位置與狀態；缺少公開清單時保持空白。GM 私有上下文仍限房主。
+- 新版前端依賴兩份草案的契約。未套用草案前，啟動 RPC 不可用。草案尚不可上線，應先完成 schema、權限與資料回填驗收。
+- 一般副本的 AI 提案與部分檢定 RPC 仍有既有 test_mode 限制／缺口，完整遊玩 E2E 待驗證。未擴大修改戰鬥與事件引擎。
+- 未執行正式 Supabase 查詢或寫入、migration、真實模型連線、部署或合併。
+
+第二輪問題清單見 [第二輪修正紀錄](NIGHT_SHIFT_ROUND_2.md)。命令與結果見 [測試報告](NIGHT_SHIFT_TEST_REPORT.md)，逐一 RPC 審查見 [資料庫審查](NIGHT_SHIFT_DATABASE_REVIEW.md)。下一步由 GPT 審查草案與合成資料隔離驗證。
+
+## 第一輪歷史紀錄
+
 ## 結論
 
 **部分完成。** 已提交前端安全修正、離線測試、資料庫修復草案與驗證方案。P0 的資料庫修復尚未在 PostgreSQL 驗證，不能視為完成或上線。所有工作留在 `docs/ai-collaboration-bootstrap`，未合併或部署。

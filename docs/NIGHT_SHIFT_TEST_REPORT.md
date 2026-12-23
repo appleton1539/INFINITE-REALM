@@ -1,5 +1,25 @@
 # 夜班測試報告
 
+## 第二輪驗證
+
+| 狀態 | 命令 | 結果 |
+|---|---|---|
+| PASS | `node --test scripts/test_ai_endpoint.mjs scripts/test_ai_key_lifecycle.mjs scripts/test_instance_start.mjs scripts/test_instance_start_modes.mjs scripts/test_story_flow.mjs scripts/test_training_ai_api.mjs` | 26 項通過。三模式、重試回應、未綁劇本、預檢與 RPC 失敗、NPC 投影及三種模型模擬。 |
+| PASS | `python scripts/test_round2_contracts.py` | 6 項靜態契約檢查通過 |
+| PASS | `python scripts/test_night_shift_database.py` | 7 項靜態檢查通過 |
+| PASS | `python scripts/validate_html.py index.html`、同指令檢查 `play.html`、`create-instance.html` | 語法通過 |
+| PASS | `node --check` 逐一檢查 scripts 下 JS／MJS，`node scripts/check-play-page.mjs` | 語法與 158 個 ID 通過 |
+| PASS | `python scripts/check_static_site.py` | 7 頁、8 個本機資產參照通過 |
+| PASS | 以 GitHub main 快照替代 git 讀取執行 redesign 驗證 | 18 區段、376 ID、159 函式保留 |
+| BLOCKED | PostgreSQL／Supabase 合成 A、B、GM 測試及 migration 重建 | 無 psql、postgres、Docker 或隔離 Supabase。未執行 SQL。 |
+| BLOCKED | `npm.cmd install --prefix work/pg-lab --no-save --ignore-scripts --no-audit --no-fund --fetch-retries=0 --fetch-timeout=8000 @electric-sql/pglite` | npm registry DNS 回報 ENOTFOUND，未取得隔離引擎。 |
+| NOT RUN | Gemini、Ollama、LM Studio 真實連線 | 僅模擬 fetch，無真實連線證據 |
+| NOT RUN | 真實多帳號、瀏覽器與多人 E2E | 需隔離測試環境 |
+
+模擬 RPC 的重試測試只驗證前端接受既有 revision。SQL 的交易、鎖、RLS、trigger 與冪等行為仍為 BLOCKED。靜態字串測試無法證明 PostgreSQL 可執行。
+
+## 第一輪歷史紀錄
+
 基準為指定分支的工作快照。以下為本機離線執行結果。測試沒有連線正式 Supabase 或模型服務。
 
 | 狀態 | 命令 | 結果 |

@@ -1,5 +1,20 @@
 # 夜班變更紀錄
 
+## 第二輪修正紀錄
+
+程式與草案提交 [b6e0d1ad](https://github.com/appleton1539/INFINITE-REALM/commit/b6e0d1addcd3c67b53b337c6b025bf27cfb23ec1)。文件另行提交，見 PR #32。
+
+- `index.html`、`scripts/instance_start.js` 統一三模式啟動，移除直接 active 更新。
+- `create-instance.html`、`scripts/create-instance.js` 讓新流程測試選擇已發布劇本。
+- `supabase/drafts/20261222000001_preserve_story_runtime_forward.sql` 提出原子啟動、GM 預檢與最小 NPC 投影。未執行。
+- `supabase/drafts/20261222000000_member_binding_forward.sql` 將舊流程申請 RPC 導向統一驗證，保留合法重加入。
+- 新增 `supabase/tests/inspect_test_character_ownership.sql` 唯讀核對草案，擴充 `member_binding_isolation.sql` 合成角色測試。
+- 新增 `scripts/test_instance_start_modes.mjs`、`scripts/test_round2_contracts.py`，更新啟動及 AI 模擬測試。
+
+本輪提交 SHA 可由本檔 GitHub 歷史與 PR #32 提交清單查閱。所有變更只在指定工作分支。
+
+## 第一輪歷史紀錄
+
 工作分支 `docs/ai-collaboration-bootstrap`。基準 `38bc546805eb2c3d037e8e86ab9e3e4b0ddce04a`。歷史 migrations 未改動。
 
 ## 1. 成員與測試角色草案
