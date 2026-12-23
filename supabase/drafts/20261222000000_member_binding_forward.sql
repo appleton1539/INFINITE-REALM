@@ -515,7 +515,7 @@ begin
   for update;
 
   if found then
-    if v_member.status = 'approved' and exists (
+    if v_member.status in ('approved','left','rejected','removed') and exists (
       select 1 from public.characters c
       where c.id = v_member.character_id and c.is_test_character is true
         and c.owner_id is null and c.test_instance_id = p_instance_id
@@ -523,6 +523,19 @@ begin
         and exists (select 1 from private.instance_test_character_owners o
           where o.character_id = c.id and o.instance_id = p_instance_id and o.user_id = v_user_id)
     ) then
+      if exists (select 1 from public.instance_member_blocks b
+        where b.instance_id = p_instance_id and b.user_id = v_user_id) then
+        raise exception '此帳號已被封鎖。' using errcode = '42501';
+      end if;
+      if v_member.status <> 'approved' then
+        if (select count(*) from public.instance_members m where m.instance_id = p_instance_id
+          and m.status in ('pending','approved','active','joined')) >= v_instance.max_players then
+          raise exception '副本玩家名額已滿。' using errcode = '22023';
+        end if;
+        update public.instance_members set status = 'approved', joined_at = now(),
+          reviewed_at = now(), reviewed_by = v_user_id where id = v_member.id
+          returning * into v_member;
+      end if;
       return jsonb_build_object('instance_id', p_instance_id,
         'membership_id', v_member.id, 'character_id', v_member.character_id,
         'character_source', 'temporary_test', 'status', v_member.status);
@@ -723,6 +736,20 @@ begin
   order by 3, 2, 1;
 end;
 $function$;
+
+create or replace function private.ir_apply_to_flow_test_instance(p_instance_id uuid)
+returns jsonb language plpgsql security definer set search_path = ''
+as $function$
+begin
+  if not exists (select 1 from public.instances i where i.id = p_instance_id
+    and i.is_flow_test and not i.test_mode and i.visibility = 'public') then
+    raise exception '此副本不是流程測試副本。' using errcode = '42501';
+  end if;
+  return private.ir_apply_to_instance(p_instance_id, null);
+end;
+$function$;
+revoke all on function private.ir_apply_to_flow_test_instance(uuid) from public, anon;
+grant execute on function private.ir_apply_to_flow_test_instance(uuid) to authenticated;
 
 create or replace function private.ir_select_developer_test_character(
   p_instance_id uuid, p_template_key text

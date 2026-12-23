@@ -127,6 +127,9 @@
       gap: 6px;
       min-width: 0;
     }
+    #flowScenarioField[hidden] {
+      display: none;
+    }
     .field.full {
       grid-column: 1/-1;
     }
@@ -250,12 +253,17 @@
               <select id="scenarioSelect" name="scenario" required>
                 <option value="" selected disabled>請選擇劇本</option>
                 <option
-                  value="__testing__">測試劇本（僅測試建立流程，不綁定正式劇本）</option>
+                  value="__testing__">流程測試（需選擇已發布劇本）</option>
               </select>
               <small id="scenarioLoadStatus" class="help"
                 aria-live="polite">正在載入已發布劇本…</small>
               <div id="scenarioPreview" class="scenario-preview"
                 aria-live="polite">請選擇已發布劇本或測試流程範本。</div>
+            </div>
+            <div class="field full" id="flowScenarioField" hidden>
+              <label for="flowScenarioSelect">流程測試使用的劇本</label>
+              <select id="flowScenarioSelect"><option value="">請選擇已發布劇本</option></select>
+              <small class="help">啟動時需要劇本、S0 與獨立 GM 資料。</small>
             </div>
             <div class="field full" id="createAiProviderField">
               <label for="createAiProvider">AI GM 類型</label>

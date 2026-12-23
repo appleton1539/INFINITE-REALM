@@ -1007,13 +1007,13 @@ async function askAi(promptOverride=null){
   instance:storyContext.instance?{title:storyContext.instance.title,description:storyContext.instance.description,test_mode:storyContext.instance.test_mode}:null,
   scenario:{title:scenario.title,summary:scenario.summary,version_label:scenario.version_label,
    player_visible:{objectives:visible.objectives||[],scenes:(visible.scenes||[]).filter(x=>relevantSceneKeys.has(x.key))}},
-  runtime:{current_scene_key:currentSceneKey,revision:runtime.revision,scene:runtime.scene,npcs:runtime.story_state?.npcs||{},objectives:runtime.story_state?.objectives||{},scene_flags:runtime.story_state?.scene_flags||{},objects:runtime.story_state?.objects||{}},
+  runtime:{current_scene_key:currentSceneKey,revision:runtime.revision,scene:runtime.scene,npcs:runtime.npcs||{},objectives:runtime.story_state?.objectives||{},scene_flags:runtime.story_state?.scene_flags||{},objects:runtime.story_state?.objects||{}},
   recent_events:(storyContext.recent_events||[]).slice(-8)
  };
  const gmRuntime=gmPrivateContext?.runtime||{};
  const gmContext=gmRuntime.gm_context||gmPrivateContext||{};
  const gmState=gmRuntime.story_state||{};
- const runtimeNpcs=gmState.npcs||{};
+ const runtimeNpcs=gmState.npcs||runtime.npcs||{};
  const activeNpcKeys=Object.entries(runtimeNpcs)
   .filter(([key,state])=>state?.location===currentSceneKey||(arrivedSceneKey&&state?.location===arrivedSceneKey))
   .map(([key])=>key);
